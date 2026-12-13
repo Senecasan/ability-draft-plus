@@ -111,6 +111,20 @@ describe('parseAbilityTagsDataset', () => {
         unverified: { tags: ['nuke'], damage: { types: ['magical'], mechanisms: ['direct'], verified: false } },
         incomplete: { tags: [], damage: { types: ['magical'], mechanisms: [], verified: true } },
         malformed: { tags: [], damage: { types: ['lightning'], mechanisms: ['unknown'], verified: true } },
+        partiallyMalformed: {
+          tags: [],
+          damage: {
+            types: ['magical', 'unknown'], mechanisms: ['direct'], verified: true,
+            source: 'valve_kv', sourcePatch: '7.42a', evidence: 'npc_abilities.txt#partial',
+          },
+        },
+        partiallyMalformedMechanism: {
+          tags: [],
+          damage: {
+            types: ['magical'], mechanisms: ['direct', 'unknown'], verified: true,
+            source: 'valve_kv', sourcePatch: '7.42a', evidence: 'npc_abilities.txt#partial',
+          },
+        },
         noProvenance: { tags: [], damage: { types: ['magical'], mechanisms: ['direct'], verified: true } },
         unknownSource: {
           tags: [],
@@ -140,6 +154,8 @@ describe('parseAbilityTagsDataset', () => {
     expect(parsed.damageByAbility.has('unverified')).toBe(false)
     expect(parsed.damageByAbility.has('incomplete')).toBe(false)
     expect(parsed.damageByAbility.has('malformed')).toBe(false)
+    expect(parsed.damageByAbility.has('partiallyMalformed')).toBe(false)
+    expect(parsed.damageByAbility.has('partiallyMalformedMechanism')).toBe(false)
     expect(parsed.damageByAbility.has('noProvenance')).toBe(false)
     expect(parsed.damageByAbility.has('unknownSource')).toBe(false)
     expect(parsed.damageByAbility.has('blankEvidence')).toBe(false)

@@ -33,8 +33,7 @@ async function fixture() {
   }).trim()
 
   const profile = {
-    types: ['magical'],
-    mechanisms: ['direct'],
+    components: [{ type: 'magical', mechanism: 'direct' }],
     verified: true,
     source: 'manual_review',
     sourcePatch: '7.42a',
@@ -77,8 +76,7 @@ describe('generate-ability-damage-profiles', () => {
       f.run()
       const generated = JSON.parse(await readFile(f.tagsPath, 'utf8'))
       expect(generated.abilities.fireball.damage).toMatchObject({
-        types: ['magical'],
-        mechanisms: ['direct'],
+        components: [{ type: 'magical', mechanism: 'direct' }],
         verified: true,
         source: 'manual_review',
       })

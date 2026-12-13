@@ -159,6 +159,50 @@ describe('resolveModelAssignments', () => {
       resolveModelAssignments({ poolModels: [], ocrByRow: LIVE_READS, local: null }),
     ).toEqual([])
   })
+
+  it('ignores malformed OCR rows and out-of-range confidence values', () => {
+    const assignments = resolveModelAssignments({
+      poolModels: POOL,
+      ocrByRow: {
+        0: { name: 'tinker', similarity: Number.NaN },
+        1: { name: 'undying', similarity: 1.1 },
+        2: { name: 'arc_warden', similarity: -0.1 },
+        3: { name: 'windrunner', similarity: 0.99 },
+        10: { name: 'bane', similarity: 1 },
+        foo: { name: 'venomancer', similarity: 1 },
+      } as Record<number, { name: string; similarity: number }>,
+      local: null,
+    })
+
+    expect(assignments).toEqual([{ poolHeroOrder: 11, playerIndex: 3 }])
+  })
+
+  it('does not let an invalid local row suppress valid OCR assignments', () => {
+    const assignments = resolveModelAssignments({
+      poolModels: POOL,
+      ocrByRow: { 0: { name: 'tinker', similarity: 1 } },
+      local: { heroName: 'tinker', row: Number.NaN },
+    })
+
+    expect(assignments).toEqual([{ poolHeroOrder: 7, playerIndex: 0 }])
+  })
+
+  it('ignores empty hero names and malformed pool orders', () => {
+    const assignments = resolveModelAssignments({
+      poolModels: [
+        { heroOrder: Number.NaN, heroName: 'tinker' },
+        { heroOrder: 12, heroName: 'undying' },
+        { heroOrder: 1, heroName: '' },
+      ],
+      ocrByRow: {
+        0: { name: 'tinker', similarity: 1 },
+        1: { name: 'undying', similarity: 1 },
+      },
+      local: null,
+    })
+
+    expect(assignments).toEqual([])
+  })
 })
 
 describe('reconcileModelMarkers', () => {

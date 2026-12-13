@@ -104,7 +104,6 @@ describe('parseAbilityTagsDataset', () => {
             components: [
               { type: 'magical', mechanism: 'summon' },
               { type: 'physical', mechanism: 'direct' },
-              { type: 'physical', mechanism: 'direct' },
             ],
             verified: true,
             source: 'manual_review',

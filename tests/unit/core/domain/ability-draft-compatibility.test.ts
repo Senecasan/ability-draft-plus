@@ -17,6 +17,7 @@ describe('ABILITY_DRAFT_COMPATIBILITY', () => {
   it('keeps documented rules separate from historical fixes and marks them for retest', () => {
     expect(ABILITY_DRAFT_COMPATIBILITY.filter((record) => record.status === 'historical_fix').length).toBeGreaterThan(0)
     expect(ABILITY_DRAFT_COMPATIBILITY.filter((record) => record.status === 'documented_rule').length).toBeGreaterThan(0)
+    expect(ABILITY_DRAFT_COMPATIBILITY.filter((record) => record.status === 'documented_rule').every((record) => record.verificationStatus === 'needs_retest')).toBe(true)
   })
 
   it('includes official 7.41d Ability Draft fixes', () => {

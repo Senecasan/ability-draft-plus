@@ -70,6 +70,8 @@ export function createPlayerStatsService(
 ): PlayerStatsService {
   const apiClient = apiClientOverride ?? createWindrunApiClient(undefined, loadClientTag())
   let refreshInFlight = false
+  // Invalidates responses that belong to a profile/link session that has since changed.
+  let profileGeneration = 0
 
   function getLinkedPlayerId(): number | null {
     const raw = dbService.metadata.get(KEY_PROFILE_ID)
@@ -90,8 +92,15 @@ export function createPlayerStatsService(
     }
   }
 
-  async function fetchAndStoreStats(playerId: number): Promise<RefreshStatsResult> {
+  async function fetchAndStoreStats(
+    playerId: number,
+    generation: number,
+  ): Promise<RefreshStatsResult> {
     const response = await apiClient.fetchPlayerStats(playerId)
+    if (generation !== profileGeneration || getLinkedPlayerId() !== playerId) {
+      logger.debug('Discarded stale personal stats response', { playerId })
+      return { success: false, errorKey: 'personalStats.errorFetchFailed' }
+    }
 
     const spellStats = response.stats?.spellStats ?? {}
     const heroStats = response.stats?.heroStats ?? {}
@@ -155,6 +164,7 @@ export function createPlayerStatsService(
       if (playerId === null) {
         return { success: false, errorKey: 'personalStats.errorInvalidInput' }
       }
+      const generation = ++profileGeneration
 
       let nickname: string
       let avatar: string | null
@@ -163,8 +173,14 @@ export function createPlayerStatsService(
         nickname = profile.data.nickname
         avatar = profile.data.avatar
       } catch (err) {
+        if (generation !== profileGeneration) {
+          return { success: false, errorKey: 'personalStats.errorFetchFailed' }
+        }
         logger.warn('Profile validation failed', { playerId, error: String(err) })
         return { success: false, errorKey: 'personalStats.errorProfileNotFound' }
+      }
+      if (generation !== profileGeneration) {
+        return { success: false, errorKey: 'personalStats.errorFetchFailed' }
       }
 
       dbService.metadata.set(KEY_PROFILE_ID, String(playerId))
@@ -175,7 +191,10 @@ export function createPlayerStatsService(
 
       let stats: RefreshStatsResult | undefined
       try {
-        stats = await fetchAndStoreStats(playerId)
+        stats = await fetchAndStoreStats(playerId, generation)
+        if (generation !== profileGeneration) {
+          return { success: false, errorKey: 'personalStats.errorFetchFailed' }
+        }
       } catch (err) {
         // Profile is linked; stats will retry on the next overlay activation
         logger.warn('Initial stats fetch failed after linking', {
@@ -189,6 +208,7 @@ export function createPlayerStatsService(
     },
 
     unlinkProfile(): void {
+      profileGeneration += 1
       dbService.playerStats.clear()
       for (const key of [
         KEY_PROFILE_ID,
@@ -209,7 +229,7 @@ export function createPlayerStatsService(
         return { success: false, errorKey: 'personalStats.errorNotLinked' }
       }
       try {
-        return await fetchAndStoreStats(playerId)
+        return await fetchAndStoreStats(playerId, profileGeneration)
       } catch (err) {
         logger.warn('Stats refresh failed', { playerId, error: String(err) })
         return { success: false, errorKey: 'personalStats.errorFetchFailed' }
@@ -232,9 +252,10 @@ export function createPlayerStatsService(
         }
       }
 
+      const generation = profileGeneration
       refreshInFlight = true
       try {
-        await fetchAndStoreStats(playerId)
+        await fetchAndStoreStats(playerId, generation)
       } catch (err) {
         // Non-fatal: keep the previous snapshot, the overlay must never wait on this
         logger.warn('Background stats refresh failed (keeping previous snapshot)', {

@@ -14,10 +14,9 @@ describe('ABILITY_DRAFT_COMPATIBILITY', () => {
     )
   })
 
-  it('keeps innate synergies separate by recording compatibility kinds only', () => {
-    expect(
-      ABILITY_DRAFT_COMPATIBILITY.some((record) => record.kind === ('innate_synergy' as never)),
-    ).toBe(false)
+  it('keeps bug-fix records separate from current draft rules', () => {
+    expect(ABILITY_DRAFT_COMPATIBILITY.filter((record) => record.status === 'historical_fix').length).toBeGreaterThan(0)
+    expect(ABILITY_DRAFT_COMPATIBILITY.filter((record) => record.status === 'current_rule').length).toBeGreaterThan(0)
   })
 
   it('records known shard grants and Troll Whirling Axes mutual exclusion', () => {

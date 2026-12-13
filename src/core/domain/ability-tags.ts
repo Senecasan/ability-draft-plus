@@ -333,10 +333,12 @@ export function parseAbilityTagsDataset(json: unknown): {
       const sourcePatch = typeof damage.sourcePatch === 'string' ? damage.sourcePatch.trim() : ''
       const evidence = typeof damage.evidence === 'string' ? damage.evidence.trim() : ''
       const components: AbilityDamageComponent[] = []
+      let validComponents = Array.isArray(damage.components) && damage.components.length > 0
+      const seen = new Set<string>()
       if (Array.isArray(damage.components)) {
-        const seen = new Set<string>()
         for (const rawComponent of damage.components) {
           if (typeof rawComponent !== 'object' || rawComponent === null || Array.isArray(rawComponent)) {
+            validComponents = false
             continue
           }
           const component = rawComponent as Record<string, unknown>
@@ -345,9 +347,15 @@ export function parseAbilityTagsDataset(json: unknown): {
             !DAMAGE_TYPE_SET.has(component.type) ||
             typeof component.mechanism !== 'string' ||
             !DAMAGE_MECHANISM_SET.has(component.mechanism)
-          ) continue
+          ) {
+            validComponents = false
+            continue
+          }
           const key = `${component.type}:${component.mechanism}`
-          if (seen.has(key)) continue
+          if (seen.has(key)) {
+            validComponents = false
+            continue
+          }
           seen.add(key)
           components.push({
             type: component.type as AbilityDamageType,
@@ -356,6 +364,7 @@ export function parseAbilityTagsDataset(json: unknown): {
         }
       }
       if (
+        validComponents &&
         components.length > 0 &&
         damage.verified === true &&
         source !== undefined &&

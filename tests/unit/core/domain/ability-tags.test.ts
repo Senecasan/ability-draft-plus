@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest'
+import abilityTagsData from '../../../../resources/data/ability_tags.json'
+import heroMetaData from '../../../../resources/data/hero_meta.json'
 import {
   parseAbilityTagsDataset,
   parseHeroMeta,
@@ -192,5 +194,65 @@ describe('isInertOnModel', () => {
     expect(isInertOnModel(tags('ranged_only'), 'Melee', { picksGrantRanged: false })).toBe(true)
     // nothing grants melee — the melee_only filter has no symmetric waiver
     expect(isInertOnModel(tags('melee_only'), 'Ranged', { picksGrantRanged: true })).toBe(true)
+  })
+})
+
+
+describe('generated ability tag dataset integrity', () => {
+  const dataset = abilityTagsData as {
+    vocab: string[]
+    mechanicalVocab: string[]
+    abilities: Record<
+      string,
+      {
+        tags?: string[]
+        requires?: string[]
+        combos?: string[]
+        with?: Record<string, string[]>
+        viaUpgrade?: Record<string, string>
+      }
+    >
+  }
+  const abilityNames = new Set(Object.keys(dataset.abilities))
+  const heroNames = new Set(Object.keys(heroMetaData))
+  const vocabulary = new Set([...dataset.vocab, ...dataset.mechanicalVocab])
+
+  it('keeps the generated vocabulary in sync with the runtime parser', () => {
+    expect([...vocabulary].sort()).toEqual([...TAG_VOCABULARY].sort())
+  })
+
+  it('keeps every declared ability, model and tag dependency resolvable', () => {
+    for (const [abilityName, entry] of Object.entries(dataset.abilities)) {
+      for (const dependency of entry.requires ?? []) {
+        if (dependency.startsWith('model:')) {
+          expect(heroNames.has(dependency.slice('model:'.length)), abilityName).toBe(true)
+        } else if (dependency.startsWith('tag:')) {
+          expect(vocabulary.has(dependency.slice('tag:'.length)), abilityName).toBe(true)
+        } else {
+          expect(abilityNames.has(dependency), abilityName).toBe(true)
+        }
+      }
+
+      for (const dependency of entry.combos ?? []) {
+        if (dependency.startsWith('model:')) {
+          expect(heroNames.has(dependency.slice('model:'.length)), abilityName).toBe(true)
+        } else {
+          expect(abilityNames.has(dependency), abilityName).toBe(true)
+        }
+      }
+
+      for (const [tag, dependencies] of Object.entries(entry.with ?? {})) {
+        expect((entry.tags ?? []).includes(tag), abilityName).toBe(true)
+        expect(dependencies.length, abilityName + ':' + tag).toBeGreaterThan(0)
+        for (const dependency of dependencies) {
+          expect(abilityNames.has(dependency), abilityName + ':' + tag).toBe(true)
+        }
+      }
+
+      for (const [tag, upgrade] of Object.entries(entry.viaUpgrade ?? {})) {
+        expect((entry.tags ?? []).includes(tag), abilityName).toBe(true)
+        expect(['shard', 'scepter']).toContain(upgrade)
+      }
+    }
   })
 })

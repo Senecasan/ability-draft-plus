@@ -432,21 +432,38 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   // Round-5 team-amp demand: display names of MY TEAM's picks (me + the four
   // teammates) that an amp would multiply — right-click damage for
   // amp_physical, spell damage for amp_magical. Empty without My Spot.
-  const teamPicksTagged = (...wanted: AbilityTag[]): string[] => {
-    if (deps.tags === undefined || state.mySelectedSpotHeroOrder === null) return []
+  const teamPicksByDamageType = (...wanted: ('physical' | 'magical' | 'pure')[]): string[] => {
+    if (deps.tags?.getDamageProfile === undefined || state.mySelectedSpotHeroOrder === null) return []
     const myHalf = state.mySelectedSpotHeroOrder < 5
     const names = new Set<string>()
     for (const s of selectedAbilities) {
       if (!s.name || s.hero_order < 5 !== myHalf) continue
-      const t = deps.tags.getTags(s.name)
-      if (t !== undefined && wanted.some((w) => t.has(w))) names.add(s.name)
+      const profile = deps.tags.getDamageProfile(s.name)
+      if (profile !== undefined && wanted.some((type) => profile.types.has(type))) names.add(s.name)
     }
     return [...names].map((n) => abilityDetailsMap.get(n)?.displayName ?? n)
   }
-  const teamPhysicalPicks = teamPicksTagged('steroid')
-  const teamMagicalPicks = teamPicksTagged('nuke', 'teamfight_ult')
-  // spell_steroid is SELF amp: worth what MY OWN spells deal (own picks only).
-  const mySpellPicks = [...new Set([...myPicksTagged('nuke'), ...myPicksTagged('teamfight_ult')])]
+  const teamPhysicalPicks = teamPicksByDamageType('physical')
+  const teamMagicalPicks = teamPicksByDamageType('magical')
+  const teamAllDamagePicks = teamPicksByDamageType('physical', 'magical', 'pure')
+  // Spell amp is limited to confirmed magical/pure spell damage. Summon attacks
+  // and attack modifiers are excluded until their interaction is explicitly reviewed.
+  const mySpellPicks = (() => {
+    if (deps.tags?.getDamageProfile === undefined || state.mySelectedSpotHeroOrder === null) return []
+    const names = new Set<string>()
+    for (const s of selectedAbilities) {
+      if (!s.name || s.hero_order !== state.mySelectedSpotHeroOrder) continue
+      const profile = deps.tags.getDamageProfile(s.name)
+      if (
+        profile !== undefined &&
+        (profile.types.has('magical') || profile.types.has('pure')) &&
+        [...profile.mechanisms].some((mechanism) =>
+          mechanism === 'direct' || mechanism === 'periodic' || mechanism === 'conditional',
+        )
+      ) names.add(s.name)
+    }
+    return [...names].map((n) => abilityDetailsMap.get(n)?.displayName ?? n)
+  })()
   // Round-5 combo deny: what the ENEMY holds (abilities by internal name,
   // picked models by hero name) and whether they still have draft actions
   // available (ability picks plus the model pick, up to four actions). Undefined without My Spot.
@@ -1150,7 +1167,7 @@ function buildScoredEntities(
   // Round-5 amp demand, computed once per kind. Team amps are worth the
   // TEAM's damage of their type; the self spell amp is worth MY OWN spells
   // (two spells make it a full slot — SPELL_STEROID_DEMAND_REF).
-  const teamAllPicks = [...new Set([...teamPhysicalPicks, ...teamMagicalPicks])]
+  const teamAllPicks = teamAllDamagePicks
   const ampBoostFor = (names: string[], ref: number): number =>
     names.length > 0 ? AMP_TEAM_WEIGHT * Math.min(1, names.length / ref) : 0
   const ampByKind: ReadonlyArray<{

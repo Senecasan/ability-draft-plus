@@ -119,16 +119,27 @@ for (const [name, profile] of entries) {
   if (!profile || typeof profile !== 'object' || Array.isArray(profile)) {
     throw new Error(`Invalid profile for ${name}`)
   }
-  const validList = (value, allowed) =>
-    Array.isArray(value) &&
-    value.length > 0 &&
-    new Set(value).size === value.length &&
-    value.every((item) => typeof item === 'string' && allowed.has(item))
-  if (!validList(profile.types, allowedTypes)) {
-    throw new Error(`Invalid damage types for ${name}`)
+  if (!Array.isArray(profile.components) || profile.components.length === 0) {
+    throw new Error(`Invalid damage components for ${name}`)
   }
-  if (!validList(profile.mechanisms, allowedMechanisms)) {
-    throw new Error(`Invalid damage mechanisms for ${name}`)
+  const seenComponents = new Set()
+  const components = []
+  for (const component of profile.components) {
+    if (
+      !component ||
+      typeof component !== 'object' ||
+      Array.isArray(component) ||
+      !allowedTypes.has(component.type) ||
+      !allowedMechanisms.has(component.mechanism)
+    ) {
+      throw new Error(`Invalid damage component for ${name}`)
+    }
+    const key = `${component.type}:${component.mechanism}`
+    if (seenComponents.has(key)) {
+      throw new Error(`Duplicate damage component for ${name}: ${key}`)
+    }
+    seenComponents.add(key)
+    components.push({ type: component.type, mechanism: component.mechanism })
   }
   if (profile.verified !== true) throw new Error(`Profile must be explicitly verified: ${name}`)
   if (!allowedSources.has(profile.source)) throw new Error(`Invalid provenance source for ${name}`)
@@ -140,8 +151,7 @@ for (const [name, profile] of entries) {
   }
 
   tagEntry.damage = {
-    types: profile.types,
-    mechanisms: profile.mechanisms,
+    components,
     verified: true,
     source: profile.source,
     sourcePatch: profile.sourcePatch,

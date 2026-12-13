@@ -295,5 +295,92 @@ describe('player-stats-service', () => {
       expect(db.abilityStats).toHaveLength(0)
       expect(db.heroStats).toHaveLength(0)
     })
+
+    it('does not restore stats when a background refresh finishes after unlink', async () => {
+      let resolvePending!: (
+        value: Awaited<ReturnType<WindrunApiClient['fetchPlayerStats']>>,
+      ) => void
+      const pendingStats = new Promise<
+        Awaited<ReturnType<WindrunApiClient['fetchPlayerStats']>>
+      >((resolve) => {
+        resolvePending = resolve
+      })
+      const api = makeApiClient()
+      const service = createPlayerStatsService(db.service, api)
+      await service.linkProfile('45008415')
+
+      ;(api.fetchPlayerStats as ReturnType<typeof vi.fn>).mockReturnValueOnce(pendingStats)
+      db.metadata.set(
+        'player_stats_fetched_at',
+        new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      )
+      const refresh = service.refreshIfStale()
+      expect(api.fetchPlayerStats).toHaveBeenCalledTimes(2)
+
+      service.unlinkProfile()
+      resolvePending({
+        stats: {
+          spellStats: {
+            '879': { wins: 99, losses: 1, winrate: 0.99, avgPickPosition: 1 },
+          },
+          heroStats: {},
+        },
+      })
+      await refresh
+
+      expect(service.getProfile()).toBeNull()
+      expect(db.abilityStats).toHaveLength(0)
+      expect(db.heroStats).toHaveLength(0)
+      expect(db.metadata.get('player_stats_fetched_for')).toBe('')
+    })
+
+    it('does not let an old background refresh overwrite a newly linked profile', async () => {
+      let resolvePending!: (
+        value: Awaited<ReturnType<WindrunApiClient['fetchPlayerStats']>>,
+      ) => void
+      const pendingStats = new Promise<
+        Awaited<ReturnType<WindrunApiClient['fetchPlayerStats']>>
+      >((resolve) => {
+        resolvePending = resolve
+      })
+      const api = makeApiClient()
+      const service = createPlayerStatsService(db.service, api)
+      await service.linkProfile('45008415')
+
+      const fetchStats = api.fetchPlayerStats as ReturnType<typeof vi.fn>
+      fetchStats.mockReturnValueOnce(pendingStats)
+      fetchStats.mockResolvedValueOnce({
+        stats: {
+          spellStats: {
+            '879': { wins: 44, losses: 1, winrate: 0.977, avgPickPosition: 1 },
+          },
+          heroStats: {},
+        },
+      })
+      db.metadata.set(
+        'player_stats_fetched_at',
+        new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      )
+      const refresh = service.refreshIfStale()
+      expect(fetchStats).toHaveBeenCalledTimes(2)
+
+      const linked = await service.linkProfile('99999')
+      expect(linked.success).toBe(true)
+      expect(linked.profile?.playerId).toBe(99999)
+      expect(db.abilityStats[0].wins).toBe(44)
+
+      resolvePending({
+        stats: {
+          spellStats: {
+            '879': { wins: 1, losses: 99, winrate: 0.01, avgPickPosition: 50 },
+          },
+          heroStats: {},
+        },
+      })
+      await refresh
+
+      expect(service.getProfile()?.playerId).toBe(99999)
+      expect(db.abilityStats[0].wins).toBe(44)
+    })
   })
 })

@@ -125,7 +125,10 @@
     "denyCombo": "Deny — kinukumpleto ang {{names}} ng kalaban",
     "denyComboWeak": "Deny lang — kinukumpleto ang {{names}} ng kalaban, pero mahina para sa iyo",
     "pickAsap": "Komunidad: kunin agad — nananalo ng {{wr}}, karaniwang nawawala pagsapit ng pick {{pick}}",
-    "innateMatch": "{innateName}: {reason}"
+    "innateMatch": "{innateName}: {reason}",
+    "innateReasons": {
+      "beastmasterSummons": "Ang mga summon na kontrolado mo ay nakakakuha ng bonus na attack speed mula sa Inner Beast ni Beastmaster."
+    }
   },
   "role": {
     "aria": "Mga role suggestion",

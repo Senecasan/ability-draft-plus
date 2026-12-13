@@ -21,6 +21,9 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
+      - name: Apply compatible dependency fixes to the lockfile
+        run: npm audit fix --package-lock-only
+        continue-on-error: true
       - run: npm ci
       - name: Audit npm dependencies (report)
         shell: pwsh
@@ -34,6 +37,12 @@ jobs:
         with:
           name: npm-security-audit
           path: npm-audit.json
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: npm-updated-lockfile
+          path: package-lock.json
           retention-days: 7
       - run: npm run typecheck
       - run: npm run lint

@@ -1894,7 +1894,7 @@ describe('role-aware suggestions', () => {
     })
 
     it('does not count an enemy model selection as an unused ability turn', () => {
-      // The lower half is the enemy. Row 1 has three ability picks plus its
+      // The upper half is the enemy. Row 1 has three ability picks plus its
       // model pick; every other enemy row has four ability picks. All five
       // enemy players have therefore spent their four draft actions.
       const completedPicks: Array<[string, number]> = []

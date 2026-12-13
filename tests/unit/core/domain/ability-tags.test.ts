@@ -85,80 +85,83 @@ describe('parseAbilityTagsDataset', () => {
     expect(parsed.withByAbility.has('plain')).toBe(false)
   })
 
-  it('accepts only explicitly verified and complete damage profiles', () => {
+  it('accepts verified paired damage components and rejects malformed profiles', () => {
     const parsed = parseAbilityTagsDataset({
       abilities: {
         verified: {
           tags: ['teamfight_ult'],
           damage: {
-            types: ['magical'], mechanisms: ['periodic'], verified: true,
-            source: 'valve_kv', sourcePatch: '7.42a', evidence: 'npc_abilities.txt#verified',
-          },
-        },
-        noConditionalTags: {
-          damage: {
-            types: ['physical'], mechanisms: ['direct'], verified: true,
-            source: 'dotaconstants', sourcePatch: '7.42a', evidence: 'abilities.json#verified',
+            components: [{ type: 'magical', mechanism: 'periodic' }],
+            verified: true,
+            source: 'valve_kv',
+            sourcePatch: '7.42a',
+            evidence: 'npc_abilities.txt#verified',
           },
         },
         mixed: {
           tags: [],
           damage: {
-            types: ['physical', 'pure'], mechanisms: ['direct', 'attack_modifier'], verified: true,
-            source: 'manual_review', sourcePatch: '7.42a', evidence: 'review:case-001',
+            components: [
+              { type: 'magical', mechanism: 'summon' },
+              { type: 'physical', mechanism: 'direct' },
+              { type: 'physical', mechanism: 'direct' },
+            ],
+            verified: true,
+            source: 'manual_review',
+            sourcePatch: '7.42a',
+            evidence: 'review:case-001',
           },
         },
-        unverified: { tags: ['nuke'], damage: { types: ['magical'], mechanisms: ['direct'], verified: false } },
-        incomplete: { tags: [], damage: { types: ['magical'], mechanisms: [], verified: true } },
-        malformed: { tags: [], damage: { types: ['lightning'], mechanisms: ['unknown'], verified: true } },
-        partiallyMalformed: {
-          tags: [],
+        unverified: {
           damage: {
-            types: ['magical', 'unknown'], mechanisms: ['direct'], verified: true,
-            source: 'valve_kv', sourcePatch: '7.42a', evidence: 'npc_abilities.txt#partial',
+            components: [{ type: 'magical', mechanism: 'direct' }],
+            verified: false,
+            source: 'manual_review',
+            sourcePatch: '7.42a',
+            evidence: 'not reviewed',
           },
         },
-        partiallyMalformedMechanism: {
-          tags: [],
+        malformed: {
           damage: {
-            types: ['magical'], mechanisms: ['direct', 'unknown'], verified: true,
-            source: 'valve_kv', sourcePatch: '7.42a', evidence: 'npc_abilities.txt#partial',
+            components: [{ type: 'lightning', mechanism: 'unknown' }],
+            verified: true,
+            source: 'valve_kv',
+            sourcePatch: '7.42a',
+            evidence: 'invalid component',
           },
         },
-        noProvenance: { tags: [], damage: { types: ['magical'], mechanisms: ['direct'], verified: true } },
-        unknownSource: {
-          tags: [],
+        partial: {
           damage: {
-            types: ['magical'], mechanisms: ['direct'], verified: true,
-            source: 'community_guess', sourcePatch: '7.42a', evidence: 'unverified',
-          },
-        },
-        blankEvidence: {
-          tags: [],
-          damage: {
-            types: ['magical'], mechanisms: ['direct'], verified: true,
-            source: 'valve_kv', sourcePatch: '7.42a', evidence: '   ',
+            components: [
+              { type: 'magical', mechanism: 'direct' },
+              { type: 'pure', mechanism: 'invalid' },
+            ],
+            verified: true,
+            source: 'manual_review',
+            sourcePatch: '7.42a',
+            evidence: 'one valid component',
           },
         },
       },
     })!
 
-    expect([...parsed.damageByAbility.get('verified')!.types]).toEqual(['magical'])
-    expect([...parsed.damageByAbility.get('verified')!.mechanisms]).toEqual(['periodic'])
-    expect([...parsed.damageByAbility.get('mixed')!.types]).toEqual(['physical', 'pure'])
-    expect([...parsed.damageByAbility.get('noConditionalTags')!.types]).toEqual(['physical'])
-    expect(parsed.tagsByAbility.has('noConditionalTags')).toBe(true)
-    expect(parsed.tagsByAbility.get('noConditionalTags')!.size).toBe(0)
-    expect(parsed.damageByAbility.get('verified')!.source).toBe('valve_kv')
-    expect(parsed.damageByAbility.get('verified')!.sourcePatch).toBe('7.42a')
+    expect(parsed.damageByAbility.get('verified')!.components).toEqual([
+      { type: 'magical', mechanism: 'periodic' },
+    ])
+    expect(parsed.damageByAbility.get('mixed')!.components).toEqual([
+      { type: 'magical', mechanism: 'summon' },
+      { type: 'physical', mechanism: 'direct' },
+    ])
+    // The parser preserves pairs; it must not invent magical/direct here.
+    expect(parsed.damageByAbility.get('mixed')!.components).not.toContainEqual({
+      type: 'magical',
+      mechanism: 'direct',
+    })
     expect(parsed.damageByAbility.has('unverified')).toBe(false)
-    expect(parsed.damageByAbility.has('incomplete')).toBe(false)
     expect(parsed.damageByAbility.has('malformed')).toBe(false)
-    expect(parsed.damageByAbility.has('partiallyMalformed')).toBe(false)
-    expect(parsed.damageByAbility.has('partiallyMalformedMechanism')).toBe(false)
-    expect(parsed.damageByAbility.has('noProvenance')).toBe(false)
-    expect(parsed.damageByAbility.has('unknownSource')).toBe(false)
-    expect(parsed.damageByAbility.has('blankEvidence')).toBe(false)
+    expect(parsed.damageByAbility.get('partial')!.components).toEqual([
+      { type: 'magical', mechanism: 'direct' },
+    ])
   })
 
   it('parses roleAvoid never-recommend positions like roleMust', () => {

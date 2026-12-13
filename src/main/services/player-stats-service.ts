@@ -183,11 +183,20 @@ export function createPlayerStatsService(
         return { success: false, errorKey: 'personalStats.errorFetchFailed' }
       }
 
+      // Never let one account's snapshot personalize another account. A
+      // same-profile relink may keep its stale snapshot on fetch failure; a
+      // different profile (or an untracked snapshot) must start clean.
+      if (
+        getLinkedPlayerId() !== playerId ||
+        dbService.metadata.get(KEY_FETCHED_FOR) !== String(playerId)
+      ) {
+        dbService.playerStats.clear()
+        dbService.metadata.set(KEY_FETCHED_AT, '')
+        dbService.metadata.set(KEY_FETCHED_FOR, '')
+      }
       dbService.metadata.set(KEY_PROFILE_ID, String(playerId))
       dbService.metadata.set(KEY_PROFILE_NICKNAME, nickname)
-      if (avatar) {
-        dbService.metadata.set(KEY_PROFILE_AVATAR, avatar)
-      }
+      dbService.metadata.set(KEY_PROFILE_AVATAR, avatar ?? '')
 
       let stats: RefreshStatsResult | undefined
       try {
@@ -196,6 +205,9 @@ export function createPlayerStatsService(
           return { success: false, errorKey: 'personalStats.errorFetchFailed' }
         }
       } catch (err) {
+        if (generation !== profileGeneration) {
+          return { success: false, errorKey: 'personalStats.errorFetchFailed' }
+        }
         // Profile is linked; stats will retry on the next overlay activation
         logger.warn('Initial stats fetch failed after linking', {
           playerId,

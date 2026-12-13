@@ -3,6 +3,7 @@ import {
   normalizeHeroText,
   matchHeroName,
   matchThinTwoLetterHero,
+  shouldAcceptHeroNameRead,
 } from '@core/ocr/hero-name-matcher'
 import type { HeroNameCandidate } from '@core/ocr/hero-name-matcher'
 
@@ -89,5 +90,19 @@ describe('matchHeroName', () => {
     expect(matchHeroName('SHADOW XEMON', ROSTER)?.name).toBe('shadow_demon')
     // Construct a true tie: distance 5 to both SHADOWFIEND/SHADOWDEMON via truncation
     expect(matchHeroName('SHADOW', ROSTER)).toBeNull()
+  })
+})
+
+
+describe('shouldAcceptHeroNameRead', () => {
+  it('accepts the first successful read and reads at least as strong as the current one', () => {
+    expect(shouldAcceptHeroNameRead(undefined, 0.8)).toBe(true)
+    expect(shouldAcceptHeroNameRead(0.8, 0.8)).toBe(true)
+    expect(shouldAcceptHeroNameRead(0.8, 0.9)).toBe(true)
+  })
+
+  it('rejects a weaker successful read so OCR noise cannot replace a stronger model read', () => {
+    expect(shouldAcceptHeroNameRead(1, 0.9)).toBe(false)
+    expect(shouldAcceptHeroNameRead(0.95, 0.5)).toBe(false)
   })
 })

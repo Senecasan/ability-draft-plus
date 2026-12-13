@@ -448,8 +448,8 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   // spell_steroid is SELF amp: worth what MY OWN spells deal (own picks only).
   const mySpellPicks = [...new Set([...myPicksTagged('nuke'), ...myPicksTagged('teamfight_ult')])]
   // Round-5 combo deny: what the ENEMY holds (abilities by internal name,
-  // picked models by hero name) and whether they still have ability turns
-  // (any enemy row short of its four picks). Undefined without My Spot.
+  // picked models by hero name) and whether they still have draft actions
+  // available (ability picks plus the model pick, up to four actions). Undefined without My Spot.
   const enemyHeld: EnemyHeld | undefined = (() => {
     if (deps.tags === undefined || state.mySelectedSpotHeroOrder === null) return undefined
     const myHalf = state.mySelectedSpotHeroOrder < 5
@@ -470,7 +470,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       }
     }
     const enemyRows = [0, 1, 2, 3, 4].map((r) => (myHalf ? r + 5 : r))
-    const turnsLeft = enemyRows.some((r) => (actionsPerRow.get(r) ?? 0) < PICKS_PER_PLAYER)
+    const turnsLeft = enemyRows.some((r) => (actionsPerRow.get(r) ?? 0) < DRAFT_ACTIONS_PER_PLAYER)
     return { abilities, models, turnsLeft }
   })()
   const partnerDisplayName = (partner: string): string =>
@@ -1057,12 +1057,12 @@ interface EnemyHeld {
   abilities: ReadonlySet<string>
   /** Hero internal names of models picked on enemy rows. */
   models: ReadonlySet<string>
-  /** True while any enemy row still has ability picks to make. */
+  /** True while any enemy row still has draft actions available. */
   turnsLeft: boolean
 }
 
-/** Ability picks per player in a full draft. */
-const PICKS_PER_PLAYER = 4
+/** Ability/model draft actions per player in a full draft. */
+const DRAFT_ACTIONS_PER_PLAYER = 4
 
 /** Percentile ranks [0,1] with average-rank ties; undefined values -> 0.5. */
 function pctRanks(

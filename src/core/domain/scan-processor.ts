@@ -47,6 +47,8 @@ import {
   filterRelevantHeroTraps,
 } from './op-trap-filter'
 import { determineTopTierEntities } from './top-tier'
+import { evaluateInnateModifiers, type InnateMatch } from './innate-engine'
+import { INNATE_RULES } from './innate-rules'
 import {
   RESCAN_GUARD_MAX_CONSECUTIVE_REJECTIONS,
   PERSONAL_SCORE_DELTA_EPSILON,
@@ -486,6 +488,29 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       ? deps.tags.getHeroAttackType(myModel.heroName)
       : undefined
 
+  // Model innate modifiers are re-evaluated from the current selected model on
+  // every scan. This intentionally runs after model resolution, so choosing the
+  // model late updates the pool and already-drafted abilities on the next scan.
+  // Mechanical matches are explanatory metadata only; they do not double-count
+  // Windrun's observational pair/triplet statistics or alter scores yet.
+  const innateMatchesByAbility = new Map<string, InnateMatch[]>()
+  if (deps.tags !== undefined && myModel !== undefined) {
+    const innateCandidates = [...uniquePoolNames, ...pickedAbilityNames].map((name) => ({
+      abilityName: name,
+      displayName: abilityDetailsMap.get(name)?.displayName ?? name,
+      tags: deps.tags!.getTags(name),
+    }))
+    for (const match of evaluateInnateModifiers({
+      heroName: myModel.heroName,
+      candidates: innateCandidates,
+      rules: INNATE_RULES,
+    })) {
+      const existing = innateMatchesByAbility.get(match.abilityName) ?? []
+      existing.push(match)
+      innateMatchesByAbility.set(match.abilityName, existing)
+    }
+  }
+
   // Dependency gate (requires): an ability with requirements is only ever
   // SUGGESTED once one is satisfied — a listed ability among MY drafted picks,
   // my picked model matching a 'model:<hero>' entry (its innate provides the
@@ -841,6 +866,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     abilityHeroSynergyMap,
     topTierLookup,
     allScoredEntities,
+    innateMatchesByAbility,
   )
 
   const enrichedStandard = enrichSlots(
@@ -850,6 +876,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     abilityHeroSynergyMap,
     topTierLookup,
     allScoredEntities,
+    innateMatchesByAbility,
   )
 
   const enrichedSelected = enrichSlots(
@@ -859,6 +886,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     new Map(),
     new Map(), // Selected abilities don't get top-tier flags
     [],
+    innateMatchesByAbility,
   )
 
   const enrichedHeroModels = enrichHeroModels(
@@ -1619,6 +1647,7 @@ function enrichSlots(
   abilityHeroSynergyMap: HeroSynergyMap,
   topTierLookup: Map<string, import('./types').TopTierEntity>,
   allScoredEntities: ScoredEntity[],
+  innateMatchesByAbility: Map<string, InnateMatch[]> = new Map(),
 ): EnrichedScanSlot[] {
   const scoredAbilityLookup = new Map(
     allScoredEntities.filter((e) => e.entityType === 'ability').map((e) => [e.internalName, e]),
@@ -1640,6 +1669,13 @@ function enrichSlots(
     return {
       ...slot,
       displayName: details.displayName,
+      innateMatches: innateMatchesByAbility.get(slot.name)?.map((match) => ({
+        ruleId: match.ruleId,
+        innateName: match.innateName,
+        effect: match.effect,
+        reason: match.reason,
+        verifiedPatch: match.verifiedPatch,
+      })),
       winrate: details.winrate,
       pickRate: details.pickRate,
       consolidatedScore:

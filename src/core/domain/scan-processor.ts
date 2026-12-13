@@ -430,8 +430,8 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   const enemyDispellablePicks = enemyPicksTagged('debuff_dispellable')
   const enemyPurgeablePicks = enemyPicksTagged('steroid', 'summon')
   // Round-5 team-amp demand: display names of MY TEAM's picks (me + the four
-  // teammates) that an amp would multiply — right-click damage for
-  // amp_physical, spell damage for amp_magical. Empty without My Spot.
+  // teammates) with a verified damage type that the corresponding amp affects.
+  // Missing damage profiles are unknown and contribute no demand. Empty without My Spot.
   const teamPicksByDamageType = (...wanted: ('physical' | 'magical' | 'pure')[]): string[] => {
     if (deps.tags?.getDamageProfile === undefined || state.mySelectedSpotHeroOrder === null) return []
     const myHalf = state.mySelectedSpotHeroOrder < 5

@@ -31,7 +31,7 @@ export interface AbilityDraftCompatibilityRecord {
   mode: 'ability_draft'
   status: 'current_rule' | 'historical_fix'
   confidence: AbilityDraftCompatibilityConfidence
-  introducedOrFixedPatch: 'Summer Scrub 2026'
+  sourcePatch: 'Summer Scrub 2026'
   sourceUrl: string
   note: string
 }
@@ -48,7 +48,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     mode: 'ability_draft',
     status: 'current_rule',
     confidence: 'official_patch_note',
-    introducedOrFixedPatch: 'Summer Scrub 2026',
+    sourcePatch: 'Summer Scrub 2026',
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
     note: "Diviner's Deck is drafted alongside False Promise and unlocked through Aghanim's Scepter.",
   },
@@ -61,7 +61,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     mode: 'ability_draft',
     status: 'current_rule',
     confidence: 'official_patch_note',
-    introducedOrFixedPatch: 'Summer Scrub 2026',
+    sourcePatch: 'Summer Scrub 2026',
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
     note: "Fire Shield is granted by Aghanim's Shard when Ignite is drafted.",
   },
@@ -74,7 +74,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     mode: 'ability_draft',
     status: 'current_rule',
     confidence: 'official_patch_note',
-    introducedOrFixedPatch: 'Summer Scrub 2026',
+    sourcePatch: 'Summer Scrub 2026',
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
     note: "Kinetic Fence is granted by Aghanim's Shard when Kinetic Field is drafted.",
   },
@@ -87,7 +87,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     mode: 'ability_draft',
     status: 'current_rule',
     confidence: 'official_patch_note',
-    introducedOrFixedPatch: 'Summer Scrub 2026',
+    sourcePatch: 'Summer Scrub 2026',
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
     note: "Drinking Buddies is granted by Aghanim's Shard when Tag Team is drafted.",
   },
@@ -100,7 +100,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     mode: 'ability_draft',
     status: 'current_rule',
     confidence: 'official_patch_note',
-    introducedOrFixedPatch: 'Summer Scrub 2026',
+    sourcePatch: 'Summer Scrub 2026',
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
     note: "Spectral Slug is granted by Aghanim's Shard when Pierce the Veil is drafted.",
   },
@@ -112,7 +112,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     mode: 'ability_draft',
     status: 'current_rule',
     confidence: 'official_patch_note',
-    introducedOrFixedPatch: 'Summer Scrub 2026',
+    sourcePatch: 'Summer Scrub 2026',
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
     note: 'Only one Whirling Axes variant is draftable per game.',
   },
@@ -127,7 +127,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     mode: 'ability_draft' as const,
     status: 'current_rule' as const,
     confidence: 'official_patch_note' as const,
-    introducedOrFixedPatch: 'Summer Scrub 2026' as const,
+    sourcePatch: 'Summer Scrub 2026' as const,
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
     note: 'Valve explicitly lists this ability as draftable in Ability Draft.',
   })),
@@ -145,7 +145,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     mode: 'ability_draft' as const,
     status: 'historical_fix' as const,
     confidence: 'official_patch_note' as const,
-    introducedOrFixedPatch: 'Summer Scrub 2026' as const,
+    sourcePatch: 'Summer Scrub 2026' as const,
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
     note: 'Valve fixed an unintended side-grant or draft dependency involving this ability.',
   })),

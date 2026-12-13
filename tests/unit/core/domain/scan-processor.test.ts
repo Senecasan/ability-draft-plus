@@ -1669,25 +1669,6 @@ describe('role-aware suggestions', () => {
           ? (new Set(tags) as ReturnType<NonNullable<ScanProcessorDeps['tags']>['getTags']>)
           : undefined
       },
-      getDamageProfile(name: string) {
-        const profiles = {
-          fireball: {
-            types: new Set(['physical'] as const),
-            mechanisms: new Set(['direct'] as const),
-            source: 'manual_review' as const,
-            sourcePatch: '7.42a',
-            evidence: 'unit-test fixture: physical direct damage',
-          },
-          laguna_blade: {
-            types: new Set(['magical'] as const),
-            mechanisms: new Set(['direct'] as const),
-            source: 'manual_review' as const,
-            sourcePatch: '7.42a',
-            evidence: 'unit-test fixture: magical direct damage',
-          },
-        }
-        return profiles[name as keyof typeof profiles]
-      },
     }
     function runWithPicks(picks: Array<[string, number]>, roleMode?: string) {
       const initial = processScanResults(makeInitialScanInput())
@@ -1777,6 +1758,25 @@ describe('role-aware suggestions', () => {
         return tags
           ? (new Set(tags) as ReturnType<NonNullable<ScanProcessorDeps['tags']>['getTags']>)
           : undefined
+      },
+      getDamageProfile(name: string) {
+        const profiles = {
+          fireball: {
+            types: new Set(['physical'] as const),
+            mechanisms: new Set(['direct'] as const),
+            source: 'manual_review' as const,
+            sourcePatch: '7.42a',
+            evidence: 'unit-test fixture: physical direct damage',
+          },
+          laguna_blade: {
+            types: new Set(['magical'] as const),
+            mechanisms: new Set(['direct'] as const),
+            source: 'manual_review' as const,
+            sourcePatch: '7.42a',
+            evidence: 'unit-test fixture: magical direct damage',
+          },
+        }
+        return profiles[name as keyof typeof profiles]
       },
     }
     function runWithPicks(picks: Array<[string, number]>, roleMode?: string) {

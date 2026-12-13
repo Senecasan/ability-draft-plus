@@ -388,9 +388,10 @@ To remove the generator dependency for the damage-classification work specifical
 
 Usage:
 1. Check out a specific `odota/dotaconstants` revision locally and make its `build/abilities.json` available (default path: `../dotaconstants/build/abilities.json`).
-2. Record that exact 40-character commit SHA in the manifest's `sourceRevision`.
+2. Record that exact 40-character commit SHA in the manifest's `sourceRevision`. The generator verifies the local clone's actual `HEAD` against this value and refuses to run if `build/abilities.json` has uncommitted changes.
 3. Add only manually reviewed entries to the manifest. Each entry must state damage types, mechanisms, verification, source, source patch, and human-readable evidence.
 4. Run `npm run data:damage-profiles`; use `npm run data:damage-profiles:check` to verify that the generated output is up to date.
+5. The generator's unit tests cover successful generation, pinned-revision mismatch, dirty source snapshots, invalid/unverified entries, and stale generated output (`tests/unit/scripts/generate-ability-damage-profiles.test.ts`).
 
 The generator uses dotaconstants only to confirm that the ability name exists in the pinned source snapshot. It deliberately does not convert `dmg_type` into a damage profile and never guesses `direct`, `periodic`, `summon`, or `attack_modifier`. An empty manifest therefore produces zero verified profiles. This is safe and expected until entries are reviewed.
 

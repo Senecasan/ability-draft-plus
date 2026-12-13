@@ -57,15 +57,18 @@ export interface InnateMatch {
 function ruleMatches(rule: InnateRule, ability: InnateAbilityCandidate): boolean {
   if (rule.excludedAbilityNames?.includes(ability.abilityName)) return false
 
-  const hasNameSelector = (rule.abilityNames?.length ?? 0) > 0
-  const hasAllTags = (rule.allTags?.length ?? 0) > 0
-  const hasAnyTags = (rule.anyTags?.length ?? 0) > 0
+  const abilityNames = rule.abilityNames ?? []
+  const allTags = rule.allTags ?? []
+  const anyTags = rule.anyTags ?? []
+  const hasNameSelector = abilityNames.length > 0
+  const hasAllTags = allTags.length > 0
+  const hasAnyTags = anyTags.length > 0
   if (!hasNameSelector && !hasAllTags && !hasAnyTags) return false
 
-  const nameMatches = hasNameSelector && rule.abilityNames!.includes(ability.abilityName)
+  const nameMatches = hasNameSelector && abilityNames.includes(ability.abilityName)
   const tags = ability.tags ?? new Set<AbilityTag>()
-  const allTagsMatch = hasAllTags && rule.allTags!.every((tag) => tags.has(tag))
-  const anyTagsMatch = hasAnyTags && rule.anyTags!.some((tag) => tags.has(tag))
+  const allTagsMatch = hasAllTags && allTags.every((tag) => tags.has(tag))
+  const anyTagsMatch = hasAnyTags && anyTags.some((tag) => tags.has(tag))
 
   // Name and tag selectors are alternatives; allTags/anyTags are combined
   // when both are supplied so broad rules cannot match on only one tag.

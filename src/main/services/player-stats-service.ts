@@ -72,6 +72,8 @@ export function createPlayerStatsService(
   let refreshInFlight = false
   // Invalidates responses that belong to a profile/link session that has since changed.
   let profileGeneration = 0
+  // Only the newest stats request in a profile session may replace the snapshot.
+  let statsRequestGeneration = 0
 
   function getLinkedPlayerId(): number | null {
     const raw = dbService.metadata.get(KEY_PROFILE_ID)
@@ -96,8 +98,13 @@ export function createPlayerStatsService(
     playerId: number,
     generation: number,
   ): Promise<RefreshStatsResult> {
+    const requestGeneration = ++statsRequestGeneration
     const response = await apiClient.fetchPlayerStats(playerId)
-    if (generation !== profileGeneration || getLinkedPlayerId() !== playerId) {
+    if (
+      generation !== profileGeneration ||
+      getLinkedPlayerId() !== playerId ||
+      requestGeneration !== statsRequestGeneration
+    ) {
       logger.debug('Discarded stale personal stats response', { playerId })
       return { success: false, errorKey: 'personalStats.errorFetchFailed' }
     }

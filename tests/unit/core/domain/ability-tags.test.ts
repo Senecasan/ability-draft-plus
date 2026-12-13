@@ -89,6 +89,7 @@ describe('parseAbilityTagsDataset', () => {
     const parsed = parseAbilityTagsDataset({
       abilities: {
         verified: { tags: ['teamfight_ult'], damage: { types: ['magical'], mechanisms: ['periodic'], verified: true } },
+        noConditionalTags: { damage: { types: ['physical'], mechanisms: ['direct'], verified: true } },
         mixed: { tags: [], damage: { types: ['physical', 'pure'], mechanisms: ['direct', 'attack_modifier'], verified: true } },
         unverified: { tags: ['nuke'], damage: { types: ['magical'], mechanisms: ['direct'], verified: false } },
         incomplete: { tags: [], damage: { types: ['magical'], mechanisms: [], verified: true } },
@@ -99,6 +100,7 @@ describe('parseAbilityTagsDataset', () => {
     expect([...parsed.damageByAbility.get('verified')!.types]).toEqual(['magical'])
     expect([...parsed.damageByAbility.get('verified')!.mechanisms]).toEqual(['periodic'])
     expect([...parsed.damageByAbility.get('mixed')!.types]).toEqual(['physical', 'pure'])
+    expect([...parsed.damageByAbility.get('noConditionalTags')!.types]).toEqual(['physical'])
     expect(parsed.damageByAbility.has('unverified')).toBe(false)
     expect(parsed.damageByAbility.has('incomplete')).toBe(false)
     expect(parsed.damageByAbility.has('malformed')).toBe(false)

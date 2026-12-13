@@ -142,7 +142,7 @@ export const INNATE_HERO_CATALOG: readonly InnateHeroProfile[] = [
   { heroName: 'warlock', innateName: 'Eldritch Summoning', verifiedPatch: '7.42a', evidence: VALVE_DATA_EVIDENCE },
   { heroName: 'weaver', innateName: 'Threads of Fate', verifiedPatch: '7.42a', evidence: VALVE_DATA_EVIDENCE },
   { heroName: 'windrunner', innateName: 'Tailwind', verifiedPatch: '7.42a', evidence: VALVE_DATA_EVIDENCE },
-  { heroName: 'winterwyvern', innateName: 'Eldwurm's Edda', verifiedPatch: '7.42a', evidence: VALVE_DATA_EVIDENCE },
+  { heroName: 'winterwyvern', innateName: "Eldwurm's Edda", verifiedPatch: '7.42a', evidence: VALVE_DATA_EVIDENCE },
   { heroName: 'witchdoctor', innateName: 'Gris-Gris', verifiedPatch: '7.42a', evidence: VALVE_DATA_EVIDENCE },
   { heroName: 'skeletonking', innateName: 'Vampiric Spirit', verifiedPatch: '7.42a', evidence: VALVE_DATA_EVIDENCE },
   { heroName: 'zeus', innateName: 'Static Field', verifiedPatch: '7.42a', evidence: VALVE_DATA_EVIDENCE },

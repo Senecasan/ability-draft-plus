@@ -251,8 +251,10 @@ export function createScanTriggerService(
         try {
           appStore.setState({ mlStatus: 'initializing', mlError: null })
           await mlService.initialize()
+          if (generation !== scanGeneration) return
           appStore.setState({ mlStatus: 'ready', mlError: null })
         } catch (initError) {
+          if (generation !== scanGeneration) return
           const msg = initError instanceof Error ? initError.message : String(initError)
           logger.error('ML lazy init failed', { error: msg })
           appStore.setState({ mlStatus: 'error', mlError: msg })

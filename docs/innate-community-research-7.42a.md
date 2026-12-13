@@ -400,3 +400,11 @@ The generator uses dotaconstants only to confirm that the ability name exists in
 The Round-5 amp-demand calculation no longer infers damage from `steroid`, `nuke`, or `teamfight_ult` tags. Physical, magical, and all-damage demand now use only the explicit verified damage profile. Self spell-amp demand is limited to confirmed magical/pure damage with direct, periodic, or conditional mechanisms; summon attacks and attack modifiers are excluded pending explicit mechanic review. Missing profiles contribute no damage demand and no amp score bonus.
 
 Regression coverage preserves the positive paths with explicit test profiles and verifies that a teamfight-role tag without a damage profile does not create amp demand. This change is intentionally conservative: until the manifest is populated with reviewed records, amp-demand boosts will be absent rather than based on potentially false positives.
+
+### Damage components preserve type/mechanism pairing
+
+A review of the first profile schema found that independent `types` and `mechanisms` arrays lose the relationship between them. For a mixed ability with magical summon damage and physical direct damage, the old representation could incorrectly imply magical direct damage. That false cross-product could cause spell-amp recommendations that do not match the actual mechanic.
+
+The schema is therefore component-based. Each profile contains explicit pairs such as `{ type: "magical", mechanism: "summon" }` and `{ type: "physical", mechanism: "direct" }`. Team amp demand matches any component with the relevant damage type. Self spell-amp demand requires one individual component to be magical/pure AND direct/periodic/conditional; it cannot combine facts from separate components. Pure conditional damage remains eligible. Summon and attack-modifier components remain excluded from self spell amp unless another qualifying component is independently present.
+
+The parser tolerates unknown individual components by dropping them, but a profile with no valid components is treated as unknown. The generator is stricter and rejects malformed or duplicate component pairs before writing generated data. Regression tests cover the mixed-component false-positive case and pure conditional damage.

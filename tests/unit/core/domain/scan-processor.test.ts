@@ -1669,6 +1669,25 @@ describe('role-aware suggestions', () => {
           ? (new Set(tags) as ReturnType<NonNullable<ScanProcessorDeps['tags']>['getTags']>)
           : undefined
       },
+      getDamageProfile(name: string) {
+        const profiles = {
+          fireball: {
+            types: new Set(['physical'] as const),
+            mechanisms: new Set(['direct'] as const),
+            source: 'manual_review' as const,
+            sourcePatch: '7.42a',
+            evidence: 'unit-test fixture: physical direct damage',
+          },
+          laguna_blade: {
+            types: new Set(['magical'] as const),
+            mechanisms: new Set(['direct'] as const),
+            source: 'manual_review' as const,
+            sourcePatch: '7.42a',
+            evidence: 'unit-test fixture: magical direct damage',
+          },
+        }
+        return profiles[name as keyof typeof profiles]
+      },
     }
     function runWithPicks(picks: Array<[string, number]>, roleMode?: string) {
       const initial = processScanResults(makeInitialScanInput())
@@ -1750,7 +1769,7 @@ describe('role-aware suggestions', () => {
         const table: Record<string, string[]> = {
           ice_blast: ['amp_physical'],
           blink: ['amp_magical', 'spell_steroid'],
-          firestorm: ['amp_all'],
+          firestorm: ['amp_all', 'teamfight_ult'],
           fireball: ['steroid'],
           laguna_blade: ['nuke'],
         }
@@ -1791,6 +1810,9 @@ describe('role-aware suggestions', () => {
       expect(slot(enemy, 'ice_blast').ampDemand).toBeUndefined()
       const d = slot(teammate, 'ice_blast').ampDemand!
       expect(d).toEqual({ kind: 'physical', amplifies: ['Fireball'] })
+      // A teamfight role tag alone must not create damage demand.
+      const roleOnly = runWithPicks([['firestorm', 3]], 'off')
+      expect(slot(roleOnly, 'blink').ampDemand).toBeUndefined()
       expect(slot(teammate, 'ice_blast').consolidatedScore - slot(none, 'ice_blast').consolidatedScore)
         .toBeCloseTo(AMP_TEAM_WEIGHT * Math.min(1, 1 / AMP_TEAM_DEMAND_REF), 6)
       // A steroid feeds physical and all, not magical.

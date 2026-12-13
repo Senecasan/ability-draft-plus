@@ -8,6 +8,7 @@
  */
 import { readFile, writeFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
+import { isDeepStrictEqual } from 'node:util'
 import { dirname, resolve } from 'node:path'
 
 const args = process.argv.slice(2)
@@ -39,14 +40,10 @@ const allowedSources = new Set(['valve_kv', 'dotaconstants', 'manual_review'])
 
 const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'))
 const tags = await readJson(tagsPath)
-const source = await readJson(sourcePath)
 const overrides = await readJson(overridesPath)
 
 if (!tags || typeof tags.abilities !== 'object' || Array.isArray(tags.abilities)) {
   throw new Error('ability_tags.json must contain an abilities object')
-}
-if (!source || typeof source !== 'object' || Array.isArray(source)) {
-  throw new Error('dotaconstants abilities source must be a name-keyed object')
 }
 if (!overrides || typeof overrides.abilities !== 'object' || Array.isArray(overrides.abilities)) {
   throw new Error('Damage overrides must contain an abilities object')
@@ -54,6 +51,13 @@ if (!overrides || typeof overrides.abilities !== 'object' || Array.isArray(overr
 
 const sourceRevision = overrides.sourceRevision
 const entries = Object.entries(overrides.abilities)
+let source = {}
+if (entries.length > 0) {
+  source = await readJson(sourcePath)
+  if (!source || typeof source !== 'object' || Array.isArray(source)) {
+    throw new Error('dotaconstants abilities source must be a name-keyed object')
+  }
+}
 if (entries.length > 0 && overrides.sourceRepository !== 'odota/dotaconstants') {
   throw new Error('Non-empty overrides require sourceRepository to be odota/dotaconstants')
 }
@@ -164,9 +168,9 @@ for (const [name, profile] of entries) {
 }
 
 const output = JSON.stringify(tags, null, 2) + '\n'
-const current = await readFile(tagsPath, 'utf8')
 if (checkOnly) {
-  if (current !== output) {
+  const current = await readJson(tagsPath)
+  if (!isDeepStrictEqual(current, tags)) {
     console.error('Damage metadata is stale. Run npm run data:damage-profiles to regenerate it.')
     process.exitCode = 1
   } else {

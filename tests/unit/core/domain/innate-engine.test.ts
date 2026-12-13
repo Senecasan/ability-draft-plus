@@ -95,16 +95,26 @@ describe('evaluateInnateModifiers', () => {
     const result = evaluateInnateModifiers({
       heroName: 'beastmaster',
       candidates: [
-        { abilityName: 'beastmaster_summon_raptor', displayName: 'Summon Raptors', tags: new Set(['summon']) },
-        { abilityName: 'beastmaster_summon_razorback', displayName: 'Summon Razorback', tags: new Set(['summon']) },
-        { abilityName: 'beastmaster_wild_axes', displayName: 'Wild Axes', tags: new Set(['nuke']) },
+        // These are draftable abilities from OTHER heroes; Beastmaster's own
+        // abilities are not candidates when Beastmaster is the selected model.
+        {
+          abilityName: 'broodmother_spawn_spiderlings',
+          displayName: 'Spawn Spiderlings',
+          tags: new Set(['summon']),
+        },
+        {
+          abilityName: 'chen_holy_persuasion',
+          displayName: 'Holy Persuasion',
+          tags: new Set(['summon']),
+        },
+        { abilityName: 'axe_berserkers_call', displayName: "Berserker's Call", tags: new Set(['hard_cc']) },
       ],
       rules: INNATE_RULES,
     })
 
     expect(result.map((match) => match.abilityName)).toEqual([
-      'beastmaster_summon_raptor',
-      'beastmaster_summon_razorback',
+      'broodmother_spawn_spiderlings',
+      'chen_holy_persuasion',
     ])
     expect(result[0]).toMatchObject({
       innateName: 'Inner Beast',

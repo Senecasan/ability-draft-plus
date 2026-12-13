@@ -246,3 +246,16 @@ A future compatibility record should minimally include:
 - sourceUrl and a concise note.
 
 This registry should initially be informational and validation-oriented. It must not alter Windrun's statistical score until the exact mechanic is confirmed and the scoring impact is independently justified.
+
+
+## Additional official baseline: 7.41d Ability Draft fixes
+
+Valve's official update history also documents two earlier Ability Draft-specific fixes in 7.41d:
+- Forge Spirit no longer starts at too high a level.
+- Brewmaster's old Aghanim's Scepter version is no longer available in the Ability Draft pool.
+
+The Summer Scrub 2026 draftable pool list also explicitly includes Troll Warlord's Berserker's Rage. This is separate from the rule that only one of Whirling Axes (Melee) or Whirling Axes (Ranged) may be drafted per game.
+
+These facts are now represented in `src/core/domain/ability-draft-compatibility.ts` with patch provenance and an official Valve source URL. Historical fixes remain informational; they must not be interpreted as current positive synergies.
+
+Source: https://www.dota2.com/news/updates/80190?l=english

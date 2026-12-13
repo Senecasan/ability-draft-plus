@@ -54,6 +54,9 @@ if (!overrides || typeof overrides.abilities !== 'object' || Array.isArray(overr
 
 const sourceRevision = overrides.sourceRevision
 const entries = Object.entries(overrides.abilities)
+if (entries.length > 0 && overrides.sourceRepository !== 'odota/dotaconstants') {
+  throw new Error('Non-empty overrides require sourceRepository to be odota/dotaconstants')
+}
 if (entries.length > 0 && !/^[0-9a-f]{40}$/i.test(sourceRevision ?? '')) {
   throw new Error('Non-empty overrides require a pinned 40-character dotaconstants sourceRevision')
 }

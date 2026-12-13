@@ -53,25 +53,52 @@ export interface ResolveModelAssignmentsInput {
 export function resolveModelAssignments(input: ResolveModelAssignmentsInput): ModelAssignment[] {
   const orderByToken = new Map<string, number | null>()
   for (const model of input.poolModels) {
-    if (model.heroName === null || isUnidentifiedModel(model.heroName)) continue
+    if (
+      !Number.isInteger(model.heroOrder) ||
+      model.heroOrder < 0 ||
+      model.heroOrder > 11 ||
+      model.heroName === null ||
+      isUnidentifiedModel(model.heroName)
+    ) continue
     const token = heroNameToken(model.heroName)
+    if (token.length === 0) continue
     // Two pool entries with one token would make every read ambiguous
     orderByToken.set(token, orderByToken.has(token) ? null : model.heroOrder)
   }
-  const unidentified = input.poolModels.filter((m) => isUnidentifiedModel(m.heroName))
+  const unidentified = input.poolModels.filter(
+    (m) =>
+      Number.isInteger(m.heroOrder) &&
+      m.heroOrder >= 0 &&
+      m.heroOrder <= 11 &&
+      isUnidentifiedModel(m.heroName),
+  )
   const offPoolOrder = unidentified.length === 1 ? unidentified[0].heroOrder : null
   const orderOf = (heroName: string): number | null => {
     const token = heroNameToken(heroName)
+    if (token.length === 0) return null
     if (orderByToken.has(token)) return orderByToken.get(token) ?? null
     return offPoolOrder
   }
 
-  const localOrder = input.local ? orderOf(input.local.heroName) : null
+  const localRowIsValid =
+    input.local !== null &&
+    Number.isInteger(input.local.row) &&
+    input.local.row >= 0 &&
+    input.local.row <= 9
+  const localOrder = localRowIsValid ? orderOf(input.local!.heroName) : null
   const localRow = localOrder !== null ? input.local!.row : null
 
   const best = new Map<number, { row: number; similarity: number }>()
   for (const [rowKey, read] of Object.entries(input.ocrByRow)) {
     const row = Number(rowKey)
+    if (
+      !Number.isInteger(row) ||
+      row < 0 ||
+      row > 9 ||
+      !Number.isFinite(read.similarity) ||
+      read.similarity < 0 ||
+      read.similarity > 1
+    ) continue
     const order = orderOf(read.name)
     if (order === null) continue
     // The local anchor owns both its model and its row

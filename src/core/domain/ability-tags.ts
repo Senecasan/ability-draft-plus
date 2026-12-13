@@ -321,9 +321,10 @@ export function parseAbilityTagsDataset(json: unknown): {
     const rawDamage = (entry as { damage?: unknown })?.damage
     if (typeof rawDamage === 'object' && rawDamage !== null && !Array.isArray(rawDamage)) {
       const damage = rawDamage as Record<string, unknown>
-      const source = typeof damage.source === 'string' && DAMAGE_SOURCE_SET.has(damage.source)
-        ? damage.source as AbilityDamageSource
-        : undefined
+      const source =
+        typeof damage.source === 'string' && DAMAGE_SOURCE_SET.has(damage.source)
+          ? (damage.source as AbilityDamageSource)
+          : undefined
       const sourcePatch = typeof damage.sourcePatch === 'string' ? damage.sourcePatch.trim() : ''
       const evidence = typeof damage.evidence === 'string' ? damage.evidence.trim() : ''
       const types = Array.isArray(damage.types)
@@ -332,8 +333,14 @@ export function parseAbilityTagsDataset(json: unknown): {
       const mechanisms = Array.isArray(damage.mechanisms)
         ? new Set(damage.mechanisms.filter((v): v is AbilityDamageMechanism => typeof v === 'string' && DAMAGE_MECHANISM_SET.has(v)))
         : new Set<AbilityDamageMechanism>()
-      if (types.size > 0 && mechanisms.size > 0 && damage.verified === true &&
-          source !== undefined && sourcePatch.length > 0 && evidence.length > 0) {
+      if (
+        types.size > 0 &&
+        mechanisms.size > 0 &&
+        damage.verified === true &&
+        source !== undefined &&
+        sourcePatch.length > 0 &&
+        evidence.length > 0
+      ) {
         damageByAbility.set(name, { types, mechanisms, source, sourcePatch, evidence })
       }
     }

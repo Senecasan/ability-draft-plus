@@ -102,6 +102,8 @@ describe('parseAbilityTagsDataset', () => {
     expect([...parsed.damageByAbility.get('verified')!.mechanisms]).toEqual(['periodic'])
     expect([...parsed.damageByAbility.get('mixed')!.types]).toEqual(['physical', 'pure'])
     expect([...parsed.damageByAbility.get('noConditionalTags')!.types]).toEqual(['physical'])
+    expect(parsed.tagsByAbility.has('noConditionalTags')).toBe(true)
+    expect(parsed.tagsByAbility.get('noConditionalTags')!.size).toBe(0)
     expect(parsed.damageByAbility.get('verified')!.source).toBe('valve_kv')
     expect(parsed.damageByAbility.get('verified')!.sourcePatch).toBe('7.42a')
     expect(parsed.damageByAbility.has('unverified')).toBe(false)

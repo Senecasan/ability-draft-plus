@@ -124,7 +124,8 @@
     "spellSteroid": "法术强化 — 放大你的 {{names}}",
     "denyCombo": "抢断 — 补全敌方的 {{names}}",
     "denyComboWeak": "仅抢断 — 补全敌方的 {{names}}，但对你是弱选择",
-    "pickAsap": "社区：尽早选 — 胜率 {{wr}}，通常在第 {{pick}} 手前被选走"
+    "pickAsap": "社区：尽早选 — 胜率 {{wr}}，通常在第 {{pick}} 手前被选走",
+    "innateMatch": "{innateName}：{reason}"
   },
   "role": {
     "aria": "分路推荐",

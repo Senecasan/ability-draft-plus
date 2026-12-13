@@ -280,7 +280,10 @@ function AbilityTooltipContent({
       <PairingStatLine scoreDelta={slot.pairingScoreDelta} t={t} />
       {slot.innateMatches?.map((match) => (
         <div key={match.ruleId} className="tooltip-stat tooltip-aghs">
-          {match.innateName}: {match.reason}
+          {t('tooltip.innateMatch', {
+            innateName: match.innateName,
+            reason: match.reason,
+          })}
         </div>
       ))}
       {slot.inertOnModel && (

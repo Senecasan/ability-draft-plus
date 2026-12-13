@@ -180,12 +180,7 @@ export function createPlayerStatsService(
         stat.winrate <= 1 &&
         countIsValid &&
         Math.abs(stat.winrate - stat.wins / games) <= 0.01
-      if (
-        !Number.isSafeInteger(windrunId) ||
-        windrunId <= 0 ||
-        !countIsValid ||
-        !winrateIsValid
-      ) {
+      if (!Number.isSafeInteger(windrunId) || windrunId <= 0 || !countIsValid || !winrateIsValid) {
         invalidHeroRows += 1
         continue
       }

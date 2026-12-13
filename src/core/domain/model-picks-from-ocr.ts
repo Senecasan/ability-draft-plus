@@ -66,7 +66,8 @@ export function resolveModelAssignments(input: ResolveModelAssignmentsInput): Mo
       model.heroOrder > 11 ||
       model.heroName === null ||
       isUnidentifiedModel(model.heroName)
-    ) continue
+    )
+      continue
     const token = heroNameToken(model.heroName)
     if (token.length === 0) continue
     // Two pool entries with one token would make every read ambiguous
@@ -106,7 +107,8 @@ export function resolveModelAssignments(input: ResolveModelAssignmentsInput): Mo
       !Number.isFinite(read.similarity) ||
       read.similarity < 0 ||
       read.similarity > 1
-    ) continue
+    )
+      continue
     const order = orderOf(read.name)
     if (order === null) continue
     // The local anchor owns both its model and its row

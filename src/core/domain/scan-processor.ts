@@ -433,13 +433,18 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   // teammates) with a verified damage type that the corresponding amp affects.
   // Missing damage profiles are unknown and contribute no demand. Empty without My Spot.
   const teamPicksByDamageType = (...wanted: ('physical' | 'magical' | 'pure')[]): string[] => {
-    if (deps.tags?.getDamageProfile === undefined || state.mySelectedSpotHeroOrder === null) return []
+    if (deps.tags?.getDamageProfile === undefined || state.mySelectedSpotHeroOrder === null)
+      return []
     const myHalf = state.mySelectedSpotHeroOrder < 5
     const names = new Set<string>()
     for (const s of selectedAbilities) {
       if (!s.name || s.hero_order < 5 !== myHalf) continue
       const profile = deps.tags.getDamageProfile(s.name)
-      if (profile !== undefined && profile.components.some((component) => wanted.includes(component.type))) names.add(s.name)
+      if (
+        profile !== undefined &&
+        profile.components.some((component) => wanted.includes(component.type))
+      )
+        names.add(s.name)
     }
     return [...names].map((n) => abilityDetailsMap.get(n)?.displayName ?? n)
   }
@@ -449,7 +454,8 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   // Spell amp is limited to confirmed magical/pure spell damage. Summon attacks
   // and attack modifiers are excluded until their interaction is explicitly reviewed.
   const mySpellPicks = (() => {
-    if (deps.tags?.getDamageProfile === undefined || state.mySelectedSpotHeroOrder === null) return []
+    if (deps.tags?.getDamageProfile === undefined || state.mySelectedSpotHeroOrder === null)
+      return []
     const names = new Set<string>()
     for (const s of selectedAbilities) {
       if (!s.name || s.hero_order !== state.mySelectedSpotHeroOrder) continue
@@ -461,7 +467,8 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
             (type === 'magical' || type === 'pure') &&
             (mechanism === 'direct' || mechanism === 'periodic' || mechanism === 'conditional'),
         )
-      ) names.add(s.name)
+      )
+        names.add(s.name)
     }
     return [...names].map((n) => abilityDetailsMap.get(n)?.displayName ?? n)
   })()

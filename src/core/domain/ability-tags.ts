@@ -97,7 +97,12 @@ export const MECHANICAL_TAGS: ReadonlySet<AbilityTag> = new Set<AbilityTag>([
 export type UpgradeKind = 'shard' | 'scepter'
 
 export type AbilityDamageType = 'physical' | 'magical' | 'pure'
-export type AbilityDamageMechanism = 'direct' | 'periodic' | 'summon' | 'attack_modifier' | 'conditional'
+export type AbilityDamageMechanism =
+  | 'direct'
+  | 'periodic'
+  | 'summon'
+  | 'attack_modifier'
+  | 'conditional'
 export type AbilityDamageSource = 'valve_kv' | 'dotaconstants' | 'manual_review'
 export interface AbilityDamageComponent {
   type: AbilityDamageType
@@ -337,7 +342,11 @@ export function parseAbilityTagsDataset(json: unknown): {
       const seen = new Set<string>()
       if (Array.isArray(damage.components)) {
         for (const rawComponent of damage.components) {
-          if (typeof rawComponent !== 'object' || rawComponent === null || Array.isArray(rawComponent)) {
+          if (
+            typeof rawComponent !== 'object' ||
+            rawComponent === null ||
+            Array.isArray(rawComponent)
+          ) {
             validComponents = false
             continue
           }

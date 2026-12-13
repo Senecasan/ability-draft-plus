@@ -73,9 +73,7 @@ function ruleMatches(rule: InnateRule, ability: InnateAbilityCandidate): boolean
   // Name and tag selectors are alternatives; allTags/anyTags are combined
   // when both are supplied so broad rules cannot match on only one tag.
   const tagSelectorMatches =
-    (hasAllTags || hasAnyTags) &&
-    (!hasAllTags || allTagsMatch) &&
-    (!hasAnyTags || anyTagsMatch)
+    (hasAllTags || hasAnyTags) && (!hasAllTags || allTagsMatch) && (!hasAnyTags || anyTagsMatch)
 
   return nameMatches || tagSelectorMatches
 }

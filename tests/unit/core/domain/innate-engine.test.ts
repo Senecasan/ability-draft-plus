@@ -104,10 +104,10 @@ describe('evaluateInnateModifiers', () => {
       rules: [rules[1], rules[1], excludedRule],
     })
 
-    expect(result.map((match) => match.abilityName)).toEqual(['hawk', 'boar'])
-    expect(result.map((match) => match.ruleId)).toEqual([
-      'beastmaster-summons',
-      'beastmaster-summons',
+    expect(result.map((match) => [match.abilityName, match.ruleId])).toEqual([
+      ['hawk', 'beastmaster-summons'],
+      ['boar', 'beastmaster-summons'],
+      ['boar', 'summons-except-hawk'],
     ])
   })
 })

@@ -455,20 +455,22 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     const myHalf = state.mySelectedSpotHeroOrder < 5
     const isEnemyRow = (row: number): boolean => row < 5 !== myHalf
     const abilities = new Set<string>()
-    const picksPerRow = new Map<number, number>()
+    const actionsPerRow = new Map<number, number>()
     for (const s of selectedAbilities) {
       if (!s.name || !isEnemyRow(s.hero_order)) continue
       abilities.add(s.name)
-      picksPerRow.set(s.hero_order, (picksPerRow.get(s.hero_order) ?? 0) + 1)
+      actionsPerRow.set(s.hero_order, (actionsPerRow.get(s.hero_order) ?? 0) + 1)
     }
     const models = new Set<string>()
     for (const m of state.identifiedHeroModelsCache) {
       if (isEnemyRow(m.heroOrder) && state.pickedModelHeroOrders.includes(m.heroOrder)) {
         models.add(m.heroName)
+        // Model selection consumes one of the player's draft turns too.
+        actionsPerRow.set(m.heroOrder, (actionsPerRow.get(m.heroOrder) ?? 0) + 1)
       }
     }
     const enemyRows = [0, 1, 2, 3, 4].map((r) => (myHalf ? r + 5 : r))
-    const turnsLeft = enemyRows.some((r) => (picksPerRow.get(r) ?? 0) < PICKS_PER_PLAYER)
+    const turnsLeft = enemyRows.some((r) => (actionsPerRow.get(r) ?? 0) < PICKS_PER_PLAYER)
     return { abilities, models, turnsLeft }
   })()
   const partnerDisplayName = (partner: string): string =>

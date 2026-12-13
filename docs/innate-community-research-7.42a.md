@@ -378,3 +378,24 @@ A read-only comparison of the current upstream build/abilities.json against this
 Therefore dmg_type is useful as a Valve-derived type hint, not a complete damage-presence or damage-mechanism classifier. It cannot alone justify a verified AbilityDamageProfile, and it must not be blindly converted into mechanisms: ['direct']. The generator should preserve the raw type separately, then attach mechanism evidence only where the data pipeline or manual review can establish it. Missing type remains unknown. The upstream master snapshot is mutable and is not a substitute for a pinned Dota patch source; generated metadata must record the actual source revision/patch used.
 
 The referenced generator still lives outside this repository at ../ad_data_gather_script. The original project's ML/data-pipeline skill confirms that the generator, tag_overrides.json, and hero_tag_overrides.json are sibling-repository inputs and that the generated JSON files must not be edited by hand. That sibling repository is not available among the connected repositories, so no generator changes or generated-data changes were made in this audit.
+
+
+### Damage metadata generator moved into the Fork (2026-12-13)
+
+The original community-tag generator (`../ad_data_gather_script/build_ability_tags.py`) is an external sibling-repository dependency and is not present in this Fork. The connected GitHub account cannot access a public repository with that name; the original project documentation describes it as a sibling checkout. Reconstructing the full community-tag generator without its source would risk losing its Tag Lab import/export workflow and curated overrides, so this Fork does not pretend to replace that pipeline.
+
+To remove the generator dependency for the damage-classification work specifically, this Fork now contains `scripts/generate-ability-damage-profiles.mjs` and the durable review manifest `resources/data/ability_damage_overrides.json`. This is a separate, fork-local generation stage that enriches the existing generated ability-tag dataset; it does not hand-edit or replace the community tags.
+
+Usage:
+1. Check out a specific `odota/dotaconstants` revision locally and make its `build/abilities.json` available (default path: `../dotaconstants/build/abilities.json`).
+2. Record that exact 40-character commit SHA in the manifest's `sourceRevision`.
+3. Add only manually reviewed entries to the manifest. Each entry must state damage types, mechanisms, verification, source, source patch, and human-readable evidence.
+4. Run `npm run data:damage-profiles`; use `npm run data:damage-profiles:check` to verify that the generated output is up to date.
+
+The generator uses dotaconstants only to confirm that the ability name exists in the pinned source snapshot. It deliberately does not convert `dmg_type` into a damage profile and never guesses `direct`, `periodic`, `summon`, or `attack_modifier`. An empty manifest therefore produces zero verified profiles. This is safe and expected until entries are reviewed.
+
+### Amp-demand scoring now requires verified damage profiles
+
+The Round-5 amp-demand calculation no longer infers damage from `steroid`, `nuke`, or `teamfight_ult` tags. Physical, magical, and all-damage demand now use only the explicit verified damage profile. Self spell-amp demand is limited to confirmed magical/pure damage with direct, periodic, or conditional mechanisms; summon attacks and attack modifiers are excluded pending explicit mechanic review. Missing profiles contribute no damage demand and no amp score bonus.
+
+Regression coverage preserves the positive paths with explicit test profiles and verifies that a teamfight-role tag without a damage profile does not create amp demand. This change is intentionally conservative: until the manifest is populated with reviewed records, amp-demand boosts will be absent rather than based on potentially false positives.

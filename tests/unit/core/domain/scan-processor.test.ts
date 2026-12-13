@@ -1773,6 +1773,23 @@ describe('role-aware suggestions', () => {
             sourcePatch: '7.42a',
             evidence: 'unit-test fixture: magical direct damage',
           },
+          firestorm: {
+            // Mixed ability: magical summon damage plus physical direct damage.
+            // There is deliberately no magical/direct component.
+            components: [
+              { type: 'magical' as const, mechanism: 'summon' as const },
+              { type: 'physical' as const, mechanism: 'direct' as const },
+            ],
+            source: 'manual_review' as const,
+            sourcePatch: '7.42a',
+            evidence: 'unit-test fixture: mixed damage components',
+          },
+          ice_blast: {
+            components: [{ type: 'pure' as const, mechanism: 'conditional' as const }],
+            source: 'manual_review' as const,
+            sourcePatch: '7.42a',
+            evidence: 'unit-test fixture: conditional pure damage',
+          },
         }
         return profiles[name as keyof typeof profiles]
       },
@@ -1831,6 +1848,24 @@ describe('role-aware suggestions', () => {
         .toBeCloseTo(AMP_TEAM_WEIGHT * Math.min(1, 1 / SPELL_STEROID_DEMAND_REF), 6)
       // Teammate's nuke: only the team magic amp fires.
       expect(slot(teammate, 'blink').ampDemand).toEqual({ kind: 'magical', amplifies: ['Laguna Blade'] })
+    })
+
+    it('keeps damage type and mechanism paired for mixed and pure conditional damage', () => {
+      const mixed = runWithPicks([['firestorm', 0]], 'off')
+      // The mixed ability has magical summon damage and physical direct damage,
+      // but no magical direct spell component. Team magic amp still benefits;
+      // self spell amp must not invent a cross-product and claim spell demand.
+      expect(slot(mixed, 'blink').ampDemand).toEqual({
+        kind: 'magical',
+        amplifies: ['Firestorm'],
+      })
+
+      const pureConditional = runWithPicks([['ice_blast', 0]], 'off')
+      // Pure conditional damage is a valid self spell-amp target.
+      expect(slot(pureConditional, 'blink').ampDemand).toEqual({
+        kind: 'spell',
+        amplifies: ['Ice Blast'],
+      })
     })
 
     it('is role-independent: mode off and absent stay bit-identical', () => {

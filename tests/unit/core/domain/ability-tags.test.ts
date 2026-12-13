@@ -88,9 +88,26 @@ describe('parseAbilityTagsDataset', () => {
   it('accepts only explicitly verified and complete damage profiles', () => {
     const parsed = parseAbilityTagsDataset({
       abilities: {
-        verified: { tags: ['teamfight_ult'], damage: { types: ['magical'], mechanisms: ['periodic'], verified: true, source: 'valve_kv', sourcePatch: '7.42a', evidence: 'npc_abilities.txt#verified' } },
-        noConditionalTags: { damage: { types: ['physical'], mechanisms: ['direct'], verified: true, source: 'dotaconstants', sourcePatch: '7.42a', evidence: 'abilities.json#verified' } },
-        mixed: { tags: [], damage: { types: ['physical', 'pure'], mechanisms: ['direct', 'attack_modifier'], verified: true, source: 'manual_review', sourcePatch: '7.42a', evidence: 'review:case-001' } },
+        verified: {
+          tags: ['teamfight_ult'],
+          damage: {
+            types: ['magical'], mechanisms: ['periodic'], verified: true,
+            source: 'valve_kv', sourcePatch: '7.42a', evidence: 'npc_abilities.txt#verified',
+          },
+        },
+        noConditionalTags: {
+          damage: {
+            types: ['physical'], mechanisms: ['direct'], verified: true,
+            source: 'dotaconstants', sourcePatch: '7.42a', evidence: 'abilities.json#verified',
+          },
+        },
+        mixed: {
+          tags: [],
+          damage: {
+            types: ['physical', 'pure'], mechanisms: ['direct', 'attack_modifier'], verified: true,
+            source: 'manual_review', sourcePatch: '7.42a', evidence: 'review:case-001',
+          },
+        },
         unverified: { tags: ['nuke'], damage: { types: ['magical'], mechanisms: ['direct'], verified: false } },
         incomplete: { tags: [], damage: { types: ['magical'], mechanisms: [], verified: true } },
         malformed: { tags: [], damage: { types: ['lightning'], mechanisms: ['unknown'], verified: true } },

@@ -31,12 +31,12 @@ export interface AbilityDraftCompatibilityRecord {
   mode: 'ability_draft'
   status: 'current_rule' | 'historical_fix'
   confidence: AbilityDraftCompatibilityConfidence
-  sourcePatch: 'Summer Scrub 2026'
+  sourcePatch: 'Summer Scrub 2026' | '7.41d'
   sourceUrl: string
   note: string
 }
 
-const VALVE_SUMMER_SCRUB_SOURCE = 'https://www.dota2.com/summerscrub2026'
+const VALVE_SUMMER_SCRUB_SOURCE = 'https://www.dota2.com/summerscrub2026'\nconst VALVE_741D_SOURCE = 'https://www.dota2.com/news/updates/80190?l=english'
 
 export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityRecord[] = [
   {

@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+/**
+ * Build the optional, reviewed damage metadata layer.
+ *
+ * This intentionally does NOT infer damage presence or mechanism from dmg_type.
+ * Valve-derived dotaconstants data is used only to confirm ability identity;
+ * every emitted profile must be explicitly curated in the overrides manifest.
+ */
+import { readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+const args = process.argv.slice(2)
+const options = new Map()
+for (let i = 0; i < args.length; i += 1) {
+  const key = args[i]
+  if (!key.startsWith('--')) throw new Error(`Unexpected argument: ${key}`)
+  if (key === '--check') {
+    options.set('check', true)
+    continue
+  }
+  const value = args[i + 1]
+  if (!value || value.startsWith('--')) throw new Error(`Missing value for ${key}`)
+  options.set(key.slice(2), value)
+  i += 1
+}
+
+const tagsPath = resolve(options.get('tags') ?? 'resources/data/ability_tags.json')
+const sourcePath = resolve(options.get('source') ?? '../dotaconstants/build/abilities.json')
+const overridesPath = resolve(options.get('overrides') ?? 'resources/data/ability_damage_overrides.json')
+const checkOnly = options.get('check') === true
+const allowedTypes = new Set(['physical', 'magical', 'pure'])
+const allowedMechanisms = new Set(['direct', 'periodic', 'summon', 'attack_modifier', 'conditional'])
+const allowedSources = new Set(['valve_kv', 'dotaconstants', 'manual_review'])
+
+const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'))
+const tags = await readJson(tagsPath)
+const source = await readJson(sourcePath)
+const overrides = await readJson(overridesPath)
+
+if (!tags || typeof tags.abilities !== 'object' || Array.isArray(tags.abilities)) {
+  throw new Error('ability_tags.json must contain an abilities object')
+}
+if (!source || typeof source !== 'object' || Array.isArray(source)) {
+  throw new Error('dotaconstants abilities source must be a name-keyed object')
+}
+if (!overrides || typeof overrides.abilities !== 'object' || Array.isArray(overrides.abilities)) {
+  throw new Error('Damage overrides must contain an abilities object')
+}
+
+const sourceRevision = overrides.sourceRevision
+const entries = Object.entries(overrides.abilities)
+if (entries.length > 0 && !/^[0-9a-f]{40}$/i.test(sourceRevision ?? '')) {
+  throw new Error('Non-empty overrides require a pinned 40-character dotaconstants sourceRevision')
+}
+
+let emitted = 0
+for (const ability of Object.values(tags.abilities)) {
+  if (ability && typeof ability === 'object') delete ability.damage
+}
+
+for (const [name, profile] of entries) {
+  if (!Object.hasOwn(tags.abilities, name)) {
+    throw new Error(`Override references ability absent from ability_tags.json: ${name}`)
+  }
+  if (!Object.hasOwn(source, name)) {
+    throw new Error(`Ability absent from pinned dotaconstants source: ${name}`)
+  }
+  if (!profile || typeof profile !== 'object' || Array.isArray(profile)) {
+    throw new Error(`Invalid profile for ${name}`)
+  }
+  const validList = (value, allowed) =>
+    Array.isArray(value) &&
+    value.length > 0 &&
+    new Set(value).size === value.length &&
+    value.every((item) => typeof item === 'string' && allowed.has(item))
+  if (!validList(profile.types, allowedTypes)) {
+    throw new Error(`Invalid damage types for ${name}`)
+  }
+  if (!validList(profile.mechanisms, allowedMechanisms)) {
+    throw new Error(`Invalid damage mechanisms for ${name}`)
+  }
+  if (profile.verified !== true) throw new Error(`Profile must be explicitly verified: ${name}`)
+  if (!allowedSources.has(profile.source)) throw new Error(`Invalid provenance source for ${name}`)
+  if (typeof profile.sourcePatch !== 'string' || !profile.sourcePatch.trim()) {
+    throw new Error(`Missing sourcePatch for ${name}`)
+  }
+  if (typeof profile.evidence !== 'string' || !profile.evidence.trim()) {
+    throw new Error(`Missing review evidence for ${name}`)
+  }
+
+  tags.abilities[name].damage = {
+    types: profile.types,
+    mechanisms: profile.mechanisms,
+    verified: true,
+    source: profile.source,
+    sourcePatch: profile.sourcePatch,
+    evidence: `${profile.evidence.trim()}; ability identity checked against odota/dotaconstants@ ${sourceRevision}:build/abilities.json#${name}`,
+  }
+  emitted += 1
+}
+
+const output = JSON.stringify(tags, null, 2) + '\n'
+const current = await readFile(tagsPath, 'utf8')
+if (checkOnly) {
+  if (current !== output) {
+    console.error('Damage metadata is stale. Run npm run data:damage-profiles to regenerate it.')
+    process.exitCode = 1
+  } else {
+    console.log(`Damage metadata is current (${emitted} verified profiles).`)
+  }
+} else {
+  await writeFile(tagsPath, output, 'utf8')
+  console.log(`Generated ${emitted} verified damage profiles in ${tagsPath}.`)
+}

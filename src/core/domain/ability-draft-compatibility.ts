@@ -123,7 +123,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     'Outworld Destroyer Objurgation',
     "Troll Warlord Berserker's Rage",
   ].map((sourceAbility) => ({
-    id: sourceAbility.toLowerCase().replaceAll(' ', '-') + '-draftable',
+    id: sourceAbility.toLowerCase().replace(/ /g, '-') + '-draftable',
     kind: 'draft_pool_addition' as const,
     sourceAbility,
     mode: 'ability_draft' as const,

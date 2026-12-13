@@ -1103,18 +1103,28 @@ describe('role-aware suggestions', () => {
     const tags = {
       ...mockTags,
       getTags(name: string) {
-        if (name === 'firestorm') {
-          return new Set(['summon']) as ReturnType<
-            NonNullable<ScanProcessorDeps['tags']>['getTags']
-          >
-        }
-        return mockTags.getTags(name)
+        const existing = mockTags.getTags(name)
+        return name === 'firestorm' || name === 'fireball'
+          ? new Set([...(existing ?? []), 'summon']) as ReturnType<
+              NonNullable<ScanProcessorDeps['tags']>['getTags']
+            >
+          : existing
       },
+    }
+    const stateWithoutModel: DraftSessionState = {
+      ...initial.updatedState,
+      initialPoolAbilitiesCache: {
+        ...initial.updatedState.initialPoolAbilitiesCache,
+        standard: initial.updatedState.initialPoolAbilitiesCache.standard.filter(
+          (slot) => slot.name !== 'fireball',
+        ),
+      },
+      selectedAbilitiesCache: [makeScanResult('fireball', 0, 0, false)],
     }
     const baseInput: ScanProcessorInput = {
       rawResults: [] as ScanResult[],
       isInitialScan: false,
-      state: initial.updatedState,
+      state: stateWithoutModel,
       deps: { ...depsWithRole('off'), tags },
       modelCoords: [makeCoord(0), makeCoord(1)],
       heroesCoords: [makeCoord(0), makeCoord(1)],
@@ -1141,13 +1151,16 @@ describe('role-aware suggestions', () => {
     )!
 
     expect(baseFirestorm.innateMatches).toBeUndefined()
-    expect(beastmasterFirestorm.innateMatches).toEqual([
-      expect.objectContaining({
-        ruleId: 'beastmaster-inner-beast-controlled-summons',
-        innateName: 'Inner Beast',
-        effect: 'summon_attack_speed',
-      }),
-    ])
+    const expectedMatch = expect.objectContaining({
+      ruleId: 'beastmaster-inner-beast-controlled-summons',
+      innateName: 'Inner Beast',
+      effect: 'summon_attack_speed',
+    })
+    expect(beastmasterFirestorm.innateMatches).toEqual([expectedMatch])
+    const draftedFireball = withModel.overlayPayload.scanData!.selectedAbilities.find(
+      (slot) => slot.name === 'fireball',
+    )!
+    expect(draftedFireball.innateMatches).toEqual([expectedMatch])
     // Innate matches are explanatory metadata only; no second score bonus.
     expect(beastmasterFirestorm.consolidatedScore).toBe(baseFirestorm.consolidatedScore)
   })

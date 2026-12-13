@@ -156,8 +156,10 @@ describe('evaluateInnateModifiers', () => {
     const result = evaluateInnateModifiers({
       heroName: 'test_hero',
       candidates: [
+        // Same ability can be present in both the remaining pool and drafted picks.
         { abilityName: 'test_hawk', displayName: 'Hawk', tags: new Set(['summon']) },
         { abilityName: 'test_boar', displayName: 'Boar', tags: new Set(['summon']) },
+        { abilityName: 'test_hawk', displayName: 'Hawk', tags: new Set(['summon']) },
       ],
       rules: [summonRule, summonRule, excludedRule],
     })

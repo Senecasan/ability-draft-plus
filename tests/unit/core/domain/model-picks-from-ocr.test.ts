@@ -276,7 +276,10 @@ describe('reconcileModelMarkers', () => {
   it('moves a marker to the model\'s new owner instead of appending a second one', () => {
     const timeline = [marker(0, 7, 2), ability(1, 4, 'fireball')]
     const update = reconcileModelMarkers(timeline, [{ poolHeroOrder: 2, playerIndex: 2 }], 0)
-    expect(update.timeline).toEqual([marker(0, 2, 2), ability(1, 4, 'fireball')])
+    expect(update.timeline).toEqual([
+      { ...marker(0, 2, 2), clockTime: 0 },
+      ability(1, 4, 'fireball'),
+    ])
     expect(update.added).toEqual([])
     expect(update.corrected).toEqual([{ poolHeroOrder: 2, fromRow: 7, toRow: 2, fromModel: 2 }])
   })
@@ -307,12 +310,13 @@ describe('reconcileModelMarkers', () => {
       0,
       90,
     )
-    expect(move.timeline[0]).toMatchObject({ playerIndex: 2, seenAtS: 90 })
+    expect(move.timeline[0]).toMatchObject({ playerIndex: 2, clockTime: 0, seenAtS: 90 })
     const untimed = reconcileModelMarkers(
       [{ ...marker(0, 7, 2), seenAtS: 30 }],
       [{ poolHeroOrder: 2, playerIndex: 2 }],
       0,
     )
+    expect(untimed.timeline[0]).toMatchObject({ playerIndex: 2, clockTime: 0 })
     expect(untimed.timeline[0].seenAtS).toBeUndefined()
   })
 

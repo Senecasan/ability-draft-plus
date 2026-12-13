@@ -96,6 +96,13 @@ export const MECHANICAL_TAGS: ReadonlySet<AbilityTag> = new Set<AbilityTag>([
 /** Item upgrade that grants a `viaUpgrade` tag. */
 export type UpgradeKind = 'shard' | 'scepter'
 
+export type AbilityDamageType = 'physical' | 'magical' | 'pure'
+export type AbilityDamageMechanism = 'direct' | 'periodic' | 'summon' | 'attack_modifier' | 'conditional'
+export interface AbilityDamageProfile {
+  types: ReadonlySet<AbilityDamageType>
+  mechanisms: ReadonlySet<AbilityDamageMechanism>
+}
+
 const VOCAB_SET: ReadonlySet<string> = new Set(TAG_VOCABULARY)
 
 // Hero-MODEL tag vocabulary (model-pairing Layer B) — the build script's
@@ -182,6 +189,8 @@ export interface AbilityTagsLookup {
    * drafted one of the listed abilities (Nether Strike's knockback needs
    * Greater Bash). */
   getWith?(abilityName: string): ReadonlyMap<AbilityTag, readonly string[]> | undefined
+  /** Verified damage profile; absent means unknown, not zero damage. */
+  getDamageProfile?(abilityName: string): AbilityDamageProfile | undefined
   /** Attack type of a hero internal name (hero_meta.json); undefined when unknown. */
   getHeroAttackType(heroName: string): HeroAttackType | undefined
   /** Full hero metadata (attributes/gains) for model role-fit; undefined when unknown. */
@@ -201,6 +210,7 @@ export function parseAbilityTagsDataset(json: unknown): {
   combosByAbility: Map<string, readonly string[]>
   viaUpgradeByAbility: Map<string, ReadonlyMap<AbilityTag, UpgradeKind>>
   withByAbility: Map<string, ReadonlyMap<AbilityTag, readonly string[]>>
+  damageByAbility: Map<string, AbilityDamageProfile>
   droppedTags: string[]
 } | null {
   if (typeof json !== 'object' || json === null) return null
@@ -214,6 +224,7 @@ export function parseAbilityTagsDataset(json: unknown): {
   const combosByAbility = new Map<string, readonly string[]>()
   const viaUpgradeByAbility = new Map<string, ReadonlyMap<AbilityTag, UpgradeKind>>()
   const withByAbility = new Map<string, ReadonlyMap<AbilityTag, readonly string[]>>()
+  const damageByAbility = new Map<string, AbilityDamageProfile>()
   const dropped = new Set<string>()
   /** Non-empty, deduped strings; null when the field is not a list. */
   const parseNames = (raw: unknown): string[] | null =>
@@ -285,6 +296,24 @@ export function parseAbilityTagsDataset(json: unknown): {
         }
       }
       if (cond.size > 0) withByAbility.set(name, cond)
+
+    // Accept only complete, explicitly verified damage profiles. Missing or
+    // malformed metadata remains unknown; role tags are never used as fallback.
+    const rawDamage = (entry as { damage?: unknown })?.damage
+    if (typeof rawDamage === 'object' && rawDamage !== null && !Array.isArray(rawDamage)) {
+      const damage = rawDamage as Record<string, unknown>
+      const validTypes = new Set(['physical', 'magical', 'pure'])
+      const validMechanisms = new Set(['direct', 'periodic', 'summon', 'attack_modifier', 'conditional'])
+      const types = Array.isArray(damage.types)
+        ? new Set(damage.types.filter((v): v is AbilityDamageType => typeof v === 'string' && validTypes.has(v)))
+        : new Set<AbilityDamageType>()
+      const mechanisms = Array.isArray(damage.mechanisms)
+        ? new Set(damage.mechanisms.filter((v): v is AbilityDamageMechanism => typeof v === 'string' && validMechanisms.has(v)))
+        : new Set<AbilityDamageMechanism>()
+      if (types.size > 0 && mechanisms.size > 0 && damage.verified === true) {
+        damageByAbility.set(name, { types, mechanisms })
+      }
+    }
     }
   }
   return {
@@ -295,6 +324,7 @@ export function parseAbilityTagsDataset(json: unknown): {
     combosByAbility,
     viaUpgradeByAbility,
     withByAbility,
+    damageByAbility,
     droppedTags: [...dropped],
   }
 }

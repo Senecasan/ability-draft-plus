@@ -125,7 +125,10 @@
     "denyCombo": "抢断 — 补全敌方的 {{names}}",
     "denyComboWeak": "仅抢断 — 补全敌方的 {{names}}，但对你是弱选择",
     "pickAsap": "社区：尽早选 — 胜率 {{wr}}，通常在第 {{pick}} 手前被选走",
-    "innateMatch": "{innateName}：{reason}"
+    "innateMatch": "{innateName}：{reason}",
+    "innateReasons": {
+      "beastmasterSummons": "由你控制的召唤单位会受到兽王「野性之心」的攻击速度加成。"
+    }
   },
   "role": {
     "aria": "分路推荐",

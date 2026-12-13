@@ -215,9 +215,19 @@ export function createScanTriggerService(
     })()
   }
 
-  return {
-    async performScan(isInitialScan, options): Promise<void> {
-      try {
+  // Only one capture/inference pipeline may mutate the draft caches at a time.
+  // An initial scan advances the generation immediately: an older in-flight
+  // scan may finish its inference, but its result must not overwrite the new draft.
+  let scanQueue: Promise<void> = Promise.resolve()
+  let scanGeneration = 0
+
+  async function executeScan(
+    isInitialScan: boolean,
+    options: { heroOrders?: number[] } | undefined,
+    generation: number,
+  ): Promise<void> {
+    try {
+      if (generation !== scanGeneration) return
         // A new draft starts at the initial scan — drop the previous draft's
         // pick candidates before they leak into this one
         if (isInitialScan) {
@@ -259,6 +269,7 @@ export function createScanTriggerService(
         // full-display capture session and it leaves the cursor/compositor alone.
         // Game-relative frame: capture cascade + windowed crop (game-frame-capture.ts)
         const { screenshot, capturedAtMs } = await captureGameFrame()
+        if (generation !== scanGeneration) return
 
         const layout = layoutService.getLayout(resolution)
         if (!layout) {
@@ -281,6 +292,7 @@ export function createScanTriggerService(
           isInitialScan ? undefined : getPickCandidates(),
           isInitialScan ? undefined : getRetryPoolSlots(),
         )
+        if (generation !== scanGeneration) return
 
         appStore.setState({ mlStatus: 'ready' })
 
@@ -390,12 +402,24 @@ export function createScanTriggerService(
             })
           }
         }
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error)
-        logger.error('Scan failed', { error: message })
-        appStore.setState({ mlStatus: 'ready' })
-        sendScanResults(windowManager, { error: message })
-      }
+    } catch (error) {
+      // A superseded capture is expected during a new-draft transition; do not
+      // let its late failure replace the new session's scan status or UI.
+      if (generation !== scanGeneration) return
+      const message = error instanceof Error ? error.message : String(error)
+      logger.error('Scan failed', { error: message })
+      appStore.setState({ mlStatus: 'ready' })
+      sendScanResults(windowManager, { error: message })
+    }
+  }
+
+  return {
+    performScan(isInitialScan, options): Promise<void> {
+      const generation = isInitialScan ? ++scanGeneration : scanGeneration
+      const queued = scanQueue.then(() => executeScan(isInitialScan, options, generation))
+      // Keep the queue alive even if a future implementation lets a scan reject.
+      scanQueue = queued.catch(() => undefined)
+      return queued
     },
   }
 }

@@ -33,7 +33,7 @@ const NPC_DB_ALIASES: Readonly<Record<string, string>> = {
  * Lowercase, underscores stripped, npc aliases applied.
  */
 export function heroNameToken(name: string): string {
-  const normalized = name.toLowerCase().replace(/_/g, '')
+  const normalized = name.trim().toLowerCase().replace(/_/g, '')
   return NPC_DB_ALIASES[normalized] ?? normalized
 }
 
@@ -56,10 +56,13 @@ export interface OwnRowResolutionInput {
  */
 export function resolveOwnRowFromOcr(input: OwnRowResolutionInput): number | null {
   const token = heroNameToken(input.localHeroNpcName)
+  if (token.length === 0) return null
 
   const matches: number[] = []
   for (const [rowKey, ocr] of Object.entries(input.ocrHeroNamesByRow)) {
-    if (heroNameToken(ocr.name) === token) matches.push(Number(rowKey))
+    const row = Number(rowKey)
+    if (!Number.isInteger(row) || row < 0 || row > 9) continue
+    if (heroNameToken(ocr.name) === token) matches.push(row)
   }
   // Models are unique per player; two matching rows means an OCR misread —
   // refuse rather than guess (the misread row never re-OCRs, but the pool
@@ -67,7 +70,7 @@ export function resolveOwnRowFromOcr(input: OwnRowResolutionInput): number | nul
   if (matches.length !== 1) return null
 
   const row = matches[0]
-  if (row < 0 || row > 9) return null
+  if (!Number.isInteger(row) || row < 0 || row > 9) return null
   if (
     input.teamHalfStart !== null &&
     (row < input.teamHalfStart || row >= input.teamHalfStart + 5)

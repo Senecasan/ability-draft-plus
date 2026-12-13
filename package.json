@@ -20,7 +20,9 @@
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "build:dist": "npm run build && electron-builder --win",
-    "build:stream-assets": "node scripts/build-stream-fonts.mjs && node scripts/build-stream-ui-assets.mjs"
+    "build:stream-assets": "node scripts/build-stream-fonts.mjs && node scripts/build-stream-ui-assets.mjs",
+    "data:damage-profiles": "node scripts/generate-ability-damage-profiles.mjs",
+    "data:damage-profiles:check": "node scripts/generate-ability-damage-profiles.mjs --check"
   },
   "dependencies": {
     "@sentry/electron": "^7.8.0",

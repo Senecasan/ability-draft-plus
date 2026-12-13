@@ -11,6 +11,7 @@ import {
   matchHeroName,
   matchThinTwoLetterHero,
   normalizeHeroText,
+  shouldAcceptHeroNameRead,
 } from '@core/ocr/hero-name-matcher'
 import type { HeroNameCandidate } from '@core/ocr/hero-name-matcher'
 import {
@@ -486,6 +487,16 @@ export function createOcrService(
     record(match.name, match.similarity, null)
 
     const previous = draftStore.getState().ocrHeroNamesByRow[row]
+    if (!shouldAcceptHeroNameRead(previous?.similarity, match.similarity)) {
+      logger.debug('OCR hero name read ignored (weaker than the accepted card read)', {
+        row,
+        accepted: previous?.name,
+        acceptedSimilarity: previous?.similarity,
+        candidate: match.name,
+        candidateSimilarity: Number(match.similarity.toFixed(3)),
+      })
+      return
+    }
     draftStore.setState((state) => ({
       ocrHeroNamesByRow: {
         ...state.ocrHeroNamesByRow,

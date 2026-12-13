@@ -136,6 +136,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     sourceAbility,
     mode: 'ability_draft' as const,
     status: 'documented_rule' as const,
+    verificationStatus: 'needs_retest' as const,
     confidence: 'official_patch_note' as const,
     sourcePatch: 'Summer Scrub 2026' as const,
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,

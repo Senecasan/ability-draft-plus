@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { evaluateInnateModifiers, type InnateRule } from '@core/domain/innate-engine'
 import { INNATE_RULES } from '@core/domain/innate-rules'
 import { INNATE_HERO_CATALOG } from '@core/domain/innate-hero-catalog'
+import heroMeta from '../../../../resources/data/hero_meta.json'
 
 const exactMatchRule: InnateRule = {
   heroName: 'test_hero',
@@ -15,9 +16,12 @@ const exactMatchRule: InnateRule = {
 }
 
 describe('INNATE_HERO_CATALOG', () => {
-  it('covers all 127 hero models exactly once', () => {
-    expect(INNATE_HERO_CATALOG).toHaveLength(127)
-    expect(new Set(INNATE_HERO_CATALOG.map((profile) => profile.heroName)).size).toBe(127)
+  it('covers every generated hero model exactly once', () => {
+    const generatedHeroNames = Object.keys(heroMeta).sort()
+    const catalogHeroNames = INNATE_HERO_CATALOG.map((profile) => profile.heroName).sort()
+
+    expect(catalogHeroNames).toEqual(generatedHeroNames)
+    expect(new Set(catalogHeroNames).size).toBe(generatedHeroNames.length)
     expect(INNATE_HERO_CATALOG.every((profile) => profile.verifiedPatch === '7.42a')).toBe(true)
   })
 

@@ -1,113 +1,126 @@
 import { describe, expect, it } from 'vitest'
 import { evaluateInnateModifiers, type InnateRule } from '@core/domain/innate-engine'
+import { INNATE_RULES } from '@core/domain/innate-rules'
 
-const rules: InnateRule[] = [
-  {
-    heroName: 'lina',
-    id: 'lina-spell-damage',
-    innateName: 'Flame Cloak',
-    effect: 'spell_damage',
-    abilityNames: ['laguna_blade'],
-    reason: 'This innate modifier increases the impact of the listed spell.',
-    verifiedPatch: 'test-patch',
-    evidence: 'Test fixture only',
-  },
-  {
-    heroName: 'beastmaster',
-    id: 'beastmaster-summons',
-    innateName: 'Wild Hunt',
-    effect: 'summon_attack_speed',
-    allTags: ['summon'],
-    reason: 'This innate modifier benefits abilities tagged as summons.',
-    verifiedPatch: 'test-patch',
-    evidence: 'Test fixture only',
-  },
-]
+const exactMatchRule: InnateRule = {
+  heroName: 'test_hero',
+  id: 'test-exact',
+  innateName: 'Test Innate',
+  effect: 'custom',
+  abilityNames: ['test_spell'],
+  reason: 'Test-only exact ability match.',
+  verifiedPatch: 'test-fixture',
+  evidence: 'Test fixture only',
+}
 
 describe('evaluateInnateModifiers', () => {
   it('returns no matches until the hero model is known', () => {
     expect(
       evaluateInnateModifiers({
         heroName: null,
-        candidates: [{ abilityName: 'laguna_blade', displayName: 'Laguna Blade' }],
-        rules,
+        candidates: [{ abilityName: 'test_spell', displayName: 'Test Spell' }],
+        rules: [exactMatchRule],
       }),
     ).toEqual([])
   })
 
   it('matches exact ability names for the selected model only', () => {
     const result = evaluateInnateModifiers({
-      heroName: 'lina',
+      heroName: 'test_hero',
       candidates: [
-        { abilityName: 'laguna_blade', displayName: 'Laguna Blade' },
-        { abilityName: 'dragon_slave', displayName: 'Dragon Slave' },
+        { abilityName: 'test_spell', displayName: 'Test Spell' },
+        { abilityName: 'other_spell', displayName: 'Other Spell' },
       ],
-      rules,
+      rules: [exactMatchRule],
     })
 
     expect(result).toHaveLength(1)
     expect(result[0]).toMatchObject({
-      heroName: 'lina',
-      abilityName: 'laguna_blade',
-      ruleId: 'lina-spell-damage',
-      effect: 'spell_damage',
+      heroName: 'test_hero',
+      abilityName: 'test_spell',
+      ruleId: 'test-exact',
+      effect: 'custom',
     })
   })
 
-  it('matches tag-driven rules for abilities with summon mechanics', () => {
+  it('matches Beastmaster Inner Beast against summon-tagged abilities', () => {
+    const rule = INNATE_RULES.find((item) => item.id === 'beastmaster-inner-beast-controlled-summons')
+    expect(rule).toBeDefined()
+
     const result = evaluateInnateModifiers({
       heroName: 'beastmaster',
       candidates: [
-        { abilityName: 'hawk', displayName: 'Hawk', tags: new Set(['summon']) },
-        { abilityName: 'roar', displayName: 'Roar', tags: new Set(['hard_cc']) },
+        { abilityName: 'beastmaster_summon_raptor', displayName: 'Summon Raptors', tags: new Set(['summon']) },
+        { abilityName: 'beastmaster_summon_razorback', displayName: 'Summon Razorback', tags: new Set(['summon']) },
+        { abilityName: 'beastmaster_wild_axes', displayName: 'Wild Axes', tags: new Set(['nuke']) },
       ],
-      rules,
+      rules: INNATE_RULES,
     })
 
-    expect(result).toHaveLength(1)
-    expect(result[0].abilityName).toBe('hawk')
-    expect(result[0].effect).toBe('summon_attack_speed')
+    expect(result.map((match) => match.abilityName)).toEqual([
+      'beastmaster_summon_raptor',
+      'beastmaster_summon_razorback',
+    ])
+    expect(result[0]).toMatchObject({
+      innateName: 'Inner Beast',
+      effect: 'summon_attack_speed',
+      verifiedPatch: '7.42a',
+    })
+  })
+
+  it('does not claim a Lina match while damage-type tags are unavailable', () => {
+    expect(INNATE_RULES.some((rule) => rule.heroName === 'lina')).toBe(false)
   })
 
   it('does not match rules that have no usable selector', () => {
     const invalidRule: InnateRule = {
-      heroName: 'lina',
+      heroName: 'test_hero',
       id: 'empty',
       innateName: 'Unknown',
       effect: 'custom',
       reason: 'No selector',
-      verifiedPatch: 'test-patch',
+      verifiedPatch: 'test-fixture',
       evidence: 'Test fixture only',
     }
 
     expect(
       evaluateInnateModifiers({
-        heroName: 'lina',
-        candidates: [{ abilityName: 'laguna_blade', displayName: 'Laguna Blade' }],
+        heroName: 'test_hero',
+        candidates: [{ abilityName: 'test_spell', displayName: 'Test Spell' }],
         rules: [invalidRule],
       }),
     ).toEqual([])
   })
 
-  it('applies exclusions and does not duplicate identical rule matches', () => {
+  it('applies exclusions and de-duplicates the same ability/rule pair', () => {
+    const summonRule: InnateRule = {
+      heroName: 'test_hero',
+      id: 'test-summon',
+      innateName: 'Test Summon Innate',
+      effect: 'summon_attack_speed',
+      allTags: ['summon'],
+      reason: 'Test-only summon match.',
+      verifiedPatch: 'test-fixture',
+      evidence: 'Test fixture only',
+    }
     const excludedRule: InnateRule = {
-      ...rules[1],
-      id: 'summons-except-hawk',
-      excludedAbilityNames: ['hawk'],
+      ...summonRule,
+      id: 'test-summon-except-hawk',
+      excludedAbilityNames: ['test_hawk'],
     }
     const result = evaluateInnateModifiers({
-      heroName: 'beastmaster',
+      heroName: 'test_hero',
       candidates: [
-        { abilityName: 'hawk', displayName: 'Hawk', tags: new Set(['summon']) },
-        { abilityName: 'boar', displayName: 'Boar', tags: new Set(['summon']) },
+        { abilityName: 'test_hawk', displayName: 'Hawk', tags: new Set(['summon']) },
+        { abilityName: 'test_boar', displayName: 'Boar', tags: new Set(['summon']) },
       ],
-      rules: [rules[1], rules[1], excludedRule],
+      rules: [summonRule, summonRule, excludedRule],
     })
 
     expect(result.map((match) => [match.abilityName, match.ruleId])).toEqual([
-      ['hawk', 'beastmaster-summons'],
-      ['boar', 'beastmaster-summons'],
-      ['boar', 'summons-except-hawk'],
+      ['test_hawk', 'test-summon'],
+      ['test_boar', 'test-summon'],
+      ['test_boar', 'test-summon-except-hawk'],
     ])
   })
 })

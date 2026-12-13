@@ -124,7 +124,8 @@
     "spellSteroid": "Loitsuvahvistus — kertoo omat {{names}}",
     "denyCombo": "Esto — täydentää vihollisen {{names}}",
     "denyComboWeak": "Vain esto — täydentää vihollisen {{names}}, mutta heikko valinta sinulle",
-    "pickAsap": "Yhteisö: ota heti — voittaa {{wr}}, yleensä poissa valintaan {{pick}} mennessä"
+    "pickAsap": "Yhteisö: ota heti — voittaa {{wr}}, yleensä poissa valintaan {{pick}} mennessä",
+    "innateMatch": "{innateName}: {reason}"
   },
   "role": {
     "aria": "Roolisuositukset",

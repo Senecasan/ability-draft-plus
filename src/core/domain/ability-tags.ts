@@ -98,9 +98,13 @@ export type UpgradeKind = 'shard' | 'scepter'
 
 export type AbilityDamageType = 'physical' | 'magical' | 'pure'
 export type AbilityDamageMechanism = 'direct' | 'periodic' | 'summon' | 'attack_modifier' | 'conditional'
+export type AbilityDamageSource = 'valve_kv' | 'dotaconstants' | 'manual_review'
 export interface AbilityDamageProfile {
   types: ReadonlySet<AbilityDamageType>
   mechanisms: ReadonlySet<AbilityDamageMechanism>
+  source: AbilityDamageSource
+  sourcePatch: string
+  evidence: string
 }
 
 const VOCAB_SET: ReadonlySet<string> = new Set(TAG_VOCABULARY)
@@ -305,14 +309,21 @@ export function parseAbilityTagsDataset(json: unknown): {
       const damage = rawDamage as Record<string, unknown>
       const validTypes = new Set(['physical', 'magical', 'pure'])
       const validMechanisms = new Set(['direct', 'periodic', 'summon', 'attack_modifier', 'conditional'])
+      const validSources = new Set<AbilityDamageSource>(['valve_kv', 'dotaconstants', 'manual_review'])
+      const source = typeof damage.source === 'string' && validSources.has(damage.source as AbilityDamageSource)
+        ? damage.source as AbilityDamageSource
+        : undefined
+      const sourcePatch = typeof damage.sourcePatch === 'string' ? damage.sourcePatch.trim() : ''
+      const evidence = typeof damage.evidence === 'string' ? damage.evidence.trim() : ''
       const types = Array.isArray(damage.types)
         ? new Set(damage.types.filter((v): v is AbilityDamageType => typeof v === 'string' && validTypes.has(v)))
         : new Set<AbilityDamageType>()
       const mechanisms = Array.isArray(damage.mechanisms)
         ? new Set(damage.mechanisms.filter((v): v is AbilityDamageMechanism => typeof v === 'string' && validMechanisms.has(v)))
         : new Set<AbilityDamageMechanism>()
-      if (types.size > 0 && mechanisms.size > 0 && damage.verified === true) {
-        damageByAbility.set(name, { types, mechanisms })
+      if (types.size > 0 && mechanisms.size > 0 && damage.verified === true &&
+          source !== undefined && sourcePatch.length > 0 && evidence.length > 0) {
+        damageByAbility.set(name, { types, mechanisms, source, sourcePatch, evidence })
       }
     }
   }

@@ -203,6 +203,22 @@ describe('resolveModelAssignments', () => {
 
     expect(assignments).toEqual([])
   })
+
+  it('rejects duplicated pool row identities instead of assigning two heroes to one row', () => {
+    const assignments = resolveModelAssignments({
+      poolModels: [
+        { heroOrder: 0, heroName: 'tinker' },
+        { heroOrder: 0, heroName: 'undying' },
+      ],
+      ocrByRow: {
+        1: { name: 'tinker', similarity: 1 },
+        2: { name: 'undying', similarity: 1 },
+      },
+      local: null,
+    })
+
+    expect(assignments).toEqual([])
+  })
 })
 
 describe('reconcileModelMarkers', () => {

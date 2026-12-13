@@ -11,8 +11,7 @@ export const INNATE_RULES: readonly InnateRule[] = [
     innateName: 'Inner Beast',
     effect: 'summon_attack_speed',
     allTags: ['summon'],
-    reason:
-      'Inner Beast grants bonus attack speed to Beastmaster and units under his control. Abilities that summon controlled units can benefit from this aura while those units are affected by it.',
+    reason: 'tooltip.innateReasons.beastmasterSummons',
     verifiedPatch: '7.42a',
     evidence:
       'https://liquipedia.net/dota2/Beastmaster — Innate: Inner Beast; current effect and affected units checked 2026-12-13.',

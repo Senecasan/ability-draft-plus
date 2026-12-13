@@ -88,12 +88,13 @@ describe('parseAbilityTagsDataset', () => {
   it('accepts only explicitly verified and complete damage profiles', () => {
     const parsed = parseAbilityTagsDataset({
       abilities: {
-        verified: { tags: ['teamfight_ult'], damage: { types: ['magical'], mechanisms: ['periodic'], verified: true } },
-        noConditionalTags: { damage: { types: ['physical'], mechanisms: ['direct'], verified: true } },
-        mixed: { tags: [], damage: { types: ['physical', 'pure'], mechanisms: ['direct', 'attack_modifier'], verified: true } },
+        verified: { tags: ['teamfight_ult'], damage: { types: ['magical'], mechanisms: ['periodic'], verified: true, source: 'valve_kv', sourcePatch: '7.42a', evidence: 'npc_abilities.txt#verified' } },
+        noConditionalTags: { damage: { types: ['physical'], mechanisms: ['direct'], verified: true, source: 'dotaconstants', sourcePatch: '7.42a', evidence: 'abilities.json#verified' } },
+        mixed: { tags: [], damage: { types: ['physical', 'pure'], mechanisms: ['direct', 'attack_modifier'], verified: true, source: 'manual_review', sourcePatch: '7.42a', evidence: 'review:case-001' } },
         unverified: { tags: ['nuke'], damage: { types: ['magical'], mechanisms: ['direct'], verified: false } },
         incomplete: { tags: [], damage: { types: ['magical'], mechanisms: [], verified: true } },
         malformed: { tags: [], damage: { types: ['lightning'], mechanisms: ['unknown'], verified: true } },
+        noProvenance: { tags: [], damage: { types: ['magical'], mechanisms: ['direct'], verified: true } },
       },
     })!
 
@@ -101,9 +102,12 @@ describe('parseAbilityTagsDataset', () => {
     expect([...parsed.damageByAbility.get('verified')!.mechanisms]).toEqual(['periodic'])
     expect([...parsed.damageByAbility.get('mixed')!.types]).toEqual(['physical', 'pure'])
     expect([...parsed.damageByAbility.get('noConditionalTags')!.types]).toEqual(['physical'])
+    expect(parsed.damageByAbility.get('verified')!.source).toBe('valve_kv')
+    expect(parsed.damageByAbility.get('verified')!.sourcePatch).toBe('7.42a')
     expect(parsed.damageByAbility.has('unverified')).toBe(false)
     expect(parsed.damageByAbility.has('incomplete')).toBe(false)
     expect(parsed.damageByAbility.has('malformed')).toBe(false)
+    expect(parsed.damageByAbility.has('noProvenance')).toBe(false)
   })
 
   it('parses roleAvoid never-recommend positions like roleMust', () => {
@@ -231,7 +235,7 @@ describe('generated ability tag dataset integrity', () => {
         combos?: string[]
         with?: Record<string, string[]>
         viaUpgrade?: Record<string, string>
-        damage?: { types?: string[]; mechanisms?: string[]; verified?: boolean }
+        damage?: { types?: string[]; mechanisms?: string[]; verified?: boolean; source?: string; sourcePatch?: string; evidence?: string }
       }
     >
   }

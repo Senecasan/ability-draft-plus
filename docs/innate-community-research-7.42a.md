@@ -363,3 +363,18 @@ This is structural provenance validation, not proof that the underlying classifi
 
 
 The parser is intentionally strict about mixed-validity arrays: if a declared damage type or mechanism list contains even one unknown/invalid value, the entire profile is rejected rather than silently retaining only the recognized subset. This prevents a future schema extension or typo from being mistaken for a complete classification. Regression tests cover invalid-only and partially invalid type/mechanism lists.
+
+
+### OpenDota damage-type source audit (2026-12-13)
+
+The upstream odota/dotaconstants build pipeline was inspected rather than treating dmg_type as an undocumented field. In tasks/updateconstants.ts, both item and ability records populate dmg_type directly from scripts[key].AbilityUnitDamageType, passed through formatBehavior; the same ability record also exposes separate descriptive attributes. This establishes the provenance of the field as a Valve game-KV extraction, but not that every record with a type necessarily deals damage during its base cast.
+
+A read-only comparison of the current upstream build/abilities.json against this branch's 513 ability-tag keys found:
+- 513/513 names exist in the upstream ability catalog.
+- 342/513 have a non-empty dmg_type; 171/513 have no field and must remain unknown.
+- Among those 342 entries: 248 Magical, 67 Physical, and 27 Pure.
+- Example caution: dark_willow_terrorize carries Magical but its exported record has no damage attribute; its base effect is control. undying_tombstone carries Physical and has zombie attack-damage attributes, so the damage source is a spawned unit rather than a direct cast hit. naga_siren_song_of_the_siren and winter_wyvern_winters_curse have no dmg_type in this catalog snapshot.
+
+Therefore dmg_type is useful as a Valve-derived type hint, not a complete damage-presence or damage-mechanism classifier. It cannot alone justify a verified AbilityDamageProfile, and it must not be blindly converted into mechanisms: ['direct']. The generator should preserve the raw type separately, then attach mechanism evidence only where the data pipeline or manual review can establish it. Missing type remains unknown. The upstream master snapshot is mutable and is not a substitute for a pinned Dota patch source; generated metadata must record the actual source revision/patch used.
+
+The referenced generator still lives outside this repository at ../ad_data_gather_script. The original project's ML/data-pipeline skill confirms that the generator, tag_overrides.json, and hero_tag_overrides.json are sibling-repository inputs and that the generated JSON files must not be edited by hand. That sibling repository is not available among the connected repositories, so no generator changes or generated-data changes were made in this audit.

@@ -48,6 +48,7 @@ export function loadAbilityTags(): AbilityTagsLookup | undefined {
     combos: parsed.combosByAbility.size,
     viaUpgrade: parsed.viaUpgradeByAbility.size,
     conditional: parsed.withByAbility.size,
+    damageProfiles: parsed.damageByAbility.size,
     heroes: heroMeta.size,
   })
 
@@ -59,6 +60,7 @@ export function loadAbilityTags(): AbilityTagsLookup | undefined {
     getCombos: (name) => parsed.combosByAbility.get(name),
     getViaUpgrade: (name) => parsed.viaUpgradeByAbility.get(name),
     getWith: (name) => parsed.withByAbility.get(name),
+    getDamageProfile: (name) => parsed.damageByAbility.get(name),
     getHeroAttackType: (heroName) => heroMeta.get(heroName)?.attackType,
     getHeroMeta: (heroName) => heroMeta.get(heroName),
   }

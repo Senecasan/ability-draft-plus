@@ -220,9 +220,14 @@ export function createScanProcessingService(
     recomputeFromCache() {
       if (!lastResolution) return
       const state = store.getState()
+      // A fully drafted pool can still have selected abilities whose
+      // model-dependent metadata must be refreshed (e.g. the user chooses or
+      // corrects My Model late). Only skip when there is no scan payload to
+      // rebuild at all.
       if (
         state.initialPoolAbilitiesCache.ultimates.length === 0 &&
-        state.initialPoolAbilitiesCache.standard.length === 0
+        state.initialPoolAbilitiesCache.standard.length === 0 &&
+        state.selectedAbilitiesCache.length === 0
       ) {
         return
       }

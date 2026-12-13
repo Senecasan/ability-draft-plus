@@ -41,6 +41,7 @@ async function fixture() {
   }
   const writeOverrides = async (overrides: Record<string, unknown>) => {
     await writeFile(overridesPath, JSON.stringify({
+      sourceRepository: 'odota/dotaconstants',
       sourceRevision: revision,
       abilities: overrides,
     }, null, 2) + '\n')
@@ -82,6 +83,19 @@ describe('generate-ability-damage-profiles', () => {
       })
       expect(generated.abilities.blink.damage).toBeUndefined()
       expect(f.run('--check')).toContain('1 verified profiles')
+    } finally {
+      await f.cleanup()
+    }
+  })
+
+  it('rejects a manifest that declares a different source repository', async () => {
+    const f = await fixture()
+    try {
+      await f.writeOverrides({ fireball: f.profile })
+      const manifest = JSON.parse(await readFile(f.overridesPath, 'utf8'))
+      manifest.sourceRepository = 'untrusted/fork'
+      await writeFile(f.overridesPath, JSON.stringify(manifest))
+      expect(() => f.run()).toThrow(/sourceRepository/)
     } finally {
       await f.cleanup()
     }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { evaluateInnateModifiers, type InnateRule } from '@core/domain/innate-engine'
 import { INNATE_RULES } from '@core/domain/innate-rules'
+import { INNATE_HERO_CATALOG } from '@core/domain/innate-hero-catalog'
 
 const exactMatchRule: InnateRule = {
   heroName: 'test_hero',
@@ -12,6 +13,24 @@ const exactMatchRule: InnateRule = {
   verifiedPatch: 'test-fixture',
   evidence: 'Test fixture only',
 }
+
+describe('INNATE_HERO_CATALOG', () => {
+  it('covers all 127 hero models exactly once', () => {
+    expect(INNATE_HERO_CATALOG).toHaveLength(127)
+    expect(new Set(INNATE_HERO_CATALOG.map((profile) => profile.heroName)).size).toBe(127)
+    expect(INNATE_HERO_CATALOG.every((profile) => profile.verifiedPatch === '7.42a')).toBe(true)
+  })
+
+  it('includes the 7.42 innate replacements for Chaos Knight, Lycan and Nyx Assassin', () => {
+    expect(INNATE_HERO_CATALOG).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ heroName: 'chaosknight', innateName: 'Ahead, Armageddon' }),
+        expect.objectContaining({ heroName: 'lycan', innateName: 'Pack Hunter' }),
+        expect.objectContaining({ heroName: 'nyxassassin', innateName: 'Scarab Metabolism' }),
+      ]),
+    )
+  })
+})
 
 describe('evaluateInnateModifiers', () => {
   it('returns no matches until the hero model is known', () => {

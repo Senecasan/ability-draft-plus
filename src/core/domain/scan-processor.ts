@@ -482,9 +482,10 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     const abilities = new Set<string>()
     const actionsPerRow = new Map<number, number>()
     for (const s of selectedAbilities) {
-      if (!s.name || !isEnemyRow(s.hero_order)) continue
-      abilities.add(s.name)
+      if (!isEnemyRow(s.hero_order)) continue
+      // An unreadable or deduplicated slot is still a spent draft action.
       actionsPerRow.set(s.hero_order, (actionsPerRow.get(s.hero_order) ?? 0) + 1)
+      if (s.name) abilities.add(s.name)
     }
     const models = new Set<string>()
     for (const m of state.identifiedHeroModelsCache) {

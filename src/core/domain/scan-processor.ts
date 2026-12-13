@@ -813,6 +813,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       enemyPurgeablePicks,
       teamPhysicalPicks,
       teamMagicalPicks,
+      teamAllDamagePicks,
       mySpellPicks,
       enemyHeld,
       partnerDisplayName,
@@ -1059,6 +1060,8 @@ interface RoleScoringInputs {
    * counts both. Empty without My Spot. */
   teamPhysicalPicks: string[]
   teamMagicalPicks: string[]
+  /** amp_all demand: display names of MY TEAM's picks with any verified damage type. */
+  teamAllDamagePicks: string[]
   /** spell_steroid complement: display names of MY nuke / teamfight_ult picks. */
   mySpellPicks: string[]
   /** Round-5 combo deny: what the enemy holds; undefined without My Spot. */
@@ -1137,6 +1140,7 @@ function buildScoredEntities(
     enemyPurgeablePicks,
     teamPhysicalPicks,
     teamMagicalPicks,
+    teamAllDamagePicks,
     mySpellPicks,
     enemyHeld,
     partnerDisplayName,

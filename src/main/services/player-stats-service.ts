@@ -113,27 +113,87 @@ export function createPlayerStatsService(
     const heroStats = response.stats?.heroStats ?? {}
 
     const abilityEntries: PlayerStatsUpsert[] = []
+    let invalidAbilityRows = 0
     for (const [id, stat] of Object.entries(spellStats)) {
-      const windrunId = parseInt(id, 10)
-      if (!Number.isFinite(windrunId) || windrunId <= 0) continue
+      const windrunId = /^\\d+$/.test(id) ? Number(id) : NaN
+      const games = stat.wins + stat.losses
+      const countIsValid =
+        Number.isSafeInteger(stat.wins) &&
+        stat.wins >= 0 &&
+        Number.isSafeInteger(stat.losses) &&
+        stat.losses >= 0 &&
+        games > 0
+      const winrateIsValid =
+        Number.isFinite(stat.winrate) &&
+        stat.winrate >= 0 &&
+        stat.winrate <= 1 &&
+        countIsValid &&
+        Math.abs(stat.winrate - stat.wins / games) <= 0.01
+      const pickPositionIsValid =
+        stat.avgPickPosition == null ||
+        (Number.isFinite(stat.avgPickPosition) &&
+          stat.avgPickPosition >= 1 &&
+          stat.avgPickPosition <= 50)
+      if (
+        !Number.isSafeInteger(windrunId) ||
+        windrunId <= 0 ||
+        !countIsValid ||
+        !winrateIsValid ||
+        !pickPositionIsValid
+      ) {
+        invalidAbilityRows += 1
+        continue
+      }
       abilityEntries.push({
         windrunId,
         wins: stat.wins,
         losses: stat.losses,
-        winrate: stat.winrate,
+        // Derive from the validated match counts to avoid storing a rounded or
+        // internally inconsistent API value as the scoring input.
+        winrate: stat.wins / games,
         avgPickPosition: stat.avgPickPosition ?? null,
       })
     }
 
     const heroEntries: PlayerStatsUpsert[] = []
+    let invalidHeroRows = 0
     for (const [id, stat] of Object.entries(heroStats)) {
-      const windrunId = parseInt(id, 10)
-      if (!Number.isFinite(windrunId) || windrunId <= 0) continue
+      const windrunId = /^\\d+$/.test(id) ? Number(id) : NaN
+      const games = stat.wins + stat.losses
+      const countIsValid =
+        Number.isSafeInteger(stat.wins) &&
+        stat.wins >= 0 &&
+        Number.isSafeInteger(stat.losses) &&
+        stat.losses >= 0 &&
+        games > 0
+      const winrateIsValid =
+        Number.isFinite(stat.winrate) &&
+        stat.winrate >= 0 &&
+        stat.winrate <= 1 &&
+        countIsValid &&
+        Math.abs(stat.winrate - stat.wins / games) <= 0.01
+      if (
+        !Number.isSafeInteger(windrunId) ||
+        windrunId <= 0 ||
+        !countIsValid ||
+        !winrateIsValid
+      ) {
+        invalidHeroRows += 1
+        continue
+      }
       heroEntries.push({
         windrunId,
         wins: stat.wins,
         losses: stat.losses,
-        winrate: stat.winrate,
+        winrate: stat.wins / games,
+      })
+    }
+
+    if (invalidAbilityRows > 0 || invalidHeroRows > 0) {
+      logger.warn('Skipped invalid personal stats rows', {
+        playerId,
+        invalidAbilityRows,
+        invalidHeroRows,
       })
     }
 

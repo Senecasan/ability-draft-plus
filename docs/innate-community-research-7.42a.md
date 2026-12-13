@@ -125,3 +125,54 @@ Official source: https://www.dota2.com/summerscrub2026
 - Add December 10 items as community-reported update / needs-retest until verified in a live Ability Draft match or a Valve-authored changelog is found.
 - Prioritize testing Multicast with unit-targeted drafted spells, all new Aghanim's upgrade mappings, Broodmother web movement speed, Huskar/Nothl ability casting, and the exact WW innate + Nothl Projection + Decay report.
 - Keep unintended extra stacks, infinite casts, incorrect vision, and UI disappearance out of the synergy score. If still reproducible, surface them as reliability warnings only.
+
+
+## Follow-up community analysis: Multicast, Chen zoo, and Nothl Projection (2026-12-13)
+
+### Ogre Magi — Multicast in Ability Draft
+
+The December 10 community thread contains useful early player feedback beyond the patch-change list:
+
+- Players report Multicast appears to work with unit-targeted drafted spells; comments specifically discuss Hex, Fatal Bonds, Purification, Ink Swell, and Snapfire's Firesnap Cookie as candidates.
+- The thread does **not** establish a complete targeting rule. Whether ally-targeted, enemy-targeted, point-targeted, AoE-with-unit-target, and no-target spells are eligible remains unverified.
+- A player cautions that Multicast can be underwhelming without a spell that actually benefits from repeated casts. This is a draft-context observation, not a measured win-rate result.
+
+Evidence: one community discussion, single-report / needs-retest; do not assign a generic high synergy score to Multicast. The recommendation engine should evaluate Multicast against each candidate spell's targeting mode and repeat-cast behavior, once those mechanics are verified.
+
+Source: https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability_draft_updates_in_last_patch/
+
+### Chen — Zealot and summon durability
+
+In the same December 10 thread, a player says Chen is especially strong with low-health summons and mentions Bone Guard and Spiderlings, claiming that the combination can reach very high minimum HP with a talent. This is a useful lead for the Zealot innate's *survivability* effect, but it does not prove that every summon class is affected or that the quoted HP applies across patches/builds.
+
+Important separation:
+- Valve's 7.42a notes explicitly confirm a fix for Chen's innate not working on units he summoned.
+- The community report is post-fix practical feedback, but still only a player report; it does not provide a match ID or controlled comparison.
+- Do not infer that Tombstone zombies, Familiars, Eidolons, Golems, spiderlings, and converted creeps all share the same eligibility. Keep unit classes explicit in any future rule.
+
+Source: https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability-draft-updates-in-last-patch/
+
+### Nothl Projection — do not conflate separate bugs
+
+There are at least two distinct reports/fixes involving Nothl Projection:
+
+1. Summer Scrub 2026 officially fixed the Ability Draft interaction that allowed infinitely many Unstable Concoction throws; Valve states the concoction now ends when Nothl Projection is used.
+2. A March 9, 2026 Ability Draft video documents a zero-second Unstable Concoction cooldown exploit involving Nothl Projection. This is historical video evidence and may refer to the same general exploit family, but it is not proof of the current status of the separate December 1, 2026 Winter Wyvern innate + Nothl Projection + Decay report.
+3. The December 10 community roundup says Huskar could not cast abilities during Nothl Projection and that this was fixed. That is a separate casting restriction bug; it does not confirm the Decay level/cooldown issue was fixed.
+
+Treat these as separate compatibility records with their own affected abilities, patch dates, and statuses. Never use any exploit behavior as a positive synergy signal.
+
+Sources:
+- https://www.dota2.com/summerscrub2026
+- https://www.youtube.com/watch?v=bYIhZsTGEGM
+- https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability-draft-updates-in-last-patch/
+
+### Updated practical validation queue
+
+1. **Multicast:** create a targeting matrix for drafted spells (unit enemy, unit ally, point, AoE with unit target, no-target, channelled, toggle). Record whether Multicast triggers, number of casts, target selection, and whether repeated casts consume extra mana/cooldown.
+2. **Chen Zealot:** compare Bone Guard, Spiderlings, Forge Spirits, Holy Persuasion creeps, Lycan wolves, Enigma Eidolons, Nature's Prophet Treants, Warlock Golem, Visage Familiars, and Tombstone zombies. Record base HP and Zealot-adjusted HP separately.
+3. **Winter Wyvern + Nothl + Decay:** use a fresh Ability Draft lobby and capture before/after spell level, cooldown, damage, and whether repeated Nothl casts are required. The report remains unknown until reproduced or disproved on the current build.
+4. **Broodmother web movement speed:** determine whether the December 10 change applies to every source of web, and whether any hero-model innate modifies the result.
+5. **New shard/scepter mappings:** verify the reported Flesh Golem/Zombie Bite, Proximity Mines/Minefield Sign, and Skeleton Walk/Burning Army grants, including ownership and timing of shard/scepter acquisition.
+
+No scoring rules were changed from these community reports. They remain leads pending reproducible Ability Draft evidence.

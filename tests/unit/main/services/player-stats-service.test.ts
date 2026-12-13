@@ -203,6 +203,27 @@ describe('player-stats-service', () => {
       expect(result.stats).toBeUndefined()
       expect(db.metadata.get('player_profile_id')).toBe('45008415')
     })
+
+    it('does not reuse the previous profile stats when switching accounts and the new fetch fails', async () => {
+      const api = makeApiClient()
+      const service = createPlayerStatsService(db.service, api)
+      await service.linkProfile('45008415')
+      expect(db.abilityStats).toHaveLength(2)
+      expect(db.heroStats).toHaveLength(1)
+
+      ;(api.fetchPlayerStats as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('503'),
+      )
+      const result = await service.linkProfile('99999')
+
+      expect(result.success).toBe(true)
+      expect(result.profile?.playerId).toBe(99999)
+      expect(result.stats).toBeUndefined()
+      expect(db.abilityStats).toHaveLength(0)
+      expect(db.heroStats).toHaveLength(0)
+      expect(db.metadata.get('player_stats_fetched_for')).toBe('')
+      expect(db.metadata.get('player_stats_fetched_at')).toBe('')
+    })
   })
 
   describe('refreshStats', () => {

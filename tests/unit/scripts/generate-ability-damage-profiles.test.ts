@@ -113,6 +113,32 @@ describe('generate-ability-damage-profiles', () => {
     }
   })
 
+  it('verifies source bytes even when Git is told to assume the file is unchanged', async () => {
+    const f = await fixture()
+    try {
+      await f.writeOverrides({ fireball: f.profile })
+      execFileSync('git', ['-C', join(f.root, 'dotaconstants'), 'update-index', '--assume-unchanged', 'build/abilities.json'])
+      await writeFile(f.sourcePath, JSON.stringify({ fireball: { id: 99 }, blink: { id: 2 } }))
+      expect(() => f.run()).toThrow(/does not match the pinned commit content/)
+    } finally {
+      await f.cleanup()
+    }
+  })
+
+  it('rejects malformed tag entries and unknown command-line options', async () => {
+    const f = await fixture()
+    try {
+      await f.writeOverrides({ fireball: f.profile })
+      const tags = JSON.parse(await readFile(f.tagsPath, 'utf8'))
+      tags.abilities.fireball = null
+      await writeFile(f.tagsPath, JSON.stringify(tags))
+      expect(() => f.run()).toThrow(/must be an object/)
+      expect(() => f.run('--typo')).toThrow(/Unknown option/)
+    } finally {
+      await f.cleanup()
+    }
+  })
+
   it('rejects unverified or malformed profiles', async () => {
     const f = await fixture()
     try {

@@ -209,7 +209,7 @@ describe('player-stats-service', () => {
         { windrunId: 879, wins: 4, losses: 6, winrate: 0.4, avgPickPosition: 25 },
       ])
       expect(db.heroStats).toEqual([
-        { windrunId: 2, wins: 3, losses: 7, winrate: 0.3, avgPickPosition: undefined },
+        { windrunId: 2, wins: 3, losses: 7, winrate: 0.3 },
       ])
     })
 

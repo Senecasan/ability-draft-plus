@@ -16,7 +16,7 @@ export interface InnateHeroProfile {
 }
 
 const VALVE_DATA_EVIDENCE =
-  'https://www.dota2.com/datafeed/herodata?language=english — hero/ability inventory for 7.42; 7.42a patch notes reviewed 2026-12-13.'
+  'https://senseos.gg/guides/dota-2/innates-and-talents/ — catalogue derived from Valve hero/ability data; 7.42a patch notes reviewed 2026-12-13.'
 
 export const INNATE_HERO_CATALOG: readonly InnateHeroProfile[] = [
   { heroName: 'abaddon', innateName: 'Withering Mist', verifiedPatch: '7.42a', evidence: VALVE_DATA_EVIDENCE },

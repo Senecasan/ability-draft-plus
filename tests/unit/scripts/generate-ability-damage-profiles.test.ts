@@ -159,6 +159,23 @@ describe('generate-ability-damage-profiles', () => {
       })
       expect(() => f.run()).toThrow(/explicitly verified/)
       await f.writeOverrides({
+        fireball: {
+          ...f.profile,
+          components: [
+            { type: 'magical', mechanism: 'direct' },
+            { type: 'magical', mechanism: 'direct' },
+          ],
+        },
+      })
+      expect(() => f.run()).toThrow(/Duplicate damage component/)
+      await f.writeOverrides({
+        fireball: {
+          ...f.profile,
+          components: [{ type: 'lightning', mechanism: 'direct' }],
+        },
+      })
+      expect(() => f.run()).toThrow(/Invalid damage component/)
+      await f.writeOverrides({
         missing_ability: f.profile,
       })
       expect(() => f.run()).toThrow(/absent from ability_tags/)

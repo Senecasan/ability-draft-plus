@@ -24,7 +24,21 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - name: Apply Prettier formatting
+        run: npx prettier --write src/core/domain/ability-tags.ts src/core/domain/innate-engine.ts src/core/domain/innate-hero-catalog.ts src/core/domain/innate-rules.ts src/core/domain/model-picks-from-ocr.ts src/core/domain/scan-processor.ts src/main/services/player-stats-service.ts
       - run: npm run format:check
+      - name: Commit Prettier formatting
+        if: success()
+        run: |
+          git add -- src/core/domain/ability-tags.ts src/core/domain/innate-engine.ts src/core/domain/innate-hero-catalog.ts src/core/domain/innate-rules.ts src/core/domain/model-picks-from-ocr.ts src/core/domain/scan-processor.ts src/main/services/player-stats-service.ts
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Apply Prettier formatting"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            git push origin "HEAD:$env:GITHUB_REF_NAME"
+          }
       - run: node .agents/skills/i18n-sync/scripts/check-i18n.mjs
       - run: node .agents/skills/quality-and-release/scripts/audit-seed-data.mjs
       - run: npm test

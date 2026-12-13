@@ -115,6 +115,10 @@ export function createPlayerStatsService(
     const abilityEntries: PlayerStatsUpsert[] = []
     let invalidAbilityRows = 0
     for (const [id, stat] of Object.entries(spellStats)) {
+      if (!stat || typeof stat !== 'object') {
+        invalidAbilityRows += 1
+        continue
+      }
       const windrunId = /^\\d+$/.test(id) ? Number(id) : NaN
       const games = stat.wins + stat.losses
       const countIsValid =
@@ -158,6 +162,10 @@ export function createPlayerStatsService(
     const heroEntries: PlayerStatsUpsert[] = []
     let invalidHeroRows = 0
     for (const [id, stat] of Object.entries(heroStats)) {
+      if (!stat || typeof stat !== 'object') {
+        invalidHeroRows += 1
+        continue
+      }
       const windrunId = /^\\d+$/.test(id) ? Number(id) : NaN
       const games = stat.wins + stat.losses
       const countIsValid =

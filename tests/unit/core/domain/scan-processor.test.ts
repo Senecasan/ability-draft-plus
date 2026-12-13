@@ -1098,6 +1098,60 @@ describe('role-aware suggestions', () => {
     },
   }
 
+  it('applies the selected model innate after a late model choice without changing the base score', () => {
+    const initial = processScanResults(makeInitialScanInput())
+    const tags = {
+      ...mockTags,
+      getTags(name: string) {
+        if (name === 'firestorm') {
+          return new Set(['summon']) as ReturnType<
+            NonNullable<ScanProcessorDeps['tags']>['getTags']
+          >
+        }
+        return mockTags.getTags(name)
+      },
+    }
+    const baseInput: ScanProcessorInput = {
+      rawResults: [] as ScanResult[],
+      isInitialScan: false,
+      state: initial.updatedState,
+      deps: { ...depsWithRole('off'), tags },
+      modelCoords: [makeCoord(0), makeCoord(1)],
+      heroesCoords: [makeCoord(0), makeCoord(1)],
+      heroesParams: { width: 358, height: 170 },
+      targetResolution: '1920x1080',
+      scaleFactor: 1.0,
+    }
+    const withoutModel = processScanResults(baseInput)
+    const selectedState: DraftSessionState = {
+      ...initial.updatedState,
+      identifiedHeroModelsCache: initial.updatedState.identifiedHeroModelsCache.map((model, index) =>
+        index === 0 ? { ...model, heroName: 'beastmaster', heroDisplayName: 'Beastmaster' } : model,
+      ),
+      mySelectedModelDbHeroId: 1,
+      mySelectedModelHeroOrder: 0,
+    }
+    const withModel = processScanResults({ ...baseInput, state: selectedState })
+
+    const baseFirestorm = withoutModel.overlayPayload.scanData!.standard.find(
+      (slot) => slot.name === 'firestorm',
+    )!
+    const beastmasterFirestorm = withModel.overlayPayload.scanData!.standard.find(
+      (slot) => slot.name === 'firestorm',
+    )!
+
+    expect(baseFirestorm.innateMatches).toBeUndefined()
+    expect(beastmasterFirestorm.innateMatches).toEqual([
+      expect.objectContaining({
+        ruleId: 'beastmaster-inner-beast-controlled-summons',
+        innateName: 'Inner Beast',
+        effect: 'summon_attack_speed',
+      }),
+    ])
+    // Innate matches are explanatory metadata only; no second score bonus.
+    expect(beastmasterFirestorm.consolidatedScore).toBe(baseFirestorm.consolidatedScore)
+  })
+
   it('excludes melee-only abilities from top-tier on a ranged model and marks the slot', () => {
     const initial = processScanResults(makeInitialScanInput())
     const state = initial.updatedState

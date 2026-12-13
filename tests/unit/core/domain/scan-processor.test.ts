@@ -1762,15 +1762,13 @@ describe('role-aware suggestions', () => {
       getDamageProfile(name: string) {
         const profiles = {
           fireball: {
-            types: new Set(['physical'] as const),
-            mechanisms: new Set(['direct'] as const),
+            components: [{ type: 'physical' as const, mechanism: 'direct' as const }],
             source: 'manual_review' as const,
             sourcePatch: '7.42a',
             evidence: 'unit-test fixture: physical direct damage',
           },
           laguna_blade: {
-            types: new Set(['magical'] as const),
-            mechanisms: new Set(['direct'] as const),
+            components: [{ type: 'magical' as const, mechanism: 'direct' as const }],
             source: 'manual_review' as const,
             sourcePatch: '7.42a',
             evidence: 'unit-test fixture: magical direct damage',

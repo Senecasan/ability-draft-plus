@@ -334,3 +334,17 @@ Recommended design before changing scoring:
 5. Add regression tests for known non-damaging teamfight abilities, persistent damage abilities, physical and pure damage abilities, unknown metadata, and conditional/summon cases. Verify both the explanatory `ampDemand` list and the resulting score delta.
 
 No scoring logic or generated data was changed in this audit. The data generator referenced by this app's existing comments is an external sibling checkout (`../ad_data_gather_script/build_ability_tags.py`) and is not part of this fork; its source was not available through the current repository connection. Since the app must be worked on only in this fork, the next safe code step is to add a compatible generated-data contract and tests only after the external pipeline's output contract can be confirmed. Until then, avoid claiming that amp recommendations are fully damage-type accurate.
+
+
+### First implementation step: conservative damage metadata parser contract
+
+The app now has an optional `damage` entry contract in `ability_tags.json` and a parser output map, `damageByAbility`. A profile is accepted only when:
+- `verified: true` is explicitly present;
+- `types` contains at least one of `physical | magical | pure`;
+- `mechanisms` contains at least one of `direct | periodic | summon | attack_modifier | conditional`.
+
+Malformed, incomplete, unverified, or absent profiles are omitted. Absence means **unknown**, not "deals no damage". The parser does not infer damage from `nuke`, `teamfight_ult`, `steroid`, or ability names. The current generated dataset has no such profiles, so this contract is preparatory only and is not connected to scoring.
+
+Parser regression coverage includes verified magical periodic damage, mixed physical/pure damage, unverified metadata, incomplete metadata, and invalid values. The generated dataset integrity test also checks that any future entry marked verified is accepted by the parser.
+
+This is deliberately not yet a full gameplay damage model: the generator must establish provenance and verify the semantics of each mechanism, especially summons, attack modifiers, mixed types, and conditional damage, before the scoring engine consumes it.

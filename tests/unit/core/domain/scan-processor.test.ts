@@ -1134,7 +1134,7 @@ describe('role-aware suggestions', () => {
     }
     const withoutModel = processScanResults(baseInput)
     const selectedState: DraftSessionState = {
-      ...initial.updatedState,
+      ...stateWithoutModel,
       identifiedHeroModelsCache: initial.updatedState.identifiedHeroModelsCache.map((model, index) =>
         index === 0 ? { ...model, heroName: 'beastmaster', heroDisplayName: 'Beastmaster' } : model,
       ),

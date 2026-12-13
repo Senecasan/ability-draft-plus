@@ -19,6 +19,34 @@ describe('ABILITY_DRAFT_COMPATIBILITY', () => {
     expect(ABILITY_DRAFT_COMPATIBILITY.filter((record) => record.status === 'current_rule').length).toBeGreaterThan(0)
   })
 
+  it('includes official 7.41d Ability Draft fixes', () => {
+    expect(ABILITY_DRAFT_COMPATIBILITY).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 'forge-spirit-starting-level-fix',
+          sourcePatch: '7.41d',
+          status: 'historical_fix',
+        }),
+        expect.objectContaining({
+          id: 'brewmaster-old-scepter-draft-pool-fix',
+          sourcePatch: '7.41d',
+          status: 'historical_fix',
+        }),
+      ]),
+    )
+  })
+
+  it('records Troll Berserker’s Rage as draftable', () => {
+    expect(ABILITY_DRAFT_COMPATIBILITY).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          sourceAbility: "Troll Warlord Berserker's Rage",
+          kind: 'draft_pool_addition',
+        }),
+      ]),
+    )
+  })
+
   it('records known shard grants and Troll Whirling Axes mutual exclusion', () => {
     expect(ABILITY_DRAFT_COMPATIBILITY).toEqual(
       expect.arrayContaining([

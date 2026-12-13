@@ -12,16 +12,20 @@ import { dirname, resolve } from 'node:path'
 
 const args = process.argv.slice(2)
 const options = new Map()
+const allowedOptions = new Set(['check', 'tags', 'source', 'overrides'])
 for (let i = 0; i < args.length; i += 1) {
   const key = args[i]
   if (!key.startsWith('--')) throw new Error(`Unexpected argument: ${key}`)
-  if (key === '--check') {
+  const option = key.slice(2)
+  if (!allowedOptions.has(option)) throw new Error(`Unknown option: ${key}`)
+  if (options.has(option)) throw new Error(`Duplicate option: ${key}`)
+  if (option === 'check') {
     options.set('check', true)
     continue
   }
   const value = args[i + 1]
   if (!value || value.startsWith('--')) throw new Error(`Missing value for ${key}`)
-  options.set(key.slice(2), value)
+  options.set(option, value)
   i += 1
 }
 
@@ -77,6 +81,23 @@ if (entries.length > 0) {
   if (dirtySource) {
     throw new Error('dotaconstants build/abilities.json has local changes; restore the pinned source before generating')
   }
+  let committedSourceBlob
+  let workingSourceBlob
+  try {
+    committedSourceBlob = execFileSync(
+      'git', ['-C', sourceRepoPath, 'rev-parse', 'HEAD:build/abilities.json'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    ).trim()
+    workingSourceBlob = execFileSync(
+      'git', ['-C', sourceRepoPath, 'hash-object', sourcePath],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    ).trim()
+  } catch {
+    throw new Error('Cannot verify build/abilities.json against the pinned dotaconstants commit')
+  }
+  if (committedSourceBlob !== workingSourceBlob) {
+    throw new Error('dotaconstants build/abilities.json does not match the pinned commit content')
+  }
 }
 
 let emitted = 0
@@ -87,6 +108,10 @@ for (const ability of Object.values(tags.abilities)) {
 for (const [name, profile] of entries) {
   if (!Object.hasOwn(tags.abilities, name)) {
     throw new Error(`Override references ability absent from ability_tags.json: ${name}`)
+  }
+  const tagEntry = tags.abilities[name]
+  if (typeof tagEntry !== 'object' || tagEntry === null || Array.isArray(tagEntry)) {
+    throw new Error(`Ability tag entry must be an object before adding damage metadata: ${name}`)
   }
   if (!Object.hasOwn(source, name)) {
     throw new Error(`Ability absent from pinned dotaconstants source: ${name}`)
@@ -114,7 +139,7 @@ for (const [name, profile] of entries) {
     throw new Error(`Missing review evidence for ${name}`)
   }
 
-  tags.abilities[name].damage = {
+  tagEntry.damage = {
     types: profile.types,
     mechanisms: profile.mechanisms,
     verified: true,

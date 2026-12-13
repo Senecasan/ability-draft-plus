@@ -346,6 +346,30 @@ describe('processScanResults', () => {
       expect(updatedState.identifiedHeroModelsCache[0].heroDisplayName).toBe('Lina')
     })
 
+    it('preserves the manually selected My Model across rescans', () => {
+      const initialResult = processScanResults(makeInitialScanInput())
+      const manuallySelectedState = {
+        ...initialResult.updatedState,
+        mySelectedModelDbHeroId: 42,
+        mySelectedModelHeroOrder: 1,
+      }
+
+      const { updatedState } = processScanResults({
+        rawResults: [makeScanResult('fireball', 0, 0, false)],
+        isInitialScan: false,
+        state: manuallySelectedState,
+        deps: mockDeps,
+        modelCoords: [makeCoord(0), makeCoord(1)],
+        heroesCoords: [makeCoord(0), makeCoord(1)],
+        heroesParams: { width: 358, height: 170 },
+        targetResolution: '1920x1080',
+        scaleFactor: 1.0,
+      })
+
+      expect(updatedState.mySelectedModelDbHeroId).toBe(42)
+      expect(updatedState.mySelectedModelHeroOrder).toBe(1)
+    })
+
     it('excludes hero models already picked by any player from top-tier suggestions', () => {
       const initialResult = processScanResults(makeInitialScanInput())
       // Baseline: with this tiny pool every scored entity is top-tier,

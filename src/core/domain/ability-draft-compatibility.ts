@@ -178,6 +178,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     relatedAbility,
     mode: 'ability_draft' as const,
     status: 'historical_fix' as const,
+    verificationStatus: 'historical_fix' as const,
     confidence: 'official_patch_note' as const,
     sourcePatch: 'Summer Scrub 2026' as const,
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,

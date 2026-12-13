@@ -170,7 +170,7 @@ describe('resolveModelAssignments', () => {
         3: { name: 'windrunner', similarity: 0.99 },
         10: { name: 'bane', similarity: 1 },
         foo: { name: 'venomancer', similarity: 1 },
-      } as Record<number, { name: string; similarity: number }>,
+      } as unknown as Record<number, { name: string; similarity: number }>,
       local: null,
     })
 

@@ -95,6 +95,20 @@ describe('parseAbilityTagsDataset', () => {
         incomplete: { tags: [], damage: { types: ['magical'], mechanisms: [], verified: true } },
         malformed: { tags: [], damage: { types: ['lightning'], mechanisms: ['unknown'], verified: true } },
         noProvenance: { tags: [], damage: { types: ['magical'], mechanisms: ['direct'], verified: true } },
+        unknownSource: {
+          tags: [],
+          damage: {
+            types: ['magical'], mechanisms: ['direct'], verified: true,
+            source: 'community_guess', sourcePatch: '7.42a', evidence: 'unverified',
+          },
+        },
+        blankEvidence: {
+          tags: [],
+          damage: {
+            types: ['magical'], mechanisms: ['direct'], verified: true,
+            source: 'valve_kv', sourcePatch: '7.42a', evidence: '   ',
+          },
+        },
       },
     })!
 
@@ -110,6 +124,8 @@ describe('parseAbilityTagsDataset', () => {
     expect(parsed.damageByAbility.has('incomplete')).toBe(false)
     expect(parsed.damageByAbility.has('malformed')).toBe(false)
     expect(parsed.damageByAbility.has('noProvenance')).toBe(false)
+    expect(parsed.damageByAbility.has('unknownSource')).toBe(false)
+    expect(parsed.damageByAbility.has('blankEvidence')).toBe(false)
   })
 
   it('parses roleAvoid never-recommend positions like roleMust', () => {

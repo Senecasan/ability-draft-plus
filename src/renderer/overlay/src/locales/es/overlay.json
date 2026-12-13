@@ -124,7 +124,8 @@
     "spellSteroid": "Amplificación de hechizos — multiplica tus {{names}}",
     "denyCombo": "Negar — completa {{names}} del enemigo",
     "denyComboWeak": "Solo negar — completa {{names}} del enemigo, pero es débil para ti",
-    "pickAsap": "Comunidad: elígela cuanto antes — gana {{wr}}, suele irse hacia la elección {{pick}}"
+    "pickAsap": "Comunidad: elígela cuanto antes — gana {{wr}}, suele irse hacia la elección {{pick}}",
+    "innateMatch": "{innateName}: {reason}"
   },
   "role": {
     "aria": "Sugerencias según rol",

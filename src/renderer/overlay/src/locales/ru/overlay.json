@@ -125,7 +125,10 @@
     "denyCombo": "Запрет — завершает вражескую связку: {{names}}",
     "denyComboWeak": "Только запрет — завершает вражескую связку: {{names}}, но слабый пик для вас",
     "pickAsap": "Сообщество: брать сразу — винрейт {{wr}}, обычно уходит к пику {{pick}}",
-    "innateMatch": "{innateName}: {reason}"
+    "innateMatch": "{innateName}: {reason}",
+    "innateReasons": {
+      "beastmasterSummons": "Ваши призванные существа под контролем героя получают бонус к скорости атаки от Inner Beast Бистмастера."
+    }
   },
   "role": {
     "aria": "Подсказки по ролям",

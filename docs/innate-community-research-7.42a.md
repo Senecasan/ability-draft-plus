@@ -74,3 +74,54 @@ These videos are leads for manual review, not proof by themselves. The searchabl
 3. Reproduce or close the Pugna + Powershot report.
 4. Inspect the Winter Wyvern + Nothl Projection + Decay replay/report and determine whether it is still possible.
 5. Validate summon classification: Chen-controlled creeps, Lycan wolves, Enigma Eidolons, Nature's Prophet Treants, Warlock Golem, Visage Familiars, and Brewmaster spirits are not interchangeable unit classes.
+
+
+## December 10, 2026 Ability Draft update (community-documented; build 7020–7022)
+
+A December 10 r/Abilitydraft post and a separate community-compiled changelog report a substantial Ability Draft update. The detailed list is not present in Valve's December 7 public update notes, so treat these as **community/datamined findings pending direct in-game verification**, not as official patch-note confirmation.
+
+### Draft-pool and upgrade changes reported
+
+| Change | Reported behavior | Validation status |
+|---|---|---|
+| Bex & Bogg | Hero and abilities became draftable. | community-reported; verify current pool and exclusions. |
+| Ogre Magi — Multicast | Multicast became draftable; reported parameters are 600 radius and 0.6s multicast delay. | community-reported; test target types and which drafted spells can trigger it. |
+| Undying — Flesh Golem | Drafting Flesh Golem reportedly grants Zombie Bite with Aghanim's Shard. | community-reported; verify shard ownership/upgrade behavior. |
+| Techies — Proximity Mines | Drafting Proximity Mines reportedly grants Minefield Sign with Aghanim's Scepter. | community-reported; verify. |
+| Clinkz — Skeleton Walk | Drafting Skeleton Walk reportedly grants Burning Army with Aghanim's Scepter. | community-reported; verify. |
+| Broodmother — webs | Web movement-speed bonus reportedly works on any web. | community-reported; determine whether this is intended and whether it depends on model/innate. |
+
+### Bug fixes reported for Ability Draft
+
+| Hero / interaction | Reported fix | How it affects our evidence ledger |
+|---|---|---|
+| Chen — Zealot innate | Innate not working fixed. | Consistent with Valve's explicit 7.42a note that Chen's innate now works on units he summoned. Do not count this as a second independent fix. |
+| Jakiro — Liquid Fire | Unable to apply Liquid Fire fixed. | Mark historical report as likely fixed in this update; still needs an in-match AD retest. |
+| Luna — Moon Glaives + certain abilities | Infinite attacks fixed. | Related to, but not necessarily identical to, Valve's 7.42a fix for Moon Glaive bounces triggering Snakebite. Keep both patch records distinct until the exact ability pair is identified. |
+| Anti-Mage — Counterspell Shard | Shard upgrade not working fixed. | AD-specific upgrade compatibility; not an innate synergy. |
+| Huskar — Nothl Projection | Unable to cast abilities during Nothl Projection fixed. | Potentially relevant to the earlier Winter Wyvern/Nothl/Decay exploit report, but does not establish that the Decay level/cooldown exploit is fixed. Retest the exact sequence independently. |
+| Visage — Silent as the Grave | Incorrectly granted flying vision; fixed. | A vision/innate interaction correction; do not model the unintended vision as intended utility. |
+| Largo — Encore + Grimstroke Dark Portrait | Encore copied an unintended illusion buff; fixed. | Ability-copy/illusion interaction, not a positive synergy. |
+| Legion Commander — Outfight Them! | Armor bonus incorrectly failed to remain permanent; fixed. | Confirm exact AD interaction and whether the passive/bonus is available through drafting. |
+| Wukong's Command + Outfight Them! | Soldiers granted extra Outfight Them! armor stacks; fixed. | Exploit/stacking bug; never award synergy points for the unintended extra stacks. |
+| Techies — Reactive Tazer + Largo's Shard | Reactive Tazer disappeared from the ability bar; fixed. | UI/state bug, not a synergy. |
+
+Sources:
+- Community Ability Draft roundup (December 10): https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability_draft_updates_in_last_patch/
+- Community-compiled December 10 update/build notes: https://www.reddit.com/r/DotA2/comments/1yhb6nt/valve_didnt_bother_giving_you_patch_notes_so_here/
+- Valve's public December 7 update (does not list these Ability Draft changes): https://www.dota2.com/newsentry/689775938650507805
+
+### Additional official Ability Draft baseline: Summer Scrub 2026
+
+Valve's official Summer Scrub 2026 page lists multiple Ability Draft-specific fixes and draft-pool changes. Of particular relevance to the old Nothl Projection report, Valve explicitly fixed Nothl Projection allowing infinitely many Unstable Concoction throws; the concoction now ends when Nothl Projection is used. This is a separate, officially documented interaction from the December 2026 Huskar casting fix. It means the old Alchemist/Nothl exploit should not be treated as a current mechanic without fresh reproduction.
+
+Other official AD changes include fixes for Spirit Form granting Recall, Mana Void granting Blink Fragment with Aghanim's Scepter, draft dependencies such as Plague Ward/Poison Sting and Ghostship/Admiral's Rum, attack modifiers with triggered attacks, and several shard/scepter upgrade mappings.
+
+Official source: https://www.dota2.com/summerscrub2026
+
+### Evidence handling after this update
+
+- Preserve the original 7.42a confirmed fixes as their own patch entries; do not rewrite their patch attribution to December 10.
+- Add December 10 items as community-reported update / needs-retest until verified in a live Ability Draft match or a Valve-authored changelog is found.
+- Prioritize testing Multicast with unit-targeted drafted spells, all new Aghanim's upgrade mappings, Broodmother web movement speed, Huskar/Nothl ability casting, and the exact WW innate + Nothl Projection + Decay report.
+- Keep unintended extra stacks, infinite casts, incorrect vision, and UI disappearance out of the synergy score. If still reproducible, surface them as reliability warnings only.

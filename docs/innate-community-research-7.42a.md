@@ -308,3 +308,29 @@ The production scrape path was traced in `src/core/scraper/orchestrator.ts` and 
 6. Add fixtures covering Bex recognition, unknown/new hero behavior, and no false-positive innate matches; run unit tests, typecheck, and build before release.
 
 The Windrun API endpoint could not be independently queried from this audit environment, and no current source feed or trained classifier artifact containing Bex was available in the repository. Therefore the status remains **unsupported / awaiting data-pipeline and model refresh**, not a confirmed application bug. No generated JSON, database, classifier artifact, or scoring rule was modified.
+
+
+
+## Scoring audit: damage-type demand must not use teamfight role tags (2026-12-13)
+
+A review of `src/core/domain/scan-processor.ts` found that the Round-5 amp-demand calculation currently treats:
+- `steroid` as the team's physical-damage demand;
+- `nuke` **or** `teamfight_ult` as magical-damage demand;
+- the same `nuke` / `teamfight_ult` union as the user's own spell-damage demand for `spell_steroid`.
+
+This is a semantic mismatch. `teamfight_ult` describes strategic/teamfight function, not damage presence or damage type. The generated dataset includes non-damaging teamfight abilities such as Abaddon's Borrowed Time, Naga Siren's Song of the Siren, Omniknight's Guardian Angel, Undying's Tombstone, and Dark Willow's Terrorize. In particular, Terrorize is a fear/control effect; its separate level-25 talent damage does not make the base ability a magical-damage source. As a result, current amp-demand explanations and score boosts can count abilities that do not deal the relevant damage.
+
+The current app's Windrun static-ability schema does not expose a damage-type field. Its `WindrunStaticAbility` records valve ID, names, owner hero, Shard/Scepter flags, and optional ultimate status; `AbilityDetail` likewise has no damage-type property. The runtime database therefore cannot be treated as an existing source for this information.
+
+A promising upstream source is OpenDota's generated `build/abilities.json`, which is a structured ability dataset: https://github.com/odota/dotaconstants/blob/master/build/abilities.json . Valve's underlying game ability data uses the `AbilityUnitDamageType` key (example in the SteamTracking Dota 2 game-data mirror: https://github.com/SteamTracking/GameTracking-Dota2/blob/master/game/dota_addons/addon_template/scripts/npc/npc_abilities_custom.txt). This is a better foundation than inferring damage from role tags, but it still requires a pipeline review and validation against the current Ability Draft ability set. A single ability-level damage-type field may not fully describe mixed damage, summoned-unit attacks, attack modifiers, or damage that is conditional on another drafted ability.
+
+**Do not implement a quick replacement of `teamfight_ult` with `nuke` alone.** That would remove false positives but also lose real damage sources that are not tagged `nuke` (for example, damage-over-time or persistent-damage ultimates). Likewise, `steroid` is a strategic buff tag, not a complete inventory of all physical damage sources. A correct fix needs explicit, independently validated damage metadata and a conservative unknown/unsupported state.
+
+Recommended design before changing scoring:
+1. Extend the *data-generation pipeline* (not the generated JSON by hand) to carry explicit damage metadata from a maintained Valve-derived source. Preserve unknown as unknown; do not infer a type from `teamfight_ult`, `steroid`, or ability names.
+2. Keep strategic role tags (`teamfight_ult`, `nuke`, `steroid`) separate from damage metadata.
+3. Define distinct semantics for team physical amp, team magical amp, all-damage amp, and self spell amp. Spell amp must not count pure/physical abilities unless the actual game mechanic supports them.
+4. Explicitly decide how to represent summoned-unit damage, attack modifiers, mixed-type abilities, conditional damage, and dependencies on another pick. A simple `dmg_type` value alone may be insufficient for these cases.
+5. Add regression tests for known non-damaging teamfight abilities, persistent damage abilities, physical and pure damage abilities, unknown metadata, and conditional/summon cases. Verify both the explanatory `ampDemand` list and the resulting score delta.
+
+No scoring logic or generated data was changed in this audit. The data generator referenced by this app's existing comments is an external sibling checkout (`../ad_data_gather_script/build_ability_tags.py`) and is not part of this fork; its source was not available through the current repository connection. Since the app must be worked on only in this fork, the next safe code step is to add a compatible generated-data contract and tests only after the external pipeline's output contract can be confirmed. Until then, avoid claiming that amp recommendations are fully damage-type accurate.

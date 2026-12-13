@@ -32,3 +32,10 @@ export type {
   PersonalStatsLookup,
   ScanProcessorDeps,
 } from './types'
+
+export { ABILITY_DRAFT_COMPATIBILITY } from './ability-draft-compatibility'
+export type {
+  AbilityDraftCompatibilityRecord,
+  AbilityDraftCompatibilityKind,
+  AbilityDraftCompatibilityConfidence,
+} from './ability-draft-compatibility'

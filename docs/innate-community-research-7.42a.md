@@ -348,3 +348,15 @@ Malformed, incomplete, unverified, or absent profiles are omitted. Absence means
 Parser regression coverage includes verified magical periodic damage, mixed physical/pure damage, unverified metadata, incomplete metadata, and invalid values. The generated dataset integrity test also checks that any future entry marked verified is accepted by the parser.
 
 This is deliberately not yet a full gameplay damage model: the generator must establish provenance and verify the semantics of each mechanism, especially summons, attack modifiers, mixed types, and conditional damage, before the scoring engine consumes it.
+
+
+### Damage metadata parser hardening (follow-up)
+
+The first parser draft placed damage parsing inside the optional `with`-field branch. This was corrected: damage metadata is now parsed independently of conditional tags, and ability records without a `tags` array can still contribute a verified damage profile. The main-process ability-tag service exposes the optional `getDamageProfile` lookup and logs how many profiles are loaded; the scoring engine does not consume it yet.
+
+A verified profile must now also carry provenance:
+- `source`: `valve_kv`, `dotaconstants`, or `manual_review`;
+- `sourcePatch`: non-empty patch/version identifier;
+- `evidence`: non-empty reference to the source record or review evidence.
+
+This is structural provenance validation, not proof that the underlying classification is correct. The evidence still needs human/authoritative review. Tests cover profiles without `with`/tags, and reject missing provenance in addition to malformed, incomplete, or unverified records.

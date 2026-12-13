@@ -7,7 +7,8 @@
  * every emitted profile must be explicitly curated in the overrides manifest.
  */
 import { readFile, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { dirname, resolve } from 'node:path'
 
 const args = process.argv.slice(2)
 const options = new Map()
@@ -51,6 +52,31 @@ const sourceRevision = overrides.sourceRevision
 const entries = Object.entries(overrides.abilities)
 if (entries.length > 0 && !/^[0-9a-f]{40}$/i.test(sourceRevision ?? '')) {
   throw new Error('Non-empty overrides require a pinned 40-character dotaconstants sourceRevision')
+}
+
+if (entries.length > 0) {
+  const sourceRepoPath = resolve(dirname(sourcePath), '..')
+  let actualRevision
+  try {
+    actualRevision = execFileSync('git', ['-C', sourceRepoPath, 'rev-parse', 'HEAD'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }).trim()
+  } catch {
+    throw new Error(`Cannot verify dotaconstants Git revision at ${sourceRepoPath}`)
+  }
+  if (actualRevision.toLowerCase() !== sourceRevision.toLowerCase()) {
+    throw new Error(
+      `dotaconstants revision mismatch: manifest pins ${sourceRevision}, local source is ${actualRevision}`,
+    )
+  }
+  const dirtySource = execFileSync(
+    'git', ['-C', sourceRepoPath, 'status', '--porcelain', '--', 'build/abilities.json'],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+  ).trim()
+  if (dirtySource) {
+    throw new Error('dotaconstants build/abilities.json has local changes; restore the pinned source before generating')
+  }
 }
 
 let emitted = 0

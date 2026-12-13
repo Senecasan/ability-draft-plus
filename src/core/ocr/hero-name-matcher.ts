@@ -23,6 +23,18 @@ export interface HeroNameMatch {
   similarity: number
 }
 
+/**
+ * A player's drafted hero cannot change during Ability Draft. Keep the
+ * strongest successful card read for each row so a later, weaker OCR match
+ * cannot replace a previously reliable model assignment.
+ */
+export function shouldAcceptHeroNameRead(
+  previousSimilarity: number | undefined,
+  nextSimilarity: number,
+): boolean {
+  return previousSimilarity === undefined || nextSimilarity >= previousSimilarity
+}
+
 /** Uppercases and strips everything but A-Z (spacing, punctuation, digits). */
 export function normalizeHeroText(raw: string): string {
   return raw.toUpperCase().replace(/[^A-Z]/g, '')

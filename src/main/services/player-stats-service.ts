@@ -119,7 +119,7 @@ export function createPlayerStatsService(
         invalidAbilityRows += 1
         continue
       }
-      const windrunId = /^\\d+$/.test(id) ? Number(id) : NaN
+      const windrunId = /^\d+$/.test(id) ? Number(id) : NaN
       const games = stat.wins + stat.losses
       const countIsValid =
         Number.isSafeInteger(stat.wins) &&
@@ -166,7 +166,7 @@ export function createPlayerStatsService(
         invalidHeroRows += 1
         continue
       }
-      const windrunId = /^\\d+$/.test(id) ? Number(id) : NaN
+      const windrunId = /^\d+$/.test(id) ? Number(id) : NaN
       const games = stat.wins + stat.losses
       const countIsValid =
         Number.isSafeInteger(stat.wins) &&

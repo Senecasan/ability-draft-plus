@@ -152,7 +152,7 @@ describe('resolveOwnRowFromOcr', () => {
 
     expect(
       resolveOwnRowFromOcr({
-        ocrHeroNamesByRow: { foo: { name: 'drowranger' } } as Record<number, { name: string }>,
+        ocrHeroNamesByRow: { foo: { name: 'drowranger' } } as unknown as Record<number, { name: string }>,
         localHeroNpcName: 'drow_ranger',
         teamHalfStart: null,
       }),

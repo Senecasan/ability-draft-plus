@@ -228,180 +228,180 @@ export function createScanTriggerService(
   ): Promise<void> {
     try {
       if (generation !== scanGeneration) return
-        // A new draft starts at the initial scan — drop the previous draft's
-        // pick candidates before they leak into this one
-        if (isInitialScan) {
-          candidateStandard.clear()
-          candidateUltimates.clear()
-          candidateHeroes.clear()
-          heroAbilitiesCache.clear()
-          poolRetryAttempts.clear()
-        }
-        // Read resolution from app store (set at overlay activation)
-        const resolution = appStore.getState().activeResolution
-        if (!resolution) {
-          sendScanResults(windowManager, {
-            error: 'No active resolution — overlay may not be activated',
-          })
-          return
-        }
-
-        if (!mlService.isReady()) {
-          // Lazy init fallback: auto-init may still be in progress or failed
-          try {
-            appStore.setState({ mlStatus: 'initializing', mlError: null })
-            await mlService.initialize()
-            appStore.setState({ mlStatus: 'ready', mlError: null })
-          } catch (initError) {
-            const msg = initError instanceof Error ? initError.message : String(initError)
-            logger.error('ML lazy init failed', { error: msg })
-            appStore.setState({ mlStatus: 'error', mlError: msg })
-            sendScanResults(windowManager, {
-              error: 'ML Worker failed to initialize: ' + msg,
-            })
-            return
-          }
-        }
-
-        appStore.setState({ mlStatus: 'scanning' })
-
-        // Fullscreen/borderless: capture ONLY the game window — far cheaper than a
-        // full-display capture session and it leaves the cursor/compositor alone.
-        // Game-relative frame: capture cascade + windowed crop (game-frame-capture.ts)
-        const { screenshot, capturedAtMs } = await captureGameFrame()
-        if (generation !== scanGeneration) return
-
-        const layout = layoutService.getLayout(resolution)
-        if (!layout) {
-          sendScanResults(windowManager, {
-            error: `No layout coordinates for resolution: ${resolution}`,
-          })
-          appStore.setState({ mlStatus: 'ready' })
-          return
-        }
-
-        // DB ability names = classes still in the draft pool. Model classes
-        // outside this list (removed abilities kept in the model in case they
-        // return) are masked and can never be predicted.
-        const result = await mlService.scan(
-          screenshot,
-          layout,
-          isInitialScan,
-          dbService.abilities.getAllNames(),
-          isInitialScan ? undefined : options?.heroOrders,
-          isInitialScan ? undefined : getPickCandidates(),
-          isInitialScan ? undefined : getRetryPoolSlots(),
-        )
-        if (generation !== scanGeneration) return
-
-        appStore.setState({ mlStatus: 'ready' })
-
-        // A rejected pick-slot template match renders as Unknown with no trace
-        // of what nearly matched — log the score/margin so a live miss (e.g. a
-        // stale cached icon after a Valve art rework) is diagnosable afterwards.
-        if (!isInitialScan && Array.isArray(result.results)) {
-          for (const slot of result.results as ScanResult[]) {
-            if (slot.rejectedMatch) {
-              logger.warn('Pick slot template match rejected', {
-                heroOrder: slot.hero_order,
-                slot: `x${slot.coord.x}y${slot.coord.y}${slot.is_ultimate ? ' ult' : ''}`,
-                bestName: slot.rejectedMatch.bestName,
-                secondName: slot.rejectedMatch.secondName,
-                score: Number(slot.confidence.toFixed(4)),
-                margin:
-                  slot.rejectedMatch.margin === null
-                    ? null
-                    : Number(slot.rejectedMatch.margin.toFixed(4)),
-              })
-            }
-          }
-        }
-
-        // Pool slots recovered by the retry pass feed straight back into the
-        // pool cache (and therefore into the pick candidates)
-        mergePoolRetry(result.poolRetryResults)
-
-        // Hero-name OCR: a new draft resets per-row state; countdown OCR takes
-        // priority ahead of card name strips on the shared worker (countdown
-        // expires every second whereas card reads refine over the draft).
-        if (isInitialScan) ocrService.reset()
-        // Countdown digits for own-row detection, stamped with the moment the
-        // screenshot was actually taken (the ML pipeline adds seconds)
-        if (result.countdownStrip) {
-          ocrService.processCountdown(result.countdownStrip, capturedAtMs)
-        }
-        if (result.nameStrips) ocrService.processStrips(result.nameStrips)
-
-        // Model-tile identification (reference library) — log resolved tiles;
-        // consumed by diagnostics and compared against W-slot identification
-        if (result.modelTileMatches) {
-          const resolved = result.modelTileMatches.filter((m) => m.name !== null)
-          if (resolved.length > 0) {
-            logger.info('Model tiles identified (reference match)', {
-              tiles: resolved.map((m) => `${m.heroOrder}:${m.name} (${m.score.toFixed(3)})`),
-            })
-            addCandidateHeroes(resolved.flatMap((m) => (m.name ? [m.name] : [])))
-          }
-        }
-
-        recordScanDiagnostics({
-          ts: new Date().toISOString(),
-          isInitialScan,
-          heroOrders: options?.heroOrders ?? null,
-          results: result.results,
-          poolRetryResults: result.poolRetryResults ?? null,
-          modelTileMatches: result.modelTileMatches ?? null,
-          ocrHeroNamesByRow: draftStore.getState().ocrHeroNamesByRow,
-        })
-
-        // Remember exactly what the model saw so "Report Failed Recognition"
-        // snapshots the misclassified screenshot, not a fresh capture
-        // (raw bitmap; the feedback service PNG-encodes lazily on report).
-        // The feedback service ignores targeted rescans — only full-board
-        // scans are worth reporting, and a row-restricted result set would
-        // clobber the snapshot the user actually saw fail.
-        feedbackService.recordScanContext({
-          screenshot,
-          resolution,
-          isInitialScan,
-          targetedRows: isInitialScan ? undefined : options?.heroOrders,
-          results: result.results,
-        })
-
-        // Broadcast raw results for status/debug display in control panel
+      // A new draft starts at the initial scan — drop the previous draft's
+      // pick candidates before they leak into this one
+      if (isInitialScan) {
+        candidateStandard.clear()
+        candidateUltimates.clear()
+        candidateHeroes.clear()
+        heroAbilitiesCache.clear()
+        poolRetryAttempts.clear()
+      }
+      // Read resolution from app store (set at overlay activation)
+      const resolution = appStore.getState().activeResolution
+      if (!resolution) {
         sendScanResults(windowManager, {
-          results: result.results,
-          isInitialScan: result.isInitialScan,
+          error: 'No active resolution — overlay may not be activated',
         })
+        return
+      }
 
-        // Process and enrich scan results, then broadcast overlay:data
-        const scaleFactor = layoutService.getScaleFactor()
-        scanProcessingService.handleScanResults(
-          result.results as InitialScanResults | ScanResult[],
-          result.isInitialScan,
-          resolution,
-          scaleFactor,
-          result.playerCardTiles?.map((t) => ({
-            row: t.row,
-            tile: new Uint8Array(t.tile),
-          })),
-        )
+      if (!mlService.isReady()) {
+        // Lazy init fallback: auto-init may still be in progress or failed
+        try {
+          appStore.setState({ mlStatus: 'initializing', mlError: null })
+          await mlService.initialize()
+          appStore.setState({ mlStatus: 'ready', mlError: null })
+        } catch (initError) {
+          const msg = initError instanceof Error ? initError.message : String(initError)
+          logger.error('ML lazy init failed', { error: msg })
+          appStore.setState({ mlStatus: 'error', mlError: msg })
+          sendScanResults(windowManager, {
+            error: 'ML Worker failed to initialize: ' + msg,
+          })
+          return
+        }
+      }
 
-        // Warm the icon cache for the recognized pool so pick-slot template
-        // matching has its candidates before the first pick lands — even with
-        // the streamer view (the cache's other consumer) turned off.
-        // Fire-and-forget: rescans fall back to the classifier until icons land.
-        if (isInitialScan) {
-          const candidates = getPickCandidates()
-          const poolNames = [...candidates.standard, ...candidates.ultimates]
-          if (poolNames.length > 0) {
-            void iconCache.prefetchAbilities(poolNames).catch((error) => {
-              logger.warn('Pool icon prefetch failed', {
-                error: error instanceof Error ? error.message : String(error),
-              })
+      appStore.setState({ mlStatus: 'scanning' })
+
+      // Fullscreen/borderless: capture ONLY the game window — far cheaper than a
+      // full-display capture session and it leaves the cursor/compositor alone.
+      // Game-relative frame: capture cascade + windowed crop (game-frame-capture.ts)
+      const { screenshot, capturedAtMs } = await captureGameFrame()
+      if (generation !== scanGeneration) return
+
+      const layout = layoutService.getLayout(resolution)
+      if (!layout) {
+        sendScanResults(windowManager, {
+          error: `No layout coordinates for resolution: ${resolution}`,
+        })
+        appStore.setState({ mlStatus: 'ready' })
+        return
+      }
+
+      // DB ability names = classes still in the draft pool. Model classes
+      // outside this list (removed abilities kept in the model in case they
+      // return) are masked and can never be predicted.
+      const result = await mlService.scan(
+        screenshot,
+        layout,
+        isInitialScan,
+        dbService.abilities.getAllNames(),
+        isInitialScan ? undefined : options?.heroOrders,
+        isInitialScan ? undefined : getPickCandidates(),
+        isInitialScan ? undefined : getRetryPoolSlots(),
+      )
+      if (generation !== scanGeneration) return
+
+      appStore.setState({ mlStatus: 'ready' })
+
+      // A rejected pick-slot template match renders as Unknown with no trace
+      // of what nearly matched — log the score/margin so a live miss (e.g. a
+      // stale cached icon after a Valve art rework) is diagnosable afterwards.
+      if (!isInitialScan && Array.isArray(result.results)) {
+        for (const slot of result.results as ScanResult[]) {
+          if (slot.rejectedMatch) {
+            logger.warn('Pick slot template match rejected', {
+              heroOrder: slot.hero_order,
+              slot: `x${slot.coord.x}y${slot.coord.y}${slot.is_ultimate ? ' ult' : ''}`,
+              bestName: slot.rejectedMatch.bestName,
+              secondName: slot.rejectedMatch.secondName,
+              score: Number(slot.confidence.toFixed(4)),
+              margin:
+                slot.rejectedMatch.margin === null
+                  ? null
+                  : Number(slot.rejectedMatch.margin.toFixed(4)),
             })
           }
         }
+      }
+
+      // Pool slots recovered by the retry pass feed straight back into the
+      // pool cache (and therefore into the pick candidates)
+      mergePoolRetry(result.poolRetryResults)
+
+      // Hero-name OCR: a new draft resets per-row state; countdown OCR takes
+      // priority ahead of card name strips on the shared worker (countdown
+      // expires every second whereas card reads refine over the draft).
+      if (isInitialScan) ocrService.reset()
+      // Countdown digits for own-row detection, stamped with the moment the
+      // screenshot was actually taken (the ML pipeline adds seconds)
+      if (result.countdownStrip) {
+        ocrService.processCountdown(result.countdownStrip, capturedAtMs)
+      }
+      if (result.nameStrips) ocrService.processStrips(result.nameStrips)
+
+      // Model-tile identification (reference library) — log resolved tiles;
+      // consumed by diagnostics and compared against W-slot identification
+      if (result.modelTileMatches) {
+        const resolved = result.modelTileMatches.filter((m) => m.name !== null)
+        if (resolved.length > 0) {
+          logger.info('Model tiles identified (reference match)', {
+            tiles: resolved.map((m) => `${m.heroOrder}:${m.name} (${m.score.toFixed(3)})`),
+          })
+          addCandidateHeroes(resolved.flatMap((m) => (m.name ? [m.name] : [])))
+        }
+      }
+
+      recordScanDiagnostics({
+        ts: new Date().toISOString(),
+        isInitialScan,
+        heroOrders: options?.heroOrders ?? null,
+        results: result.results,
+        poolRetryResults: result.poolRetryResults ?? null,
+        modelTileMatches: result.modelTileMatches ?? null,
+        ocrHeroNamesByRow: draftStore.getState().ocrHeroNamesByRow,
+      })
+
+      // Remember exactly what the model saw so "Report Failed Recognition"
+      // snapshots the misclassified screenshot, not a fresh capture
+      // (raw bitmap; the feedback service PNG-encodes lazily on report).
+      // The feedback service ignores targeted rescans — only full-board
+      // scans are worth reporting, and a row-restricted result set would
+      // clobber the snapshot the user actually saw fail.
+      feedbackService.recordScanContext({
+        screenshot,
+        resolution,
+        isInitialScan,
+        targetedRows: isInitialScan ? undefined : options?.heroOrders,
+        results: result.results,
+      })
+
+      // Broadcast raw results for status/debug display in control panel
+      sendScanResults(windowManager, {
+        results: result.results,
+        isInitialScan: result.isInitialScan,
+      })
+
+      // Process and enrich scan results, then broadcast overlay:data
+      const scaleFactor = layoutService.getScaleFactor()
+      scanProcessingService.handleScanResults(
+        result.results as InitialScanResults | ScanResult[],
+        result.isInitialScan,
+        resolution,
+        scaleFactor,
+        result.playerCardTiles?.map((t) => ({
+          row: t.row,
+          tile: new Uint8Array(t.tile),
+        })),
+      )
+
+      // Warm the icon cache for the recognized pool so pick-slot template
+      // matching has its candidates before the first pick lands — even with
+      // the streamer view (the cache's other consumer) turned off.
+      // Fire-and-forget: rescans fall back to the classifier until icons land.
+      if (isInitialScan) {
+        const candidates = getPickCandidates()
+        const poolNames = [...candidates.standard, ...candidates.ultimates]
+        if (poolNames.length > 0) {
+          void iconCache.prefetchAbilities(poolNames).catch((error) => {
+            logger.warn('Pool icon prefetch failed', {
+              error: error instanceof Error ? error.message : String(error),
+            })
+          })
+        }
+      }
     } catch (error) {
       // A superseded capture is expected during a new-draft transition; do not
       // let its late failure replace the new session's scan status or UI.

@@ -85,7 +85,7 @@ describe('parseAbilityTagsDataset', () => {
     expect(parsed.withByAbility.has('plain')).toBe(false)
   })
 
-  it('accepts verified paired damage components and rejects malformed profiles', () => {
+  it('accepts complete paired damage components and rejects malformed profiles', () => {
     const parsed = parseAbilityTagsDataset({
       abilities: {
         verified: {
@@ -159,9 +159,7 @@ describe('parseAbilityTagsDataset', () => {
     })
     expect(parsed.damageByAbility.has('unverified')).toBe(false)
     expect(parsed.damageByAbility.has('malformed')).toBe(false)
-    expect(parsed.damageByAbility.get('partial')!.components).toEqual([
-      { type: 'magical', mechanism: 'direct' },
-    ])
+    expect(parsed.damageByAbility.has('partial')).toBe(false)
   })
 
   it('parses roleAvoid never-recommend positions like roleMust', () => {

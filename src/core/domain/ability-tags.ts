@@ -243,9 +243,9 @@ export function parseAbilityTagsDataset(json: unknown): {
   }
   for (const [name, entry] of Object.entries(abilities)) {
     const rawTags = (entry as { tags?: unknown })?.tags
-    if (!Array.isArray(rawTags)) continue
+    const safeTags = Array.isArray(rawTags) ? rawTags : []
     const tags = new Set<AbilityTag>()
-    for (const tag of rawTags) {
+    for (const tag of safeTags) {
       if (typeof tag === 'string' && VOCAB_SET.has(tag)) {
         tags.add(tag as AbilityTag)
       } else if (typeof tag === 'string') {
@@ -296,6 +296,7 @@ export function parseAbilityTagsDataset(json: unknown): {
         }
       }
       if (cond.size > 0) withByAbility.set(name, cond)
+    }
 
     // Accept only complete, explicitly verified damage profiles. Missing or
     // malformed metadata remains unknown; role tags are never used as fallback.
@@ -313,7 +314,6 @@ export function parseAbilityTagsDataset(json: unknown): {
       if (types.size > 0 && mechanisms.size > 0 && damage.verified === true) {
         damageByAbility.set(name, { types, mechanisms })
       }
-    }
     }
   }
   return {

@@ -1795,6 +1795,7 @@ describe('role-aware suggestions', () => {
           ice_blast: ['amp_physical'],
           blink: ['amp_magical', 'spell_steroid'],
           firestorm: ['amp_all', 'teamfight_ult'],
+          role_only: ['teamfight_ult'],
           fireball: ['steroid'],
           laguna_blade: ['nuke'],
         }
@@ -1869,8 +1870,8 @@ describe('role-aware suggestions', () => {
       expect(slot(enemy, 'ice_blast').ampDemand).toBeUndefined()
       const d = slot(teammate, 'ice_blast').ampDemand!
       expect(d).toEqual({ kind: 'physical', amplifies: ['Fireball'] })
-      // A teamfight role tag alone must not create damage demand.
-      const roleOnly = runWithPicks([['firestorm', 3]], 'off')
+      // A teamfight role tag without a verified damage profile creates no demand.
+      const roleOnly = runWithPicks([['role_only', 3]], 'off')
       expect(slot(roleOnly, 'blink').ampDemand).toBeUndefined()
       expect(slot(teammate, 'ice_blast').consolidatedScore - slot(none, 'ice_blast').consolidatedScore)
         .toBeCloseTo(AMP_TEAM_WEIGHT * Math.min(1, 1 / AMP_TEAM_DEMAND_REF), 6)

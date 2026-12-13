@@ -46,13 +46,22 @@ async function fixture() {
       abilities: overrides,
     }, null, 2) + '\n')
   }
-  const run = (...args: string[]) => execFileSync(process.execPath, [
-    generator,
-    '--tags', tagsPath,
-    '--source', sourcePath,
-    '--overrides', overridesPath,
-    ...args,
-  ], { encoding: 'utf8' })
+  const run = (...args: string[]) => {
+    try {
+      return execFileSync(process.execPath, [
+        generator,
+        '--tags', tagsPath,
+        '--source', sourcePath,
+        '--overrides', overridesPath,
+        ...args,
+      ], { encoding: 'utf8' })
+    } catch (error) {
+      const details = error instanceof Error && 'stderr' in error
+        ? String(error.stderr)
+        : String(error)
+      throw new Error(details)
+    }
+  }
 
   return {
     root, tagsPath, sourcePath, overridesPath, revision, profile, writeOverrides, run,

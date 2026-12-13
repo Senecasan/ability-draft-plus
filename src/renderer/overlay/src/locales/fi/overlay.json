@@ -125,7 +125,10 @@
     "denyCombo": "Esto — täydentää vihollisen {{names}}",
     "denyComboWeak": "Vain esto — täydentää vihollisen {{names}}, mutta heikko valinta sinulle",
     "pickAsap": "Yhteisö: ota heti — voittaa {{wr}}, yleensä poissa valintaan {{pick}} mennessä",
-    "innateMatch": "{innateName}: {reason}"
+    "innateMatch": "{innateName}: {reason}",
+    "innateReasons": {
+      "beastmasterSummons": "Hallitsemasi kutsutut yksiköt saavat Beastmasterin Inner Beastiltä lisää hyökkäysnopeutta."
+    }
   },
   "role": {
     "aria": "Roolisuositukset",

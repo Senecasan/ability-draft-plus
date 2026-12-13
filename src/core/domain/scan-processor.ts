@@ -439,7 +439,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     for (const s of selectedAbilities) {
       if (!s.name || s.hero_order < 5 !== myHalf) continue
       const profile = deps.tags.getDamageProfile(s.name)
-      if (profile !== undefined && wanted.some((type) => profile.types.has(type))) names.add(s.name)
+      if (profile !== undefined && profile.components.some((component) => wanted.includes(component.type))) names.add(s.name)
     }
     return [...names].map((n) => abilityDetailsMap.get(n)?.displayName ?? n)
   }
@@ -456,9 +456,10 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       const profile = deps.tags.getDamageProfile(s.name)
       if (
         profile !== undefined &&
-        (profile.types.has('magical') || profile.types.has('pure')) &&
-        [...profile.mechanisms].some((mechanism) =>
-          mechanism === 'direct' || mechanism === 'periodic' || mechanism === 'conditional',
+        profile.components.some(
+          ({ type, mechanism }) =>
+            (type === 'magical' || type === 'pure') &&
+            (mechanism === 'direct' || mechanism === 'periodic' || mechanism === 'conditional'),
         )
       ) names.add(s.name)
     }

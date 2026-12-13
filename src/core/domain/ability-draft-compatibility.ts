@@ -29,7 +29,9 @@ export interface AbilityDraftCompatibilityRecord {
   /** Other ability that cannot be drafted alongside the source, if applicable. */
   mutuallyExclusiveWith?: string
   mode: 'ability_draft'
-  status: 'current_rule' | 'historical_fix'
+  status: 'documented_rule' | 'historical_fix'
+  /** Whether this behavior has been rechecked after its source patch. */
+  verificationStatus: 'needs_retest' | 'historical_fix'
   confidence: AbilityDraftCompatibilityConfidence
   sourcePatch: 'Summer Scrub 2026' | '7.41d'
   sourceUrl: string
@@ -47,7 +49,8 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     relatedAbility: "Oracle's Diviner's Deck",
     requirement: 'aghanims_scepter',
     mode: 'ability_draft',
-    status: 'current_rule',
+    status: 'documented_rule',
+    verificationStatus: 'needs_retest',
     confidence: 'official_patch_note',
     sourcePatch: 'Summer Scrub 2026',
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
@@ -60,7 +63,8 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     relatedAbility: 'Fire Shield',
     requirement: 'aghanims_shard',
     mode: 'ability_draft',
-    status: 'current_rule',
+    status: 'documented_rule',
+    verificationStatus: 'needs_retest',
     confidence: 'official_patch_note',
     sourcePatch: 'Summer Scrub 2026',
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
@@ -73,7 +77,8 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     relatedAbility: 'Kinetic Fence',
     requirement: 'aghanims_shard',
     mode: 'ability_draft',
-    status: 'current_rule',
+    status: 'documented_rule',
+    verificationStatus: 'needs_retest',
     confidence: 'official_patch_note',
     sourcePatch: 'Summer Scrub 2026',
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
@@ -86,7 +91,8 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     relatedAbility: 'Drinking Buddies',
     requirement: 'aghanims_shard',
     mode: 'ability_draft',
-    status: 'current_rule',
+    status: 'documented_rule',
+    verificationStatus: 'needs_retest',
     confidence: 'official_patch_note',
     sourcePatch: 'Summer Scrub 2026',
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
@@ -99,7 +105,8 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     relatedAbility: 'Spectral Slug',
     requirement: 'aghanims_shard',
     mode: 'ability_draft',
-    status: 'current_rule',
+    status: 'documented_rule',
+    verificationStatus: 'needs_retest',
     confidence: 'official_patch_note',
     sourcePatch: 'Summer Scrub 2026',
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
@@ -111,7 +118,8 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     sourceAbility: 'Troll Warlord Whirling Axes (Melee)',
     mutuallyExclusiveWith: 'Troll Warlord Whirling Axes (Ranged)',
     mode: 'ability_draft',
-    status: 'current_rule',
+    status: 'documented_rule',
+    verificationStatus: 'needs_retest',
     confidence: 'official_patch_note',
     sourcePatch: 'Summer Scrub 2026',
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
@@ -127,7 +135,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     kind: 'draft_pool_addition' as const,
     sourceAbility,
     mode: 'ability_draft' as const,
-    status: 'current_rule' as const,
+    status: 'documented_rule' as const,
     confidence: 'official_patch_note' as const,
     sourcePatch: 'Summer Scrub 2026' as const,
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
@@ -139,6 +147,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     sourceAbility: 'Forge Spirit',
     mode: 'ability_draft',
     status: 'historical_fix',
+    verificationStatus: 'historical_fix',
     confidence: 'official_patch_note',
     sourcePatch: '7.41d',
     sourceUrl: VALVE_741D_SOURCE,
@@ -150,6 +159,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     sourceAbility: "Brewmaster's old Aghanim's Scepter",
     mode: 'ability_draft',
     status: 'historical_fix',
+    verificationStatus: 'historical_fix',
     confidence: 'official_patch_note',
     sourcePatch: '7.41d',
     sourceUrl: VALVE_741D_SOURCE,

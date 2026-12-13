@@ -36,6 +36,28 @@ describe('INNATE_HERO_CATALOG', () => {
   })
 })
 
+describe('INNATE_RULES', () => {
+  it('uses unique rule ids, known hero models, and explicit evidence/selectors', () => {
+    const catalogHeroes = new Set(INNATE_HERO_CATALOG.map((profile) => profile.heroName))
+    const ruleKeys = INNATE_RULES.map((rule) => `${rule.heroName}:${rule.id}`)
+
+    expect(new Set(ruleKeys).size).toBe(ruleKeys.length)
+    for (const rule of INNATE_RULES) {
+      expect(catalogHeroes.has(rule.heroName)).toBe(true)
+      expect(rule.id.trim().length).toBeGreaterThan(0)
+      expect(rule.innateName.trim().length).toBeGreaterThan(0)
+      expect(rule.reason.trim().length).toBeGreaterThan(0)
+      expect(rule.verifiedPatch.trim().length).toBeGreaterThan(0)
+      expect(rule.evidence.trim().length).toBeGreaterThan(0)
+      expect(
+        (rule.abilityNames?.length ?? 0) +
+          (rule.allTags?.length ?? 0) +
+          (rule.anyTags?.length ?? 0),
+      ).toBeGreaterThan(0)
+    }
+  })
+})
+
 describe('evaluateInnateModifiers', () => {
   it('returns no matches until the hero model is known', () => {
     expect(

@@ -198,6 +198,9 @@ export function reconcileModelMarkers(
     // original read's time belonged to the misread row
     const moved: PickEvent = { ...event, playerIndex: row, poolHeroOrder: model }
     if (row !== event.playerIndex) {
+      // The old clock belonged to the misread row; this model is first
+      // attributed to its corrected owner in the current capture.
+      moved.clockTime = clockTime
       delete moved.seenAtS
       if (seenAtS !== undefined) moved.seenAtS = seenAtS
     }

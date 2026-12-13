@@ -176,3 +176,73 @@ Sources:
 5. **New shard/scepter mappings:** verify the reported Flesh Golem/Zombie Bite, Proximity Mines/Minefield Sign, and Skeleton Walk/Burning Army grants, including ownership and timing of shard/scepter acquisition.
 
 No scoring rules were changed from these community reports. They remain leads pending reproducible Ability Draft evidence.
+
+
+## Official Valve baseline cross-check (reviewed 2026-12-13)
+
+The official Summer Scrub 2026 page is a stronger source than the community roundup for the following Ability Draft mechanics. These entries should be treated as official patch-note facts, while still retesting current behavior after later game updates:
+
+### Explicit draft-pool and upgrade rules
+
+| Drafted ability / rule | Valve-documented behavior | Classification |
+|---|---|---|
+| Oracle — False Promise | Diviner's Deck is drafted alongside False Promise and unlocked through Aghanim's Scepter. | official draft dependency |
+| Wraith King — Bone Guard | Bone Guard is draftable. | official draft-pool addition |
+| Night Stalker — Midnight Feast | Midnight Feast is draftable. | official draft-pool addition |
+| Outworld Destroyer — Objurgation | Objurgation is draftable. | official draft-pool addition |
+| Troll Warlord — Whirling Axes | Only one of the melee or ranged versions is draftable per game. | official mutual exclusion |
+| Ogre Magi — Ignite | Fire Shield is granted by Aghanim's Shard when Ignite is drafted. | official shard mapping |
+| Disruptor — Kinetic Field | Kinetic Fence is granted by Aghanim's Shard when Kinetic Field is drafted. | official shard mapping |
+| Tusk — Tag Team | Drinking Buddies is granted by Aghanim's Shard when Tag Team is drafted. | official shard mapping |
+| Muerta — Pierce the Veil | Spectral Slug is granted by Aghanim's Shard when Pierce the Veil is drafted. | official shard mapping |
+| Invoker | Scepter and Shard now upgrade all possible abilities. | official upgrade behavior |
+
+### Explicitly fixed draft side-effects / bugs
+
+Valve's Summer Scrub notes also confirm fixes for:
+- Plague Ward no longer automatically granting Poison Sting.
+- Ghostship no longer automatically granting Admiral's Rum.
+- Raven's Veil no longer granting Shodo Sai.
+- Spirit Form no longer granting Recall.
+- Mana Void no longer granting Blink Fragment with Aghanim's Scepter.
+- Gravekeeper's Cloak Aghanim's Shard upgrade working correctly.
+- Attack modifier abilities working with triggered attacks.
+- Summon Raptors no longer disappearing permanently when toggled.
+- Flak Cannon attacks no longer cleaving.
+- Pierce the Veil no longer granting Muerta's attack.
+- Poof no longer teleporting globally to a Meepo model on the opposing team.
+
+These are draft compatibility / ability-grant rules, not model-innate synergies. Keep them in a separate Ability Draft compatibility registry rather than the innate rules.
+
+Official source: https://www.dota2.com/summerscrub2026
+
+### Patch provenance correction
+
+The public Valve 7.42a notes (November 24, 2026) explicitly confirm Chen's summoned-unit innate fix, Meepo's innate fix, CK Armageddon, Lycan Wolf Bite, Luna Moon Glaives + Snakebite, and several Morphling Scepter echo/targeting fixes. They do **not** document the full December 10 community list (Jakiro Liquid Fire, Huskar/Nothl casting, Visage vision, Largo/Grimstroke illusion buff, Legion Commander armor stacking, etc.).
+
+The public Valve December 7, 2026 update notes are primarily Midway of Madness, general gameplay, and miscellaneous fixes; they do not list the December 10 Ability Draft changes. SteamDB records several additional Dota client builds on December 8–10, but a build timestamp alone does not establish a particular gameplay change. Therefore:
+- keep December 10 items marked community-reported / needs-retest;
+- do not cite the December 7 update as confirmation of those items;
+- promote an item only when a Valve-authored note, game-data diff, or reproducible current Ability Draft test supports it.
+
+Sources:
+- Valve Summer Scrub 2026: https://www.dota2.com/summerscrub2026
+- Valve 7.42a: https://www.dota2.com/newsentry/689774670193362169
+- Valve December 7 update: https://store.steampowered.com/news/app/570
+- SteamDB build history (timestamps only; not mechanic evidence): https://steamdb.info/app/570/patchnotes/
+
+## Architecture recommendation: keep two registries separate
+
+Do not expand the current innate rules with general Ability Draft compatibility facts. They represent different questions:
+
+- **Innate interaction:** Does the selected hero model's innate modify a drafted ability or the units it creates?
+- **Ability Draft compatibility:** Does drafting this ability grant another ability, suppress an ability, impose a mutual exclusion, or have a mode-specific bug/fix?
+
+A future compatibility record should minimally include:
+- id, kind (draft_dependency, granted_ability, mutual_exclusion, known_bug, fixed_bug);
+- sourceAbility, optional grantedAbility / excludedAbility;
+- mode (normally ability_draft);
+- status, confidence, introducedPatch, lastVerifiedPatch;
+- sourceUrl and a concise note.
+
+This registry should initially be informational and validation-oriented. It must not alter Windrun's statistical score until the exact mechanic is confirmed and the scoring impact is independently justified.

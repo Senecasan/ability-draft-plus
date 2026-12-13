@@ -85,6 +85,25 @@ describe('parseAbilityTagsDataset', () => {
     expect(parsed.withByAbility.has('plain')).toBe(false)
   })
 
+  it('accepts only explicitly verified and complete damage profiles', () => {
+    const parsed = parseAbilityTagsDataset({
+      abilities: {
+        verified: { tags: ['teamfight_ult'], damage: { types: ['magical'], mechanisms: ['periodic'], verified: true } },
+        mixed: { tags: [], damage: { types: ['physical', 'pure'], mechanisms: ['direct', 'attack_modifier'], verified: true } },
+        unverified: { tags: ['nuke'], damage: { types: ['magical'], mechanisms: ['direct'], verified: false } },
+        incomplete: { tags: [], damage: { types: ['magical'], mechanisms: [], verified: true } },
+        malformed: { tags: [], damage: { types: ['lightning'], mechanisms: ['unknown'], verified: true } },
+      },
+    })!
+
+    expect([...parsed.damageByAbility.get('verified')!.types]).toEqual(['magical'])
+    expect([...parsed.damageByAbility.get('verified')!.mechanisms]).toEqual(['periodic'])
+    expect([...parsed.damageByAbility.get('mixed')!.types]).toEqual(['physical', 'pure'])
+    expect(parsed.damageByAbility.has('unverified')).toBe(false)
+    expect(parsed.damageByAbility.has('incomplete')).toBe(false)
+    expect(parsed.damageByAbility.has('malformed')).toBe(false)
+  })
+
   it('parses roleAvoid never-recommend positions like roleMust', () => {
     const parsed = parseAbilityTagsDataset({
       abilities: {
@@ -210,6 +229,7 @@ describe('generated ability tag dataset integrity', () => {
         combos?: string[]
         with?: Record<string, string[]>
         viaUpgrade?: Record<string, string>
+        damage?: { types?: string[]; mechanisms?: string[]; verified?: boolean }
       }
     >
   }
@@ -261,6 +281,10 @@ describe('generated ability tag dataset integrity', () => {
         for (const dependency of dependencies) {
           expect(abilityNames.has(dependency), abilityName + ':' + tag).toBe(true)
         }
+      }
+
+      if (entry.damage?.verified === true) {
+        expect(parsed!.damageByAbility.has(abilityName), abilityName).toBe(true)
       }
 
       for (const [tag, upgrade] of Object.entries(entry.viaUpgrade ?? {})) {

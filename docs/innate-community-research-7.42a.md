@@ -259,3 +259,8 @@ The Summer Scrub 2026 draftable pool list also explicitly includes Troll Warlord
 These facts are now represented in `src/core/domain/ability-draft-compatibility.ts` with patch provenance and an official Valve source URL. Historical fixes remain informational; they must not be interpreted as current positive synergies.
 
 Source: https://www.dota2.com/news/updates/80190?l=english
+
+
+### Verification status warning
+
+Summer Scrub 2026 predates the 7.42 / 7.42a game updates. Its draft-pool and shard/scepter mappings are officially documented facts for that source patch, but they have **not** been independently rechecked against the current 7.42a+ build in this repository. The compatibility registry therefore labels these as `documented_rule` with `verificationStatus: needs_retest`, not as currently verified behavior. The 7.41d Forge Spirit and Brewmaster entries are historical fixes. Do not let any record influence recommendations until current-patch behavior is checked.

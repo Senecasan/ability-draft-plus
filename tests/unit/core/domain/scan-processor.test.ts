@@ -1893,6 +1893,27 @@ describe('role-aware suggestions', () => {
       expect(slot(picked, 'ice_blast').denyCombo).toEqual({ completes: ['Anti-Mage'], boosted: true })
     })
 
+    it('does not count an enemy model selection as an unused ability turn', () => {
+      // The lower half is the enemy. Row 1 has three ability picks plus its
+      // model pick; every other enemy row has four ability picks. All five
+      // enemy players have therefore spent their four draft actions.
+      const completedPicks: Array<[string, number]> = []
+      for (const row of [0, 1, 2, 3, 4]) {
+        const abilityCount = row === 1 ? 3 : 4
+        for (let pick = 0; pick < abilityCount; pick++) {
+          completedPicks.push([row === 1 && pick === 0 ? 'fireball' : 'blink', row])
+        }
+      }
+      const payload = run(completedPicks, {
+        mySpot: 7,
+        pickedModels: [1],
+        roleMode: 'off',
+      })
+      // Fireball is held by the enemy, but they have no remaining draft
+      // action with which to take Ice Blast and complete the combo.
+      expect(slot(payload, 'ice_blast').denyCombo).toBeUndefined()
+    })
+
     it('is role-independent: mode off and absent stay bit-identical', () => {
       expect(run([['fireball', 7]], { roleMode: 'off' })).toEqual(run([['fireball', 7]]))
     })

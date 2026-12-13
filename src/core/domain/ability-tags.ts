@@ -327,11 +327,23 @@ export function parseAbilityTagsDataset(json: unknown): {
           : undefined
       const sourcePatch = typeof damage.sourcePatch === 'string' ? damage.sourcePatch.trim() : ''
       const evidence = typeof damage.evidence === 'string' ? damage.evidence.trim() : ''
-      const types = Array.isArray(damage.types)
-        ? new Set(damage.types.filter((v): v is AbilityDamageType => typeof v === 'string' && DAMAGE_TYPE_SET.has(v)))
-        : new Set<AbilityDamageType>()
-      const mechanisms = Array.isArray(damage.mechanisms)
-        ? new Set(damage.mechanisms.filter((v): v is AbilityDamageMechanism => typeof v === 'string' && DAMAGE_MECHANISM_SET.has(v)))
+      const hasOnlyValidTypes =
+        Array.isArray(damage.types) &&
+        damage.types.length > 0 &&
+        damage.types.every(
+          (value): value is AbilityDamageType =>
+            typeof value === 'string' && DAMAGE_TYPE_SET.has(value),
+        )
+      const hasOnlyValidMechanisms =
+        Array.isArray(damage.mechanisms) &&
+        damage.mechanisms.length > 0 &&
+        damage.mechanisms.every(
+          (value): value is AbilityDamageMechanism =>
+            typeof value === 'string' && DAMAGE_MECHANISM_SET.has(value),
+        )
+      const types = hasOnlyValidTypes ? new Set(damage.types) : new Set<AbilityDamageType>()
+      const mechanisms = hasOnlyValidMechanisms
+        ? new Set(damage.mechanisms)
         : new Set<AbilityDamageMechanism>()
       if (
         types.size > 0 &&

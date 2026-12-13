@@ -125,7 +125,10 @@
     "denyCombo": "Negar — completa {{names}} do inimigo",
     "denyComboWeak": "Só negar — completa {{names}} do inimigo, mas é fraco para você",
     "pickAsap": "Comunidade: pegue o quanto antes — vence {{wr}}, costuma sair até a escolha {{pick}}",
-    "innateMatch": "{innateName}: {reason}"
+    "innateMatch": "{innateName}: {reason}",
+    "innateReasons": {
+      "beastmasterSummons": "Suas criaturas invocadas sob seu controle recebem velocidade de ataque adicional de Inner Beast do Beastmaster."
+    }
   },
   "role": {
     "aria": "Sugestões por função",

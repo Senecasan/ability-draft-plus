@@ -52,7 +52,14 @@ export interface ResolveModelAssignmentsInput {
 /** Current model assignments implied by the card reads, sorted by pool order. */
 export function resolveModelAssignments(input: ResolveModelAssignmentsInput): ModelAssignment[] {
   const orderByToken = new Map<string, number | null>()
+  const poolOrderCounts = new Map<number, number>()
   for (const model of input.poolModels) {
+    if (Number.isInteger(model.heroOrder) && model.heroOrder >= 0 && model.heroOrder <= 11) {
+      poolOrderCounts.set(model.heroOrder, (poolOrderCounts.get(model.heroOrder) ?? 0) + 1)
+    }
+  }
+  for (const model of input.poolModels) {
+    if (poolOrderCounts.get(model.heroOrder) !== 1) continue
     if (
       !Number.isInteger(model.heroOrder) ||
       model.heroOrder < 0 ||
@@ -68,6 +75,7 @@ export function resolveModelAssignments(input: ResolveModelAssignmentsInput): Mo
   const unidentified = input.poolModels.filter(
     (m) =>
       Number.isInteger(m.heroOrder) &&
+      poolOrderCounts.get(m.heroOrder) === 1 &&
       m.heroOrder >= 0 &&
       m.heroOrder <= 11 &&
       isUnidentifiedModel(m.heroName),

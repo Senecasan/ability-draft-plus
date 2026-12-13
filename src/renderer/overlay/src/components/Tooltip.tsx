@@ -282,7 +282,7 @@ function AbilityTooltipContent({
         <div key={match.ruleId} className="tooltip-stat tooltip-aghs">
           {t('tooltip.innateMatch', {
             innateName: match.innateName,
-            reason: match.reason,
+            reason: t(match.reason),
           })}
         </div>
       ))}

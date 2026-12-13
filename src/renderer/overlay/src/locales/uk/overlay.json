@@ -125,7 +125,10 @@
     "denyCombo": "Заборона — завершує ворожу зв'язку: {{names}}",
     "denyComboWeak": "Лише заборона — завершує ворожу зв'язку: {{names}}, але слабкий пік для вас",
     "pickAsap": "Спільнота: брати одразу — вінрейт {{wr}}, зазвичай зникає до піку {{pick}}",
-    "innateMatch": "{innateName}: {reason}"
+    "innateMatch": "{innateName}: {reason}",
+    "innateReasons": {
+      "beastmasterSummons": "Ваші призвані істоти під контролем героя отримують бонус до швидкості атаки від Inner Beast Бістмастера."
+    }
   },
   "role": {
     "aria": "Підказки за ролями",

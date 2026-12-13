@@ -36,7 +36,8 @@ export interface AbilityDraftCompatibilityRecord {
   note: string
 }
 
-const VALVE_SUMMER_SCRUB_SOURCE = 'https://www.dota2.com/summerscrub2026'\nconst VALVE_741D_SOURCE = 'https://www.dota2.com/news/updates/80190?l=english'
+const VALVE_SUMMER_SCRUB_SOURCE = 'https://www.dota2.com/summerscrub2026'
+const VALVE_741D_SOURCE = 'https://www.dota2.com/news/updates/80190?l=english'
 
 export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityRecord[] = [
   {
@@ -120,6 +121,7 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     'Wraith King Bone Guard',
     'Night Stalker Midnight Feast',
     'Outworld Destroyer Objurgation',
+    "Troll Warlord Berserker's Rage",
   ].map((sourceAbility) => ({
     id: sourceAbility.toLowerCase().replaceAll(' ', '-') + '-draftable',
     kind: 'draft_pool_addition' as const,
@@ -131,6 +133,28 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
     note: 'Valve explicitly lists this ability as draftable in Ability Draft.',
   })),
+  {
+    id: 'forge-spirit-starting-level-fix',
+    kind: 'fixed_bug',
+    sourceAbility: 'Forge Spirit',
+    mode: 'ability_draft',
+    status: 'historical_fix',
+    confidence: 'official_patch_note',
+    sourcePatch: '7.41d',
+    sourceUrl: VALVE_741D_SOURCE,
+    note: 'Valve fixed Forge Spirit starting at too high a level in Ability Draft.',
+  },
+  {
+    id: 'brewmaster-old-scepter-draft-pool-fix',
+    kind: 'fixed_bug',
+    sourceAbility: "Brewmaster's old Aghanim's Scepter",
+    mode: 'ability_draft',
+    status: 'historical_fix',
+    confidence: 'official_patch_note',
+    sourcePatch: '7.41d',
+    sourceUrl: VALVE_741D_SOURCE,
+    note: "Valve fixed the old Brewmaster Aghanim's Scepter version remaining available in the Ability Draft pool.",
+  },
   ...[
     ['plague-ward-poison-sting', 'Plague Ward', 'Poison Sting'],
     ['ghostship-admirals-rum', 'Ghostship', "Admiral's Rum"],

@@ -180,6 +180,39 @@ describe('player-stats-service', () => {
       expect(db.persistCount()).toBeGreaterThan(0)
     })
 
+    it('skips malformed personal stat rows before they can affect scoring', async () => {
+      const api = makeApiClient({
+        fetchPlayerStats: vi.fn().mockResolvedValue({
+          stats: {
+            spellStats: {
+              '879': { wins: 4, losses: 6, winrate: 0.4, avgPickPosition: 25 },
+              '880': { wins: 10, losses: 0, winrate: 1.5, avgPickPosition: 2 },
+              '881': { wins: -1, losses: 5, winrate: 0.8, avgPickPosition: 10 },
+              '882': { wins: 5, losses: 5, winrate: 0.5, avgPickPosition: 51 },
+              invalid: { wins: 5, losses: 5, winrate: 0.5, avgPickPosition: 10 },
+            },
+            heroStats: {
+              '1': { wins: 1, losses: 9, total: 10, winrate: 0.9 },
+              '2': { wins: 3, losses: 7, total: 10, winrate: 0.3 },
+            },
+          },
+        }),
+      })
+      const service = createPlayerStatsService(db.service, api)
+
+      const result = await service.linkProfile('45008415')
+
+      expect(result.success).toBe(true)
+      expect(result.stats?.abilityCount).toBe(1)
+      expect(result.stats?.heroCount).toBe(1)
+      expect(db.abilityStats).toEqual([
+        { windrunId: 879, wins: 4, losses: 6, winrate: 0.4, avgPickPosition: 25 },
+      ])
+      expect(db.heroStats).toEqual([
+        { windrunId: 2, wins: 3, losses: 7, winrate: 0.3, avgPickPosition: undefined },
+      ])
+    })
+
     it('returns errorProfileNotFound when the profile fetch fails and stores nothing', async () => {
       const api = makeApiClient({
         fetchPlayerProfile: vi.fn().mockRejectedValue(new Error('404')),

@@ -1161,6 +1161,26 @@ describe('role-aware suggestions', () => {
       (slot) => slot.name === 'fireball',
     )!
     expect(draftedFireball.innateMatches).toEqual([expectedMatch])
+
+    // Changing the selected model must invalidate the previous model's matches
+    // on the next scan; no stale innate metadata may survive a model correction.
+    const changedModelState: DraftSessionState = {
+      ...selectedState,
+      identifiedHeroModelsCache: selectedState.identifiedHeroModelsCache.map((model, index) =>
+        index === 0 ? { ...model, heroName: 'antimage', heroDisplayName: 'Anti-Mage' } : model,
+      ),
+    }
+    const afterModelCorrection = processScanResults({ ...baseInput, state: changedModelState })
+    expect(
+      afterModelCorrection.overlayPayload.scanData!.standard.find((slot) => slot.name === 'firestorm')!
+        .innateMatches,
+    ).toBeUndefined()
+    expect(
+      afterModelCorrection.overlayPayload.scanData!.selectedAbilities.find(
+        (slot) => slot.name === 'fireball',
+      )!.innateMatches,
+    ).toBeUndefined()
+
     // Innate matches are explanatory metadata only; no second score bonus.
     expect(beastmasterFirestorm.consolidatedScore).toBe(baseFirestorm.consolidatedScore)
   })

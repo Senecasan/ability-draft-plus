@@ -99,9 +99,14 @@ export type UpgradeKind = 'shard' | 'scepter'
 export type AbilityDamageType = 'physical' | 'magical' | 'pure'
 export type AbilityDamageMechanism = 'direct' | 'periodic' | 'summon' | 'attack_modifier' | 'conditional'
 export type AbilityDamageSource = 'valve_kv' | 'dotaconstants' | 'manual_review'
+export interface AbilityDamageComponent {
+  type: AbilityDamageType
+  mechanism: AbilityDamageMechanism
+}
+
 export interface AbilityDamageProfile {
-  types: ReadonlySet<AbilityDamageType>
-  mechanisms: ReadonlySet<AbilityDamageMechanism>
+  /** Paired facts: never infer a type/mechanism combination across components. */
+  components: readonly AbilityDamageComponent[]
   source: AbilityDamageSource
   sourcePatch: string
   evidence: string
@@ -316,8 +321,8 @@ export function parseAbilityTagsDataset(json: unknown): {
       if (cond.size > 0) withByAbility.set(name, cond)
     }
 
-    // Accept only complete, explicitly verified damage profiles. Missing or
-    // malformed metadata remains unknown; role tags are never used as fallback.
+    // Accept only complete, explicitly verified damage components. Keeping
+    // type/mechanism pairs prevents false cross-products for mixed abilities.
     const rawDamage = (entry as { damage?: unknown })?.damage
     if (typeof rawDamage === 'object' && rawDamage !== null && !Array.isArray(rawDamage)) {
       const damage = rawDamage as Record<string, unknown>
@@ -327,33 +332,37 @@ export function parseAbilityTagsDataset(json: unknown): {
           : undefined
       const sourcePatch = typeof damage.sourcePatch === 'string' ? damage.sourcePatch.trim() : ''
       const evidence = typeof damage.evidence === 'string' ? damage.evidence.trim() : ''
-      const hasOnlyValidTypes =
-        Array.isArray(damage.types) &&
-        damage.types.length > 0 &&
-        damage.types.every(
-          (value): value is AbilityDamageType =>
-            typeof value === 'string' && DAMAGE_TYPE_SET.has(value),
-        )
-      const hasOnlyValidMechanisms =
-        Array.isArray(damage.mechanisms) &&
-        damage.mechanisms.length > 0 &&
-        damage.mechanisms.every(
-          (value): value is AbilityDamageMechanism =>
-            typeof value === 'string' && DAMAGE_MECHANISM_SET.has(value),
-        )
-      const types = hasOnlyValidTypes ? new Set(damage.types) : new Set<AbilityDamageType>()
-      const mechanisms = hasOnlyValidMechanisms
-        ? new Set(damage.mechanisms)
-        : new Set<AbilityDamageMechanism>()
+      const components: AbilityDamageComponent[] = []
+      if (Array.isArray(damage.components)) {
+        const seen = new Set<string>()
+        for (const rawComponent of damage.components) {
+          if (typeof rawComponent !== 'object' || rawComponent === null || Array.isArray(rawComponent)) {
+            continue
+          }
+          const component = rawComponent as Record<string, unknown>
+          if (
+            typeof component.type !== 'string' ||
+            !DAMAGE_TYPE_SET.has(component.type) ||
+            typeof component.mechanism !== 'string' ||
+            !DAMAGE_MECHANISM_SET.has(component.mechanism)
+          ) continue
+          const key = `${component.type}:${component.mechanism}`
+          if (seen.has(key)) continue
+          seen.add(key)
+          components.push({
+            type: component.type as AbilityDamageType,
+            mechanism: component.mechanism as AbilityDamageMechanism,
+          })
+        }
+      }
       if (
-        types.size > 0 &&
-        mechanisms.size > 0 &&
+        components.length > 0 &&
         damage.verified === true &&
         source !== undefined &&
         sourcePatch.length > 0 &&
         evidence.length > 0
       ) {
-        damageByAbility.set(name, { types, mechanisms, source, sourcePatch, evidence })
+        damageByAbility.set(name, { components, source, sourcePatch, evidence })
       }
     }
   }

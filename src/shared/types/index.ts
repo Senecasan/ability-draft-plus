@@ -229,6 +229,14 @@ export interface EnrichedScanSlot extends ScanResult {
   /** Round-5 pick_asap community verdict: own border + tooltip with the live
    * numbers. Display only — the score never moves for it. */
   pickAsap?: boolean
+  /** Verified model-innate interactions relevant to this ability. Explanatory only. */
+  innateMatches?: {
+    ruleId: string
+    innateName: string
+    effect: string
+    reason: string
+    verifiedPatch: string
+  }[]
   /** Strong Shard / Scepter upgrade markers — only present when the
    * aghsMarkersEnabled setting is on (payload-gated; pool slots only). */
   goodShard?: boolean

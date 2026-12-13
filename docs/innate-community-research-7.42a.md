@@ -360,3 +360,6 @@ A verified profile must now also carry provenance:
 - `evidence`: non-empty reference to the source record or review evidence.
 
 This is structural provenance validation, not proof that the underlying classification is correct. The evidence still needs human/authoritative review. Tests cover profiles without `with`/tags, and reject missing provenance in addition to malformed, incomplete, or unverified records.
+
+
+The parser is intentionally strict about mixed-validity arrays: if a declared damage type or mechanism list contains even one unknown/invalid value, the entire profile is rejected rather than silently retaining only the recognized subset. This prevents a future schema extension or typo from being mistaken for a complete classification. Regression tests cover invalid-only and partially invalid type/mechanism lists.

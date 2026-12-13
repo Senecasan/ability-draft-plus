@@ -140,4 +140,26 @@ describe('resolveOwnRowFromOcr', () => {
       }),
     ).toBeNull()
   })
+
+  it('rejects empty names and malformed row keys instead of matching an empty token', () => {
+    expect(
+      resolveOwnRowFromOcr({
+        ocrHeroNamesByRow: ocr({ 0: '' }),
+        localHeroNpcName: '',
+        teamHalfStart: null,
+      }),
+    ).toBeNull()
+
+    expect(
+      resolveOwnRowFromOcr({
+        ocrHeroNamesByRow: { foo: { name: 'drowranger' } } as Record<number, { name: string }>,
+        localHeroNpcName: 'drow_ranger',
+        teamHalfStart: null,
+      }),
+    ).toBeNull()
+  })
+
+  it('trims harmless surrounding whitespace in hero labels', () => {
+    expect(heroNameToken('  drow_ranger  ')).toBe('drowranger')
+  })
 })

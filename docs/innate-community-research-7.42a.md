@@ -264,3 +264,21 @@ Source: https://www.dota2.com/news/updates/80190?l=english
 ### Verification status warning
 
 Summer Scrub 2026 predates the 7.42 / 7.42a game updates. Its draft-pool and shard/scepter mappings are officially documented facts for that source patch, but they have **not** been independently rechecked against the current 7.42a+ build in this repository. The compatibility registry therefore labels these as `documented_rule` with `verificationStatus: needs_retest`, not as currently verified behavior. The 7.41d Forge Spirit and Brewmaster entries are historical fixes. Do not let any record influence recommendations until current-patch behavior is checked.
+
+
+## New hero coverage gap: Bex & Bogg (December 9, 2026)
+
+Valve released Bex & Bogg on December 9, 2026. The official hero page identifies **Mouth of Madness** as the innate and lists Cosmic Horrors, Eldritch Grasp, Shriek of Shuggoth, The Howling Mass, Engorge, and Tendril from Beyond.
+
+The current fork data snapshot is older than this release:
+- `resources/data/hero_meta.json` contains 127 heroes and has no `bex` entry.
+- `INNATE_HERO_CATALOG` also contains 127 entries and has no Bex & Bogg profile.
+- Hero-model identification resolves a model through the owning hero of its defining ability in the ability/hero database. Adding only a hand-written innate catalog row would therefore not make the new model identifiable or reliably activate its innate rule.
+
+**Do not patch generated hero/ability data by hand.** Refresh the upstream data-generation inputs and generated database/resources first, then add the new hero to the catalog and test model identification. Until that happens, Bex & Bogg model-specific innate recommendations are unsupported in this fork.
+
+Mouth of Madness is described by Valve as causing Bex & Bogg's attacks and abilities to build Madness on enemy heroes, eventually forcing them to attack allies. This description is not sufficient to assert that every drafted ability in Ability Draft applies Madness: the exact Ability Draft behavior, which borrowed abilities trigger it, and whether the effect depends on ability ownership must be tested before creating an `INNATE_RULES` selector. No scoring bonus or broad tag-based match is justified yet.
+
+Official sources:
+- https://www.dota2.com/newsentry/689775938650508005
+- https://www.dota2.com/bex?l=english

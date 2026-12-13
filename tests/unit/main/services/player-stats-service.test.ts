@@ -248,6 +248,54 @@ describe('player-stats-service', () => {
       expect(result.errorKey).toBe('personalStats.errorFetchFailed')
       expect(db.abilityStats).toHaveLength(2)
     })
+
+    it('does not let an older background refresh overwrite a newer manual refresh', async () => {
+      let resolveOlder!: (
+        value: Awaited<ReturnType<WindrunApiClient['fetchPlayerStats']>>,
+      ) => void
+      const olderResponse = new Promise<
+        Awaited<ReturnType<WindrunApiClient['fetchPlayerStats']>>
+      >((resolve) => {
+        resolveOlder = resolve
+      })
+      const api = makeApiClient()
+      const service = createPlayerStatsService(db.service, api)
+      await service.linkProfile('45008415')
+
+      const fetchStats = api.fetchPlayerStats as ReturnType<typeof vi.fn>
+      fetchStats.mockReturnValueOnce(olderResponse)
+      db.metadata.set(
+        'player_stats_fetched_at',
+        new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      )
+      const olderRefresh = service.refreshIfStale()
+      expect(fetchStats).toHaveBeenCalledTimes(2)
+
+      fetchStats.mockResolvedValueOnce({
+        stats: {
+          spellStats: {
+            '879': { wins: 44, losses: 1, winrate: 44 / 45, avgPickPosition: 2 },
+          },
+          heroStats: {},
+        },
+      })
+      const newerRefresh = await service.refreshStats()
+      expect(newerRefresh.success).toBe(true)
+      expect(db.abilityStats[0].wins).toBe(44)
+
+      resolveOlder({
+        stats: {
+          spellStats: {
+            '879': { wins: 1, losses: 99, winrate: 0.01, avgPickPosition: 50 },
+          },
+          heroStats: {},
+        },
+      })
+      await olderRefresh
+
+      expect(db.abilityStats[0].wins).toBe(44)
+      expect(db.abilityStats[0].losses).toBe(1)
+    })
   })
 
   describe('refreshIfStale', () => {

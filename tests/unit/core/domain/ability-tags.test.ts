@@ -221,6 +221,20 @@ describe('generated ability tag dataset integrity', () => {
     expect([...vocabulary].sort()).toEqual([...TAG_VOCABULARY].sort())
   })
 
+  it('parses every generated ability without silently dropping tags or metadata', () => {
+    const parsed = parseAbilityTagsDataset(abilityTagsData)
+
+    expect(parsed).not.toBeNull()
+    expect(parsed!.droppedTags).toEqual([])
+    expect(parsed!.tagsByAbility.size).toBe(Object.keys(dataset.abilities).length)
+
+    for (const [abilityName, entry] of Object.entries(dataset.abilities)) {
+      expect(Array.isArray(entry.tags), abilityName).toBe(true)
+      expect(new Set(entry.tags).size, abilityName).toBe(entry.tags.length)
+      expect(parsed!.tagsByAbility.has(abilityName), abilityName).toBe(true)
+    }
+  })
+
   it('keeps every declared ability, model and tag dependency resolvable', () => {
     for (const [abilityName, entry] of Object.entries(dataset.abilities)) {
       for (const dependency of entry.requires ?? []) {

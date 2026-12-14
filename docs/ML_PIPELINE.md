@@ -22,9 +22,8 @@ uploaded" is automated with one click and one PR review.
 │ 5. Actions → "Retrain ML model" → dataset_version = N                    │
 │    - trains MobileNetV2 head (seeded, class-weighted, early stopping)    │
 │    - converts SavedModel → ONNX (opset 18) → FP16 (~5.6 MB)              │
-│    - REGRESSION GATE: evaluates the actual INT8 artifact on the test     │
-│      split; fails below --min-accuracy (default 97%) or if quantization  │
-│      costs more than 1% accuracy                                         │
+│    - REGRESSION GATE: evaluates the actual shipped FP16 artifact on the │
+│      test split; fails below --min-accuracy (default 97%)                │
 │    - opens a PR: new model + class_names.json + minor version bump,      │
 │      with the metrics report (per-class recall, confusions) as PR body   │
 │ 6. You review the metrics, merge → release workflow ships the version    │

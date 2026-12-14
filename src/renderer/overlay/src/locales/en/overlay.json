@@ -133,7 +133,9 @@
       "terrorbladeIllusions": "Illusions created by Terrorblade gain Dark Unity's bonus damage, including enemy-hero copies from Reflection.",
       "skywrathSpellDamage": "After you draft Mystic Flare, abilities that deal magical damage to enemy heroes and trigger on-cast effects grant Shield of the Scion stacks.",
       "earthSpiritStoneRemnant": "Drafting Magnetize grants Stone Remnant; Earth Spirit spells such as Boulder Smash, Geomagnetic Grip, and Rolling Boulder can use it.",
-      "monkeyKingMischief": "Drafting Wukong's Command grants Mischief. Only the Monkey King model can disguise as trees."
+      "monkeyKingMischief": "Drafting Wukong's Command grants Mischief. Only the Monkey King model can disguise as trees.",
+      "baneNightmareAttacks": "After you draft Nightmare, your hero and illusions can attack Nightmare-affected units without waking them.",
+      "tinkerKeenConveyance": "Drafting Rearm grants Keen Conveyance."
     },
     "innateConditional": "Conditional interaction",
     "innateUpgradeRequired": "Requires {{upgrade}}",

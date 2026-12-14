@@ -39,12 +39,20 @@ export interface AbilityMechanicResearchCoverage {
   records: readonly AbilityMechanicResearchRecord[]
 }
 
+export interface InnateInteractionResearchRecord {
+  heroName: string
+  innateName: string
+  interactionStatus: 'rule_registered' | 'catalogue_only'
+  ruleIds: readonly string[]
+}
+
 export interface InnateInteractionCoverage {
   totalInnates: number
   innatesWithRegisteredRules: number
   innatesWithoutRegisteredRules: number
   /** No registered rule does not mean the innate was tested and found to have no interactions. */
   heroesWithoutRegisteredRules: readonly string[]
+  records: readonly InnateInteractionResearchRecord[]
 }
 
 function domainsForMechanics(
@@ -114,11 +122,30 @@ export function auditInnateInteractionCoverage(
   const heroesWithRules = new Set(rules.map((rule) => rule.heroName))
   const heroesWithoutRegisteredRules = heroNames.filter((heroName) => !heroesWithRules.has(heroName))
   const innatesWithRegisteredRules = heroNames.length - heroesWithoutRegisteredRules.length
+  const rulesByHero = new Map<string, string[]>()
+  for (const rule of rules) {
+    const ruleIds = rulesByHero.get(rule.heroName) ?? []
+    ruleIds.push(rule.id)
+    rulesByHero.set(rule.heroName, ruleIds)
+  }
+  const records = profiles
+    .slice()
+    .sort((left, right) => left.heroName.localeCompare(right.heroName))
+    .map((profile) => {
+      const ruleIds = rulesByHero.get(profile.heroName) ?? []
+      return {
+        heroName: profile.heroName,
+        innateName: profile.innateName,
+        interactionStatus: ruleIds.length > 0 ? ('rule_registered' as const) : ('catalogue_only' as const),
+        ruleIds,
+      }
+    })
   return {
     totalInnates: heroNames.length,
     innatesWithRegisteredRules,
     innatesWithoutRegisteredRules: heroesWithoutRegisteredRules.length,
     heroesWithoutRegisteredRules,
+    records,
   }
 }
 

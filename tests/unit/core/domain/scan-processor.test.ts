@@ -78,6 +78,16 @@ const abilityDb: Record<string, AbilityDetail> = {
     heroId: 1, winrate: 0.48, highSkillWinrate: 0.50,
     pickRate: 25, hsPickRate: 22, isUltimate: false, abilityOrder: 2,
   },
+  beastmaster_summon_razorback: {
+    abilityId: 7, name: 'beastmaster_summon_razorback', displayName: 'Summon Razorback',
+    heroId: 4, winrate: 0.51, highSkillWinrate: 0.53,
+    pickRate: 8, hsPickRate: 7, isUltimate: false, abilityOrder: 1,
+  },
+  broodmother_spawn_spiderlings: {
+    abilityId: 8, name: 'broodmother_spawn_spiderlings', displayName: 'Spawn Spiderlings',
+    heroId: 5, winrate: 0.52, highSkillWinrate: 0.54,
+    pickRate: 9, hsPickRate: 8, isUltimate: false, abilityOrder: 2,
+  },
   naga_siren_mirror_image: {
     abilityId: 6, name: 'naga_siren_mirror_image', displayName: 'Mirror Image',
     heroId: 4, winrate: 0.54, highSkillWinrate: 0.56,

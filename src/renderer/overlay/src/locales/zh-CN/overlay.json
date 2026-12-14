@@ -127,7 +127,7 @@
     "pickAsap": "社区：尽早选 — 胜率 {{wr}}，通常在第 {{pick}} 手前被选走",
     "innateMatch": "{innateName}：{reason}",
     "innateReasons": {
-      "beastmasterSummons": "由你控制的召唤单位会受到兽王「野性之心」的攻击速度加成。",
+      "beastmasterSummons": "你所控制的召唤物、支配的野怪和幻象都会获得 Inner Beast 的攻击速度光环。",
       "phantomLancerIllusions": "你的英雄所创造的幻象在生成时获得 Illusory Armaments 的最低伤害保底。",
       "phantomLancerTargetIllusions": "复制目标的技能只有在目标是幻影长矛手时才可能产生互动；幻象是否继承先天技能需在 Ability Draft 中验证。",
       "terrorbladeIllusions": "恐怖利刃创造的幻象获得 Dark Unity 的伤害加成，包括 Reflection 创造的敌方英雄幻象。",

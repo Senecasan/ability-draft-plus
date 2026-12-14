@@ -133,7 +133,9 @@
       "terrorbladeIllusions": "Las ilusiones creadas por Terrorblade reciben el daño adicional de Dark Unity, incluidas las copias de enemigos de Reflection.",
       "skywrathSpellDamage": "Al elegir Mystic Flare, las habilidades que infligen daño mágico a héroes enemigos y activan efectos al lanzarse otorgan acumulaciones de Shield of the Scion.",
       "earthSpiritStoneRemnant": "Elegir Magnetize otorga Stone Remnant; habilidades de Earth Spirit como Boulder Smash, Geomagnetic Grip y Rolling Boulder pueden utilizarlo.",
-      "monkeyKingMischief": "Elegir Wukong's Command otorga Mischief. Solo el modelo de Monkey King puede transformarse en árbol."
+      "monkeyKingMischief": "Elegir Wukong's Command otorga Mischief. Solo el modelo de Monkey King puede transformarse en árbol.",
+      "baneNightmareAttacks": "Al elegir Nightmare, tu héroe y sus ilusiones pueden atacar a las unidades afectadas por Nightmare sin despertarlas.",
+      "tinkerKeenConveyance": "Elegir Rearm otorga Keen Conveyance."
     },
     "innateConditional": "Interacción condicional",
     "innateUpgradeRequired": "Requiere {{upgrade}}",

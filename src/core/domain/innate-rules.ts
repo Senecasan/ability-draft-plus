@@ -119,14 +119,24 @@ export const INNATE_RULES: readonly InnateRule[] = [
   },
   {
     heroName: 'beastmaster',
-    id: 'beastmaster-inner-beast-controlled-summons',
+    id: 'beastmaster-inner-beast-player-controlled-units',
     innateName: 'Inner Beast',
     effect: 'summon_attack_speed',
-    allTags: ['summon'],
+    mechanicSelectors: [
+      {
+        kind: 'summon',
+        unitTypes: ['controlled_summon', 'controlled_creep'],
+        reason: 'tooltip.innateReasons.beastmasterSummons',
+      },
+      {
+        kind: 'illusion',
+        reason: 'tooltip.innateReasons.beastmasterSummons',
+      },
+    ],
     reason: 'tooltip.innateReasons.beastmasterSummons',
     verifiedPatch: '7.42a',
     evidence:
-      'https://liquipedia.net/dota2/Beastmaster — Innate: Inner Beast; current effect and affected units checked 2026-12-13.',
+      'https://liquipedia.net/dota2/Beastmaster — Inner Beast grants attack speed to Beastmaster and units under his control; the aura also affects his illusions. The selectors distinguish controlled summons/creeps from unrelated summon-tagged abilities.',
   },
 ]
 

@@ -129,7 +129,7 @@
     "innateReasons": {
       "beastmasterSummons": "Ang mga summon na kontrolado mo ay nakakakuha ng bonus na attack speed mula sa Inner Beast ni Beastmaster.",
       "phantomLancerIllusions": "Tumatanggap ang mga ilusyon ng iyong hero ng minimum outgoing-damage floor ng Illusory Armaments kapag nalikha.",
-      "phantomLancerTargetIllusions": "Makikinabang lang ang target-copy spell kapag ang kinopya nito ay ang iyong Phantom Lancer o kaalyadong Phantom Lancer.",
+      "phantomLancerTargetIllusions": "Makikipag-interact lang ang target-copy spell kapag Phantom Lancer ang kinopyang target; kailangang tiyakin sa Ability Draft kung namamana ang innate.",
       "terrorbladeIllusions": "Nakakakuha ng bonus damage mula sa Dark Unity ang mga ilusyong nilikha ni Terrorblade, kabilang ang mga kopya ng kalaban mula sa Reflection."
     },
     "innateConditional": "May kundisyong interaksiyon",

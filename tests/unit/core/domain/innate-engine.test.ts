@@ -3,6 +3,11 @@ import { evaluateInnateModifiers, type InnateRule } from '@core/domain/innate-en
 import { INNATE_RULES } from '@core/domain/innate-rules'
 import { INNATE_HERO_CATALOG } from '@core/domain/innate-hero-catalog'
 import { getInnateAbilityMechanics, INNATE_ABILITY_MECHANICS } from '@core/domain/innate-ability-mechanics'
+import {
+  auditAbilityMechanicResearchCoverage,
+  auditInnateInteractionCoverage,
+  getAbilityMechanicResearchRecord,
+} from '@core/domain/ability-mechanic-research'
 import heroMeta from '../../../../resources/data/hero_meta.json'
 import abilityTags from '../../../../resources/data/ability_tags.json'
 
@@ -450,3 +455,91 @@ describe('illusion mechanic metadata and innate selectors', () => {
   })
 })
 
+
+
+describe('typed ability mechanic selectors', () => {
+  it('can match a concrete unit class and trigger without relying on broad role tags', () => {
+    const rule: InnateRule = {
+      heroName: 'test_hero',
+      id: 'test-controlled-summon',
+      innateName: 'Test Summon Innate',
+      effect: 'summon_attack_speed',
+      mechanicSelectors: [
+        {
+          kind: 'summon',
+          unitTypes: ['controlled_summon'],
+          triggers: ['cast'],
+        },
+      ],
+      reason: 'A controlled summon is created.',
+      verifiedPatch: 'test-fixture',
+      evidence: 'Test fixture only',
+    }
+    const result = evaluateInnateModifiers({
+      heroName: 'test_hero',
+      candidates: [
+        {
+          abilityName: 'test_summon',
+          displayName: 'Test Summon',
+          mechanics: [
+            {
+              kind: 'summon',
+              unitType: 'controlled_summon',
+              trigger: 'cast',
+              verifiedPatch: 'test-fixture',
+              evidence: 'Test fixture only',
+            },
+          ],
+        },
+        {
+          abilityName: 'test_projectile',
+          displayName: 'Test Projectile',
+          mechanics: [
+            {
+              kind: 'projectile',
+              unitType: 'projectile',
+              trigger: 'cast',
+              verifiedPatch: 'test-fixture',
+              evidence: 'Test fixture only',
+            },
+          ],
+        },
+      ],
+      rules: [rule],
+    })
+
+    expect(result.map((match) => match.abilityName)).toEqual(['test_summon'])
+  })
+})
+
+describe('mechanic research coverage audit', () => {
+  it('reports the illusion index as partial documentation, never as complete ability dossiers', () => {
+    const abilityNames = Object.keys(abilityTags.abilities)
+    const report = auditAbilityMechanicResearchCoverage(abilityNames)
+
+    expect(report.totalAbilities).toBe(abilityNames.length)
+    expect(report.partiallyDocumentedAbilities).toBeGreaterThan(0)
+    expect(report.undocumentedAbilities).toBeGreaterThan(0)
+    expect(report.completeDossiers).toBe(0)
+
+    expect(getAbilityMechanicResearchRecord('naga_siren_mirror_image')).toMatchObject({
+      status: 'partial',
+      documentedDomains: expect.arrayContaining(['unit_creation', 'illusion_creation']),
+    })
+    expect(getAbilityMechanicResearchRecord('grimstroke_soul_chain')).toMatchObject({
+      status: 'partial',
+      documentedDomains: expect.arrayContaining(['upgrade_variant', 'hero_model_gate']),
+    })
+  })
+
+  it('makes the innate-rule coverage gap explicit without treating missing rules as negative proof', () => {
+    const report = auditInnateInteractionCoverage(INNATE_HERO_CATALOG, INNATE_RULES)
+
+    expect(report.totalInnates).toBe(INNATE_HERO_CATALOG.length)
+    expect(report.innatesWithRegisteredRules).toBe(3)
+    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 3)
+    expect(report.heroesWithoutRegisteredRules).not.toContain('phantomlancer')
+    expect(report.heroesWithoutRegisteredRules).not.toContain('terrorblade')
+    expect(report.heroesWithoutRegisteredRules).not.toContain('beastmaster')
+  })
+})

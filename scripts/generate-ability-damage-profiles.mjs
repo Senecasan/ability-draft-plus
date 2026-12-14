@@ -146,7 +146,26 @@ for (const [name, profile] of entries) {
       throw new Error(`Duplicate damage component for ${name}: ${key}`)
     }
     seenComponents.add(key)
-    components.push({ type: component.type, mechanism: component.mechanism })
+    if (
+      component.targetTeam !== undefined &&
+      !['ally', 'enemy', 'ally_or_enemy'].includes(component.targetTeam)
+    ) {
+      throw new Error(`Invalid targetTeam for ${name}`)
+    }
+    if (
+      component.triggersOnCastEffect !== undefined &&
+      typeof component.triggersOnCastEffect !== 'boolean'
+    ) {
+      throw new Error(`Invalid triggersOnCastEffect for ${name}`)
+    }
+    components.push({
+      type: component.type,
+      mechanism: component.mechanism,
+      ...(component.targetTeam !== undefined ? { targetTeam: component.targetTeam } : {}),
+      ...(component.triggersOnCastEffect !== undefined
+        ? { triggersOnCastEffect: component.triggersOnCastEffect }
+        : {}),
+    })
   }
   if (profile.verified !== true) throw new Error(`Profile must be explicitly verified: ${name}`)
   if (!allowedSources.has(profile.source)) throw new Error(`Invalid provenance source for ${name}`)

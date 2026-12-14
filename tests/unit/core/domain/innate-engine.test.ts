@@ -458,6 +458,44 @@ describe('illusion mechanic metadata and innate selectors', () => {
 
 
 describe('typed ability mechanic selectors', () => {
+  it('gates Earth Spirit Stone Remnant and Monkey King Mischief to their draft dependencies and models', () => {
+    const earthSpirit = evaluateInnateModifiers({
+      heroName: 'earthspirit',
+      candidates: [candidate('earth_spirit_magnetize')],
+      rules: INNATE_RULES,
+    })
+    expect(earthSpirit[0]).toMatchObject({
+      heroName: 'earthspirit',
+      innateName: 'Stone Remnant',
+      variantDisplayName: 'Stone Remnant',
+    })
+
+    const wrongEarthSpiritModel = evaluateInnateModifiers({
+      heroName: 'phantomlancer',
+      candidates: [candidate('earth_spirit_magnetize')],
+      rules: INNATE_RULES,
+    })
+    expect(wrongEarthSpiritModel).toEqual([])
+
+    const monkeyKing = evaluateInnateModifiers({
+      heroName: 'monkey_king',
+      candidates: [candidate('monkey_king_wukongs_command')],
+      rules: INNATE_RULES,
+    })
+    expect(monkeyKing[0]).toMatchObject({
+      heroName: 'monkey_king',
+      innateName: 'Mischief',
+      variantDisplayName: 'Mischief',
+    })
+
+    const wrongMonkeyKingModel = evaluateInnateModifiers({
+      heroName: 'terrorblade',
+      candidates: [candidate('monkey_king_wukongs_command')],
+      rules: INNATE_RULES,
+    })
+    expect(wrongMonkeyKingModel).toEqual([])
+  })
+
   it('requires a verified magical damage profile for Skywrath Shield of the Scion', () => {
     const rule = INNATE_RULES.find((item) => item.id === 'skywrath-shield-of-the-scion-magical-spell-damage')
     expect(rule).toBeDefined()
@@ -582,19 +620,37 @@ describe('mechanic research coverage audit', () => {
       status: 'partial',
       documentedDomains: expect.arrayContaining(['upgrade_variant', 'hero_model_gate']),
     })
+    expect(getAbilityMechanicResearchRecord('earth_spirit_magnetize')).toMatchObject({
+      status: 'partial',
+      documentedDomains: expect.arrayContaining(['ability_grant', 'hero_model_gate']),
+    })
   })
 
   it('makes the innate-rule coverage gap explicit without treating missing rules as negative proof', () => {
     const report = auditInnateInteractionCoverage(INNATE_HERO_CATALOG, INNATE_RULES)
 
     expect(report.totalInnates).toBe(INNATE_HERO_CATALOG.length)
-    expect(report.innatesWithRegisteredRules).toBe(4)
-    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 4)
+    expect(report.innatesWithRegisteredRules).toBe(6)
+    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 6)
     expect(report.heroesWithoutRegisteredRules).not.toContain('phantomlancer')
     expect(report.heroesWithoutRegisteredRules).not.toContain('terrorblade')
     expect(report.heroesWithoutRegisteredRules).not.toContain('beastmaster')
+    expect(report.heroesWithoutRegisteredRules).not.toContain('earthspirit')
+    expect(report.heroesWithoutRegisteredRules).not.toContain('monkey_king')
     expect(report.records).toEqual(
       expect.arrayContaining([
+        expect.objectContaining({
+          heroName: 'earthspirit',
+          innateName: 'Stone Remnant',
+          interactionStatus: 'rule_registered',
+          ruleIds: ['earth-spirit-stone-remnant-magnetize-unlock'],
+        }),
+        expect.objectContaining({
+          heroName: 'monkey_king',
+          innateName: 'Mischief',
+          interactionStatus: 'rule_registered',
+          ruleIds: ['monkey-king-mischief-wukongs-command-unlock'],
+        }),
         expect.objectContaining({
           heroName: 'skywrathmage',
           innateName: 'Shield of the Scion',

@@ -76,6 +76,7 @@ export interface InnateMatch {
 
 interface InnateRuleMatch {
   reason: string
+  matchKey?: string
   conditional?: boolean
   upgrade?: UpgradeKind
   variantAbilityName?: string
@@ -107,7 +108,7 @@ function ruleMatches(
   const tagSelectorMatches =
     (hasAllTags || hasAnyTags) && (!hasAllTags || allTagsMatch) && (!hasAnyTags || anyTagsMatch)
 
-  if (nameMatches || tagSelectorMatches) return [{ reason: rule.reason }]
+  if (nameMatches || tagSelectorMatches) return [{ reason: rule.reason, matchKey: 'ability-selector' }]
 
   const matches: InnateRuleMatch[] = []
   const seenMechanics = new Set<string>()
@@ -132,6 +133,7 @@ function ruleMatches(
       seenMechanics.add(mechanicKey)
       matches.push({
         reason: selector.reason ?? rule.reason,
+        matchKey: mechanicKey,
         conditional: selector.conditional,
         upgrade: mechanic.upgrade,
         variantAbilityName: mechanic.variantAbilityName,
@@ -173,8 +175,7 @@ export function evaluateInnateModifiers(args: {
           ability.abilityName,
           rule.id,
           ruleMatch.upgrade ?? 'base',
-          ruleMatch.variantAbilityName ?? '',
-          ruleMatch.variantDisplayName ?? '',
+          ruleMatch.matchKey ?? '',
         ].join(':')
         if (seen.has(matchId)) continue
         seen.add(matchId)

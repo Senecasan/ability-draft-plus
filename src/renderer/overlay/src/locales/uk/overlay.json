@@ -135,7 +135,8 @@
     "innateConditional": "Умовна взаємодія",
     "innateUpgradeRequired": "Потрібен {{upgrade}}",
     "innateScepter": "Aghanim's Scepter",
-    "innateShard": "Aghanim's Shard"
+    "innateShard": "Aghanim's Shard",
+    "innateNeedsAbility": "Додатково потрібна: {{abilities}}"
   },
   "role": {
     "aria": "Підказки за ролями",

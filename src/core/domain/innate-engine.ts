@@ -7,6 +7,7 @@ import type { InnateAbilityMechanic } from './innate-ability-mechanics'
 
 export type InnateEffectKind =
   | 'spell_damage'
+  | 'illusion_damage'
   | 'summon_attack_speed'
   | 'attack_speed'
   | 'survivability'
@@ -73,7 +74,7 @@ export interface InnateMatch {
 interface InnateRuleMatch {
   reason: string
   conditional?: boolean
-  upgrade?: AbilityUpgrade
+  upgrade?: UpgradeKind
   requiredAbilities?: readonly string[]
 }
 
@@ -83,7 +84,7 @@ function ruleMatches(
   heroName: string,
   availableAbilityNames: ReadonlySet<string>,
 ): InnateRuleMatch | null {
-  if (rule.excludedAbilityNames?.includes(ability.abilityName)) return false
+  if (rule.excludedAbilityNames?.includes(ability.abilityName)) return null
 
   const abilityNames = rule.abilityNames ?? []
   const allTags = rule.allTags ?? []

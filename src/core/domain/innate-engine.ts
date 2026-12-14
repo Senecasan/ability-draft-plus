@@ -1,4 +1,5 @@
-import type { AbilityTag } from './ability-tags'
+import type { AbilityTag, AbilityUpgrade } from './ability-tags'
+import type { InnateAbilityMechanic } from './innate-ability-mechanics'
 
 // @DEV-GUIDE: Pure, data-driven matching for hero-model innate modifiers.
 // Rules are deliberately supplied by the caller: this module contains no
@@ -28,6 +29,8 @@ export interface InnateRule {
   anyTags?: readonly AbilityTag[]
   /** Exact ability names explicitly excluded from the rule. */
   excludedAbilityNames?: readonly string[]
+  /** Mechanics such as illusion creation; unlike broad role tags these retain copy source and upgrade scope. */
+  mechanicSelectors?: readonly InnateMechanicSelector[]
   /** Human-readable explanation shown alongside a recommendation. */
   reason: string
   /** Patch in which the mechanic was verified, e.g. "7.40c". */
@@ -36,10 +39,20 @@ export interface InnateRule {
   evidence: string
 }
 
+export interface InnateMechanicSelector {
+  kind: InnateAbilityMechanic['kind']
+  copySources?: readonly InnateAbilityMechanic['copySource'][]
+  targetTeams?: readonly NonNullable<InnateAbilityMechanic['targetTeam']>[]
+  /** Explanatory reason override for conditional cases such as copying an ally. */
+  reason?: string
+  conditional?: boolean
+}
+
 export interface InnateAbilityCandidate {
   abilityName: string
   displayName: string
   tags?: ReadonlySet<AbilityTag>
+  mechanics?: readonly InnateAbilityMechanic[]
 }
 
 export interface InnateMatch {
@@ -52,9 +65,24 @@ export interface InnateMatch {
   reason: string
   verifiedPatch: string
   evidence: string
+  conditional?: boolean
+  upgrade?: AbilityUpgrade
+  requiredAbilities?: readonly string[]
 }
 
-function ruleMatches(rule: InnateRule, ability: InnateAbilityCandidate): boolean {
+interface InnateRuleMatch {
+  reason: string
+  conditional?: boolean
+  upgrade?: AbilityUpgrade
+  requiredAbilities?: readonly string[]
+}
+
+function ruleMatches(
+  rule: InnateRule,
+  ability: InnateAbilityCandidate,
+  heroName: string,
+  availableAbilityNames: ReadonlySet<string>,
+): InnateRuleMatch | null {
   if (rule.excludedAbilityNames?.includes(ability.abilityName)) return false
 
   const abilityNames = rule.abilityNames ?? []
@@ -63,8 +91,6 @@ function ruleMatches(rule: InnateRule, ability: InnateAbilityCandidate): boolean
   const hasNameSelector = abilityNames.length > 0
   const hasAllTags = allTags.length > 0
   const hasAnyTags = anyTags.length > 0
-  if (!hasNameSelector && !hasAllTags && !hasAnyTags) return false
-
   const nameMatches = hasNameSelector && abilityNames.includes(ability.abilityName)
   const tags = ability.tags ?? new Set<AbilityTag>()
   const allTagsMatch = hasAllTags && allTags.every((tag) => tags.has(tag))
@@ -75,7 +101,28 @@ function ruleMatches(rule: InnateRule, ability: InnateAbilityCandidate): boolean
   const tagSelectorMatches =
     (hasAllTags || hasAnyTags) && (!hasAllTags || allTagsMatch) && (!hasAnyTags || anyTagsMatch)
 
-  return nameMatches || tagSelectorMatches
+  if (nameMatches || tagSelectorMatches) return { reason: rule.reason }
+
+  for (const selector of rule.mechanicSelectors ?? []) {
+    for (const mechanic of ability.mechanics ?? []) {
+      if (mechanic.kind !== selector.kind || mechanic.availableInAbilityDraft === false) continue
+      if (selector.copySources && !selector.copySources.includes(mechanic.copySource)) continue
+      if (selector.targetTeams && (!mechanic.targetTeam || !selector.targetTeams.includes(mechanic.targetTeam))) {
+        continue
+      }
+      if (mechanic.requiredHeroModel && mechanic.requiredHeroModel !== heroName) continue
+      if (mechanic.requiredAbilities?.some((required) => !availableAbilityNames.has(required))) continue
+
+      return {
+        reason: selector.reason ?? rule.reason,
+        conditional: selector.conditional,
+        upgrade: mechanic.upgrade,
+        requiredAbilities: mechanic.requiredAbilities,
+      }
+    }
+  }
+
+  return null
 }
 
 /**
@@ -92,12 +139,14 @@ export function evaluateInnateModifiers(args: {
   if (heroName === null) return []
 
   const heroRules = rules.filter((rule) => rule.heroName === heroName)
+  const availableAbilityNames = new Set(candidates.map((candidate) => candidate.abilityName))
   const matches: InnateMatch[] = []
   const seen = new Set<string>()
 
   for (const ability of candidates) {
     for (const rule of heroRules) {
-      if (!ruleMatches(rule, ability)) continue
+      const ruleMatch = ruleMatches(rule, ability, heroName, availableAbilityNames)
+      if (ruleMatch === null) continue
       const key = `${ability.abilityName}:${rule.id}`
       if (seen.has(key)) continue
       seen.add(key)
@@ -108,9 +157,12 @@ export function evaluateInnateModifiers(args: {
         ruleId: rule.id,
         innateName: rule.innateName,
         effect: rule.effect,
-        reason: rule.reason,
+        reason: ruleMatch.reason,
         verifiedPatch: rule.verifiedPatch,
         evidence: rule.evidence,
+        conditional: ruleMatch.conditional,
+        upgrade: ruleMatch.upgrade,
+        requiredAbilities: ruleMatch.requiredAbilities,
       })
     }
   }

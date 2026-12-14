@@ -517,42 +517,40 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       ? deps.tags.getHeroAttackType(myModel.heroName)
       : undefined
 
-  // Model innate modifiers are re-evaluated from the current selected model on
-  // every scan. This intentionally runs after model resolution, so choosing the
-  // model late updates the pool and already-drafted abilities on the next scan.
-  // Mechanical matches are explanatory metadata only; they do not double-count
-  // Windrun's observational pair/triplet statistics or alter scores yet.
+  // Re-evaluate model innates and Ability Draft innate adaptations on every scan.
+  // Model rules require the selected model; AD adaptations require their bound
+  // ability to be among MY drafted picks (e.g. Mystic Flare -> Shield of the Scion).
+  // These explanations do not double-count Windrun's observational pair/triplet stats.
   const innateMatchesByAbility = new Map<string, InnateMatch[]>()
-  if (myModel !== undefined) {
-    const innateCandidates = [...uniquePoolNames, ...pickedAbilityNames].map((name) => {
-      const damageProfile = deps.tags?.getDamageProfile?.(name)
-      const damageMechanics =
-        damageProfile?.components.map((component) => ({
-          kind: 'damage' as const,
-          trigger: 'damage_dealt' as const,
-          damageType: component.type,
-          damageMechanism: component.mechanism,
-          targetTeam: component.targetTeam,
-          triggersOnCastEffect: component.triggersOnCastEffect,
-          verifiedPatch: damageProfile.sourcePatch,
-          evidence: damageProfile.evidence,
-        })) ?? []
-      return {
-        abilityName: name,
-        displayName: abilityDetailsMap.get(name)?.displayName ?? name,
-        tags: deps.tags?.getTags(name),
-        mechanics: [...getInnateAbilityMechanics(name), ...damageMechanics],
-      }
-    })
-    for (const match of evaluateInnateModifiers({
-      heroName: myModel.heroName,
-      candidates: innateCandidates,
-      rules: INNATE_RULES,
-    })) {
-      const existing = innateMatchesByAbility.get(match.abilityName) ?? []
-      existing.push(match)
-      innateMatchesByAbility.set(match.abilityName, existing)
+  const innateCandidates = [...uniquePoolNames, ...pickedAbilityNames].map((name) => {
+    const damageProfile = deps.tags?.getDamageProfile?.(name)
+    const damageMechanics =
+      damageProfile?.components.map((component) => ({
+        kind: 'damage' as const,
+        trigger: 'damage_dealt' as const,
+        damageType: component.type,
+        damageMechanism: component.mechanism,
+        targetTeam: component.targetTeam,
+        triggersOnCastEffect: component.triggersOnCastEffect,
+        verifiedPatch: damageProfile.sourcePatch,
+        evidence: damageProfile.evidence,
+      })) ?? []
+    return {
+      abilityName: name,
+      displayName: abilityDetailsMap.get(name)?.displayName ?? name,
+      tags: deps.tags?.getTags(name),
+      mechanics: [...getInnateAbilityMechanics(name), ...damageMechanics],
     }
+  })
+  for (const match of evaluateInnateModifiers({
+    heroName: myModel?.heroName ?? null,
+    candidates: innateCandidates,
+    rules: INNATE_RULES,
+    draftedAbilityNames: [...myPickNames],
+  })) {
+    const existing = innateMatchesByAbility.get(match.abilityName) ?? []
+    existing.push(match)
+    innateMatchesByAbility.set(match.abilityName, existing)
   }
 
   // Dependency gate (requires): an ability with requirements is only ever

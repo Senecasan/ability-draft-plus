@@ -458,6 +458,58 @@ describe('illusion mechanic metadata and innate selectors', () => {
 
 
 describe('typed ability mechanic selectors', () => {
+  it('requires a verified magical damage profile for Skywrath Shield of the Scion', () => {
+    const rule = INNATE_RULES.find((item) => item.id === 'skywrath-shield-of-the-scion-magical-spell-damage')
+    expect(rule).toBeDefined()
+
+    const result = evaluateInnateModifiers({
+      heroName: 'skywrathmage',
+      candidates: [
+        {
+          abilityName: 'test_magic_spell',
+          displayName: 'Magic Spell',
+          mechanics: [
+            {
+              kind: 'damage',
+              trigger: 'damage_dealt',
+              damageType: 'magical',
+              damageMechanism: 'periodic',
+              verifiedPatch: 'test-fixture',
+              evidence: 'Test fixture only',
+            },
+          ],
+        },
+        {
+          abilityName: 'test_physical_spell',
+          displayName: 'Physical Spell',
+          mechanics: [
+            {
+              kind: 'damage',
+              trigger: 'damage_dealt',
+              damageType: 'physical',
+              damageMechanism: 'direct',
+              verifiedPatch: 'test-fixture',
+              evidence: 'Test fixture only',
+            },
+          ],
+        },
+        {
+          abilityName: 'test_unprofiled_nuke',
+          displayName: 'Unprofiled Nuke',
+          tags: new Set(['nuke']),
+        },
+      ],
+      rules: INNATE_RULES,
+    })
+
+    expect(result.map((match) => match.abilityName)).toEqual(['test_magic_spell'])
+    expect(result[0]).toMatchObject({
+      heroName: 'skywrathmage',
+      innateName: 'Shield of the Scion',
+      effect: 'survivability',
+    })
+  })
+
   it('can match a concrete unit class and trigger without relying on broad role tags', () => {
     const rule: InnateRule = {
       heroName: 'test_hero',
@@ -536,8 +588,8 @@ describe('mechanic research coverage audit', () => {
     const report = auditInnateInteractionCoverage(INNATE_HERO_CATALOG, INNATE_RULES)
 
     expect(report.totalInnates).toBe(INNATE_HERO_CATALOG.length)
-    expect(report.innatesWithRegisteredRules).toBe(3)
-    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 3)
+    expect(report.innatesWithRegisteredRules).toBe(4)
+    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 4)
     expect(report.heroesWithoutRegisteredRules).not.toContain('phantomlancer')
     expect(report.heroesWithoutRegisteredRules).not.toContain('terrorblade')
     expect(report.heroesWithoutRegisteredRules).not.toContain('beastmaster')

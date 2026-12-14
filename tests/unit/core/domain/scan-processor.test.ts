@@ -146,7 +146,7 @@ const mockDeps: ScanProcessorDeps = {
   synergies: {
     getHighWinrateCombinations(): SynergyPartner[] {
       return [
-        { partnerDisplayName: 'Ice Blast', partnerInternalName: 'ice_blast', synergyWinrate: 0.58 },
+        { partnerDisplayName: 'Ice Blast', partnerInternalName: 'ice_blast', synergyWinrate: 0.58, synergyIncrease: 0.08 },
       ]
     },
     getAllOPCombinations(): AbilitySynergyPair[] {
@@ -2225,7 +2225,7 @@ describe('role-aware suggestions', () => {
   })
 
   describe('Phase 9 My Spot synergy filtering and batching', () => {
-    it('excludes < 0.5 anti-synergy partners and other players picks from My Spot suggestions', () => {
+    it('requires positive synergy lift and excludes other players picks from My Spot suggestions', () => {
       const initial = processScanResults(makeInitialScanInput())
       const state = initial.updatedState
       // Pool after initial: laguna_blade, fireball, ice_blast, firestorm, blink
@@ -2234,8 +2234,8 @@ describe('role-aware suggestions', () => {
       state.mySelectedSpotHeroOrder = 0
 
       // Suppose blink (spot 2, enemy) synergizes strongly with laguna_blade (0.65),
-      // while fireball (spot 0, mine) has a strong synergy with ice_blast (0.58)
-      // and a negative anti-synergy with firestorm (0.42).
+      // while fireball (spot 0, mine) has a positive lift with ice_blast (0.58)
+      // and a >50% combined win rate but negative lift with firestorm (0.54).
       const depsWithMixedSynergies: ScanProcessorDeps = {
         ...mockDeps,
         synergies: {
@@ -2243,13 +2243,13 @@ describe('role-aware suggestions', () => {
           getHighWinrateCombinations(baseAbilityName: string): SynergyPartner[] {
             if (baseAbilityName === 'fireball') {
               return [
-                { partnerDisplayName: 'Ice Blast', partnerInternalName: 'ice_blast', synergyWinrate: 0.58 },
-                { partnerDisplayName: 'Firestorm', partnerInternalName: 'firestorm', synergyWinrate: 0.42 },
+                { partnerDisplayName: 'Ice Blast', partnerInternalName: 'ice_blast', synergyWinrate: 0.58, synergyIncrease: 0.08 },
+                { partnerDisplayName: 'Firestorm', partnerInternalName: 'firestorm', synergyWinrate: 0.54, synergyIncrease: -0.02 },
               ]
             }
             if (baseAbilityName === 'blink') {
               return [
-                { partnerDisplayName: 'Laguna Blade', partnerInternalName: 'laguna_blade', synergyWinrate: 0.65 },
+                { partnerDisplayName: 'Laguna Blade', partnerInternalName: 'laguna_blade', synergyWinrate: 0.65, synergyIncrease: 0.15 },
               ]
             }
             return []
@@ -2277,7 +2277,7 @@ describe('role-aware suggestions', () => {
       const laguna = rescan.overlayPayload.scanData!.ultimates.find((s) => s.name === 'laguna_blade')!
 
       expect(iceBlast.isSynergySuggestionForMySpot).toBe(true)
-      // < 0.50 anti-synergy partner must NEVER be highlighted as My Spot synergy
+      // >50% combined WR with negative lift must NEVER be highlighted as My Spot synergy.
       expect(firestorm.isSynergySuggestionForMySpot).toBe(false)
       // Spot 2 enemy pick ('blink') must NEVER trigger Laguna Blade suggestion for spot 0
       expect(laguna.isSynergySuggestionForMySpot).toBe(false)
@@ -2300,8 +2300,8 @@ describe('role-aware suggestions', () => {
             for (const name of baseNames) {
               if (name === 'fireball') {
                 out.set(name, [
-                  { partnerDisplayName: 'Ice Blast', partnerInternalName: 'ice_blast', synergyWinrate: 0.58 },
-                  { partnerDisplayName: 'Firestorm', partnerInternalName: 'firestorm', synergyWinrate: 0.44 },
+                  { partnerDisplayName: 'Ice Blast', partnerInternalName: 'ice_blast', synergyWinrate: 0.58, synergyIncrease: 0.08 },
+                  { partnerDisplayName: 'Firestorm', partnerInternalName: 'firestorm', synergyWinrate: 0.44, synergyIncrease: -0.02 },
                 ])
               }
             }

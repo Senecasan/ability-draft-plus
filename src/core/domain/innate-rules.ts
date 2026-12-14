@@ -6,6 +6,41 @@ import type { InnateRule } from './innate-engine'
 
 export const INNATE_RULES: readonly InnateRule[] = [
   {
+    heroName: 'phantomlancer',
+    id: 'phantom-lancer-illusory-armaments-illusion-creators',
+    innateName: 'Illusory Armaments',
+    effect: 'illusion_damage',
+    mechanicSelectors: [
+      {
+        kind: 'illusion',
+        copySources: ['caster', 'ally_heroes'],
+        reason: 'tooltip.innateReasons.phantomLancerIllusions',
+      },
+      {
+        kind: 'illusion',
+        copySources: ['target'],
+        targetTeams: ['ally_or_enemy'],
+        reason: 'tooltip.innateReasons.phantomLancerTargetIllusions',
+        conditional: true,
+      },
+    ],
+    reason: 'tooltip.innateReasons.phantomLancerIllusions',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Phantom_Lancer — Illusory Armaments applies to Azwraith illusions when created; the selector distinguishes caster copies from target-copy abilities.',
+  },
+  {
+    heroName: 'terrorblade',
+    id: 'terrorblade-dark-unity-all-created-illusions',
+    innateName: 'Dark Unity',
+    effect: 'illusion_damage',
+    mechanicSelectors: [{ kind: 'illusion' }],
+    reason: 'tooltip.innateReasons.terrorbladeIllusions',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Terrorblade — Dark Unity grants bonus damage to Terrorblade-created illusions, including Reflection illusions.',
+  },
+  {
     heroName: 'beastmaster',
     id: 'beastmaster-inner-beast-controlled-summons',
     innateName: 'Inner Beast',

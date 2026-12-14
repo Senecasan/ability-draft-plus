@@ -1713,6 +1713,7 @@ function enrichSlots(
         reason: match.reason,
         verifiedPatch: match.verifiedPatch,
         conditional: match.conditional,
+        strong: match.strong,
         upgrade: match.upgrade,
         variantAbilityName: match.variantAbilityName,
         variantDisplayName: match.variantDisplayName,

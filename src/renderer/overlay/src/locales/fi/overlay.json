@@ -127,7 +127,7 @@
     "pickAsap": "Yhteisö: ota heti — voittaa {{wr}}, yleensä poissa valintaan {{pick}} mennessä",
     "innateMatch": "{innateName}: {reason}",
     "innateReasons": {
-      "beastmasterSummons": "Hallitsemasi kutsutut yksiköt saavat Beastmasterin Inner Beastiltä lisää hyökkäysnopeutta.",
+      "beastmasterSummons": "Hallinnassasi olevat kutsutut yksiköt, vallatut creepit ja illuusiot saavat Inner Beastin hyökkäysnopeusauran.",
       "phantomLancerIllusions": "Sankarihahmosi illuusiot saavat Illusory Armaments -kyvyn vähimmäisvahingon luontihetkellä.",
       "phantomLancerTargetIllusions": "Kohteen kopioiva kyky voi vaikuttaa vain, jos kopioitu kohde on Phantom Lancer; innaten periytyminen on varmistettava Ability Draftissa.",
       "terrorbladeIllusions": "Terrorbladen luomat illuusiot saavat Dark Unityn vahinkobonuksen, myös Reflectionin viholliskopiot.",

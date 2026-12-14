@@ -1,4 +1,4 @@
-import type { AbilityUpgrade } from './ability-tags'
+import type { UpgradeKind } from './ability-tags'
 
 // Mechanical facts about what an ability actually creates. This is deliberately
 // separate from broad role tags: "illusion" is not one interchangeable unit
@@ -22,7 +22,7 @@ export interface InnateAbilityMechanic {
   trigger: AbilityMechanicTrigger
   strong?: boolean
   /** Item upgrade that unlocks this variant. */
-  upgrade?: AbilityUpgrade
+  upgrade?: UpgradeKind
   /** Aghanim-granted sub-ability represented by the parent draftable ability. */
   variantAbilityName?: string
   /** Model/ability gates that are required for this variant in Ability Draft. */

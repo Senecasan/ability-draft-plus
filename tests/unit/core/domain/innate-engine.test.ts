@@ -342,6 +342,7 @@ describe('illusion mechanic metadata and innate selectors', () => {
     const withPhantasm = evaluateInnateModifiers({
       heroName: 'terrorblade',
       candidates: [candidate('chaos_knight_chaos_bolt'), candidate('chaos_knight_phantasm')],
+      draftedAbilityNames: ['chaos_knight_phantasm'],
       rules: INNATE_RULES,
     })
     expect(withPhantasm.find((match) => match.abilityName === 'chaos_knight_chaos_bolt')).toMatchObject({
@@ -458,94 +459,149 @@ describe('illusion mechanic metadata and innate selectors', () => {
 
 
 describe('typed ability mechanic selectors', () => {
-  it('gates Earth Spirit Stone Remnant and Monkey King Mischief to their draft dependencies and models', () => {
-    const earthSpirit = evaluateInnateModifiers({
-      heroName: 'earthspirit',
-      candidates: [candidate('earth_spirit_magnetize')],
-      rules: INNATE_RULES,
-    })
-    expect(earthSpirit[0]).toMatchObject({
-      heroName: 'earthspirit',
-      innateName: 'Stone Remnant',
-      variantDisplayName: 'Stone Remnant',
-    })
-
-    const wrongEarthSpiritModel = evaluateInnateModifiers({
-      heroName: 'phantomlancer',
-      candidates: [candidate('earth_spirit_magnetize')],
-      rules: INNATE_RULES,
-    })
-    expect(wrongEarthSpiritModel).toEqual([])
-
-    const monkeyKing = evaluateInnateModifiers({
-      heroName: 'monkey_king',
-      candidates: [candidate('monkey_king_wukongs_command')],
-      rules: INNATE_RULES,
-    })
-    expect(monkeyKing[0]).toMatchObject({
-      heroName: 'monkey_king',
-      innateName: 'Mischief',
-      variantDisplayName: 'Mischief',
-    })
-
-    const wrongMonkeyKingModel = evaluateInnateModifiers({
+  it('activates Stone Remnant from Magnetize for any model and links Earth Spirit remnant abilities', () => {
+    const candidates = [
+      candidate('earth_spirit_magnetize'),
+      candidate('earth_spirit_boulder_smash'),
+      candidate('earth_spirit_geomagnetic_grip'),
+      candidate('earth_spirit_rolling_boulder'),
+    ]
+    const active = evaluateInnateModifiers({
       heroName: 'terrorblade',
-      candidates: [candidate('monkey_king_wukongs_command')],
+      candidates,
+      draftedAbilityNames: ['earth_spirit_magnetize'],
       rules: INNATE_RULES,
     })
-    expect(wrongMonkeyKingModel).toEqual([])
+
+    expect(active.map((match) => match.abilityName)).toEqual([
+      'earth_spirit_magnetize',
+      'earth_spirit_boulder_smash',
+      'earth_spirit_geomagnetic_grip',
+      'earth_spirit_rolling_boulder',
+    ])
+    expect(active.every((match) => match.scope === 'ability_granted')).toBe(true)
+
+    const inactive = evaluateInnateModifiers({
+      heroName: null,
+      candidates,
+      draftedAbilityNames: ['earth_spirit_boulder_smash'],
+      rules: INNATE_RULES,
+    })
+    expect(inactive).toEqual([])
   })
 
-  it('requires a verified magical damage profile for Skywrath Shield of the Scion', () => {
-    const rule = INNATE_RULES.find((item) => item.id === 'skywrath-shield-of-the-scion-magical-spell-damage')
-    expect(rule).toBeDefined()
-
-    const result = evaluateInnateModifiers({
-      heroName: 'skywrathmage',
-      candidates: [
-        {
-          abilityName: 'test_magic_spell',
-          displayName: 'Magic Spell',
-          mechanics: [
-            {
-              kind: 'damage',
-              trigger: 'damage_dealt',
-              damageType: 'magical',
-              damageMechanism: 'periodic',
-              verifiedPatch: 'test-fixture',
-              evidence: 'Test fixture only',
-            },
-          ],
-        },
-        {
-          abilityName: 'test_physical_spell',
-          displayName: 'Physical Spell',
-          mechanics: [
-            {
-              kind: 'damage',
-              trigger: 'damage_dealt',
-              damageType: 'physical',
-              damageMechanism: 'direct',
-              verifiedPatch: 'test-fixture',
-              evidence: 'Test fixture only',
-            },
-          ],
-        },
-        {
-          abilityName: 'test_unprofiled_nuke',
-          displayName: 'Unprofiled Nuke',
-          tags: new Set(['nuke']),
-        },
-      ],
+  it('activates Mischief from Wukong\'s Command regardless of hero model', () => {
+    const active = evaluateInnateModifiers({
+      heroName: 'phantomlancer',
+      candidates: [candidate('monkey_king_wukongs_command')],
+      draftedAbilityNames: ['monkey_king_wukongs_command'],
       rules: INNATE_RULES,
     })
 
-    expect(result.map((match) => match.abilityName)).toEqual(['test_magic_spell'])
-    expect(result[0]).toMatchObject({
+    expect(active).toHaveLength(1)
+    expect(active[0]).toMatchObject({
+      heroName: 'monkey_king',
+      abilityName: 'monkey_king_wukongs_command',
+      innateName: 'Mischief',
+      scope: 'ability_granted',
+    })
+
+    const inactive = evaluateInnateModifiers({
+      heroName: 'monkey_king',
+      candidates: [candidate('monkey_king_wukongs_command')],
+      rules: INNATE_RULES,
+    })
+    expect(inactive).toEqual([])
+  })
+
+  it('requires Mystic Flare, enemy magical damage, and an on-cast effect for Shield of the Scion', () => {
+    const candidates = [
+      {
+        abilityName: 'test_magic_on_cast',
+        displayName: 'Magic On-Cast',
+        mechanics: [
+          {
+            kind: 'damage' as const,
+            trigger: 'damage_dealt' as const,
+            damageType: 'magical' as const,
+            damageMechanism: 'periodic' as const,
+            targetTeam: 'enemy' as const,
+            triggersOnCastEffect: true,
+            verifiedPatch: 'test-fixture',
+            evidence: 'Test fixture only',
+          },
+        ],
+      },
+      {
+        abilityName: 'test_magic_without_on_cast',
+        displayName: 'Magic Without On-Cast',
+        mechanics: [
+          {
+            kind: 'damage' as const,
+            trigger: 'damage_dealt' as const,
+            damageType: 'magical' as const,
+            damageMechanism: 'direct' as const,
+            targetTeam: 'enemy' as const,
+            triggersOnCastEffect: false,
+            verifiedPatch: 'test-fixture',
+            evidence: 'Test fixture only',
+          },
+        ],
+      },
+      {
+        abilityName: 'test_magic_ally_target',
+        displayName: 'Magic Ally Target',
+        mechanics: [
+          {
+            kind: 'damage' as const,
+            trigger: 'damage_dealt' as const,
+            damageType: 'magical' as const,
+            damageMechanism: 'direct' as const,
+            targetTeam: 'ally' as const,
+            triggersOnCastEffect: true,
+            verifiedPatch: 'test-fixture',
+            evidence: 'Test fixture only',
+          },
+        ],
+      },
+      {
+        abilityName: 'test_physical_on_cast',
+        displayName: 'Physical On-Cast',
+        mechanics: [
+          {
+            kind: 'damage' as const,
+            trigger: 'damage_dealt' as const,
+            damageType: 'physical' as const,
+            damageMechanism: 'direct' as const,
+            targetTeam: 'enemy' as const,
+            triggersOnCastEffect: true,
+            verifiedPatch: 'test-fixture',
+            evidence: 'Test fixture only',
+          },
+        ],
+      },
+    ]
+    const active = evaluateInnateModifiers({
+      heroName: 'terrorblade',
+      candidates,
+      draftedAbilityNames: ['skywrath_mage_mystic_flare'],
+      rules: INNATE_RULES,
+    })
+
+    expect(active.map((match) => match.abilityName)).toEqual(['test_magic_on_cast'])
+    expect(active[0]).toMatchObject({
       heroName: 'skywrathmage',
       innateName: 'Shield of the Scion',
       effect: 'survivability',
+      scope: 'ability_granted',
     })
+
+    const withoutMysticFlare = evaluateInnateModifiers({
+      heroName: 'terrorblade',
+      candidates,
+      rules: INNATE_RULES,
+    })
+    expect(withoutMysticFlare).toEqual([])
   })
 
   it('can match a concrete unit class and trigger without relying on broad role tags', () => {
@@ -622,7 +678,7 @@ describe('mechanic research coverage audit', () => {
     })
     expect(getAbilityMechanicResearchRecord('earth_spirit_magnetize')).toMatchObject({
       status: 'partial',
-      documentedDomains: expect.arrayContaining(['ability_grant', 'hero_model_gate']),
+      documentedDomains: expect.arrayContaining(['ability_grant', 'resource_interaction']),
     })
   })
 

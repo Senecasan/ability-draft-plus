@@ -48,6 +48,8 @@ The eventual interaction graph must distinguish at least these contexts:
 - model-specific ability unlocks -> required hero model + Scepter/Shard + parent drafted ability;
 - ability A -> ability B dependencies, including a third-ability requirement.
 
+Skywrath Mage's Shield of the Scion now has a typed rule for verified magical damage instances against enemy heroes. The scan converts existing verified damage-profile components into `damage` mechanic facts; with the current 0 verified damage profiles, it deliberately emits no speculative matches.
+
 The current scan pipeline evaluates the selected model's rules against the current pool and drafted abilities. It does not yet calculate a complete cross-product of all allied/enemy model innates and every other player's draft. That is a separate implementation milestone; do not describe the current behavior as full model-pair coverage.
 
 ## Example: illusion sources are not interchangeable
@@ -58,6 +60,7 @@ The current illusion fact index intentionally separates the source of the copy, 
 - Grimstroke's Dark Portrait is a strong illusion of an enemy hero. In Ability Draft it is unlocked by Soulbind + Grimstroke's hero model + Aghanim's Scepter. It must not be suggested as a generic Scepter effect on an arbitrary model.
 - Shadow Demon's Disruption creates illusions of its banished target.
 - Terrorblade's Reflection creates enemy-hero copies, while Conjure Image creates a copy of Terrorblade.
+- Skywrath Mage's Shield of the Scion stacks on magical damage instances against enemy heroes; this requires verified per-ability damage metadata, not just a `nuke` tag. The current rule remains dormant until that metadata exists.
 - Chaos Knight's Phantasm has a caster-copy base mechanic and a separate allied-hero Scepter variant; Chaos Bolt's Shard illusion additionally depends on Phantasm.
 - Some normal-mode mechanics are explicitly excluded from Ability Draft instead of being silently treated as draftable.
 

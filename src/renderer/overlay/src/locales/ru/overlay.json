@@ -127,7 +127,7 @@
     "pickAsap": "Сообщество: брать сразу — винрейт {{wr}}, обычно уходит к пику {{pick}}",
     "innateMatch": "{innateName}: {reason}",
     "innateReasons": {
-      "beastmasterSummons": "Ваши призванные существа под контролем героя получают бонус к скорости атаки от Inner Beast Бистмастера.",
+      "beastmasterSummons": "Ваши подконтрольные призванные существа, приручённые крипы и иллюзии получают бонус скорости атаки от ауры Inner Beast.",
       "phantomLancerIllusions": "Иллюзии вашего героя при создании получают минимальный порог исходящего урона от Illusory Armaments.",
       "phantomLancerTargetIllusions": "Способность, копирующая цель, может взаимодействовать с врождёнкой только при копировании Phantom Lancer; наследование врождёнки копией нужно проверить в Ability Draft.",
       "terrorbladeIllusions": "Иллюзии, созданные Террорблейдом, получают бонус Dark Unity, включая копии врагов от Reflection.",

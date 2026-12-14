@@ -11,7 +11,7 @@ import type {
   InnateAbilityMechanic,
 } from './innate-ability-mechanics'
 
-// @DEV-GUIDE: Pure, data-driven matching for hero-model innate modifiers.
+// @DEV-GUIDE: Pure, data-driven matching for hero-model and ability-granted innate modifiers.
 // Rules are deliberately supplied by the caller: this module contains no
 // guessed patch mechanics and does not add a second statistical score layer.
 
@@ -28,7 +28,7 @@ export type InnateEffectKind =
 export interface InnateRule {
   /** Hero that owns the innate; for ability-granted rules this is provenance, not a model gate. */
   heroName: string
-  /** Defaults to hero_model. Ability-draft adaptations may instead be activated by drafted abilities. */
+  /** Defaults to hero_model. AD adaptations may instead be activated by drafted abilities. */
   scope?: 'hero_model' | 'ability_granted'
   /** Ability Draft abilities that activate this innate adaptation for the current drafter. */
   grantedByAbilityNames?: readonly string[]
@@ -44,9 +44,7 @@ export interface InnateRule {
   anyTags?: readonly AbilityTag[]
   /** Exact ability names explicitly excluded from the rule. */
   excludedAbilityNames?: readonly string[]
-  /**
-   * Mechanic selectors retain copy source and upgrade scope, unlike broad role tags.
-   */
+  /** Mechanics such as illusion creation retain copy source and upgrade scope, unlike broad role tags. */
   mechanicSelectors?: readonly InnateMechanicSelector[]
   /** Human-readable explanation shown alongside a recommendation. */
   reason: string
@@ -113,7 +111,7 @@ interface InnateRuleMatch {
 function ruleMatches(
   rule: InnateRule,
   ability: InnateAbilityCandidate,
-  heroName: string,
+  heroName: string | null,
   draftedAbilityNames: ReadonlySet<string>,
 ): InnateRuleMatch[] {
   if (rule.excludedAbilityNames?.includes(ability.abilityName)) return []
@@ -188,9 +186,11 @@ function ruleMatches(
         continue
       }
       if (mechanic.requiredHeroModel && mechanic.requiredHeroModel !== heroName) continue
-      if (
-        mechanic.requiredAbilities?.some((required) => !draftedAbilityNames.has(required))
-      ) {
+      if (mechanic.modelRestrictedBehavior && mechanic.modelRestrictedBehavior.requiredHeroModel) {
+        // The shared ability grant still matches every model. The restriction
+        // is explanatory metadata and must not hide the base interaction.
+      }
+      if (mechanic.requiredAbilities?.some((required) => !draftedAbilityNames.has(required))) {
         continue
       }
 
@@ -206,7 +206,6 @@ function ruleMatches(
         mechanic.triggersOnCastEffect ?? '',
         mechanic.upgrade ?? 'base',
         mechanic.variantAbilityName ?? '',
-        mechanic.targetTeam ?? '',
         [...(mechanic.requiredAbilities ?? [])].sort().join(','),
       ].join(':')
       if (seenMechanics.has(mechanicKey)) continue
@@ -228,9 +227,12 @@ function ruleMatches(
 }
 
 /**
- * Re-evaluate the current candidate set whenever the model or pool changes.
+ * Re-evaluate the current candidate set whenever the model or the user's
+ * drafted abilities change. Model innates are model-gated; Ability Draft
+ * innate adaptations are activated by the exact ability that grants them.
+ *
  * No score is modified here: callers can display the mechanical explanation
- * separately from Windrun's observational synergy statistics.
+ * separately from Windrun's observational pair/triplet statistics.
  */
 export function evaluateInnateModifiers(args: {
   heroName: string | null
@@ -246,6 +248,7 @@ export function evaluateInnateModifiers(args: {
       : heroName !== null && rule.heroName === heroName,
   )
   if (applicableRules.length === 0) return []
+
   const displayNameByAbilityName = new Map(
     candidates.map((candidate) => [candidate.abilityName, candidate.displayName]),
   )
@@ -265,7 +268,7 @@ export function evaluateInnateModifiers(args: {
         if (seen.has(matchId)) continue
         seen.add(matchId)
         matches.push({
-          heroName,
+          heroName: rule.heroName,
           abilityName: ability.abilityName,
           displayName: ability.displayName,
           ruleId: rule.id,
@@ -280,13 +283,10 @@ export function evaluateInnateModifiers(args: {
           upgrade: ruleMatch.upgrade,
           variantAbilityName: ruleMatch.variantAbilityName,
           variantDisplayName: ruleMatch.variantDisplayName,
-          requiredAbilities: ruleMatch.requiredAbilities
-            ?.filter((required) => required !== ability.abilityName),
-          scope: rule.scope ?? 'hero_model'
-            .map(
-              (required) =>
-                displayNameByAbilityName.get(required) ?? required.replace(/_/g, ' '),
-            ),
+          requiredAbilities: ruleMatch.requiredAbilities?.filter(
+            (required) => required !== ability.abilityName,
+          ).map((required) => displayNameByAbilityName.get(required) ?? required.replace(/_/g, ' ')),
+          scope: rule.scope ?? 'hero_model',
         })
       }
     }

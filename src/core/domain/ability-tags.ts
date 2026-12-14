@@ -104,9 +104,15 @@ export type AbilityDamageMechanism =
   | 'attack_modifier'
   | 'conditional'
 export type AbilityDamageSource = 'valve_kv' | 'dotaconstants' | 'manual_review'
+export type AbilityDamageTargetTeam = 'ally' | 'enemy' | 'ally_or_enemy'
+
 export interface AbilityDamageComponent {
   type: AbilityDamageType
   mechanism: AbilityDamageMechanism
+  /** Team of the target hit by this damage component; unknown when omitted. */
+  targetTeam?: AbilityDamageTargetTeam
+  /** Whether this source is eligible for effects that require an on-cast event. */
+  triggersOnCastEffect?: boolean
 }
 
 export interface AbilityDamageProfile {
@@ -360,7 +366,19 @@ export function parseAbilityTagsDataset(json: unknown): {
             validComponents = false
             continue
           }
-          const key = `${component.type}:${component.mechanism}`
+          const validTargetTeam =
+            component.targetTeam === undefined ||
+            component.targetTeam === 'ally' ||
+            component.targetTeam === 'enemy' ||
+            component.targetTeam === 'ally_or_enemy'
+          const validCastTrigger =
+            component.triggersOnCastEffect === undefined ||
+            typeof component.triggersOnCastEffect === 'boolean'
+          if (!validTargetTeam || !validCastTrigger) {
+            validComponents = false
+            continue
+          }
+          const key = `${component.type}:${component.mechanism}:${component.targetTeam ?? ''}:${component.triggersOnCastEffect ?? ''}`
           if (seen.has(key)) {
             validComponents = false
             continue
@@ -369,6 +387,12 @@ export function parseAbilityTagsDataset(json: unknown): {
           components.push({
             type: component.type as AbilityDamageType,
             mechanism: component.mechanism as AbilityDamageMechanism,
+            ...(component.targetTeam !== undefined
+              ? { targetTeam: component.targetTeam as AbilityDamageTargetTeam }
+              : {}),
+            ...(component.triggersOnCastEffect !== undefined
+              ? { triggersOnCastEffect: component.triggersOnCastEffect as boolean }
+              : {}),
           })
         }
       }

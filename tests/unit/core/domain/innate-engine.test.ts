@@ -431,6 +431,21 @@ describe('illusion mechanic metadata and innate selectors', () => {
       rules: INNATE_RULES,
     })
     expect(wrongModel).toEqual([])
+
+    const darkSeerRule: InnateRule = {
+      ...testRule,
+      heroName: 'darkseer',
+      id: 'test-dark-seer-illusion',
+    }
+    const darkSeer = evaluateInnateModifiers({
+      heroName: 'darkseer',
+      candidates: [candidate('dark_seer_wall_of_replica')],
+      rules: [darkSeerRule],
+    })
+    expect(darkSeer.find((match) => match.upgrade === 'shard')).toMatchObject({
+      variantAbilityName: 'dark_seer_normal_punch',
+      variantDisplayName: 'Normal Punch',
+    })
   })
 })
 

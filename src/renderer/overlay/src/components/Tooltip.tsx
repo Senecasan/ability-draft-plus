@@ -284,6 +284,15 @@ function AbilityTooltipContent({
             innateName: match.innateName,
             reason: t(match.reason),
           })}
+          {match.conditional && <span> · {t('tooltip.innateConditional')}</span>}
+          {match.upgrade && (
+            <span>
+              {' · '}
+              {t('tooltip.innateUpgradeRequired', {
+                upgrade: t(match.upgrade === 'scepter' ? 'tooltip.innateScepter' : 'tooltip.innateShard'),
+              })}
+            </span>
+          )}
         </div>
       ))}
       {slot.inertOnModel && (

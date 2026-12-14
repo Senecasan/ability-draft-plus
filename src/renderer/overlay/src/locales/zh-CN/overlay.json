@@ -133,7 +133,9 @@
       "terrorbladeIllusions": "恐怖利刃创造的幻象获得 Dark Unity 的伤害加成，包括 Reflection 创造的敌方英雄幻象。",
       "skywrathSpellDamage": "选取 Mystic Flare 后，对敌方英雄造成魔法伤害且会触发施法效果的技能将获得 Shield of the Scion 层数。",
       "earthSpiritStoneRemnant": "选取 Magnetize 后会获得 Stone Remnant；Boulder Smash、Geomagnetic Grip 和 Rolling Boulder 等 Earth Spirit 技能都可以使用它。",
-      "monkeyKingMischief": "选取 Wukong's Command 后会获得 Mischief。只有 Monkey King 模型可以伪装成树。"
+      "monkeyKingMischief": "选取 Wukong's Command 后会获得 Mischief。只有 Monkey King 模型可以伪装成树。",
+      "baneNightmareAttacks": "选取 Nightmare 后，你的英雄及其幻象可以攻击受 Nightmare 影响的单位而不会将其唤醒。",
+      "tinkerKeenConveyance": "选取 Rearm 后会获得 Keen Conveyance。"
     },
     "innateConditional": "条件性互动",
     "innateUpgradeRequired": "需要{{upgrade}}",

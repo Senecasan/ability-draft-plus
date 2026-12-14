@@ -25,6 +25,8 @@ export interface InnateAbilityMechanic {
   upgrade?: UpgradeKind
   /** Aghanim-granted sub-ability represented by the parent draftable ability. */
   variantAbilityName?: string
+  /** Human-readable name for an Aghanim-granted sub-ability. */
+  variantDisplayName?: string
   /** Model/ability gates that are required for this variant in Ability Draft. */
   requiredHeroModel?: string
   requiredAbilities?: readonly string[]
@@ -126,8 +128,6 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
       verifiedPatch: '7.42a',
       evidence: 'https://liquipedia.net/dota2/Spectre — Shadow Step sends an illusion to the targeted enemy hero.',
     },
-  ],
-  spectre_haunt: [
     {
       kind: 'illusion',
       copySource: 'enemy_heroes',
@@ -135,7 +135,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
       trigger: 'cast',
       upgrade: 'scepter',
       variantAbilityName: 'spectre_haunt',
-      requiredAbilities: ['spectre_shadow_step'],
+      variantDisplayName: 'Haunt',
       verifiedPatch: '7.42a',
       evidence: 'https://dota2.fandom.com/wiki/Spectre — Ability Draft unlocks Haunt from Shadow Step with Aghanim’s Scepter.',
     },
@@ -175,6 +175,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
       trigger: 'attack',
       upgrade: 'shard',
       variantAbilityName: 'dark_seer_normal_punch',
+      variantDisplayName: 'Normal Punch',
       requiredHeroModel: 'darkseer',
       requiredAbilities: ['dark_seer_wall_of_replica'],
       verifiedPatch: '7.42a',
@@ -190,8 +191,8 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
       strong: true,
       upgrade: 'scepter',
       variantAbilityName: 'grimstroke_dark_portrait',
+      variantDisplayName: 'Dark Portrait',
       requiredHeroModel: 'grimstroke',
-      requiredAbilities: ['grimstroke_soul_chain'],
       verifiedPatch: '7.42a',
       evidence: 'https://liquipedia.net/dota2/Grimstroke — Ability Draft unlocks strong Dark Portrait from Soulbind with Grimstroke’s model and Aghanim’s Scepter.',
     },
@@ -203,8 +204,45 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
       trigger: 'cast',
       upgrade: 'scepter',
       variantAbilityName: 'bane_fiends_grip',
+      variantDisplayName: "Fiend's Grip illusions",
       verifiedPatch: '7.42a',
       evidence: 'https://liquipedia.net/dota2/Bane — Scepter creates two caster illusions that channel Fiend’s Grip on the same target.',
+    },
+  ],
+  antimage_counterspell: [
+    {
+      kind: 'illusion',
+      copySource: 'caster',
+      trigger: 'on_hit',
+      upgrade: 'shard',
+      variantAbilityName: 'antimage_counterspell_ally',
+      variantDisplayName: 'Counterspell Ally',
+      requiredAbilities: ['antimage_counterspell'],
+      verifiedPatch: '7.42a',
+      evidence: 'https://liquipedia.net/dota2/Anti-Mage — Counterspell creates an illusion when reflecting a unit-targeted spell; Shard also grants Counterspell Ally, which creates the same caster illusion.',
+    },
+  ],
+  hoodwink_sharpshooter: [
+    {
+      kind: 'illusion',
+      copySource: 'caster',
+      trigger: 'cast',
+      upgrade: 'scepter',
+      variantAbilityName: 'hoodwink_decoy',
+      variantDisplayName: 'Decoy',
+      requiredAbilities: ['hoodwink_sharpshooter'],
+      verifiedPatch: '7.42a',
+      evidence: 'https://liquipedia.net/dota2/Hoodwink — Ability Draft requires Sharpshooter; Aghanim’s Scepter unlocks Decoy, which creates an illusion of the casting hero.',
+    },
+  ],
+  ringmaster_funhouse_mirror: [
+    {
+      kind: 'illusion',
+      copySource: 'caster',
+      trigger: 'cast',
+      availableInAbilityDraft: false,
+      verifiedPatch: '7.42a',
+      evidence: 'https://liquipedia.net/dota2/Ringmaster — Funhouse Mirror is a Ringmaster innate souvenir, not a draft-pool ability.',
     },
   ],
   vengefulspirit_command_aura: [

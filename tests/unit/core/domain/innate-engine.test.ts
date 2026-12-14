@@ -949,10 +949,18 @@ describe('mechanic research coverage audit', () => {
     const report = auditAbilityMechanicResearchCoverage(abilityNames)
 
     expect(report.totalAbilities).toBe(abilityNames.length)
-    expect(report.partiallyDocumentedAbilities).toBe(72)
-    expect(report.undocumentedAbilities).toBe(441)
+    expect(report.partiallyDocumentedAbilities).toBe(74)
+    expect(report.undocumentedAbilities).toBe(439)
     expect(report.completeDossiers).toBe(0)
 
+    expect(getAbilityMechanicResearchRecord('doom_bringer_devour')).toMatchObject({
+      status: 'partial',
+      documentedDomains: ['ability_interaction_exception'],
+    })
+    expect(getAbilityMechanicResearchRecord('bristleback_quill_spray')).toMatchObject({
+      status: 'partial',
+      documentedDomains: ['ability_dependency', 'upgrade_variant'],
+    })
     expect(getAbilityMechanicResearchRecord('zuus_heavenly_jump')).toMatchObject({
       status: 'partial',
       documentedDomains: ['damage_type_and_delivery'],
@@ -981,6 +989,41 @@ describe('mechanic research coverage audit', () => {
 
   it('records Ability Draft companion-ability dependencies as a separate mechanic domain', () => {
     const shippedAbilityNames = new Set(Object.keys(abilityTags.abilities))
+    expect(getInnateAbilityMechanics('tinker_rearm')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'resource_interaction',
+          resourceName: 'charge',
+          trigger: 'channel_complete',
+        }),
+      ]),
+    )
+    expect(getInnateAbilityMechanics('doom_bringer_devour')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'cooldown_interaction',
+          cooldownResetExclusions: ['tinker_rearm'],
+        }),
+      ]),
+    )
+    expect(getAbilityMechanicResearchRecord('doom_bringer_devour').documentedDomains).toContain(
+      'ability_interaction_exception',
+    )
+    expect(getInnateAbilityMechanics('bristleback_quill_spray')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'ability_dependency',
+          upgrade: 'shard',
+          variantAbilityName: 'bristleback_hairball',
+          requiredAbilities: ['bristleback_viscous_nasal_goo'],
+          triggersOnCastEffect: false,
+        }),
+      ]),
+    )
+    expect(
+      getAbilityMechanicResearchRecord('bristleback_quill_spray').documentedDomains,
+    ).toEqual(expect.arrayContaining(['ability_dependency', 'upgrade_variant']))
+
     // Time Walk's dependency belongs to its Scepter component.
     expect(getInnateAbilityMechanics('faceless_void_time_walk')).toEqual(
       expect.arrayContaining([

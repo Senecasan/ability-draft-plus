@@ -77,8 +77,8 @@ Snapshot: `feature/innate-hero-synergy`, audited against the repository's shippe
 |---|---:|---|
 | Hero metadata / innate name catalogue | 127 heroes | Names are inventoried; this is not a full mechanical analysis. |
 | Ability tag dataset | 513 abilities | Broad tags help search/filter; they are not full mechanic dossiers. |
-| Ability mechanic fact index | 74 ability entries | 72 entries map to current Ability Draft abilities; 2 normal-mode entries are explicitly excluded. |
-| Ability mechanic fact coverage | 72/513 (14.0%) | These are partial, selected facts; complete ability dossiers remain at 0. |
+| Ability mechanic fact index | 76 ability entries | 74 entries map to current Ability Draft abilities; 2 normal-mode entries are explicitly excluded. |
+| Ability mechanic fact coverage | 74/513 (14.4%) | These are partial, selected facts; complete ability dossiers remain at 0. |
 | Innate interaction coverage | 13/127 innate identities | 13 catalogued innates have at least one rule for that exact innate; 114 remain catalogue-only. Lone Druid's two rule IDs share one innate identity. |
 | Separate model-bound AD adaptations | 1 | Faceless Void's Chronosphere protection is tracked separately from the catalogued Distortion Field innate. |
 | Separate Ability Draft innate grants | 2 | Bane/Nightmare and Tinker/Rearm are registered ability-granted effects, not rules for Bane's Ichor of Nyctasha or Tinker's Eureka!. |
@@ -86,12 +86,14 @@ Snapshot: `feature/innate-hero-synergy`, audited against the repository's shippe
 | Full ability dossiers | 0 | A partial mechanic fact must not be called a complete ability review. |
 | Cross-model team interaction graph | Not implemented | Current evaluation is selected-model-centric and does not compute the full allied/enemy model cross-product. |
 
-The curated index now includes illusion and target-copy variants, controlled summons and creeps, shared-resource interactions, model/ability gates, upgrade variants, Ability Draft dependencies and exceptions, status-effect facts, and four direct magical damage facts for Zeus's lightning spells. The exhaustive in-pool key list and the remaining research queue are maintained in `ABILITY_MECHANIC_COVERAGE_7.42a.md`.
+The curated index now includes illusion and target-copy variants, controlled summons and creeps, shared-resource interactions, model/ability gates, upgrade variants, Ability Draft dependencies and exceptions, status-effect facts, cooldown interactions, and four direct magical damage facts for Zeus's lightning spells. The exhaustive in-pool key list and the remaining research queue are maintained in `ABILITY_MECHANIC_COVERAGE_7.42a.md`.
 
 Ability Draft-specific examples include:
 
 - **Bane — Nightmare:** drafting Nightmare enables the drafter and their illusions to attack Nightmared units without waking them. This is a separate ability-granted adaptation, not research coverage for Ichor of Nyctasha.
-- **Tinker — Rearm:** drafting Rearm grants Keen Conveyance. This is separate from Tinker's catalogued Eureka! innate.
+- **Tinker — Rearm:** drafting Rearm grants Keen Conveyance and, when its channel completes, replenishes one charge to charge-based abilities. References: https://liquipedia.net/dota2/Tinker and https://liquipedia.net/dota2/Ability_Draft.
+- **Doom — Devour:** Rearm explicitly does not reset Devour's cooldown in Ability Draft. This is a negative interaction exception, not a positive synergy recommendation. References: https://liquipedia.net/dota2/Ability_Draft and https://liquipedia.net/dota2/Doom.
+- **Bristleback — Hairball:** Hairball is a Shard-granted variant attached to Quill Spray. Ability Draft requires Quill Spray to unlock it and Viscous Nasal Goo for its Goo component; Hairball does not trigger on-cast effects. References: https://liquipedia.net/dota2/Bristleback and https://liquipedia.net/dota2/Ability_Draft.
 - **Faceless Void — Chronosphere model protection:** the Faceless Void model and its illusions can move inside any Chronosphere, regardless of which team owns them. The Chronosphere haste effect remains limited to the drafting hero and their own units. This is a separate `hero_model_adaptation` rule and does not count as coverage for the catalogued Distortion Field innate. References: https://liquipedia.net/dota2/Ability_Draft and https://liquipedia.net/dota2/Faceless_Void.
 - **Alchemist — Aghanim's Scepter Synth:** the Ability Draft adaptation is unlocked by drafting Greevil's Greed; the Alchemist hero page explicitly says Scepter Synth is not itself the innate ability. The current generated `ability_tags.json` has no `alchemist_greevil_greed` key, so this interaction is documented as blocked by missing generated ability data and is not represented as a live scanner rule. References: https://liquipedia.net/dota2/Alchemist and https://liquipedia.net/dota2/Ability_Draft.
 - **Lone Druid — Summon Spirit Bear:** Savage Roar grants that ability to the Spirit Bear on the Lone Druid model. Spirit Link affects only the drafting hero and the Spirit Bear, not unrelated controlled units. Greater Bash is not a Lone Druid Spirit Link requirement; in Ability Draft it is a companion ability for Spirit Breaker's Charge of Darkness and Nether Strike.

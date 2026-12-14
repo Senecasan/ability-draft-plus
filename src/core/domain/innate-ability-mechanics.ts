@@ -38,6 +38,7 @@ export type AbilityMechanicKind =
   | 'ability_grant'
   | 'ability_dependency'
   | 'resource_interaction'
+  | 'cooldown_interaction'
 
 /** Unit classes explicitly distinguish clones, illusions, and controlled creeps. */
 export type AbilityMechanicUnitType =
@@ -63,6 +64,7 @@ export type AbilityMechanicTrigger =
   | 'damage_dealt'
   | 'aura_tick'
   | 'channel_tick'
+  | 'channel_complete'
   | 'crossing_wall'
 
 /**
@@ -80,6 +82,8 @@ export interface InnateAbilityMechanic {
   unitType?: AbilityMechanicUnitType
   /** Shared resource consumed, moved, or otherwise used by the ability. */
   resourceName?: 'stone_remnant' | 'essence' | 'soul' | 'charge' | 'other'
+  /** Abilities whose cooldown this ability explicitly cannot reset in Ability Draft. */
+  cooldownResetExclusions?: readonly string[]
   /** Whether this ability source triggers effects that listen for on-cast events. */
   triggersOnCastEffect?: boolean
   /** Damage facts remain paired; do not infer missing type/mechanism values. */
@@ -500,6 +504,14 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         verifiedPatch: '7.42a',
         evidence:
           'https://liquipedia.net/dota2/Tinker — Keen Conveyance is granted in Ability Draft when Rearm is drafted.',
+      },
+      {
+        kind: 'resource_interaction',
+        resourceName: 'charge',
+        trigger: 'channel_complete',
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Tinker — Rearm replenishes one charge to charge-based abilities when its channel completes in Ability Draft.',
       },
     ],
     earth_spirit_boulder_smash: [
@@ -945,6 +957,30 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         verifiedPatch: '7.42a',
         evidence:
           'https://liquipedia.net/dota2/Zeus — Thundergod’s Wrath deals direct magical spell damage to enemy heroes and triggers Static Field. Nimbus is its Scepter-granted Lightning Bolt component.',
+      },
+    ],
+    doom_bringer_devour: [
+      {
+        kind: 'cooldown_interaction',
+        trigger: 'cast',
+        cooldownResetExclusions: ['tinker_rearm'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — Devour cooldown explicitly cannot be reset with Rearm in Ability Draft. https://liquipedia.net/dota2/Doom.',
+      },
+    ],
+    bristleback_quill_spray: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        upgrade: 'shard',
+        variantAbilityName: 'bristleback_hairball',
+        variantDisplayName: 'Hairball',
+        requiredAbilities: ['bristleback_viscous_nasal_goo'],
+        triggersOnCastEffect: false,
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Bristleback — Hairball is the Shard-granted variant unlocked from Quill Spray; Ability Draft also requires Viscous Nasal Goo for the Goo component. Hairball does not trigger on-cast effects.',
       },
     ],
   }

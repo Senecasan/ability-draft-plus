@@ -25,6 +25,7 @@ describe('SynergyRepository', () => {
       const frostbite = result.find((r) => r.partnerInternalName === 'crystal_maiden_frostbite')
       expect(frostbite).toBeDefined()
       expect(frostbite!.synergyWinrate).toBe(0.65)
+      expect(frostbite!.synergyIncrease).toBe(0.15)
     })
 
     it('finds synergies when base is on synergy_ability_id side (reverse)', () => {
@@ -35,6 +36,7 @@ describe('SynergyRepository', () => {
       const frostbite = result.find((r) => r.partnerInternalName === 'crystal_maiden_frostbite')
       expect(frostbite).toBeDefined()
       expect(frostbite!.synergyWinrate).toBe(0.56)
+      expect(frostbite!.synergyIncrease).toBe(0.03)
     })
 
     it('excludes same-hero ability pairs', () => {

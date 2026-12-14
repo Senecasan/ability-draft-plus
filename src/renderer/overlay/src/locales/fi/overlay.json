@@ -130,7 +130,8 @@
       "beastmasterSummons": "Hallitsemasi kutsutut yksiköt saavat Beastmasterin Inner Beastiltä lisää hyökkäysnopeutta.",
       "phantomLancerIllusions": "Sankarihahmosi illuusiot saavat Illusory Armaments -kyvyn vähimmäisvahingon luontihetkellä.",
       "phantomLancerTargetIllusions": "Kohteen kopioiva kyky voi vaikuttaa vain, jos kopioitu kohde on Phantom Lancer; innaten periytyminen on varmistettava Ability Draftissa.",
-      "terrorbladeIllusions": "Terrorbladen luomat illuusiot saavat Dark Unityn vahinkobonuksen, myös Reflectionin viholliskopiot."
+      "terrorbladeIllusions": "Terrorbladen luomat illuusiot saavat Dark Unityn vahinkobonuksen, myös Reflectionin viholliskopiot.",
+      "skywrathSpellDamage": "Jokainen kykyjesi aiheuttama maagisen vahingon osuma vihollissankariin antaa Shield of the Scion -pinon."
     },
     "innateConditional": "Ehdollinen yhteisvaikutus",
     "innateUpgradeRequired": "Vaatii: {{upgrade}}",

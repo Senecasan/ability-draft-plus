@@ -42,6 +42,8 @@ export const INNATE_RULES: readonly InnateRule[] = [
   },
   {
     heroName: 'skywrathmage',
+    scope: 'ability_granted',
+    grantedByAbilityNames: ['skywrath_mage_mystic_flare'],
     id: 'skywrath-shield-of-the-scion-magical-spell-damage',
     innateName: 'Shield of the Scion',
     effect: 'survivability',
@@ -50,28 +52,36 @@ export const INNATE_RULES: readonly InnateRule[] = [
         kind: 'damage',
         triggers: ['damage_dealt'],
         damageTypes: ['magical'],
-        damageMechanisms: ['direct', 'periodic', 'attack_modifier', 'conditional'],
+        affectedTeams: ['enemy'],
+        requiresOnCastEffect: true,
         reason: 'tooltip.innateReasons.skywrathSpellDamage',
       },
     ],
     reason: 'tooltip.innateReasons.skywrathSpellDamage',
     verifiedPatch: '7.42a',
     evidence:
-      'https://liquipedia.net/dota2/Skywrath_Mage — Shield of the Scion gains stacks for magical damage instances against enemy heroes; Ability Draft interactions confirm it is not limited to Dragonus abilities.',
+      'https://liquipedia.net/dota2/Ability_Draft — Shield of the Scion is bound to Mystic Flare in Ability Draft and works with the drafter’s abilities that trigger on-cast effects; the Skywrath Mage mechanics page restricts stacks to magical damage instances applied to enemy heroes and excludes sources without on-cast effects.',
   },
   {
     heroName: 'earthspirit',
+    scope: 'ability_granted',
+    grantedByAbilityNames: ['earth_spirit_magnetize'],
     id: 'earth-spirit-stone-remnant-magnetize-unlock',
     innateName: 'Stone Remnant',
     effect: 'utility',
-    mechanicSelectors: [{ kind: 'ability_grant' }],
+    mechanicSelectors: [
+      { kind: 'ability_grant' },
+      { kind: 'resource_interaction', resourceNames: ['stone_remnant'] },
+    ],
     reason: 'tooltip.innateReasons.earthSpiritStoneRemnant',
     verifiedPatch: '7.42a',
     evidence:
-      'https://liquipedia.net/dota2/Earth_Spirit — Ability Draft requires Magnetize to unlock Stone Remnant for the Earth Spirit model; Earth Spirit abilities can use the remnant.',
+      'https://liquipedia.net/dota2/Ability_Draft — Stone Remnant is bound to Magnetize in Ability Draft; Earth Spirit abilities can utilize the shared Stone Remnant. The Earth Spirit page documents Boulder Smash, Geomagnetic Grip, and Rolling Boulder as remnant interactions.',
   },
   {
     heroName: 'monkey_king',
+    scope: 'ability_granted',
+    grantedByAbilityNames: ['monkey_king_wukongs_command'],
     id: 'monkey-king-mischief-wukongs-command-unlock',
     innateName: 'Mischief',
     effect: 'utility',
@@ -79,7 +89,7 @@ export const INNATE_RULES: readonly InnateRule[] = [
     reason: 'tooltip.innateReasons.monkeyKingMischief',
     verifiedPatch: '7.42a',
     evidence:
-      'https://liquipedia.net/dota2/Monkey_King — Ability Draft unlocks Mischief through Wukong\'s Command; only Monkey King can disguise as trees.',
+      "https://liquipedia.net/dota2/Ability_Draft — drafting Wukong's Command grants Mischief to the drafter; only the Monkey King model can disguise as trees.",
   },
   {
     heroName: 'beastmaster',

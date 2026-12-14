@@ -89,7 +89,7 @@ def load_datasets(tf, data_dir, batch_size, seed, class_names):
     train_ds = load("train", shuffle=True)
     val_ds = load("validation", shuffle=False)
     test_ds = load("test", shuffle=False)
-    return class_names, train_ds, val_ds, test_ds
+    return train_ds, val_ds, test_ds
 
 
 def compute_class_weights(train_image_counts, class_names):
@@ -199,6 +199,8 @@ def export_test_tensors(test_ds, output_dir):
 
 def main():
     args = parse_args()
+    manifest = load_dataset_manifest(args.data_dir)
+    class_names, split_image_counts = validate_dataset_layout(args.data_dir)
     set_seeds(args.seed)
 
     import tensorflow as tf
@@ -206,8 +208,6 @@ def main():
 
     os.makedirs(args.output_dir, exist_ok=True)
 
-    manifest = load_dataset_manifest(args.data_dir)
-    class_names, split_image_counts = validate_dataset_layout(args.data_dir)
     train_ds, val_ds, test_ds = load_datasets(
         tf, args.data_dir, args.batch_size, args.seed, class_names
     )

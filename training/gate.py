@@ -1,9 +1,9 @@
 """FP16 ONNX regression gate + report — runs ISOLATED from the training environment.
 
-Why separate: tf2onnx pins an old `onnx`, which caps onnxruntime at a version
-whose CPU provider cannot execute signed-int8 ConvInteger ("Could not find an
-implementation for ConvInteger"). The gate therefore runs in its own minimal
-environment (requirements-gate.txt: modern onnxruntime + numpy) and consumes
+Why separate: the TensorFlow/tf2onnx training environment pins onnxruntime
+1.18.1, while the shipped application runtime uses the newer ORT line. The
+isolated gate environment exercises the FP16 artifact on that application
+runtime line and consumes
 artifacts produced by train.py in --output-dir:
 
     ability_classifier_fp16.onnx   the artifact being judged

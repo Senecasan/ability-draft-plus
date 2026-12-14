@@ -678,7 +678,11 @@ describe('mechanic research coverage audit', () => {
     })
     expect(getAbilityMechanicResearchRecord('earth_spirit_magnetize')).toMatchObject({
       status: 'partial',
-      documentedDomains: expect.arrayContaining(['ability_grant', 'resource_interaction']),
+      documentedDomains: expect.arrayContaining(['ability_grant']),
+    })
+    expect(getAbilityMechanicResearchRecord('earth_spirit_boulder_smash')).toMatchObject({
+      status: 'partial',
+      documentedDomains: expect.arrayContaining(['resource_interaction']),
     })
   })
 

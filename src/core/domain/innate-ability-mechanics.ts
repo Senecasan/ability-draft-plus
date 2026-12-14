@@ -92,9 +92,9 @@ export interface InnateAbilityMechanic {
 }
 
 /**
- * Patch-reviewed illusion sources for the current Ability Draft vocabulary.
- * Entries describe the mechanic, including upgrade-only variants; they do not
- * claim that every illusion receives every hero innate.
+ * Curated, patch-reviewed ability mechanic facts for Ability Draft.
+ * The current subset focuses on illusion sources and model-gated ability grants;
+ * it is not yet a complete dossier for every ability in the draft pool.
  */
 export const INNATE_ABILITY_MECHANICS: Readonly<
   Record<string, readonly InnateAbilityMechanic[]>

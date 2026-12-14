@@ -156,6 +156,8 @@ export const INNATE_RULES: readonly InnateRule[] = [
   },
   {
     heroName: 'visage',
+    scope: 'ability_granted',
+    grantedByAbilityNames: ['visage_summon_familiars'],
     id: 'visage-silent-as-the-grave-familiars',
     innateName: 'Silent as the Grave',
     effect: 'mobility',
@@ -170,6 +172,58 @@ export const INNATE_RULES: readonly InnateRule[] = [
     verifiedPatch: '7.42a',
     evidence:
       'https://liquipedia.net/dota2/Visage — Silent as the Grave’s movement/flying buff affects Familiars only in Ability Draft; all drafted hero models gain flying vision, while other controlled units do not receive the Familiar buff.',
+  },
+  {
+    heroName: 'sandking',
+    id: 'sand-king-caustic-finale-burrowstrike',
+    innateName: 'Caustic Finale',
+    effect: 'spell_damage',
+    mechanicSelectors: [
+      {
+        kind: 'debuff',
+        triggers: ['cast'],
+        reason: 'tooltip.innateReasons.sandKingCausticFinale',
+      },
+    ],
+    reason: 'tooltip.innateReasons.sandKingCausticFinale',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Sand_King — Burrowstrike applies Caustic Finale to affected enemies; Caustic Finale is the Sand King model’s innate.',
+  },
+  {
+    heroName: 'venomancer',
+    id: 'venomancer-poison-sting-plague-ward',
+    innateName: 'Poison Sting',
+    effect: 'spell_damage',
+    mechanicSelectors: [
+      {
+        kind: 'attack_modifier',
+        unitTypes: ['ward'],
+        triggers: ['attack'],
+        reason: 'tooltip.innateReasons.venomancerPoisonSting',
+      },
+    ],
+    reason: 'tooltip.innateReasons.venomancerPoisonSting',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Venomancer — Plague Ward attacks apply Poison Sting; this Ability Draft interaction requires the Venomancer model.',
+  },
+  {
+    heroName: 'skeletonking',
+    id: 'wraith-king-vampiric-spirit-reincarnation',
+    innateName: 'Vampiric Spirit',
+    effect: 'utility',
+    mechanicSelectors: [
+      {
+        kind: 'summon',
+        triggers: ['on_death'],
+        reason: 'tooltip.innateReasons.wraithKingVampiricSpirit',
+      },
+    ],
+    reason: 'tooltip.innateReasons.wraithKingVampiricSpirit',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Wraith_King — Reincarnation summons Wraith King Skeletons on proc; the Ability Draft interaction relies on Wraith King’s Vampiric Spirit innate.',
   },
 ]
 

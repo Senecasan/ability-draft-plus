@@ -5,10 +5,10 @@ Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-he
 ## Summary
 
 - **Innate catalogue:** 127 hero models.
-- **Innates with matching registered interaction rules:** 8; **catalogue-only:** 119. Catalogue-only means no curated rule is registered yet, not that no interaction exists.
+- **Innates with matching registered interaction rules:** 11; **catalogue-only:** 116. Catalogue-only means no curated rule is registered yet, not that no interaction exists.
 - **Ability tag dataset:** 513 abilities.
-- **Abilities with partial mechanic facts:** 51/513 (9.9%). These facts are focused records, not complete ability dossiers.
-- **Abilities without a curated mechanic fact:** 462/513. They are pending research, not verified non-synergies.
+- **Abilities with partial mechanic facts:** 54/513 (10.5%). These facts are focused records, not complete ability dossiers.
+- **Abilities without a curated mechanic fact:** 459/513. They are pending research, not verified non-synergies.
 - **Complete ability dossiers:** 0.
 - **Verified per-ability damage profiles:** 0. Typed damage-based innate rules therefore remain inactive until evidence is added.
 - **Bex & Bogg:** missing from the generated hero/ability datasets at this snapshot; see the intake note in `ABILITY_MECHANICS_RESEARCH.md`.
@@ -108,12 +108,12 @@ Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-he
 | `riki` | Backstab | catalogue only — research pending | — |
 | `ringmaster` | Dark Carnival Barker | catalogue only — research pending | — |
 | `rubick` | Curiosity | catalogue only — research pending | — |
-| `sandking` | Caustic Finale | catalogue only — research pending | — |
+| `sandking` | Caustic Finale | rule registered | `sand-king-caustic-finale-burrowstrike` |
 | `shadowdemon` | Menace | catalogue only — research pending | — |
 | `shadowshaman` | Fowl Play | catalogue only — research pending | — |
 | `shredder` | Exposure Therapy | catalogue only — research pending | — |
 | `silencer` | Suffer In Silence | catalogue only — research pending | — |
-| `skeletonking` | Vampiric Spirit | catalogue only — research pending | — |
+| `skeletonking` | Vampiric Spirit | rule registered | `wraith-king-vampiric-spirit-reincarnation` |
 | `skywrathmage` | Shield of the Scion | rule registered | `skywrath-shield-of-the-scion-magical-spell-damage` |
 | `slardar` | Seaborn Sentinel | catalogue only — research pending | — |
 | `slark` | Essence Shift | catalogue only — research pending | — |
@@ -135,7 +135,7 @@ Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-he
 | `undying` | Ceaseless Dirge | catalogue only — research pending | — |
 | `ursa` | Maul | catalogue only — research pending | — |
 | `vengefulspirit` | Retribution | catalogue only — research pending | — |
-| `venomancer` | Poison Sting | catalogue only — research pending | — |
+| `venomancer` | Poison Sting | rule registered | `venomancer-poison-sting-plague-ward` |
 | `viper` | Predator | catalogue only — research pending | — |
 | `visage` | Silent as the Grave | rule registered | `visage-silent-as-the-grave-familiars` |
 | `voidspirit` | Intrinsic Edge | catalogue only — research pending | — |
@@ -185,8 +185,10 @@ A partial fact may describe only an illusion source, a controlled summon or cree
 - `phantom_lancer_doppelwalk`
 - `phantom_lancer_juxtapose`
 - `phantom_lancer_spirit_lance`
+- `sandking_burrowstrike`
 - `shadow_demon_disruption`
 - `skeleton_king_bone_guard`
+- `skeleton_king_reincarnation`
 - `slardar_slithereen_crush`
 - `spectre_dispersion`
 - `spectre_shadow_step`
@@ -198,6 +200,7 @@ A partial fact may describe only an illusion source, a controlled summon or cree
 - `undying_tombstone`
 - `ursa_earthshock`
 - `vengefulspirit_command_aura`
+- `venomancer_plague_ward`
 - `venomancer_venomous_gale`
 - `visage_summon_familiars`
 - `warlock_rain_of_chaos`
@@ -291,41 +294,40 @@ rattletrap_hookshot, rattletrap_power_cogs, rattletrap_rocket_flare, razor_eye_o
 razor_plasma_field, razor_static_link, razor_storm_surge, riki_backstab
 riki_blink_strike, riki_smoke_screen, riki_tricks_of_the_trade, ringmaster_impalement
 ringmaster_tame_the_beasts, ringmaster_the_box, ringmaster_wheel, rubick_arcane_supremacy
-rubick_fade_bolt, rubick_telekinesis, sandking_burrowstrike, sandking_epicenter
-sandking_sand_storm, sandking_scorpion_strike, shadow_demon_demonic_purge, shadow_demon_disseminate
-shadow_demon_shadow_poison, shadow_shaman_ether_shock, shadow_shaman_mass_serpent_ward, shadow_shaman_shackles
-shadow_shaman_voodoo, shredder_chakram, shredder_reactive_armor, shredder_timber_chain
-shredder_whirling_death, silencer_curse_of_the_silent, silencer_glaives_of_wisdom, silencer_global_silence
-silencer_last_word, skeleton_king_hellfire_blast, skeleton_king_mortal_strike, skeleton_king_reincarnation
-skywrath_mage_ancient_seal, skywrath_mage_arcane_bolt, skywrath_mage_concussive_shot, skywrath_mage_mystic_flare
-slardar_amplify_damage, slardar_bash, slardar_sprint, slark_dark_pact
-slark_pounce, slark_saltwater_shiv, slark_shadow_dance, snapfire_firesnap_cookie
-snapfire_lil_shredder, snapfire_mortimer_kisses, snapfire_scatterblast, sniper_assassinate
-sniper_headshot, sniper_shrapnel, sniper_take_aim, spectre_haunt
-spectre_spectral_dagger, spirit_breaker_bulldoze, spirit_breaker_charge_of_darkness, spirit_breaker_greater_bash
-spirit_breaker_nether_strike, storm_spirit_ball_lightning, storm_spirit_electric_vortex, storm_spirit_overload
-storm_spirit_static_remnant, sven_gods_strength, sven_great_cleave, sven_storm_bolt
-sven_warcry, techies_land_mines, techies_reactive_tazer, techies_sticky_bomb
-techies_suicide, templar_assassin_meld, templar_assassin_psi_blades, templar_assassin_psionic_trap
-templar_assassin_refraction, terrorblade_metamorphosis, terrorblade_sunder, tidehunter_anchor_smash
-tidehunter_gush, tidehunter_kraken_shell, tidehunter_ravage, tinker_deploy_turrets
-tinker_laser, tinker_march_of_the_machines, tiny_avalanche, tiny_grow
-tiny_toss, tiny_tree_grab, treant_leech_seed, treant_living_armor
-treant_natures_grasp, treant_overgrowth, troll_warlord_battle_trance, troll_warlord_berserkers_rage
-troll_warlord_fervor, tusk_ice_shards, tusk_snowball, tusk_tag_team
-tusk_walrus_punch, undying_decay, undying_flesh_golem, undying_soul_rip
-ursa_enrage, ursa_fury_swipes, ursa_overpower, vengefulspirit_magic_missile
-vengefulspirit_nether_swap, vengefulspirit_wave_of_terror, venomancer_noxious_plague, venomancer_plague_ward
-venomancer_snakebite, viper_corrosive_skin, viper_nethertoxin, viper_poison_attack
-viper_viper_strike, visage_grave_chill, visage_gravekeepers_cloak, visage_soul_assumption
-void_spirit_aether_remnant, void_spirit_astral_step, void_spirit_dissimilate, void_spirit_resonant_pulse
-warlock_fatal_bonds, warlock_shadow_word, warlock_upheaval, weaver_geminate_attack
-weaver_shukuchi, weaver_the_swarm, weaver_time_lapse, windrunner_focusfire
-windrunner_powershot, windrunner_shackleshot, windrunner_windrun, winter_wyvern_arctic_burn
-winter_wyvern_splinter_blast, winter_wyvern_winters_curse, wisp_overcharge, wisp_relocate
-wisp_spirits, wisp_tether, witch_doctor_death_ward, witch_doctor_maledict
-witch_doctor_paralyzing_cask, witch_doctor_voodoo_restoration, zuus_arc_lightning, zuus_heavenly_jump
-zuus_lightning_bolt, zuus_thundergods_wrath
+rubick_fade_bolt, rubick_telekinesis, sandking_epicenter, sandking_sand_storm
+sandking_scorpion_strike, shadow_demon_demonic_purge, shadow_demon_disseminate, shadow_demon_shadow_poison
+shadow_shaman_ether_shock, shadow_shaman_mass_serpent_ward, shadow_shaman_shackles, shadow_shaman_voodoo
+shredder_chakram, shredder_reactive_armor, shredder_timber_chain, shredder_whirling_death
+silencer_curse_of_the_silent, silencer_glaives_of_wisdom, silencer_global_silence, silencer_last_word
+skeleton_king_hellfire_blast, skeleton_king_mortal_strike, skywrath_mage_ancient_seal, skywrath_mage_arcane_bolt
+skywrath_mage_concussive_shot, skywrath_mage_mystic_flare, slardar_amplify_damage, slardar_bash
+slardar_sprint, slark_dark_pact, slark_pounce, slark_saltwater_shiv
+slark_shadow_dance, snapfire_firesnap_cookie, snapfire_lil_shredder, snapfire_mortimer_kisses
+snapfire_scatterblast, sniper_assassinate, sniper_headshot, sniper_shrapnel
+sniper_take_aim, spectre_haunt, spectre_spectral_dagger, spirit_breaker_bulldoze
+spirit_breaker_charge_of_darkness, spirit_breaker_greater_bash, spirit_breaker_nether_strike, storm_spirit_ball_lightning
+storm_spirit_electric_vortex, storm_spirit_overload, storm_spirit_static_remnant, sven_gods_strength
+sven_great_cleave, sven_storm_bolt, sven_warcry, techies_land_mines
+techies_reactive_tazer, techies_sticky_bomb, techies_suicide, templar_assassin_meld
+templar_assassin_psi_blades, templar_assassin_psionic_trap, templar_assassin_refraction, terrorblade_metamorphosis
+terrorblade_sunder, tidehunter_anchor_smash, tidehunter_gush, tidehunter_kraken_shell
+tidehunter_ravage, tinker_deploy_turrets, tinker_laser, tinker_march_of_the_machines
+tiny_avalanche, tiny_grow, tiny_toss, tiny_tree_grab
+treant_leech_seed, treant_living_armor, treant_natures_grasp, treant_overgrowth
+troll_warlord_battle_trance, troll_warlord_berserkers_rage, troll_warlord_fervor, tusk_ice_shards
+tusk_snowball, tusk_tag_team, tusk_walrus_punch, undying_decay
+undying_flesh_golem, undying_soul_rip, ursa_enrage, ursa_fury_swipes
+ursa_overpower, vengefulspirit_magic_missile, vengefulspirit_nether_swap, vengefulspirit_wave_of_terror
+venomancer_noxious_plague, venomancer_snakebite, viper_corrosive_skin, viper_nethertoxin
+viper_poison_attack, viper_viper_strike, visage_grave_chill, visage_gravekeepers_cloak
+visage_soul_assumption, void_spirit_aether_remnant, void_spirit_astral_step, void_spirit_dissimilate
+void_spirit_resonant_pulse, warlock_fatal_bonds, warlock_shadow_word, warlock_upheaval
+weaver_geminate_attack, weaver_shukuchi, weaver_the_swarm, weaver_time_lapse
+windrunner_focusfire, windrunner_powershot, windrunner_shackleshot, windrunner_windrun
+winter_wyvern_arctic_burn, winter_wyvern_splinter_blast, winter_wyvern_winters_curse, wisp_overcharge
+wisp_relocate, wisp_spirits, wisp_tether, witch_doctor_death_ward
+witch_doctor_maledict, witch_doctor_paralyzing_cask, witch_doctor_voodoo_restoration, zuus_arc_lightning
+zuus_heavenly_jump, zuus_lightning_bolt, zuus_thundergods_wrath
 ```
 
 ## Interpretation

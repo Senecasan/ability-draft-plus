@@ -137,7 +137,10 @@
       "baneNightmareAttacks": "Depois de escolher Nightmare, seu herói e suas ilusões podem atacar unidades afetadas por Nightmare sem acordá-las.",
       "tinkerKeenConveyance": "Escolher Rearm concede Keen Conveyance.",
       "trollBattleStanceAxes": "Com o modelo Troll Warlord, Whirling Axes (Ranged) desativa Battle Stance e retorna à forma de longo alcance; Whirling Axes (Melee) ativa a postura e muda para a forma corpo a corpo.",
-      "visageFamiliars": "Com o modelo Visage, o bônus de movimento e voo de Silent as the Grave afeta apenas os Familiars, não outras unidades controladas. Todos os modelos de herói escolhidos ainda recebem visão voadora."
+      "visageFamiliars": "Ao escolher Summon Familiars, Silent as the Grave é concedida. Seu bônus de movimento e voo afeta apenas os Familiars; todos os modelos de herói escolhidos ainda recebem visão voadora.",
+      "sandKingCausticFinale": "Com o modelo Sand King, Burrowstrike aplica Caustic Finale aos inimigos atingidos.",
+      "venomancerPoisonSting": "Com o modelo Venomancer, os ataques de Plague Ward aplicam Poison Sting.",
+      "wraithKingVampiricSpirit": "Com o modelo Wraith King, Reincarnation invoca esqueletos como parte da interação de Vampiric Spirit."
     },
     "innateConditional": "Interação condicional",
     "innateUpgradeRequired": "Requer {{upgrade}}",

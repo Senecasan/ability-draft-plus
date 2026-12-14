@@ -137,7 +137,10 @@
       "baneNightmareAttacks": "After you draft Nightmare, your hero and illusions can attack Nightmare-affected units without waking them.",
       "tinkerKeenConveyance": "Drafting Rearm grants Keen Conveyance.",
       "trollBattleStanceAxes": "On the Troll Warlord model, Whirling Axes (Ranged) switches Battle Stance off and returns to ranged form; Whirling Axes (Melee) switches it on and changes to melee form.",
-      "visageFamiliars": "On the Visage model, Silent as the Grave’s movement and flying buff affects Familiars only; other controlled units do not receive it. All drafted hero models still gain flying vision."
+      "visageFamiliars": "Drafting Summon Familiars grants Silent as the Grave. Its movement and flying buff affects Familiars only; all drafted hero models still gain flying vision.",
+      "sandKingCausticFinale": "On the Sand King model, Burrowstrike applies Caustic Finale to affected enemies.",
+      "venomancerPoisonSting": "On the Venomancer model, Plague Ward attacks apply Poison Sting.",
+      "wraithKingVampiricSpirit": "On the Wraith King model, Reincarnation summons skeletons as part of the Vampiric Spirit interaction."
     },
     "innateConditional": "Conditional interaction",
     "innateUpgradeRequired": "Requires {{upgrade}}",

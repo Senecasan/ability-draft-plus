@@ -550,6 +550,38 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
           "https://liquipedia.net/dota2/Monkey_King — in Ability Draft, Wukong's Command unlocks Mischief; only the Monkey King model can disguise as trees.",
       },
     ],
+    sandking_burrowstrike: [
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        requiredHeroModel: 'sandking',
+        targetTeam: 'enemy',
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Sand_King — Burrowstrike applies a Caustic Finale debuff to affected enemy units; Caustic Finale is Sand King’s innate in this patch.',
+      },
+    ],
+    venomancer_plague_ward: [
+      {
+        kind: 'attack_modifier',
+        unitType: 'ward',
+        trigger: 'attack',
+        requiredHeroModel: 'venomancer',
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Venomancer — Plague Ward attacks apply Venomancer’s Poison Sting; in Ability Draft this effect requires drafting Venomancer.',
+      },
+    ],
+    skeleton_king_reincarnation: [
+      {
+        kind: 'summon',
+        trigger: 'on_death',
+        requiredHeroModel: 'skeletonking',
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Wraith_King — Reincarnation summons Wraith King Skeletons on proc; the Ability Draft interaction depends on Wraith King’s Vampiric Spirit innate.',
+      },
+    ],
     morphling_morph: [
       {
         kind: 'illusion',

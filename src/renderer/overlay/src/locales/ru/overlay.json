@@ -137,7 +137,10 @@
       "baneNightmareAttacks": "После выбора Nightmare ваш герой и его иллюзии могут атаковать усыплённые Nightmare цели, не пробуждая их.",
       "tinkerKeenConveyance": "Выбор Rearm открывает Keen Conveyance.",
       "trollBattleStanceAxes": "На модели Troll Warlord Whirling Axes (Ranged) выключает Battle Stance и возвращает дальнюю форму, а Whirling Axes (Melee) включает стойку и переводит героя в ближнюю форму.",
-      "visageFamiliars": "На модели Visage бонус движения и полёта от Silent as the Grave действует только на фамильяров, но не на других подконтрольных существ. Все выбранные модели героев при этом получают летающий обзор."
+      "visageFamiliars": "Выбор Summon Familiars даёт Silent as the Grave. Бонус движения и полёта действует только на фамильяров; все выбранные модели героев при этом получают летающий обзор.",
+      "sandKingCausticFinale": "На модели Sand King способность Burrowstrike накладывает Caustic Finale на задетых врагов.",
+      "venomancerPoisonSting": "На модели Venomancer атаки Plague Ward накладывают Poison Sting.",
+      "wraithKingVampiricSpirit": "На модели Wraith King Reincarnation призывает скелетов в рамках взаимодействия с Vampiric Spirit."
     },
     "innateConditional": "Условное взаимодействие",
     "innateUpgradeRequired": "Требуется {{upgrade}}",

@@ -137,7 +137,10 @@
       "baneNightmareAttacks": "选取 Nightmare 后，你的英雄及其幻象可以攻击受 Nightmare 影响的单位而不会将其唤醒。",
       "tinkerKeenConveyance": "选取 Rearm 后会获得 Keen Conveyance。",
       "trollBattleStanceAxes": "选择 Troll Warlord 英雄模型时，远程 Whirling Axes 会关闭 Battle Stance 并切回远程形态；近战 Whirling Axes 会开启姿态并切换为近战形态。",
-      "visageFamiliars": "选择 Visage 英雄模型时，Silent as the Grave 的移动与飞行增益只作用于使魔，不作用于其他受控单位。所有已选择的英雄模型仍会获得飞行视野。"
+      "visageFamiliars": "选取 Summon Familiars 后会获得 Silent as the Grave。其移动与飞行增益仅作用于使魔；所有已选择的英雄模型仍会获得飞行视野。",
+      "sandKingCausticFinale": "选择 Sand King 英雄模型时，Burrowstrike 会对命中的敌人施加 Caustic Finale。",
+      "venomancerPoisonSting": "选择 Venomancer 英雄模型时，Plague Ward 的攻击会施加 Poison Sting。",
+      "wraithKingVampiricSpirit": "选择 Wraith King 英雄模型时，Reincarnation 会触发 Vampiric Spirit 相关的骷髅召唤效果。"
     },
     "innateConditional": "条件性互动",
     "innateUpgradeRequired": "需要{{upgrade}}",

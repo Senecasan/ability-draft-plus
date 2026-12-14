@@ -137,7 +137,10 @@
       "baneNightmareAttacks": "Nightmaren valitseminen antaa sankarillesi ja sen illuusioille mahdollisuuden hyökätä Nightmare-kohteisiin herättämättä niitä.",
       "tinkerKeenConveyance": "Rearmin valitseminen antaa Keen Conveyancen.",
       "trollBattleStanceAxes": "Troll Warlord -mallilla Whirling Axes (Ranged) poistaa Battle Stancen käytöstä ja palauttaa etämuodon; Whirling Axes (Melee) ottaa sen käyttöön ja vaihtaa lähitaistelumuotoon.",
-      "visageFamiliars": "Visagen mallilla Silent as the Grave -kyvyn liikkumis- ja lentobonus vaikuttaa vain Familiars-yksiköihin, ei muihin hallittuihin yksiköihin. Kaikki valitut sankarimallit saavat silti lentonäön."
+      "visageFamiliars": "Summon Familiars -kyvyn valitseminen antaa Silent as the Grave -kyvyn. Sen liikkumis- ja lentobonus vaikuttaa vain Familiars-yksiköihin; kaikki valitut sankarimallit saavat silti lentonäön.",
+      "sandKingCausticFinale": "Sand King -mallilla Burrowstrike lisää Caustic Finale -heikennyksen osumiinsa vihollisiin.",
+      "venomancerPoisonSting": "Venomancer-mallilla Plague Wardin hyökkäykset käyttävät Poison Sting -vaikutusta.",
+      "wraithKingVampiricSpirit": "Wraith King -mallilla Reincarnation kutsuu luurankoja osana Vampiric Spirit -vuorovaikutusta."
     },
     "innateConditional": "Ehdollinen yhteisvaikutus",
     "innateUpgradeRequired": "Vaatii: {{upgrade}}",

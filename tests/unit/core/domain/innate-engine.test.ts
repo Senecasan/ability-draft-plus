@@ -740,15 +740,16 @@ describe('typed ability mechanic selectors', () => {
     expect(wrongModel).toEqual([])
   })
 
-  it('matches Visage Silent as the Grave only to Familiar summons', () => {
+  it('grants Visage Silent as the Grave from Summon Familiars on any model', () => {
     const candidates = [
       candidate('visage_summon_familiars'),
       candidate('lycan_summon_wolves'),
       candidate('beastmaster_summon_razorback'),
     ]
     const active = evaluateInnateModifiers({
-      heroName: 'visage',
+      heroName: 'trollwarlord',
       candidates,
+      draftedAbilityNames: ['visage_summon_familiars'],
       rules: INNATE_RULES,
     })
 
@@ -757,10 +758,83 @@ describe('typed ability mechanic selectors', () => {
       heroName: 'visage',
       innateName: 'Silent as the Grave',
       effect: 'mobility',
+      scope: 'ability_granted',
+    })
+
+    const withoutSummonFamiliars = evaluateInnateModifiers({
+      heroName: 'visage',
+      candidates,
+      rules: INNATE_RULES,
+    })
+    expect(withoutSummonFamiliars).toEqual([])
+  })
+
+  it('matches Sand King Caustic Finale to Burrowstrike on the Sand King model only', () => {
+    const candidates = [candidate('sandking_burrowstrike'), candidate('sandking_epicenter')]
+    const active = evaluateInnateModifiers({
+      heroName: 'sandking',
+      candidates,
+      rules: INNATE_RULES,
+    })
+
+    expect(active.map((match) => match.abilityName)).toEqual(['sandking_burrowstrike'])
+    expect(active[0]).toMatchObject({
+      heroName: 'sandking',
+      innateName: 'Caustic Finale',
+      effect: 'spell_damage',
     })
 
     const wrongModel = evaluateInnateModifiers({
       heroName: 'trollwarlord',
+      candidates,
+      rules: INNATE_RULES,
+    })
+    expect(wrongModel).toEqual([])
+  })
+
+  it('matches Venomancer Poison Sting to Plague Ward attacks on the Venomancer model only', () => {
+    const candidates = [candidate('venomancer_plague_ward'), candidate('venomancer_snakebite')]
+    const active = evaluateInnateModifiers({
+      heroName: 'venomancer',
+      candidates,
+      rules: INNATE_RULES,
+    })
+
+    expect(active.map((match) => match.abilityName)).toEqual(['venomancer_plague_ward'])
+    expect(active[0]).toMatchObject({
+      heroName: 'venomancer',
+      innateName: 'Poison Sting',
+      effect: 'spell_damage',
+    })
+
+    const wrongModel = evaluateInnateModifiers({
+      heroName: 'trollwarlord',
+      candidates,
+      rules: INNATE_RULES,
+    })
+    expect(wrongModel).toEqual([])
+  })
+
+  it('matches Wraith King Vampiric Spirit to Reincarnation skeletons on the Wraith King model only', () => {
+    const candidates = [
+      candidate('skeleton_king_reincarnation'),
+      candidate('skeleton_king_bone_guard'),
+    ]
+    const active = evaluateInnateModifiers({
+      heroName: 'skeletonking',
+      candidates,
+      rules: INNATE_RULES,
+    })
+
+    expect(active.map((match) => match.abilityName)).toEqual(['skeleton_king_reincarnation'])
+    expect(active[0]).toMatchObject({
+      heroName: 'skeletonking',
+      innateName: 'Vampiric Spirit',
+      effect: 'utility',
+    })
+
+    const wrongModel = evaluateInnateModifiers({
+      heroName: 'visage',
       candidates,
       rules: INNATE_RULES,
     })
@@ -820,8 +894,8 @@ describe('mechanic research coverage audit', () => {
     const report = auditInnateInteractionCoverage(INNATE_HERO_CATALOG, INNATE_RULES)
 
     expect(report.totalInnates).toBe(INNATE_HERO_CATALOG.length)
-    expect(report.innatesWithRegisteredRules).toBe(8)
-    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 8)
+    expect(report.innatesWithRegisteredRules).toBe(11)
+    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 11)
     expect(report.heroesWithoutRegisteredRules).not.toContain('phantomlancer')
     expect(report.heroesWithoutRegisteredRules).not.toContain('terrorblade')
     expect(report.heroesWithoutRegisteredRules).not.toContain('beastmaster')
@@ -870,6 +944,24 @@ describe('mechanic research coverage audit', () => {
           innateName: 'Silent as the Grave',
           interactionStatus: 'rule_registered',
           ruleIds: ['visage-silent-as-the-grave-familiars'],
+        }),
+        expect.objectContaining({
+          heroName: 'sandking',
+          innateName: 'Caustic Finale',
+          interactionStatus: 'rule_registered',
+          ruleIds: ['sand-king-caustic-finale-burrowstrike'],
+        }),
+        expect.objectContaining({
+          heroName: 'venomancer',
+          innateName: 'Poison Sting',
+          interactionStatus: 'rule_registered',
+          ruleIds: ['venomancer-poison-sting-plague-ward'],
+        }),
+        expect.objectContaining({
+          heroName: 'skeletonking',
+          innateName: 'Vampiric Spirit',
+          interactionStatus: 'rule_registered',
+          ruleIds: ['wraith-king-vampiric-spirit-reincarnation'],
         }),
         expect.objectContaining({
           heroName: 'lina',

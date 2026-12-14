@@ -130,7 +130,8 @@
       "beastmasterSummons": "Ang mga summon na kontrolado mo ay nakakakuha ng bonus na attack speed mula sa Inner Beast ni Beastmaster.",
       "phantomLancerIllusions": "Tumatanggap ang mga ilusyon ng iyong hero ng minimum outgoing-damage floor ng Illusory Armaments kapag nalikha.",
       "phantomLancerTargetIllusions": "Makikipag-interact lang ang target-copy spell kapag Phantom Lancer ang kinopyang target; kailangang tiyakin sa Ability Draft kung namamana ang innate.",
-      "terrorbladeIllusions": "Nakakakuha ng bonus damage mula sa Dark Unity ang mga ilusyong nilikha ni Terrorblade, kabilang ang mga kopya ng kalaban mula sa Reflection."
+      "terrorbladeIllusions": "Nakakakuha ng bonus damage mula sa Dark Unity ang mga ilusyong nilikha ni Terrorblade, kabilang ang mga kopya ng kalaban mula sa Reflection.",
+      "skywrathSpellDamage": "Bawat instance ng magic damage mula sa iyong kakayahan laban sa kalabang bayani ay nagbibigay ng stack ng Shield of the Scion."
     },
     "innateConditional": "May kundisyong interaksiyon",
     "innateUpgradeRequired": "Kailangan ang {{upgrade}}",

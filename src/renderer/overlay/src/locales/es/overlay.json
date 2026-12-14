@@ -143,7 +143,8 @@
       "wraithKingVampiricSpirit": "Con el modelo de Wraith King, Reincarnation invoca esqueletos como parte de la interacción de Vampiric Spirit.",
       "zeusStaticField": "Con el modelo de Zeus, Static Field se activa con Arc Lightning, Lightning Bolt, Heavenly Jump y Thundergod’s Wrath. Nimbus se obtiene con Thundergod’s Wrath y Aghanim’s Scepter; su componente Lightning Bolt requiere elegir también Lightning Bolt.",
       "loneDruidSavageRoar": "Con el modelo de Lone Druid, el Spirit Bear también obtiene Savage Roar cuando la eliges.",
-      "loneDruidSpiritLink": "Con el modelo de Lone Druid, Spirit Link también afecta al Spirit Bear y comparte robo de vida y velocidad de movimiento."
+      "loneDruidSpiritLink": "Con el modelo de Lone Druid, Spirit Link también afecta al Spirit Bear y comparte robo de vida y velocidad de movimiento.",
+      "facelessVoidChronosphere": "El modelo de Faceless Void y sus ilusiones, sin importar a qué equipo pertenezcan, pueden moverse dentro de cualquier Chronosphere. La celeridad de una Chronosphere elegida solo afecta al héroe que la seleccionó y a sus propias unidades."
     },
     "innateConditional": "Interacción condicional",
     "innateUpgradeRequired": "Requiere {{upgrade}}",

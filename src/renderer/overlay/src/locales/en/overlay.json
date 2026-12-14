@@ -143,7 +143,8 @@
       "wraithKingVampiricSpirit": "On the Wraith King model, Reincarnation summons skeletons as part of the Vampiric Spirit interaction.",
       "zeusStaticField": "On the Zeus model, Static Field is triggered by Arc Lightning, Lightning Bolt, Heavenly Jump, and Thundergod’s Wrath. Nimbus is granted by Thundergod’s Wrath with Aghanim’s Scepter; its Lightning Bolt component requires Lightning Bolt to be drafted.",
       "loneDruidSavageRoar": "On the Lone Druid model, the Spirit Bear also gains Savage Roar when you draft it.",
-      "loneDruidSpiritLink": "On the Lone Druid model, Spirit Link also affects the innate Spirit Bear, sharing lifesteal and movement speed."
+      "loneDruidSpiritLink": "On the Lone Druid model, Spirit Link also affects the innate Spirit Bear, sharing lifesteal and movement speed.",
+      "facelessVoidChronosphere": "The Faceless Void model and its illusions, regardless of which team owns them, can move inside any Chronosphere. The haste effect from a drafted Chronosphere only affects the drafting hero and their own units."
     },
     "innateConditional": "Conditional interaction",
     "innateUpgradeRequired": "Requires {{upgrade}}",

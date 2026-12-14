@@ -28,8 +28,8 @@ export type InnateEffectKind =
 export interface InnateRule {
   /** Hero that owns the innate; for ability-granted rules this is provenance, not a model gate. */
   heroName: string
-  /** Defaults to hero_model. AD adaptations may instead be activated by drafted abilities. */
-  scope?: 'hero_model' | 'ability_granted'
+  /** Defaults to hero_model. AD adaptations may be granted by a pick or be a separate model-bound behavior outside the innate catalogue. */
+  scope?: 'hero_model' | 'ability_granted' | 'hero_model_adaptation'
   /** Ability Draft abilities that activate this innate adaptation for the current drafter. */
   grantedByAbilityNames?: readonly string[]
   /** Stable identifier, unique within a hero's rule set. */
@@ -94,7 +94,7 @@ export interface InnateMatch {
   variantAbilityName?: string
   variantDisplayName?: string
   requiredAbilities?: readonly string[]
-  scope?: 'hero_model' | 'ability_granted'
+  scope?: 'hero_model' | 'ability_granted' | 'hero_model_adaptation'
 }
 
 interface InnateRuleMatch {

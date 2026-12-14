@@ -852,6 +852,38 @@ describe('typed ability mechanic selectors', () => {
     })
     expect(wrongModel).toEqual([])
   })
+  it('models Faceless Void Chronosphere protection separately from Distortion Field', () => {
+    const candidates = [candidate('faceless_void_chronosphere')]
+    const active = evaluateInnateModifiers({
+      heroName: 'facelessvoid',
+      candidates,
+      rules: INNATE_RULES,
+    })
+
+    expect(active).toHaveLength(1)
+    expect(active[0]).toMatchObject({
+      heroName: 'facelessvoid',
+      abilityName: 'faceless_void_chronosphere',
+      innateName: 'Chronosphere model protection',
+      scope: 'hero_model_adaptation',
+    })
+
+    const wrongModel = evaluateInnateModifiers({
+      heroName: 'antimage',
+      candidates,
+      rules: INNATE_RULES,
+    })
+    expect(wrongModel).toEqual([])
+
+    const coverage = auditInnateInteractionCoverage(INNATE_HERO_CATALOG, INNATE_RULES)
+    expect(coverage.records).toContainEqual({
+      heroName: 'facelessvoid',
+      innateName: 'Distortion Field',
+      interactionStatus: 'catalogue_only',
+      ruleIds: [],
+    })
+  })
+
   it('matches Zeus Static Field only with its Ability Draft lightning spells on the Zeus model', () => {
     const candidates = [
       candidate('zuus_arc_lightning'),

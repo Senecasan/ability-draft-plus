@@ -143,7 +143,8 @@
       "wraithKingVampiricSpirit": "选择 Wraith King 英雄模型时，Reincarnation 会触发 Vampiric Spirit 相关的骷髅召唤效果。",
       "zeusStaticField": "选择 Zeus 模型时，Static Field 会由 Arc Lightning、Lightning Bolt、Heavenly Jump 和 Thundergod’s Wrath 触发。Nimbus 通过 Thundergod’s Wrath 与 Aghanim’s Scepter 解锁；要使其中的 Lightning Bolt 组件生效，还必须选择 Lightning Bolt。",
       "loneDruidSavageRoar": "选择 Lone Druid 英雄模型时，若选取 Savage Roar，Spirit Bear 也会获得该技能。",
-      "loneDruidSpiritLink": "选择 Lone Druid 英雄模型时，Spirit Link 也会作用于 Spirit Bear，使双方共享生命偷取和移动速度。"
+      "loneDruidSpiritLink": "选择 Lone Druid 英雄模型时，Spirit Link 也会作用于 Spirit Bear，使双方共享生命偷取和移动速度。",
+      "facelessVoidChronosphere": "Faceless Void 模型及其幻象无论属于哪一方，都可以在任何 Chronosphere 内移动。通过选秀获得的 Chronosphere 的加速效果只作用于选择该技能的英雄及其自身单位。"
     },
     "innateConditional": "条件性互动",
     "innateUpgradeRequired": "需要{{upgrade}}",

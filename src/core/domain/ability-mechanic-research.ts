@@ -142,6 +142,7 @@ export function auditInnateInteractionCoverage(
   const heroNames = [...new Set(profiles.map((profile) => profile.heroName))].sort()
   const rulesByHeroInnate = new Map<string, string[]>()
   for (const rule of rules) {
+    if (rule.scope === 'hero_model_adaptation') continue
     const key = rule.heroName + '::' + rule.innateName
     const ruleIds = rulesByHeroInnate.get(key) ?? []
     ruleIds.push(rule.id)

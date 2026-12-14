@@ -263,6 +263,19 @@ export const INNATE_RULES: readonly InnateRule[] = [
     evidence:
       'https://liquipedia.net/dota2/Ability_Draft — Spirit Link affects only the drafted hero and the innate Spirit Bear, not other player-controlled units.',
   },
+
+  {
+    heroName: 'facelessvoid',
+    scope: 'hero_model_adaptation',
+    id: 'faceless-void-chronosphere-model-immunity',
+    innateName: 'Chronosphere model protection',
+    effect: 'utility',
+    abilityNames: ['faceless_void_chronosphere'],
+    reason: 'tooltip.innateReasons.facelessVoidChronosphere',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Ability_Draft — Faceless Void can move inside any Chronosphere; its haste effect is limited to the drafting hero and their units. https://liquipedia.net/dota2/Faceless_Void — Faceless Void and its illusions are immune to the Chronosphere disable component.',
+  },
 ]
 
 // Lina's current innate is Slow Burn. It adds spell damage over time, but the

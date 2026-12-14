@@ -15,6 +15,10 @@ Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-he
 
 ## Innate-by-innate registry
 
+> Separate from the 13 catalogued innate identities, Faceless Void has a model adaptation for Chronosphere immunity. It is registered as `hero_model_adaptation` and is not counted as coverage for the catalogued `Distortion Field` innate.
+>
+> Alchemist's Aghanim's Scepter Synth is unlocked by drafting Greevil's Greed, but the current generated ability dataset has no Greevil's Greed ability key; it remains an ingestion blocker rather than a guessed rule.
+
 > Coverage counts a rule only when its `innateName` matches the hero's catalogued innate. Ability Draft adaptations such as Bane's Nightmare behavior and Tinker's Keen Conveyance remain separately registered mechanics; they do not count as research coverage for Ichor of Nyctasha or Eureka!.
 
 | Hero key | Innate | Interaction research status | Registered rule IDs |

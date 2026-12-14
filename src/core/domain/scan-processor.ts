@@ -49,6 +49,7 @@ import {
 import { determineTopTierEntities } from './top-tier'
 import { evaluateInnateModifiers, type InnateMatch } from './innate-engine'
 import { INNATE_RULES } from './innate-rules'
+import { getInnateAbilityMechanics } from './innate-ability-mechanics'
 import {
   RESCAN_GUARD_MAX_CONSECUTIVE_REJECTIONS,
   PERSONAL_SCORE_DELTA_EPSILON,
@@ -527,6 +528,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       abilityName: name,
       displayName: abilityDetailsMap.get(name)?.displayName ?? name,
       tags: deps.tags!.getTags(name),
+      mechanics: getInnateAbilityMechanics(name),
     }))
     for (const match of evaluateInnateModifiers({
       heroName: myModel.heroName,

@@ -341,6 +341,27 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
         'https://liquipedia.net/dota2/Vengeful_Spirit — Scepter creates a strong Vengeance illusion when the aura owner dies.',
     },
   ],
+  bane_nightmare: [
+    {
+      kind: 'debuff',
+      trigger: 'cast',
+      targetTeam: 'enemy',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Bane — Nightmare applies the sleep effect; Ability Draft notes let the drafting hero and their illusions attack Nightmare-affected units without waking them.',
+    },
+  ],
+  tinker_rearm: [
+    {
+      kind: 'ability_grant',
+      trigger: 'cast',
+      variantAbilityName: 'tinker_keen_conveyance',
+      variantDisplayName: 'Keen Conveyance',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Tinker — Keen Conveyance is granted in Ability Draft when Rearm is drafted.',
+    },
+  ],
   earth_spirit_boulder_smash: [
     {
       kind: 'resource_interaction',

@@ -131,7 +131,9 @@
       "phantomLancerIllusions": "你的英雄所创造的幻象在生成时获得 Illusory Armaments 的最低伤害保底。",
       "phantomLancerTargetIllusions": "复制目标的技能只有在目标是幻影长矛手时才可能产生互动；幻象是否继承先天技能需在 Ability Draft 中验证。",
       "terrorbladeIllusions": "恐怖利刃创造的幻象获得 Dark Unity 的伤害加成，包括 Reflection 创造的敌方英雄幻象。",
-      "skywrathSpellDamage": "你的技能每次对敌方英雄造成魔法伤害，都会叠加一层 Shield of the Scion。"
+      "skywrathSpellDamage": "你的技能每次对敌方英雄造成魔法伤害，都会叠加一层 Shield of the Scion。",
+      "earthSpiritStoneRemnant": "选择 Earth Spirit 模型时，Magnetize 会解锁 Stone Remnant，Earth Spirit 的其他技能也可以使用它。",
+      "monkeyKingMischief": "选择 Monkey King 模型时，Wukong's Command 会解锁 Mischief；只有 Monkey King 能伪装成树。"
     },
     "innateConditional": "条件性互动",
     "innateUpgradeRequired": "需要{{upgrade}}",

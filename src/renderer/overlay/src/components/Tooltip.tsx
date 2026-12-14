@@ -310,6 +310,13 @@ function AbilityTooltipContent({
       {slot.inertOnModel && (
         <div className="tooltip-stat tooltip-inert">{t('tooltip.inertOnModel')}</div>
       )}
+      {slot.mechanicDependencies
+        ?.filter((dependency) => !dependency.satisfied)
+        .map((dependency) => (
+          <div className="tooltip-stat" key={dependency.abilityName}>
+            {t('tooltip.abilityDependency', { name: dependency.displayName })}
+          </div>
+        ))}
       {slot.unmetRequirement && (
         <div className="tooltip-stat tooltip-inert">
           {t(

@@ -147,7 +147,8 @@
     "innateScepter": "Cetro de Aghanim",
     "innateShard": "Fragmento de Aghanim",
     "innateNeedsAbility": "Também requer: {{abilities}}",
-    "innateStrongIllusion": "Ilusão forte"
+    "innateStrongIllusion": "Ilusão forte",
+    "abilityDependency": "O efeito adicional de Ability Draft também exige {{name}}."
   },
   "role": {
     "aria": "Sugestões por função",

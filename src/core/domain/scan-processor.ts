@@ -342,6 +342,14 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       }
     }
   }
+  for (const name of [...uniquePoolNames, ...pickedAbilityNames]) {
+    for (const mechanic of getInnateAbilityMechanics(name)) {
+      if (mechanic.kind !== 'ability_dependency') continue
+      for (const requiredAbility of mechanic.requiredAbilities ?? []) {
+        allRelevantNames.add(requiredAbility)
+      }
+    }
+  }
   const poolNamesArray = Array.from(uniquePoolNames)
 
   // --- Phase 3: Database lookups ---
@@ -402,6 +410,31 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
           .map((s) => s.name!)
       : [],
   )
+  // Ability Draft companion components are shown as soft hints. Unlike hard
+  // requires gates, they never suppress the base spell from recommendations.
+  const mechanicDependenciesByAbility = new Map<
+    string,
+    NonNullable<EnrichedScanSlot['mechanicDependencies']>
+  >()
+  for (const name of [...uniquePoolNames, ...myPickNames]) {
+    const requiredAbilities = [
+      ...new Set(
+        getInnateAbilityMechanics(name)
+          .filter((mechanic) => mechanic.kind === 'ability_dependency')
+          .flatMap((mechanic) => mechanic.requiredAbilities ?? []),
+      ),
+    ]
+    if (requiredAbilities.length === 0) continue
+    mechanicDependenciesByAbility.set(
+      name,
+      requiredAbilities.map((abilityName) => ({
+        abilityName,
+        displayName: abilityDetailsMap.get(abilityName)?.displayName ?? abilityName,
+        satisfied: myPickNames.has(abilityName),
+      })),
+    )
+  }
+
   // Round-4 tag verdicts (role-independent, OWN picks only — a teammate's
   // Shard does nothing for you): display names of my drafted picks carrying a
   // tag. Empty without the tags dep or an unknown My Spot (conservative).
@@ -912,6 +945,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     topTierLookup,
     allScoredEntities,
     innateMatchesByAbility,
+    mechanicDependenciesByAbility,
   )
 
   const enrichedStandard = enrichSlots(
@@ -922,6 +956,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     topTierLookup,
     allScoredEntities,
     innateMatchesByAbility,
+    mechanicDependenciesByAbility,
   )
 
   const enrichedSelected = enrichSlots(
@@ -932,6 +967,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     new Map(), // Selected abilities don't get top-tier flags
     [],
     innateMatchesByAbility,
+    mechanicDependenciesByAbility,
   )
 
   const enrichedHeroModels = enrichHeroModels(
@@ -1696,6 +1732,10 @@ function enrichSlots(
   topTierLookup: Map<string, import('./types').TopTierEntity>,
   allScoredEntities: ScoredEntity[],
   innateMatchesByAbility: Map<string, InnateMatch[]> = new Map(),
+  mechanicDependenciesByAbility: Map<
+    string,
+    NonNullable<EnrichedScanSlot['mechanicDependencies']>
+  > = new Map(),
 ): EnrichedScanSlot[] {
   const scoredAbilityLookup = new Map(
     allScoredEntities.filter((e) => e.entityType === 'ability').map((e) => [e.internalName, e]),
@@ -1717,6 +1757,7 @@ function enrichSlots(
     return {
       ...slot,
       displayName: details.displayName,
+      mechanicDependencies: mechanicDependenciesByAbility.get(slot.name),
       innateMatches: innateMatchesByAbility.get(slot.name)?.map((match) => ({
         ruleId: match.ruleId,
         matchId: match.matchId,

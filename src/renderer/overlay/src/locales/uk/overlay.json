@@ -147,7 +147,8 @@
     "innateScepter": "Aghanim's Scepter",
     "innateShard": "Aghanim's Shard",
     "innateNeedsAbility": "Додатково потрібна: {{abilities}}",
-    "innateStrongIllusion": "Сильна ілюзія"
+    "innateStrongIllusion": "Сильна ілюзія",
+    "abilityDependency": "Для додаткового ефекту Ability Draft також потрібна здібність {{name}}."
   },
   "role": {
     "aria": "Підказки за ролями",

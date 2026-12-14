@@ -147,7 +147,8 @@
     "innateScepter": "Aghanimin valtikka",
     "innateShard": "Aghanimin sirpale",
     "innateNeedsAbility": "Vaatii lisäksi: {{abilities}}",
-    "innateStrongIllusion": "Vahva illuusio"
+    "innateStrongIllusion": "Vahva illuusio",
+    "abilityDependency": "Ability Draftin lisävaikutus vaatii myös kyvyn {{name}}."
   },
   "role": {
     "aria": "Roolisuositukset",

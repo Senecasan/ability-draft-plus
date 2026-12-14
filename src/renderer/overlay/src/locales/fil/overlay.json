@@ -147,7 +147,8 @@
     "innateScepter": "Aghanim's Scepter",
     "innateShard": "Aghanim's Shard",
     "innateNeedsAbility": "Kailangan din ang: {{abilities}}",
-    "innateStrongIllusion": "Malakas na ilusyon"
+    "innateStrongIllusion": "Malakas na ilusyon",
+    "abilityDependency": "Kailangan din ng karagdagang Ability Draft effect ang {{name}}."
   },
   "role": {
     "aria": "Mga role suggestion",

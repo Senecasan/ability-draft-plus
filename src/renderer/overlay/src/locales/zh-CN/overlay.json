@@ -147,7 +147,8 @@
     "innateScepter": "阿哈利姆神杖",
     "innateShard": "阿哈利姆魔晶",
     "innateNeedsAbility": "还需要：{{abilities}}",
-    "innateStrongIllusion": "强幻象"
+    "innateStrongIllusion": "强幻象",
+    "abilityDependency": "该技能在 Ability Draft 中的额外效果还需要 {{name}}。"
   },
   "role": {
     "aria": "分路推荐",

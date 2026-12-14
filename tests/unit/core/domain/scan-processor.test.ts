@@ -78,6 +78,16 @@ const abilityDb: Record<string, AbilityDetail> = {
     heroId: 1, winrate: 0.48, highSkillWinrate: 0.50,
     pickRate: 25, hsPickRate: 22, isUltimate: false, abilityOrder: 2,
   },
+  faceless_void_time_walk: {
+    abilityId: 9, name: 'faceless_void_time_walk', displayName: 'Time Walk',
+    heroId: 6, winrate: 0.53, highSkillWinrate: 0.55,
+    pickRate: 9, hsPickRate: 8, isUltimate: false, abilityOrder: 0,
+  },
+  faceless_void_time_lock: {
+    abilityId: 10, name: 'faceless_void_time_lock', displayName: 'Time Lock',
+    heroId: 6, winrate: 0.53, highSkillWinrate: 0.55,
+    pickRate: 9, hsPickRate: 8, isUltimate: false, abilityOrder: 2,
+  },
   beastmaster_summon_razorback: {
     abilityId: 7, name: 'beastmaster_summon_razorback', displayName: 'Summon Razorback',
     heroId: 4, winrate: 0.51, highSkillWinrate: 0.53,
@@ -958,7 +968,51 @@ describe('processScanResults', () => {
   })
 })
 
-describe('role-aware suggestions', () => {
+  it('surfaces Ability Draft companion requirements as soft hints without gating the spell', () => {
+    const input = makeInitialScanInput()
+    ;(input.rawResults as InitialScanResults).standard.push(
+      makeScanResult('faceless_void_time_walk', 2, 0, false),
+    )
+
+    const first = processScanResults(input)
+    const timeWalk = first.overlayPayload.scanData!.standard.find(
+      (slot) => slot.name === 'faceless_void_time_walk',
+    )!
+    expect(timeWalk.mechanicDependencies).toEqual([
+      { abilityName: 'faceless_void_time_lock', displayName: 'Time Lock', satisfied: false },
+    ])
+    expect(timeWalk.unmetRequirement).toBeUndefined()
+    expect(first.overlayPayload.scanData!.standard.some(
+      (slot) => slot.name === 'faceless_void_time_walk',
+    )).toBe(true)
+
+    const stateWithCompanion: DraftSessionState = {
+      ...first.updatedState,
+      mySelectedSpotDbId: 1,
+      mySelectedSpotHeroOrder: 0,
+      selectedAbilitiesCache: [makeScanResult('faceless_void_time_lock', 0, 1, false)],
+    }
+    const second = processScanResults({
+      rawResults: [] as ScanResult[],
+      isInitialScan: false,
+      state: stateWithCompanion,
+      deps: mockDeps,
+      modelCoords: [makeCoord(0), makeCoord(1)],
+      heroesCoords: [makeCoord(0), makeCoord(1)],
+      heroesParams: { width: 358, height: 170 },
+      targetResolution: '1920x1080',
+      scaleFactor: 1.0,
+    })
+    const satisfiedTimeWalk = second.overlayPayload.scanData!.standard.find(
+      (slot) => slot.name === 'faceless_void_time_walk',
+    )!
+    expect(satisfiedTimeWalk.mechanicDependencies).toEqual([
+      { abilityName: 'faceless_void_time_lock', displayName: 'Time Lock', satisfied: true },
+    ])
+    expect(satisfiedTimeWalk.unmetRequirement).toBeUndefined()
+  })
+
+describe('role-aware suggestions', () => {describe('role-aware suggestions', () => {
   function depsWithRole(
     roleMode: string,
     roleFixedPositions: number[] = [],

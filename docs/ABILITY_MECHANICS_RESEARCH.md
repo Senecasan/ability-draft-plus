@@ -1,5 +1,7 @@
 # Ability and Innate Mechanics Research
 
+Ability Draft companion dependencies registered as `ability_dependency` facts are rendered as soft tooltip hints. They identify a companion ability needed for an additional Ability Draft component, but they do not hard-exclude the base spell or remove it from suggestions. This is intentionally separate from the existing `requires` metadata, which represents a hard gate. A dependency hint is marked satisfied only when the companion is among the user's own drafted abilities.
+
 ## Purpose
 
 Ability Draft Plus must reason about the mechanic an ability actually performs, not only its role label or original hero. The research layer exists to explain interactions between a selected hero model's innate, drafted abilities, Aghanim's Scepter/Shard variants, ability dependencies, and (eventually) allied/enemy hero-model pairs.

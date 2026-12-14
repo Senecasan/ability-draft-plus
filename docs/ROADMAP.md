@@ -8,12 +8,12 @@ Baseline: `main` at `e92f71e` (v3.3.0), audited across Electron Main, `src/core/
 
 ## Phase 1 — P0 Correctness, Type Safety & Seed DB Integrity
 
-- [ ] **Fix TypeScript project-reference check (`157` hidden errors)**
-  - Update [package.json](../package.json#L21) `typecheck` script from `tsc --noEmit` (which inspects 0 files because [tsconfig.json](../tsconfig.json#L1-L7) uses `"files": []` project references) to `tsc -b --noEmit` or sequential `-p tsconfig.node.json` + `-p tsconfig.web.json`, and run the same command in [ci.yml](../.github/workflows/ci.yml).
-  - Resolve existing errors across [SetupPanel.tsx](../src/renderer/picks/src/components/SetupPanel.tsx), [RolePanel.tsx](../src/renderer/overlay/src/components/RolePanel.tsx), [App.tsx](../src/renderer/overlay/src/App.tsx), [EditMode.tsx](../src/renderer/stream/src/components/EditMode.tsx), [PlayerRows.tsx](../src/renderer/stream/src/components/PlayerRows.tsx), [TopBar.tsx](../src/renderer/stream/src/components/TopBar.tsx), [ControlsPanel.tsx](../src/renderer/overlay/src/components/ControlsPanel.tsx), [CombinationPanel.tsx](../src/renderer/overlay/src/components/CombinationPanel.tsx), [AbilityTile.tsx](../src/renderer/stream/src/components/AbilityTile.tsx), [ml-worker.ts](../src/main/workers/ml-worker.ts), and [database-service.ts](../src/main/services/database-service.ts).
+- [x] **Fix TypeScript project-reference check and validate all configured projects**
+  - [package.json](../package.json) now runs `tsc --noEmit -p tsconfig.node.json` and `tsc --noEmit -p tsconfig.web.json`; both are included in the CI `typecheck` step and passed in Run17. The old `tsc --noEmit` command against the root `files: []` project is no longer used.
 
-- [ ] **Fix combination-suggestion threshold filtering bug**
-  - [synergy-repository.ts](../src/core/database/repositories/synergy-repository.ts#L195-L264): `getHighWinrateCombinations` (called per selected ability in [scan-processor.ts](../src/core/domain/scan-processor.ts#L732-L745)) currently queries `abilitySynergies` forward + reverse without filtering by `synergyWinrate` or `synergyIncrease`. Pass the configured threshold from settings so low-synergy/negative pairs are not surfaced as recommended combos.
+- [x] **Prevent positive-winrate / negative-lift pairs from becoming My Spot recommendations**
+  - `getHighWinrateCombinations` still returns both strong and weak rows for tooltip display, but now preserves `synergyIncrease` in both single and batched lookups. Phase 9 requires both `synergyWinrate >= 0.5` and `synergyIncrease > 0` before promoting a My Spot partner; missing lift is treated as unknown and is not promoted.
+  - The `opThreshold` setting remains scoped to the global OP-combinations panel, as its UI describes; it is not reused as a hidden My Spot cutoff. Regression tests cover >50% pair winrate with negative relative lift.
 
 - [ ] **Rebuild clean seed database & harden scraper schema parity**
   - Rebuild [resources/dota_ad_data.db](../resources/dota_ad_data.db) (`2026-07-31`, `1600.0 KB`) after running `.agents/skills/quality-and-release/scripts/audit-seed-data.mjs`:
@@ -36,7 +36,7 @@ Baseline: `main` at `e92f71e` (v3.3.0), audited across Electron Main, `src/core/
   - Trigger `scanProcessingService` re-evaluation (or cached snapshot re-score) from `draft:selectMySpot` / `draft:selectMyModel` in [draft-handlers.ts](../src/main/ipc/draft-handlers.ts#L21-L63).
   - Keep `captureGsiPayload` active in production ([stream-server-service.ts](../src/main/services/stream-server-service.ts#L761)) — writing bounded `gsi-captures/<mode>_<phase>.json` is intentional live-stream diagnostic evidence.
   - Fix [release.yml](../.github/workflows/release.yml#L46-L52) `if: env.SENTRY_AUTH_TOKEN != ''` (use `${{ secrets.SENTRY_AUTH_TOKEN != '' }}`) and enable hidden sourcemaps in [electron.vite.config.ts](../electron.vite.config.ts#L28-L90).
-  - Resolve `drizzle-orm` version mismatch between [package.json](../package.json#L34) (`^0.45.1`) and `patches/drizzle-orm+0.45.2.patch`.
+  - [x] Resolve `drizzle-orm` patch alignment: [package.json](../package.json) pins `0.45.2`, matching `patches/drizzle-orm+0.45.2.patch`.
   - Validate `COUNTDOWN_*` OCR crop ratios across non-1440p resolutions (currently measured at `2560x1440` only).
 
 ---
@@ -45,7 +45,7 @@ Baseline: `main` at `e92f71e` (v3.3.0), audited across Electron Main, `src/core/
 
 - [ ] **Eliminate per-scan SQL N+1 loops & synchronous DB disk blocks**
   - Replace the per-pool-ability `getAbilitySynergySplit` loop, unfiltered `getAllHeroAbilitySynergiesUnfiltered()`, and repeated per-hero/triplet/OP/trap full-table scans in [scan-processor.ts](../src/core/domain/scan-processor.ts#L629-L766) with prepared batch `IN (...)` queries and an indexed `abilityName -> heroId` lookup map (replacing line `766` repeated `deps.heroes.getByAbilityName(name)` calls).
-  - Collapse the `16` individual `get(...)` calls in `MetadataRepository.getSettings()` ([metadata-repository.ts](../src/core/database/repositories/metadata-repository.ts#L39-L56)) into a single `SELECT key, value` query.
+  - [x] Collapse the `16` individual `get(...)` calls in [MetadataRepository.getSettings()](../src/core/database/repositories/metadata-repository.ts): settings are now loaded with one metadata-table query and mapped in memory.
   - Stop calling `persist()` unconditionally inside `initialize()` ([database-service.ts](../src/main/services/database-service.ts#L140)), remove the redundant `Buffer.from(data)` copy, write asynchronously via `.tmp` + atomic rename, and add save-time debouncing (`~250ms`) so opacity slider drags in [appearance-card.tsx](../src/renderer/control-panel/src/components/settings/appearance-card.tsx) do not stall the main thread.
 
 - [ ] **Unblock ML Worker rescan latency, OCR queue & IPC memory copies**
@@ -102,5 +102,5 @@ Baseline: `main` at `e92f71e` (v3.3.0), audited across Electron Main, `src/core/
 
 - [ ] **Automated quality gates, i18n completion & cleanup**
   - Translate the **`175`** remaining English fallback strings reported by `.agents/skills/i18n-sync/scripts/check-i18n.mjs` across `fil` (**`117`**), `es` (**`14`**), `fi` (**`14`**), `pt-BR` (**`13`**), `ru` (**`6`**), `uk` (**`6`**), and `zh-CN` (**`5`**).
-  - Wire `.agents/skills/i18n-sync/scripts/check-i18n.mjs` and `.agents/skills/quality-and-release/scripts/audit-seed-data.mjs` into CI / pre-release checklists via [quality-and-release](../.agents/skills/quality-and-release/SKILL.md) and [i18n-sync](../.agents/skills/i18n-sync/SKILL.md).
+  - [x] Wire `.agents/skills/i18n-sync/scripts/check-i18n.mjs` and `.agents/skills/quality-and-release/scripts/audit-seed-data.mjs` into CI; the damage-profile freshness gate is also wired in [ci.yml](../.github/workflows/ci.yml).
   - Archive or remove confirmed dead assets after verifying zero references: orphaned `src/assets/locales/{en,ru}/common.json` ([en](../src/assets/locales/en/common.json), [ru](../src/assets/locales/ru/common.json)) and the 8 unused `control-panel/src/locales/*/feedback.json` files (or wire `feedback.json` back into [feedback-card.tsx](../src/renderer/control-panel/src/components/settings/feedback-card.tsx)).

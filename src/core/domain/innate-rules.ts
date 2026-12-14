@@ -150,7 +150,10 @@ export const INNATE_RULES: readonly InnateRule[] = [
     mechanicSelectors: [
       {
         kind: 'transformation',
-        abilityNames: ['troll_warlord_whirling_axes_melee', 'troll_warlord_whirling_axes_ranged'],
+        abilityNames: [
+          'troll_warlord_whirling_axes_melee',
+          'troll_warlord_whirling_axes_ranged',
+        ],
         reason: 'tooltip.innateReasons.trollBattleStanceAxes',
       },
     ],

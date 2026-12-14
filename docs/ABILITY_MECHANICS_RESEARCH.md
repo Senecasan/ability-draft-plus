@@ -75,24 +75,25 @@ Snapshot: `feature/innate-hero-synergy`, audited against the repository's shippe
 |---|---:|---|
 | Hero metadata / innate name catalogue | 127 heroes | Names are inventoried; this is not a full mechanical analysis. |
 | Ability tag dataset | 513 abilities | Broad tags help search/filter; they are not full mechanic dossiers. |
-| Ability mechanic fact index | 25 ability entries | 23 entries are in the Ability Draft pool; 2 normal-mode entries are explicitly excluded. The index contains 16 illusion facts, 3 Stone Remnant interactions, 3 ability grants, and 1 Nightmare interaction. |
+| Ability mechanic fact index | 38 ability entries | 36 entries are in the Ability Draft pool; 2 normal-mode entries are explicitly excluded. The index contains 16 illusion facts, 13 controlled-unit facts, 3 Stone Remnant interactions, 3 ability grants, and 1 Nightmare interaction. |
 | Innate interaction rules | 8 heroes | Phantom Lancer, Terrorblade, Beastmaster, Skywrath Mage, Earth Spirit, Monkey King, Bane, and Tinker have registered rules. |
 | Full ability dossiers | 0 | A partial illusion fact must not be called a complete ability review. |
 | Cross-model team interaction graph | Not implemented | Current evaluation is selected-model-centric. |
 
-The current 25-record mechanic index contains these ability keys:
+The current 38-record mechanic index contains these ability keys:
 
 - **Illusion creation/copy:** `naga_siren_mirror_image`, `chaos_knight_phantasm`, `chaos_knight_chaos_bolt`, `phantom_lancer_spirit_lance`, `phantom_lancer_doppelwalk`, `phantom_lancer_juxtapose`, `shadow_demon_disruption`, `spectre_shadow_step`, `terrorblade_conjure_image`, `terrorblade_reflection`, `dark_seer_wall_of_replica`, `grimstroke_soul_chain`, `bane_fiends_grip`, `antimage_counterspell`, `hoodwink_sharpshooter`, and `vengefulspirit_command_aura`.
+- **Controlled units and creeps:** `beastmaster_summon_razorback`, `brewmaster_primal_split`, `broodmother_spawn_spiderlings`, `chen_holy_persuasion`, `enchantress_enchant`, `enigma_demonic_conversion`, `furion_force_of_nature`, `invoker_forge_spirit_ad`, `lycan_summon_wolves`, `skeleton_king_bone_guard`, `undying_tombstone`, `visage_summon_familiars`, and `warlock_rain_of_chaos` create or control units that can receive the Beastmaster aura.
 - **Shared-resource interactions:** `earth_spirit_boulder_smash`, `earth_spirit_geomagnetic_grip`, and `earth_spirit_rolling_boulder` use Stone Remnants.
 - **Ability-granted innate adaptations:** drafting `earth_spirit_magnetize` grants Stone Remnant; drafting `monkey_king_wukongs_command` grants Mischief; drafting `tinker_rearm` grants Keen Conveyance. These are attached to the activating Ability Draft pick rather than gated by the drafting hero model.
 - **Nightmare attack exception:** drafting `bane_nightmare` enables the drafting hero and their illusions to attack Nightmared units without waking them.
 - **Explicitly unavailable in Ability Draft:** `ringmaster_funhouse_mirror` and `morphling_morph`.
 
-This index is intentionally narrow. It is not a claim that the 23 in-pool abilities have been fully documented across damage, targeting, status effects, variants, dependencies, and every interaction.
+This index is intentionally narrow. It is not a claim that the 36 in-pool abilities have been fully documented across damage, targeting, status effects, variants, dependencies, and every interaction.
 
 The innate catalogue also does not yet include Bex & Bogg, released by Valve on December 9, 2026. Valve's hero page identifies Mouth of Madness as the innate and lists Cosmic Horrors, Eldritch Grasp, Shriek of Shuggoth, The Howling Mass, Engorge, and the Scepter-granted Tendril from Beyond. The current generated hero metadata has no `bex` entry (127 heroes total), and the ability tag data has no Bex abilities. Generated hero metadata, ability tags, model classes, and classifier artifacts must be refreshed through their source pipelines; do not hand-edit generated files to make the hero appear present. Primary references: https://www.dota2.com/newsentry/689775938650508005 and https://www.dota2.com/bex.
 
-The new coverage audit functions in `ability-mechanic-research.ts` report documented versus undocumented facts and registered innate rules. A hero without a registered rule is a gap to investigate, not evidence that the innate has no interactions. Current examples include Skywrath Mage's Shield of the Scion (activated by Mystic Flare and limited to magical damage against enemy heroes from sources with on-cast effects), Earth Spirit's Stone Remnant (activated by Magnetize and used by three Earth Spirit spells), Monkey King's Mischief (activated by Wukong's Command), Bane's Nightmare attack exception, and Tinker's Keen Conveyance (activated by Rearm). The Skywrath rule remains dormant until verified per-ability damage profiles include target-team and on-cast metadata; the project currently has 0 verified damage profiles.
+The new coverage audit functions in `ability-mechanic-research.ts` report documented versus undocumented facts and registered innate rules. A hero without a registered rule is a gap to investigate, not evidence that the innate has no interactions. Current examples include Beastmaster's Inner Beast (only typed player-controlled units/creeps and illusions are matched), Skywrath Mage's Shield of the Scion (activated by Mystic Flare and limited to magical damage against enemy heroes from sources with on-cast effects), Earth Spirit's Stone Remnant (activated by Magnetize and used by three Earth Spirit spells), Monkey King's Mischief (activated by Wukong's Command), Bane's Nightmare attack exception, and Tinker's Keen Conveyance (activated by Rearm). The Skywrath rule remains dormant until verified per-ability damage profiles include target-team and on-cast metadata; the project currently has 0 verified damage profiles.
 
 ## Evidence and promotion rules
 

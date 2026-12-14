@@ -1,4 +1,9 @@
-import type { AbilityDamageMechanism, AbilityDamageType, UpgradeKind } from './ability-tags'
+import type {
+  AbilityDamageMechanism,
+  AbilityDamageTargetTeam,
+  AbilityDamageType,
+  UpgradeKind,
+} from './ability-tags'
 
 // Mechanical facts about ability behavior: created/affected unit classes, triggers,
 // damage delivery, upgrade variants, and model/ability gates. These are deliberately
@@ -31,6 +36,7 @@ export type AbilityMechanicKind =
   | 'channel'
   | 'transformation'
   | 'ability_grant'
+  | 'resource_interaction'
 
 /** Unit classes explicitly distinguish clones, illusions, and controlled creeps. */
 export type AbilityMechanicUnitType =
@@ -68,6 +74,12 @@ export interface InnateAbilityMechanic {
   trigger: AbilityMechanicTrigger
   /** Exact unit class affected or created by this mechanic. */
   unitType?: AbilityMechanicUnitType
+  /** Shared resource consumed, moved, or otherwise used by the ability. */
+  resourceName?: 'stone_remnant' | 'essence' | 'soul' | 'charge' | 'other'
+  /** Team of the target hit by this damage component. */
+  targetTeam?: AbilityDamageTargetTeam
+  /** Whether this ability source triggers effects that listen for on-cast events. */
+  triggersOnCastEffect?: boolean
   /** Damage facts remain paired; do not infer missing type/mechanism values. */
   damageType?: AbilityDamageType
   damageMechanism?: AbilityDamageMechanism
@@ -80,6 +92,8 @@ export interface InnateAbilityMechanic {
   variantDisplayName?: string
   /** Model/ability gates that are required for this variant in Ability Draft. */
   requiredHeroModel?: string
+  /** A behavior within an otherwise shared ability grant that is model-restricted. */
+  modelRestrictedBehavior?: { requiredHeroModel: string; description: string }
   requiredAbilities?: readonly string[]
   /** Explicitly excludes mechanics which exist in normal Dota but not Ability Draft. */
   availableInAbilityDraft?: boolean
@@ -328,13 +342,42 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
         'https://liquipedia.net/dota2/Vengeful_Spirit — Scepter creates a strong Vengeance illusion when the aura owner dies.',
     },
   ],
+  earth_spirit_boulder_smash: [
+    {
+      kind: 'resource_interaction',
+      resourceName: 'stone_remnant',
+      trigger: 'cast',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Earth_Spirit — Boulder Smash can target a Stone Remnant and launch it in the chosen direction.',
+    },
+  ],
+  earth_spirit_geomagnetic_grip: [
+    {
+      kind: 'resource_interaction',
+      resourceName: 'stone_remnant',
+      trigger: 'cast',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Earth_Spirit — Geomagnetic Grip can target and pull a Stone Remnant toward Earth Spirit.',
+    },
+  ],
+  earth_spirit_rolling_boulder: [
+    {
+      kind: 'resource_interaction',
+      resourceName: 'stone_remnant',
+      trigger: 'cast',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Earth_Spirit — Rolling Boulder consumes a Stone Remnant to extend the roll and improve its effect.',
+    },
+  ],
   earth_spirit_magnetize: [
     {
       kind: 'ability_grant',
       trigger: 'cast',
       variantAbilityName: 'earth_spirit_stone_caller',
       variantDisplayName: 'Stone Remnant',
-      requiredHeroModel: 'earthspirit',
       verifiedPatch: '7.42a',
       evidence:
         'https://liquipedia.net/dota2/Earth_Spirit — in Ability Draft, drafting Magnetize unlocks Stone Remnant for the Earth Spirit model; Earth Spirit abilities can use the remnant.',
@@ -346,7 +389,10 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       trigger: 'cast',
       variantAbilityName: 'monkey_king_mischief',
       variantDisplayName: 'Mischief',
-      requiredHeroModel: 'monkey_king',
+      modelRestrictedBehavior: {
+        requiredHeroModel: 'monkey_king',
+        description: 'Only the Monkey King model can disguise as trees in Ability Draft.',
+      },
       verifiedPatch: '7.42a',
       evidence:
         'https://liquipedia.net/dota2/Monkey_King — in Ability Draft, Wukong\'s Command unlocks Mischief; only the Monkey King model can disguise as trees.',

@@ -127,7 +127,7 @@
     "pickAsap": "Community: pick as soon as possible — wins {{wr}}, usually gone by pick {{pick}}",
     "innateMatch": "{innateName}: {reason}",
     "innateReasons": {
-      "beastmasterSummons": "Your controlled summons gain bonus attack speed from Beastmaster's Inner Beast.",
+      "beastmasterSummons": "Your controlled summons, dominated creeps, and illusions receive Inner Beast's attack speed aura.",
       "phantomLancerIllusions": "Illusions of your hero receive Illusory Armaments' minimum outgoing-damage floor when created.",
       "phantomLancerTargetIllusions": "A target-copy spell can interact only when the copied target is Phantom Lancer; target/innate inheritance should be confirmed in Ability Draft.",
       "terrorbladeIllusions": "Illusions created by Terrorblade gain Dark Unity's bonus damage, including enemy-hero copies from Reflection.",

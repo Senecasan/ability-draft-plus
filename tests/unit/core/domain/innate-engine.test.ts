@@ -422,7 +422,8 @@ describe('illusion mechanic metadata and innate selectors', () => {
     })
     expect(grimstroke[0]).toMatchObject({
       upgrade: 'scepter',
-      requiredAbilities: ['grimstroke_soul_chain'],
+      variantDisplayName: 'Dark Portrait',
+      strong: true,
     })
 
     const wrongModel = evaluateInnateModifiers({

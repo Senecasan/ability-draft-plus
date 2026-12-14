@@ -78,6 +78,11 @@ const abilityDb: Record<string, AbilityDetail> = {
     heroId: 1, winrate: 0.48, highSkillWinrate: 0.50,
     pickRate: 25, hsPickRate: 22, isUltimate: false, abilityOrder: 2,
   },
+  naga_siren_mirror_image: {
+    abilityId: 6, name: 'naga_siren_mirror_image', displayName: 'Mirror Image',
+    heroId: 4, winrate: 0.54, highSkillWinrate: 0.56,
+    pickRate: 12, hsPickRate: 10, isUltimate: false, abilityOrder: 1,
+  },
   blink: {
     abilityId: 5, name: 'blink', displayName: 'Blink',
     heroId: 3, winrate: 0.50, highSkillWinrate: 0.52,
@@ -1207,6 +1212,58 @@ describe('role-aware suggestions', () => {
 
     // Innate matches are explanatory metadata only; no second score bonus.
     expect(beastmasterFirestorm.consolidatedScore).toBe(baseFirestorm.consolidatedScore)
+  })
+
+  it('surfaces Naga Mirror Image for Phantom Lancer Illusory Armaments without changing score', () => {
+    const initial = processScanResults(makeInitialScanInput())
+    const stateWithoutModel: DraftSessionState = {
+      ...initial.updatedState,
+      initialPoolAbilitiesCache: {
+        ...initial.updatedState.initialPoolAbilitiesCache,
+        standard: [
+          ...initial.updatedState.initialPoolAbilitiesCache.standard,
+          makeScanResult('naga_siren_mirror_image', 0, 3, false),
+        ],
+      },
+    }
+    const baseInput: ScanProcessorInput = {
+      rawResults: [] as ScanResult[],
+      isInitialScan: false,
+      state: stateWithoutModel,
+      deps: { ...depsWithRole('off'), tags: mockTags },
+      modelCoords: [makeCoord(0), makeCoord(1)],
+      heroesCoords: [makeCoord(0), makeCoord(1)],
+      heroesParams: { width: 358, height: 170 },
+      targetResolution: '1920x1080',
+      scaleFactor: 1.0,
+    }
+    const withoutModel = processScanResults(baseInput)
+    const selectedState: DraftSessionState = {
+      ...stateWithoutModel,
+      identifiedHeroModelsCache: initial.updatedState.identifiedHeroModelsCache.map((model, index) =>
+        index === 0 ? { ...model, heroName: 'phantomlancer', heroDisplayName: 'Phantom Lancer' } : model,
+      ),
+      mySelectedModelDbHeroId: 1,
+      mySelectedModelHeroOrder: 0,
+    }
+    const withModel = processScanResults({ ...baseInput, state: selectedState })
+    const plainSlot = withoutModel.overlayPayload.scanData!.standard.find(
+      (slot) => slot.name === 'naga_siren_mirror_image',
+    )!
+    const innateSlot = withModel.overlayPayload.scanData!.standard.find(
+      (slot) => slot.name === 'naga_siren_mirror_image',
+    )!
+
+    expect(plainSlot.innateMatches).toBeUndefined()
+    expect(innateSlot.innateMatches).toEqual([
+      expect.objectContaining({
+        ruleId: 'phantom-lancer-illusory-armaments-illusion-creators',
+        innateName: 'Illusory Armaments',
+        effect: 'illusion_damage',
+        reason: 'tooltip.innateReasons.phantomLancerIllusions',
+      }),
+    ])
+    expect(innateSlot.consolidatedScore).toBe(plainSlot.consolidatedScore)
   })
 
   it('excludes melee-only abilities from top-tier on a ranged model and marks the slot', () => {

@@ -199,6 +199,9 @@ describe('illusion mechanic metadata and innate selectors', () => {
         'phantom_lancer_doppelwalk',
         'phantom_lancer_juxtapose',
         'shadow_demon_disruption',
+        'antimage_counterspell',
+        'hoodwink_sharpshooter',
+        'ringmaster_funhouse_mirror',
         'terrorblade_conjure_image',
         'terrorblade_reflection',
         'grimstroke_soul_chain',
@@ -207,6 +210,28 @@ describe('illusion mechanic metadata and innate selectors', () => {
         'vengefulspirit_command_aura',
       ]),
     )
+
+    const spectreHaunt = getInnateAbilityMechanics('spectre_shadow_step').find(
+      (mechanic) => mechanic.variantDisplayName === 'Haunt',
+    )
+    expect(spectreHaunt).toMatchObject({
+      kind: 'illusion',
+      copySource: 'enemy_heroes',
+      upgrade: 'scepter',
+      variantAbilityName: 'spectre_haunt',
+    })
+
+    expect(getInnateAbilityMechanics('antimage_counterspell')[0]).toMatchObject({
+      upgrade: 'shard',
+      variantDisplayName: 'Counterspell Ally',
+    })
+    expect(getInnateAbilityMechanics('hoodwink_sharpshooter')[0]).toMatchObject({
+      upgrade: 'scepter',
+      variantDisplayName: 'Decoy',
+    })
+    expect(getInnateAbilityMechanics('ringmaster_funhouse_mirror')[0]).toMatchObject({
+      availableInAbilityDraft: false,
+    })
 
     const darkPortrait = getInnateAbilityMechanics('grimstroke_soul_chain')[0]
     expect(darkPortrait).toMatchObject({
@@ -312,6 +337,32 @@ describe('illusion mechanic metadata and innate selectors', () => {
       rules: INNATE_RULES,
     })
     expect(bane[0]).toMatchObject({ upgrade: 'scepter' })
+  })
+
+  it('returns base and Aghanim-granted illusion variants for the same drafted ability', () => {
+    const spectre = evaluateInnateModifiers({
+      heroName: 'terrorblade',
+      candidates: [candidate('spectre_shadow_step')],
+      rules: INNATE_RULES,
+    })
+
+    expect(spectre).toHaveLength(2)
+    expect(spectre.map((match) => match.upgrade ?? 'base')).toEqual(['base', 'scepter'])
+    expect(spectre.find((match) => match.upgrade === 'scepter')).toMatchObject({
+      variantAbilityName: 'spectre_haunt',
+      variantDisplayName: 'Haunt',
+    })
+
+    const hoodwink = evaluateInnateModifiers({
+      heroName: 'terrorblade',
+      candidates: [candidate('hoodwink_sharpshooter')],
+      rules: INNATE_RULES,
+    })
+    expect(hoodwink[0]).toMatchObject({
+      upgrade: 'scepter',
+      variantAbilityName: 'hoodwink_decoy',
+      variantDisplayName: 'Decoy',
+    })
   })
 
   it('does not advertise a normal-mode illusion upgrade as Ability Draft synergy', () => {

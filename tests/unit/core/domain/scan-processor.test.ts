@@ -1172,6 +1172,8 @@ describe('role-aware suggestions', () => {
       identifiedHeroModelsCache: initial.updatedState.identifiedHeroModelsCache.map((model, index) =>
         index === 0 ? { ...model, heroName: 'beastmaster', heroDisplayName: 'Beastmaster' } : model,
       ),
+      mySelectedSpotDbId: 1,
+      mySelectedSpotHeroOrder: 0,
       mySelectedModelDbHeroId: 1,
       mySelectedModelHeroOrder: 0,
     }

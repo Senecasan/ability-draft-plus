@@ -122,22 +122,19 @@ export function auditInnateInteractionCoverage(
   rules: readonly InnateRule[],
 ): InnateInteractionCoverage {
   const heroNames = [...new Set(profiles.map((profile) => profile.heroName))].sort()
-  const heroesWithRules = new Set(rules.map((rule) => rule.heroName))
-  const heroesWithoutRegisteredRules = heroNames.filter(
-    (heroName) => !heroesWithRules.has(heroName),
-  )
-  const innatesWithRegisteredRules = heroNames.length - heroesWithoutRegisteredRules.length
-  const rulesByHero = new Map<string, string[]>()
+  const rulesByHeroInnate = new Map<string, string[]>()
   for (const rule of rules) {
-    const ruleIds = rulesByHero.get(rule.heroName) ?? []
+    const key = rule.heroName + '::' + rule.innateName
+    const ruleIds = rulesByHeroInnate.get(key) ?? []
     ruleIds.push(rule.id)
-    rulesByHero.set(rule.heroName, ruleIds)
+    rulesByHeroInnate.set(key, ruleIds)
   }
   const records = profiles
     .slice()
     .sort((left, right) => left.heroName.localeCompare(right.heroName))
     .map((profile) => {
-      const ruleIds = rulesByHero.get(profile.heroName) ?? []
+      const key = profile.heroName + '::' + profile.innateName
+      const ruleIds = rulesByHeroInnate.get(key) ?? []
       return {
         heroName: profile.heroName,
         innateName: profile.innateName,
@@ -146,6 +143,17 @@ export function auditInnateInteractionCoverage(
         ruleIds,
       }
     })
+  const heroesWithRules = new Set(
+    records
+      .filter((record) => record.interactionStatus === 'rule_registered')
+      .map((record) => record.heroName),
+  )
+  const heroesWithoutRegisteredRules = heroNames.filter(
+    (heroName) => !heroesWithRules.has(heroName),
+  )
+  const innatesWithRegisteredRules = records.filter(
+    (record) => record.interactionStatus === 'rule_registered',
+  ).length
   return {
     totalInnates: heroNames.length,
     innatesWithRegisteredRules,

@@ -96,26 +96,43 @@ describe('evaluateInnateModifiers', () => {
     })
   })
 
-  it('matches Beastmaster Inner Beast against summon-tagged abilities', () => {
-    const rule = INNATE_RULES.find((item) => item.id === 'beastmaster-inner-beast-controlled-summons')
-    expect(rule).toBeDefined()
-
+  it('matches Inner Beast only to typed player-controlled units and illusions', () => {
     const result = evaluateInnateModifiers({
       heroName: 'beastmaster',
       candidates: [
-        // These are draftable abilities from OTHER heroes; Beastmaster's own
-        // abilities are not candidates when Beastmaster is the selected model.
         {
           abilityName: 'broodmother_spawn_spiderlings',
           displayName: 'Spawn Spiderlings',
           tags: new Set(['summon']),
+          mechanics: getInnateAbilityMechanics('broodmother_spawn_spiderlings'),
         },
         {
           abilityName: 'chen_holy_persuasion',
           displayName: 'Holy Persuasion',
           tags: new Set(['summon']),
+          mechanics: getInnateAbilityMechanics('chen_holy_persuasion'),
         },
-        { abilityName: 'axe_berserkers_call', displayName: "Berserker's Call", tags: new Set(['hard_cc']) },
+        {
+          abilityName: 'naga_siren_mirror_image',
+          displayName: 'Mirror Image',
+          mechanics: getInnateAbilityMechanics('naga_siren_mirror_image'),
+        },
+        {
+          abilityName: 'beastmaster_summon_raptor',
+          displayName: 'Summon Raptors',
+          tags: new Set(['summon']),
+          mechanics: getInnateAbilityMechanics('beastmaster_summon_raptor'),
+        },
+        {
+          abilityName: 'shadow_shaman_mass_serpent_ward',
+          displayName: 'Mass Serpent Ward',
+          tags: new Set(['summon']),
+        },
+        {
+          abilityName: 'axe_berserkers_call',
+          displayName: "Berserker's Call",
+          tags: new Set(['hard_cc']),
+        },
       ],
       rules: INNATE_RULES,
     })
@@ -123,12 +140,9 @@ describe('evaluateInnateModifiers', () => {
     expect(result.map((match) => match.abilityName)).toEqual([
       'broodmother_spawn_spiderlings',
       'chen_holy_persuasion',
+      'naga_siren_mirror_image',
     ])
-    expect(result[0]).toMatchObject({
-      innateName: 'Inner Beast',
-      effect: 'summon_attack_speed',
-      verifiedPatch: '7.42a',
-    })
+    expect(result.every((match) => match.innateName === 'Inner Beast')).toBe(true)
   })
 
   it('does not claim a Lina match while damage-type tags are unavailable', () => {

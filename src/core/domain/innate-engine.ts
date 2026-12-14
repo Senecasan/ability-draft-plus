@@ -147,6 +147,9 @@ export function evaluateInnateModifiers(args: {
 
   const heroRules = rules.filter((rule) => rule.heroName === heroName)
   const availableAbilityNames = new Set(candidates.map((candidate) => candidate.abilityName))
+  const displayNameByAbilityName = new Map(
+    candidates.map((candidate) => [candidate.abilityName, candidate.displayName]),
+  )
   const matches: InnateMatch[] = []
   const seen = new Set<string>()
 
@@ -171,7 +174,9 @@ export function evaluateInnateModifiers(args: {
         upgrade: ruleMatch.upgrade,
         variantAbilityName: ruleMatch.variantAbilityName,
         variantDisplayName: ruleMatch.variantDisplayName,
-        requiredAbilities: ruleMatch.requiredAbilities,
+        requiredAbilities: ruleMatch.requiredAbilities?.map(
+          (required) => displayNameByAbilityName.get(required) ?? required.replace(/_/g, ' '),
+        ),
       })
     }
   }

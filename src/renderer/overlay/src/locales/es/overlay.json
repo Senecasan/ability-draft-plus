@@ -131,7 +131,9 @@
       "phantomLancerIllusions": "Las ilusiones de tu héroe reciben el daño mínimo de Illusory Armaments al crearse.",
       "phantomLancerTargetIllusions": "Un hechizo que copia un objetivo solo puede interactuar cuando el objetivo copiado es Phantom Lancer; la herencia de la innata debe comprobarse en Ability Draft.",
       "terrorbladeIllusions": "Las ilusiones creadas por Terrorblade reciben el daño adicional de Dark Unity, incluidas las copias de enemigos de Reflection.",
-      "skywrathSpellDamage": "Cada instancia de daño mágico de tus habilidades contra héroes enemigos otorga una acumulación de Shield of the Scion."
+      "skywrathSpellDamage": "Cada instancia de daño mágico de tus habilidades contra héroes enemigos otorga una acumulación de Shield of the Scion.",
+      "earthSpiritStoneRemnant": "Con el modelo de Earth Spirit, Magnetize desbloquea Stone Remnant, que pueden utilizar las habilidades de Earth Spirit.",
+      "monkeyKingMischief": "Con el modelo de Monkey King, Wukong's Command desbloquea Mischief; solo Monkey King puede transformarse en árbol."
     },
     "innateConditional": "Interacción condicional",
     "innateUpgradeRequired": "Requiere {{upgrade}}",

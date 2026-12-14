@@ -135,7 +135,8 @@
     "innateConditional": "Interacción condicional",
     "innateUpgradeRequired": "Requiere {{upgrade}}",
     "innateScepter": "Cetro de Aghanim",
-    "innateShard": "Fragmento de Aghanim"
+    "innateShard": "Fragmento de Aghanim",
+    "innateNeedsAbility": "También requiere: {{abilities}}"
   },
   "role": {
     "aria": "Sugerencias según rol",

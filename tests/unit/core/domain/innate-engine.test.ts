@@ -299,15 +299,15 @@ describe('illusion mechanic metadata and innate selectors', () => {
   it('marks target-copy spells as conditional for a Phantom Lancer model', () => {
     const result = evaluateInnateModifiers({
       heroName: 'phantomlancer',
-      candidates: [candidate('shadow_demon_disruption')],
+      candidates: [candidate('shadow_demon_disruption'), candidate('spectre_shadow_step')],
       rules: INNATE_RULES,
     })
 
-    expect(result).toHaveLength(1)
-    expect(result[0]).toMatchObject({
-      reason: 'tooltip.innateReasons.phantomLancerTargetIllusions',
-      conditional: true,
-    })
+    expect(result).toHaveLength(2)
+    expect(result.every((match) => match.conditional === true)).toBe(true)
+    expect(
+      result.every((match) => match.reason === 'tooltip.innateReasons.phantomLancerTargetIllusions'),
+    ).toBe(true)
   })
 
   it('matches Terrorblade Dark Unity to self copies and enemy-hero copies', () => {

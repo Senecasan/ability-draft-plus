@@ -895,7 +895,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
           'https://liquipedia.net/dota2/Ability_Draft — undying flesh golem requires undying tombstone to apply its dependent component in Ability Draft.',
       },
     ],
-    }
+  }
 
 /** Returns the reviewed mechanics for a candidate ability, if any. */
 export function getInnateAbilityMechanics(abilityName: string): readonly InnateAbilityMechanic[] {

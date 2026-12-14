@@ -1134,9 +1134,13 @@ describe('role-aware suggestions', () => {
       ...initial.updatedState,
       initialPoolAbilitiesCache: {
         ...initial.updatedState.initialPoolAbilitiesCache,
-        standard: initial.updatedState.initialPoolAbilitiesCache.standard.map((slot) =>
-          slot.name === 'beastmaster_summon_razorback' ? { ...slot, name: 'beastmaster_summon_razorback' } : slot,
-        ),
+        standard: initial.updatedState.initialPoolAbilitiesCache.standard
+          .filter((slot) => slot.name !== 'broodmother_spawn_spiderlings')
+          .map((slot) =>
+            slot.name === 'firestorm'
+              ? { ...slot, name: 'beastmaster_summon_razorback' }
+              : slot,
+          ),
       },
       selectedAbilitiesCache: [makeScanResult('broodmother_spawn_spiderlings', 0, 0, false)],
     }

@@ -131,7 +131,9 @@
       "phantomLancerIllusions": "Tumatanggap ang mga ilusyon ng iyong hero ng minimum outgoing-damage floor ng Illusory Armaments kapag nalikha.",
       "phantomLancerTargetIllusions": "Makikipag-interact lang ang target-copy spell kapag Phantom Lancer ang kinopyang target; kailangang tiyakin sa Ability Draft kung namamana ang innate.",
       "terrorbladeIllusions": "Nakakakuha ng bonus damage mula sa Dark Unity ang mga ilusyong nilikha ni Terrorblade, kabilang ang mga kopya ng kalaban mula sa Reflection.",
-      "skywrathSpellDamage": "Bawat instance ng magic damage mula sa iyong kakayahan laban sa kalabang bayani ay nagbibigay ng stack ng Shield of the Scion."
+      "skywrathSpellDamage": "Bawat instance ng magic damage mula sa iyong kakayahan laban sa kalabang bayani ay nagbibigay ng stack ng Shield of the Scion.",
+      "earthSpiritStoneRemnant": "Sa model ni Earth Spirit, ina-unlock ng Magnetize ang Stone Remnant na magagamit ng mga kakayahan ni Earth Spirit.",
+      "monkeyKingMischief": "Sa model ni Monkey King, ina-unlock ng Wukong's Command ang Mischief; si Monkey King lang ang puwedeng mag-anyong puno."
     },
     "innateConditional": "May kundisyong interaksiyon",
     "innateUpgradeRequired": "Kailangan ang {{upgrade}}",

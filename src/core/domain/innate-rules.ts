@@ -230,7 +230,12 @@ export const INNATE_RULES: readonly InnateRule[] = [
     id: 'zeus-static-field-ability-draft-lightning-spells',
     innateName: 'Static Field',
     effect: 'spell_damage',
-    abilityNames: ['zuus_arc_lightning', 'zuus_lightning_bolt', 'zuus_heavenly_jump', 'zuus_thundergods_wrath'],
+    abilityNames: [
+      'zuus_arc_lightning',
+      'zuus_lightning_bolt',
+      'zuus_heavenly_jump',
+      'zuus_thundergods_wrath',
+    ],
     reason: 'tooltip.innateReasons.zeusStaticField',
     verifiedPatch: '7.42a',
     evidence:

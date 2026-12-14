@@ -89,6 +89,10 @@ export interface InnateAbilityMechanic {
   /** Damage facts remain paired; do not infer missing type/mechanism values. */
   damageType?: AbilityDamageType
   damageMechanism?: AbilityDamageMechanism
+  /** Interval between repeated damage events, when the source explicitly documents it. */
+  damageTickIntervalSeconds?: number
+  /** Tick-event count by ability level (level 1 at index 0); omitted when unknown. */
+  damageTickCountByLevel?: readonly number[]
   strong?: boolean
   /** Item upgrade that unlocks this variant. */
   upgrade?: UpgradeKind
@@ -905,6 +909,33 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         verifiedPatch: '7.42a',
         evidence:
           'https://liquipedia.net/dota2/Ability_Draft — undying flesh golem requires undying tombstone to apply its dependent component in Ability Draft.',
+      },
+    ],
+    kunkka_torrent: [
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'magical',
+        damageMechanism: 'periodic',
+        targetTeam: 'enemy',
+        damageTickIntervalSeconds: 0.2,
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Kunkka — Torrent deals magical spell damage in repeated 0.2-second intervals; Liquipedia documents 7 (8 with talent) damage instances.',
+      },
+    ],
+    sandking_sand_storm: [
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'magical',
+        damageMechanism: 'periodic',
+        targetTeam: 'enemy',
+        damageTickIntervalSeconds: 0.2,
+        damageTickCountByLevel: [80, 100, 120, 140],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Sand_King and https://liquipedia.net/dota2/Sand_King/Changelogs — Sand Storm deals magical spell damage every 0.2 seconds; the 7.37e duration change set durations to 16/20/24/28 seconds, producing 80/100/120/140 events by ability level.',
       },
     ],
     zuus_arc_lightning: [

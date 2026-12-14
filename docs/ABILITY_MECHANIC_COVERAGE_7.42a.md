@@ -7,13 +7,15 @@ Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-he
 - **Innate catalogue:** 127 hero models.
 - **Innates with matching registered interaction rules:** 13; **catalogue-only:** 114. Catalogue-only means no curated rule is registered yet, not that no interaction exists.
 - **Ability tag dataset:** 513 abilities.
-- **Abilities with partial mechanic facts:** 74/513 (14.4%). These facts are focused records, not complete ability dossiers.
-- **Abilities without a curated mechanic fact:** 439/513. They are pending research, not verified non-synergies.
+- **Abilities with partial mechanic facts:** 76/513 (14.8%). These facts are focused records, not complete ability dossiers.
+- **Abilities without a curated mechanic fact:** 437/513. They are pending research, not verified non-synergies.
 - **Complete ability dossiers:** 0.
-- **Generated per-ability damage profiles:** 0. Four manually reviewed Zeus spell facts are maintained separately and can support Static Field / Shield of the Scion explanations.
-- **Bex & Bogg:** missing from the generated hero/ability datasets at this snapshot; see the intake note in `ABILITY_MECHANICS_RESEARCH.md`.
+- **Generated per-ability damage profiles:** 0. Four manually reviewed Zeus spell facts plus Kunkka Torrent and Sand King Sand Storm cadence records are maintained separately in the curated mechanic index.
+- **Bex & Bogg:** absent from the generated hero/ability datasets; a pending model profile and Mouth of Madness rule are registered, but cannot activate until the generated roster/model-identification pipeline is refreshed.
 
 ## Innate-by-innate registry
+
+> Bex & Bogg's model-bound Mouth of Madness rule is prepared in `INNATE_RULES`, with its profile held in `PENDING_INNATE_HERO_PROFILES`. It is not included in the 13/127 active-catalog coverage count because the generated hero roster and model-identification data still omit Bex.
 
 > Separate from the 13 catalogued innate identities, Faceless Void has a model adaptation for Chronosphere immunity. It is registered as `hero_model_adaptation` and is not counted as coverage for the catalogued `Distortion Field` innate.
 >
@@ -190,6 +192,7 @@ A partial fact may describe only an illusion source, a controlled summon or cree
 - `gyrocopter_homing_missile`
 - `hoodwink_sharpshooter`
 - `invoker_forge_spirit_ad`
+- `kunkka_torrent`
 - `legion_commander_duel`
 - `luna_eclipse`
 - `lycan_summon_wolves`
@@ -202,6 +205,7 @@ A partial fact may describe only an illusion source, a controlled summon or cree
 - `phantom_lancer_juxtapose`
 - `phantom_lancer_spirit_lance`
 - `sandking_burrowstrike`
+- `sandking_sand_storm`
 - `shadow_demon_disruption`
 - `shadow_shaman_shackles`
 - `skeleton_king_bone_guard`
@@ -277,7 +281,7 @@ juggernaut_healing_ward, juggernaut_omni_slash, keeper_of_the_light_blinding_lig
 keeper_of_the_light_illuminate, keeper_of_the_light_spirit_form, kez_echo_slash, kez_falcon_rush_ad
 kez_grappling_claw, kez_kazurai_katana, kez_raptor_dance, kez_ravens_veil_ad
 kez_shodo_sai_ad, kez_talon_toss_ad, kunkka_ghostship, kunkka_tidebringer
-kunkka_torrent, kunkka_x_marks_the_spot, largo_amphibian_rhapsody, largo_catchy_lick
+kunkka_x_marks_the_spot, largo_amphibian_rhapsody, largo_catchy_lick
 largo_croak_of_genius, largo_frogstomp, legion_commander_moment_of_courage, legion_commander_overwhelming_odds
 legion_commander_press_the_attack, leshrac_diabolic_edict, leshrac_lightning_storm, leshrac_pulse_nova
 leshrac_split_earth, lich_chain_frost, lich_frost_nova, lich_frost_shield
@@ -315,7 +319,7 @@ rattletrap_hookshot, rattletrap_power_cogs, rattletrap_rocket_flare, razor_eye_o
 razor_plasma_field, razor_static_link, razor_storm_surge, riki_backstab
 riki_blink_strike, riki_smoke_screen, riki_tricks_of_the_trade, ringmaster_impalement
 ringmaster_tame_the_beasts, ringmaster_the_box, ringmaster_wheel, rubick_arcane_supremacy
-rubick_fade_bolt, rubick_telekinesis, sandking_epicenter, sandking_sand_storm
+rubick_fade_bolt, rubick_telekinesis, sandking_epicenter
 sandking_scorpion_strike, shadow_demon_demonic_purge, shadow_demon_disseminate, shadow_demon_shadow_poison
 shadow_shaman_ether_shock, shadow_shaman_mass_serpent_ward, shadow_shaman_voodoo, shredder_chakram
 shredder_reactive_armor, shredder_timber_chain, shredder_whirling_death, silencer_curse_of_the_silent

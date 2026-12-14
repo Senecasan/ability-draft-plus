@@ -144,7 +144,8 @@
       "zeusStaticField": "Zeus-mallilla Static Field aktivoituu kyvyistä Arc Lightning, Lightning Bolt, Heavenly Jump ja Thundergod’s Wrath. Nimbus saadaan Thundergod’s Wrathin Aghanim’s Scepter -parannuksella; sen Lightning Bolt -osa edellyttää, että myös Lightning Bolt valitaan.",
       "loneDruidSavageRoar": "Lone Druid -mallilla Spirit Bear saa myös Savage Roar -kyvyn, kun valitset sen.",
       "loneDruidSpiritLink": "Lone Druid -mallilla Spirit Link vaikuttaa myös Spirit Beariin ja jakaa elämänvarastusta sekä liikkumisnopeutta.",
-      "facelessVoidChronosphere": "Faceless Void -malli ja sen illuusiot voivat joukkueesta riippumatta liikkua minkä tahansa Chronospheren sisällä. Draftatun Chronospheren nopeusbonus vaikuttaa vain sen valinneeseen sankariin ja hänen omiin yksiköihinsä."
+      "facelessVoidChronosphere": "Faceless Void -malli ja sen illuusiot voivat joukkueesta riippumatta liikkua minkä tahansa Chronospheren sisällä. Draftatun Chronospheren nopeusbonus vaikuttaa vain sen valinneeseen sankariin ja hänen omiin yksiköihinsä.",
+      "bexSpellDamage": "Bexin mallilla Mouth of Madness lisää hulluutta jokaisesta kelvollisesta loitsuvahinkotapahtumasta. Toistuvat vahinkotikit voivat laukaista sen monta kertaa."
     },
     "innateConditional": "Ehdollinen yhteisvaikutus",
     "innateUpgradeRequired": "Vaatii: {{upgrade}}",

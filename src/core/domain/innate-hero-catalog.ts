@@ -782,3 +782,18 @@ export const INNATE_HERO_CATALOG: readonly InnateHeroProfile[] = [
     evidence: SENSEOS_CATALOG_EVIDENCE,
   },
 ]
+
+/**
+ * Innates with known model identity but missing from the current generated hero
+ * roster. Rules may be prepared for these models, but the app cannot promise
+ * end-to-end recognition until the upstream roster/database/classifier ships.
+ */
+export const PENDING_INNATE_HERO_PROFILES: readonly InnateHeroProfile[] = [
+  {
+    heroName: 'bex',
+    innateName: 'Mouth of Madness',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://www.dota2.com/bex — Valve identifies Mouth of Madness as Bex & Bogg’s innate; generated hero metadata/classifier refresh is still pending.',
+  },
+]

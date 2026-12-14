@@ -96,6 +96,8 @@ export interface InnateMatch {
   variantAbilityName?: string
   variantDisplayName?: string
   requiredAbilities?: readonly string[]
+  damageTickIntervalSeconds?: number
+  damageTickCountByLevel?: readonly number[]
   scope?: 'hero_model' | 'ability_granted' | 'hero_model_adaptation'
 }
 
@@ -108,6 +110,8 @@ interface InnateRuleMatch {
   variantAbilityName?: string
   variantDisplayName?: string
   requiredAbilities?: readonly string[]
+  damageTickIntervalSeconds?: number
+  damageTickCountByLevel?: readonly number[]
 }
 
 function ruleMatches(
@@ -206,6 +210,8 @@ function ruleMatches(
         mechanic.upgrade ?? 'base',
         mechanic.variantAbilityName ?? '',
         [...(mechanic.requiredAbilities ?? [])].sort().join(','),
+        mechanic.damageTickIntervalSeconds ?? '',
+        [...(mechanic.damageTickCountByLevel ?? [])].join(','),
       ].join(':')
       if (seenMechanics.has(mechanicKey)) continue
       seenMechanics.add(mechanicKey)
@@ -218,6 +224,8 @@ function ruleMatches(
         variantAbilityName: mechanic.variantAbilityName,
         variantDisplayName: mechanic.variantDisplayName,
         requiredAbilities: mechanic.requiredAbilities,
+        damageTickIntervalSeconds: mechanic.damageTickIntervalSeconds,
+        damageTickCountByLevel: mechanic.damageTickCountByLevel,
       })
     }
   }
@@ -290,6 +298,8 @@ export function evaluateInnateModifiers(args: {
               (required) => displayNameByAbilityName.get(required) ?? required.replace(/_/g, ' '),
             ),
           scope: rule.scope ?? 'hero_model',
+          damageTickIntervalSeconds: ruleMatch.damageTickIntervalSeconds,
+          damageTickCountByLevel: ruleMatch.damageTickCountByLevel,
         })
       }
     }

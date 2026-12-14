@@ -144,7 +144,8 @@
       "zeusStaticField": "Sa Zeus model, nagti-trigger ang Static Field mula sa Arc Lightning, Lightning Bolt, Heavenly Jump, at Thundergod’s Wrath. Nakukuha ang Nimbus sa Thundergod’s Wrath gamit ang Aghanim’s Scepter; kailangan ding piliin ang Lightning Bolt para gumana ang Lightning Bolt component nito.",
       "loneDruidSavageRoar": "Sa modelong Lone Druid, nakakakuha rin ng Savage Roar ang Spirit Bear kapag pinili mo ito.",
       "loneDruidSpiritLink": "Sa modelong Lone Druid, naaapektuhan din ng Spirit Link ang Spirit Bear at naghahati sila sa lifesteal at movement speed.",
-      "facelessVoidChronosphere": "Ang Faceless Void model at ang mga ilusyon nito, kahit saang team kabilang, ay nakakagalaw sa loob ng anumang Chronosphere. Ang haste effect ng Chronosphere na pinili sa draft ay para lang sa pumiling hero at sa sarili nitong mga unit."
+      "facelessVoidChronosphere": "Ang Faceless Void model at ang mga ilusyon nito, kahit saang team kabilang, ay nakakagalaw sa loob ng anumang Chronosphere. Ang haste effect ng Chronosphere na pinili sa draft ay para lang sa pumiling hero at sa sarili nitong mga unit.",
+      "bexSpellDamage": "Sa model ni Bex, naglalagay ang Mouth of Madness ng Madness sa bawat kwalipikadong spell-damage event. Maaaring mag-trigger ito nang maraming beses mula sa paulit-ulit na damage tick."
     },
     "innateConditional": "May kundisyong interaksiyon",
     "innateUpgradeRequired": "Kailangan ang {{upgrade}}",

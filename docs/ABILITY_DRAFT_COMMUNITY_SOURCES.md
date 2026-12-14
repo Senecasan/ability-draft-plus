@@ -33,14 +33,16 @@ A May 27, 2024 r/DotA2 post about Ability Draft problems after 7.36 also refers 
 
 | Claim | Source / date | Evidence state | Current treatment |
 |---|---|---|---|
-| Bex model + Kunkka Torrent applies Madness from a non-native drafted spell | First-hand in-game test supplied by the user, December 14, 2026 | Directly observed; build and Match ID not recorded | Confirm at least this non-native spell interaction; do not infer the exact stack count or universal DoT compatibility |
-| Bex model applies Madness from repeated spell-damage ticks; Sandstorm works | r/AbilityDraft thread, December 12, 2026 | Community-reported; several replies, mixed certainty | Keep Sandstorm as an unverified candidate; it supports multi-tick testing but is not an exhaustive compatibility list |
+| Bex model + Kunkka Torrent applies Madness from a non-native drafted spell | First-hand in-game test supplied by the user, December 14, 2026 | Directly observed; build and Match ID not recorded | The model-bound Mouth of Madness rule is now registered for typed direct/periodic spell-damage events; rule remains dormant until Bex model ingestion is complete |
+| Bex model applies Madness from repeated spell-damage ticks; Sand Storm works | r/AbilityDraft thread, December 12, 2026 | Community-reported; several replies, mixed certainty | Keep the Bex + Sand Storm interaction as community-reported; a typed event-cadence fact is now indexed, but the innate interaction itself still needs an in-game reproduction |
 | Ability Draft spell-damage Madness parameter is 3 | DotaFury Bex page, checked December 14, 2026 | Secondary parameter reference | Record as a reported value; keep separate from Reddit's 2-per-tick statement until build/event semantics are confirmed |
 | Bex and Zeus innates fail on non-native drafted abilities | Valve tracker issue #38087, opened December 10, 2026 | Open player bug report; no Match ID/comments/repro steps | Contradicted for Bex + Torrent by the December 14 direct test; treat as stale/build-specific or unverified, not as the current Bex rule |
 
-### Working hypothesis — not yet a production rule
+### Implementation status — model rule registered, hero intake pending
 
-The direct test establishes that the Bex model's Mouth of Madness can react to at least one non-native drafted spell (Kunkka's Torrent). The remaining hypothesis is about scope and event cadence: spells that produce many separate damage events may build Madness faster than a one-hit nuke, but not every ability labelled as a DoT necessarily emits the same number or type of damage events.
+Mouth of Madness is registered in `INNATE_RULES` as a **hero-model rule** for `bex`, matching direct and periodic damage events against enemy heroes. It does not require the drafted spell to be Bex-native. The direct Bex + Torrent test supports the non-native behavior. The rule cannot activate in the current shipped app yet because Bex is missing from generated `hero_meta.json`, runtime hero/ability data, and the current classifier classes; the separate pending profile keeps the active generated catalog consistent.
+
+The event-cadence facts now record Torrent damage every 0.2 seconds and Sand Storm damage every 0.2 seconds. Sand Storm's 7.37e duration change reduced it to 16/20/24/28 seconds, so the theoretical event counts are 80/100/120/140 by ability level. This describes the spell's damage events, not a confirmed count of Madness stacks: Sand Storm's Mouth of Madness interaction remains community-reported, and the exact stack count is unresolved (Reddit reports 2 per tick; DotaFury lists the Ability Draft parameter as 3).
 
 ### Reproduction matrix
 
@@ -51,6 +53,8 @@ For each test, record the exact public client build/date, game mode, Bex model, 
 3. Bex model + a one-hit spell: compare the stack count against the multi-event abilities.
 4. Non-Bex model + the same spells: control for the spell's native effects and verify that the extra Madness is model-bound.
 5. Repeat after any silent client update; record whether the result changed rather than merging observations from different builds.
+
+Mechanic references: [Kunkka / Torrent](https://liquipedia.net/dota2/Kunkka), [Sand King / Sand Storm](https://liquipedia.net/dota2/Sand_King), and [Sand King changelog](https://liquipedia.net/dota2/Sand_King/Changelogs). Current sources describe 0.2-second damage intervals; the Sand Storm duration/event-count calculation incorporates the 7.37e duration reduction.
 
 Potential follow-up candidates such as Rot, Firefly, Macropyre, Pulse Nova, or other periodic-damage abilities are **test candidates only**. Do not label them confirmed without observing Madness increments from their actual damage events.
 

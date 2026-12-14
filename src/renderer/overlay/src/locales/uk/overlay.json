@@ -144,7 +144,8 @@
       "zeusStaticField": "На моделі Zeus Static Field спрацьовує від Arc Lightning, Lightning Bolt, Heavenly Jump і Thundergod’s Wrath. Nimbus відкривається через Thundergod’s Wrath з Aghanim’s Scepter; для роботи його компонента Lightning Bolt потрібно також вибрати Lightning Bolt.",
       "loneDruidSavageRoar": "На моделі Lone Druid Spirit Bear також отримує Savage Roar, якщо ви вибрали цю здібність.",
       "loneDruidSpiritLink": "На моделі Lone Druid Spirit Link діє і на Spirit Bear, розділяючи викрадення життя та швидкість руху.",
-      "facelessVoidChronosphere": "Модель Faceless Void та її ілюзії можуть рухатися всередині будь-якої Chronosphere незалежно від того, якій команді вони належать. Ефект прискорення від обраної в драфті Chronosphere діє лише на героя, який її вибрав, і його власні підконтрольні істоти."
+      "facelessVoidChronosphere": "Модель Faceless Void та її ілюзії можуть рухатися всередині будь-якої Chronosphere незалежно від того, якій команді вони належать. Ефект прискорення від обраної в драфті Chronosphere діє лише на героя, який її вибрав, і його власні підконтрольні істоти.",
+      "bexSpellDamage": "На моделі Bex врождена Mouth of Madness накладає Божевілля за кожну відповідну подію шкоди від закляття. Повторні тіки шкоди можуть спрацьовувати багаторазово."
     },
     "innateConditional": "Умовна взаємодія",
     "innateUpgradeRequired": "Потрібен {{upgrade}}",

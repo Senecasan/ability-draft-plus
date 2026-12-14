@@ -63,6 +63,25 @@ export const INNATE_RULES: readonly InnateRule[] = [
       'https://liquipedia.net/dota2/Ability_Draft — Shield of the Scion is bound to Mystic Flare in Ability Draft and works with the drafter’s abilities that trigger on-cast effects; the Skywrath Mage mechanics page restricts stacks to magical damage instances applied to enemy heroes and excludes sources without on-cast effects.',
   },
   {
+    heroName: 'bex',
+    id: 'bex-mouth-of-madness-spell-damage-events',
+    innateName: 'Mouth of Madness',
+    effect: 'spell_damage',
+    mechanicSelectors: [
+      {
+        kind: 'damage',
+        triggers: ['damage_dealt'],
+        damageMechanisms: ['direct', 'periodic'],
+        affectedTeams: ['enemy'],
+        reason: 'tooltip.innateReasons.bexSpellDamage',
+      },
+    ],
+    reason: 'tooltip.innateReasons.bexSpellDamage',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://www.dota2.com/bex — Mouth of Madness is Bex & Bogg’s innate; https://dotafury.gg/en/heroes/bex-bogg — the Ability Draft parameter ABILITY DRAFT SPELL DAMAGE MADNESS is 3. The user directly reproduced Madness from non-native Kunkka Torrent on the Bex model. The exact live stack count per event remains unverified because community reports conflict.',
+  },
+  {
     heroName: 'bane',
     scope: 'ability_granted',
     grantedByAbilityNames: ['bane_nightmare'],

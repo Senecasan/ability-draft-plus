@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { evaluateInnateModifiers, type InnateRule } from '@core/domain/innate-engine'
 import { INNATE_RULES } from '@core/domain/innate-rules'
-import { INNATE_HERO_CATALOG } from '@core/domain/innate-hero-catalog'
+import {
+  INNATE_HERO_CATALOG,
+  PENDING_INNATE_HERO_PROFILES,
+} from '@core/domain/innate-hero-catalog'
 import { getInnateAbilityMechanics, INNATE_ABILITY_MECHANICS } from '@core/domain/innate-ability-mechanics'
 import {
   auditAbilityMechanicResearchCoverage,
@@ -32,6 +35,13 @@ describe('INNATE_HERO_CATALOG', () => {
     expect(INNATE_HERO_CATALOG.every((profile) => profile.verifiedPatch === '7.42a')).toBe(true)
   })
 
+  it('keeps Bex explicitly pending instead of pretending generated hero data contains it', () => {
+    expect(INNATE_HERO_CATALOG.some((profile) => profile.heroName === 'bex')).toBe(false)
+    expect(PENDING_INNATE_HERO_PROFILES).toEqual([
+      expect.objectContaining({ heroName: 'bex', innateName: 'Mouth of Madness' }),
+    ])
+  })
+
   it('includes the 7.42 innate replacements for Chaos Knight, Lycan and Nyx Assassin', () => {
     expect(INNATE_HERO_CATALOG).toEqual(
       expect.arrayContaining([
@@ -45,7 +55,10 @@ describe('INNATE_HERO_CATALOG', () => {
 
 describe('INNATE_RULES', () => {
   it('uses unique rule ids, known hero models, and explicit evidence/selectors', () => {
-    const catalogHeroes = new Set(INNATE_HERO_CATALOG.map((profile) => profile.heroName))
+    const catalogHeroes = new Set([
+      ...INNATE_HERO_CATALOG.map((profile) => profile.heroName),
+      ...PENDING_INNATE_HERO_PROFILES.map((profile) => profile.heroName),
+    ])
     const ruleKeys = INNATE_RULES.map((rule) => `${rule.heroName}:${rule.id}`)
 
     expect(new Set(ruleKeys).size).toBe(ruleKeys.length)
@@ -130,6 +143,50 @@ describe('evaluateInnateModifiers', () => {
       rules: [modelInnateRule],
     })
     expect(onOriginalSpellOwner).toEqual([])
+  })
+
+  it('applies Mouth of Madness to non-native periodic damage only on the Bex model', () => {
+    const candidates = [
+      {
+        abilityName: 'kunkka_torrent',
+        displayName: 'Torrent',
+        mechanics: getInnateAbilityMechanics('kunkka_torrent'),
+      },
+      {
+        abilityName: 'sandking_sand_storm',
+        displayName: 'Sand Storm',
+        mechanics: getInnateAbilityMechanics('sandking_sand_storm'),
+      },
+      {
+        abilityName: 'axe_berserkers_call',
+        displayName: "Berserker's Call",
+        mechanics: getInnateAbilityMechanics('axe_berserkers_call'),
+      },
+    ]
+    const active = evaluateInnateModifiers({
+      heroName: 'bex',
+      candidates,
+      rules: INNATE_RULES,
+    })
+
+    expect(active.map((match) => match.abilityName)).toEqual([
+      'kunkka_torrent',
+      'sandking_sand_storm',
+    ])
+    expect(active[0]).toMatchObject({
+      heroName: 'bex',
+      innateName: 'Mouth of Madness',
+      scope: 'hero_model',
+      damageTickIntervalSeconds: 0.2,
+    })
+    expect(active[1].damageTickCountByLevel).toEqual([80, 100, 120, 140])
+
+    const wrongModel = evaluateInnateModifiers({
+      heroName: 'kunkka',
+      candidates,
+      rules: INNATE_RULES,
+    })
+    expect(wrongModel).toEqual([])
   })
 
   it('matches Inner Beast only to typed player-controlled units and illusions', () => {
@@ -1012,8 +1069,8 @@ describe('mechanic research coverage audit', () => {
     const report = auditAbilityMechanicResearchCoverage(abilityNames)
 
     expect(report.totalAbilities).toBe(abilityNames.length)
-    expect(report.partiallyDocumentedAbilities).toBe(74)
-    expect(report.undocumentedAbilities).toBe(439)
+    expect(report.partiallyDocumentedAbilities).toBe(76)
+    expect(report.undocumentedAbilities).toBe(437)
     expect(report.completeDossiers).toBe(0)
 
     expect(getAbilityMechanicResearchRecord('doom_bringer_devour')).toMatchObject({
@@ -1023,6 +1080,14 @@ describe('mechanic research coverage audit', () => {
     expect(getAbilityMechanicResearchRecord('bristleback_quill_spray')).toMatchObject({
       status: 'partial',
       documentedDomains: ['ability_dependency', 'upgrade_variant'],
+    })
+    expect(getAbilityMechanicResearchRecord('kunkka_torrent')).toMatchObject({
+      status: 'partial',
+      documentedDomains: ['damage_type_and_delivery'],
+    })
+    expect(getAbilityMechanicResearchRecord('sandking_sand_storm')).toMatchObject({
+      status: 'partial',
+      documentedDomains: ['damage_type_and_delivery'],
     })
     expect(getAbilityMechanicResearchRecord('zuus_heavenly_jump')).toMatchObject({
       status: 'partial',

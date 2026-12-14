@@ -80,16 +80,16 @@ Snapshot: `feature/innate-hero-synergy`, audited against the repository's shippe
 |---|---:|---|
 | Hero metadata / innate name catalogue | 127 heroes | Names are inventoried; this is not a full mechanical analysis. |
 | Ability tag dataset | 513 abilities | Broad tags help search/filter; they are not full mechanic dossiers. |
-| Ability mechanic fact index | 76 ability entries | 74 entries map to current Ability Draft abilities; 2 normal-mode entries are explicitly excluded. |
-| Ability mechanic fact coverage | 74/513 (14.4%) | These are partial, selected facts; complete ability dossiers remain at 0. |
+| Ability mechanic fact index | 78 ability entries | 76 entries map to current Ability Draft abilities; 2 normal-mode entries are explicitly excluded. |
+| Ability mechanic fact coverage | 76/513 (14.8%) | These are partial, selected facts; complete ability dossiers remain at 0. |
 | Innate interaction coverage | 13/127 innate identities | 13 catalogued innates have at least one rule for that exact innate; 114 remain catalogue-only. Lone Druid's two rule IDs share one innate identity. |
 | Separate model-bound AD adaptations | 1 | Faceless Void's Chronosphere protection is tracked separately from the catalogued Distortion Field innate. |
 | Separate Ability Draft innate grants | 2 | Bane/Nightmare and Tinker/Rearm are registered ability-granted effects, not rules for Bane's Ichor of Nyctasha or Tinker's Eureka!. |
-| Generated damage profiles | 0 | Four manually reviewed Zeus spell facts are maintained separately; the generated per-ability damage-profile dataset remains empty. |
+| Generated damage profiles | 0 | The separate per-ability damage-profile generator remains empty. Four manually reviewed Zeus spell facts plus two curated repeated-damage facts (Kunkka Torrent and Sand Storm) live in the mechanic index, not in generated profiles. |
 | Full ability dossiers | 0 | A partial mechanic fact must not be called a complete ability review. |
 | Cross-model team interaction graph | Not implemented | Current evaluation is selected-model-centric and does not compute the full allied/enemy model cross-product. |
 
-The curated index now includes illusion and target-copy variants, controlled summons and creeps, shared-resource interactions, model/ability gates, upgrade variants, Ability Draft dependencies and exceptions, status-effect facts, cooldown interactions, and four direct magical damage facts for Zeus's lightning spells. The exhaustive in-pool key list and the remaining research queue are maintained in `ABILITY_MECHANIC_COVERAGE_7.42a.md`.
+The curated index now includes illusion and target-copy variants, controlled summons and creeps, shared-resource interactions, model/ability gates, upgrade variants, Ability Draft dependencies and exceptions, status-effect facts, cooldown interactions, four direct magical damage facts for Zeus's lightning spells, and repeat-damage cadence facts for Kunkka's Torrent and Sand King's Sand Storm. The exhaustive in-pool key list and the remaining research queue are maintained in `ABILITY_MECHANIC_COVERAGE_7.42a.md`.
 
 Ability Draft-specific examples include:
 
@@ -121,7 +121,7 @@ Valve tracker issue [#38087](https://github.com/ValveSoftware/Dota2-Gameplay/iss
 
 The working mechanic is therefore model-bound and already has one direct non-native spell example: Bex's Mouth of Madness reacts to Torrent damage. The next research question is the exact event/stack cadence and the full set of qualifying spell-damage sources, not whether the innate is tied to Bex's model.
 
-The current application data is not ready to turn this into a live recommendation rule: the generated hero roster still has 127 entries and omits Bex, while the curated ability-mechanics index has no per-event damage records for Kunkka's Torrent or Sandstorm. The engine can represent damage triggers, but the missing source facts must be ingested and reviewed first. Do not hand-edit generated hero/model artifacts or award synergy score from this provisional observation.
+The model-bound Mouth of Madness rule and `PENDING_INNATE_HERO_PROFILES` entry are now registered. The engine can match direct and periodic enemy spell-damage events on the Bex model, and the curated index now records Torrent's 0.2-second cadence plus Sand Storm's 0.2-second cadence and 80/100/120/140 events by ability level (after its 7.37e duration change). However, the generated hero roster still has 127 entries and omits Bex, so the current fork cannot identify the model end-to-end; the rule remains dormant until the upstream hero/ability data and classifier are refreshed. Sand Storm's Madness interaction remains a community-reported lead, not a user-reproduced test. Do not hand-edit generated hero/model artifacts or claim shipped Bex recommendation support.
 
 The reproduction checklist and candidate test matrix are maintained in [ABILITY_DRAFT_COMMUNITY_SOURCES.md](ABILITY_DRAFT_COMMUNITY_SOURCES.md).
 The next major implementation milestone remains the cross-model interaction graph for self, ally and enemy contexts. Until that is implemented and independently validated in Ability Draft, do not describe the current scanner as full model-pair coverage.

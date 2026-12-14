@@ -144,7 +144,8 @@
       "zeusStaticField": "No modelo Zeus, Static Field é ativado por Arc Lightning, Lightning Bolt, Heavenly Jump e Thundergod’s Wrath. Nimbus é concedido por Thundergod’s Wrath com Aghanim’s Scepter; seu componente Lightning Bolt exige que Lightning Bolt também seja escolhido.",
       "loneDruidSavageRoar": "Com o modelo Lone Druid, o Spirit Bear também recebe Savage Roar quando você escolhe essa habilidade.",
       "loneDruidSpiritLink": "Com o modelo Lone Druid, Spirit Link também afeta o Spirit Bear, compartilhando roubo de vida e velocidade de movimento.",
-      "facelessVoidChronosphere": "O modelo Faceless Void e suas ilusões, independentemente do time a que pertençam, podem se mover dentro de qualquer Chronosphere. O efeito de velocidade de uma Chronosphere escolhida no draft afeta apenas o herói que a escolheu e suas próprias unidades."
+      "facelessVoidChronosphere": "O modelo Faceless Void e suas ilusões, independentemente do time a que pertençam, podem se mover dentro de qualquer Chronosphere. O efeito de velocidade de uma Chronosphere escolhida no draft afeta apenas o herói que a escolheu e suas próprias unidades.",
+      "bexSpellDamage": "No modelo de Bex, Mouth of Madness aplica Loucura a cada evento válido de dano de habilidade. Tiques repetidos de dano podem ativá-la várias vezes."
     },
     "innateConditional": "Interação condicional",
     "innateUpgradeRequired": "Requer {{upgrade}}",

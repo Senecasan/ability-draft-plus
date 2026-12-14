@@ -68,6 +68,7 @@ export interface InnateMatch {
   verifiedPatch: string
   evidence: string
   conditional?: boolean
+  strong?: boolean
   upgrade?: UpgradeKind
   variantAbilityName?: string
   variantDisplayName?: string
@@ -78,6 +79,7 @@ interface InnateRuleMatch {
   reason: string
   matchKey?: string
   conditional?: boolean
+  strong?: boolean
   upgrade?: UpgradeKind
   variantAbilityName?: string
   variantDisplayName?: string
@@ -135,6 +137,7 @@ function ruleMatches(
         reason: selector.reason ?? rule.reason,
         matchKey: mechanicKey,
         conditional: selector.conditional,
+        strong: mechanic.strong,
         upgrade: mechanic.upgrade,
         variantAbilityName: mechanic.variantAbilityName,
         variantDisplayName: mechanic.variantDisplayName,
@@ -191,6 +194,7 @@ export function evaluateInnateModifiers(args: {
           verifiedPatch: rule.verifiedPatch,
           evidence: rule.evidence,
           conditional: ruleMatch.conditional,
+          strong: ruleMatch.strong,
           upgrade: ruleMatch.upgrade,
           variantAbilityName: ruleMatch.variantAbilityName,
           variantDisplayName: ruleMatch.variantDisplayName,

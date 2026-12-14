@@ -133,7 +133,9 @@
       "terrorbladeIllusions": "Nakakakuha ng bonus damage mula sa Dark Unity ang mga ilusyong nilikha ni Terrorblade, kabilang ang mga kopya ng kalaban mula sa Reflection.",
       "skywrathSpellDamage": "Kapag napili ang Mystic Flare, nagbibigay ng Shield of the Scion stack ang mga kakayahang nagdudulot ng magic damage sa kalabang bayani at nagti-trigger ng on-cast effects.",
       "earthSpiritStoneRemnant": "Ang pagpili sa Magnetize ay nagbibigay ng Stone Remnant; magagamit ito ng mga kakayahan ni Earth Spirit gaya ng Boulder Smash, Geomagnetic Grip, at Rolling Boulder.",
-      "monkeyKingMischief": "Ang pagpili sa Wukong's Command ay nagbibigay ng Mischief. Ang model lang ni Monkey King ang puwedeng mag-anyong puno."
+      "monkeyKingMischief": "Ang pagpili sa Wukong's Command ay nagbibigay ng Mischief. Ang model lang ni Monkey King ang puwedeng mag-anyong puno.",
+      "baneNightmareAttacks": "Kapag napili ang Nightmare, maaaring atakihin ng iyong hero at mga illusion ang mga unit na apektado ng Nightmare nang hindi ginigising ang mga ito.",
+      "tinkerKeenConveyance": "Ang pagpili sa Rearm ay nagbibigay ng Keen Conveyance."
     },
     "innateConditional": "May kundisyong interaksiyon",
     "innateUpgradeRequired": "Kailangan ang {{upgrade}}",

@@ -12,7 +12,7 @@ AI-powered overlay for Dota 2's Ability Draft mode. Scans the draft board using 
 
 ![License](https://img.shields.io/badge/license-ISC-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-blue)
-![Electron](https://img.shields.io/badge/Electron-40+-47848F)
+![Electron](https://img.shields.io/badge/Electron-45+-47848F)
 
 ## Features
 
@@ -33,7 +33,7 @@ AI-powered overlay for Dota 2's Ability Draft mode. Scans the draft board using 
 
 ### Data & ML
 - **Windrun.io integration** -- one-click data scraping from the premier Ability Draft statistics site
-- **524-class ML model** -- MobileNetV2 INT8 quantized, with optional DirectML GPU acceleration
+- **528-class ML model** -- MobileNetV2 FP16, with optional DirectML GPU acceleration
 - **Automatic resolution detection** -- works out of the box for 28 common resolutions, with mathematical auto-scaling for others
 - **Calibration wizard** -- 4-anchor calibration for non-standard resolution setups
 
@@ -109,13 +109,13 @@ The app automatically detects your game resolution and selects the correct coord
 
 | Layer | Technology |
 |-------|-----------|
-| Framework | Electron 40 |
+| Framework | Electron 45 |
 | Frontend | React 19 + shadcn/ui + Tailwind CSS v4 |
 | State | Zustand + @zubridge/electron |
 | Build | electron-vite |
 | Database | Drizzle ORM + sql.js (WASM) |
-| ML | ONNX Runtime + DirectML (INT8 quantized MobileNetV2) |
-| Testing | Vitest (381 tests) + Playwright |
+| ML | ONNX Runtime + DirectML (FP16 MobileNetV2) |
+| Testing | Vitest + Playwright |
 | Logging | electron-log v5 |
 | i18n | i18next + react-i18next |
 

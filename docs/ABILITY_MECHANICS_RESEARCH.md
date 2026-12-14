@@ -61,6 +61,7 @@ The current illusion fact index intentionally separates the source of the copy, 
 - Shadow Demon's Disruption creates illusions of its banished target.
 - Terrorblade's Reflection creates enemy-hero copies, while Conjure Image creates a copy of Terrorblade.
 - Skywrath Mage's Shield of the Scion stacks on magical damage instances against enemy heroes; this requires verified per-ability damage metadata, not just a `nuke` tag. The current rule remains dormant until that metadata exists.
+- Earth Spirit's Stone Remnant and Monkey King's Mischief have model/ability unlock rules in Ability Draft: Magnetize unlocks Stone Remnant for the Earth Spirit model; Wukong's Command unlocks Mischief for the Monkey King model, with the tree-disguise behavior restricted to Monkey King.
 - Chaos Knight's Phantasm has a caster-copy base mechanic and a separate allied-hero Scepter variant; Chaos Bolt's Shard illusion additionally depends on Phantasm.
 - Some normal-mode mechanics are explicitly excluded from Ability Draft instead of being silently treated as draftable.
 
@@ -79,7 +80,7 @@ Snapshot: `feature/innate-hero-synergy`, audited against the repository's shippe
 | Full ability dossiers | 0 | A partial illusion fact must not be called a complete ability review. |
 | Cross-model team interaction graph | Not implemented | Current evaluation is selected-model-centric. |
 
-The innate catalogue also does not yet include Bex & Bogg, who were released in December 2026. Generated hero metadata, ability tags, model classes, and classifier artifacts must be refreshed through their source pipelines; do not hand-edit generated files to make the hero appear present.
+The innate catalogue also does not yet include Bex & Bogg, released by Valve on December 9, 2026. Valve's hero page identifies Mouth of Madness as the innate and lists Cosmic Horrors, Eldritch Grasp, Shriek of Shuggoth, The Howling Mass, Engorge, and the Scepter-granted Tendril from Beyond. The current generated hero metadata has no `bex` entry (127 heroes total), and the ability tag data has no Bex abilities. Generated hero metadata, ability tags, model classes, and classifier artifacts must be refreshed through their source pipelines; do not hand-edit generated files to make the hero appear present. Primary references: https://www.dota2.com/newsentry/689775938650508005 and https://www.dota2.com/bex.
 
 The new coverage audit functions in `ability-mechanic-research.ts` report documented versus undocumented facts and registered innate rules. A hero without a registered rule is a gap to investigate, not evidence that the innate has no interactions.
 

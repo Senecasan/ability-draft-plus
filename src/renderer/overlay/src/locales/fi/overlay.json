@@ -135,7 +135,8 @@
     "innateConditional": "Ehdollinen yhteisvaikutus",
     "innateUpgradeRequired": "Vaatii: {{upgrade}}",
     "innateScepter": "Aghanimin valtikka",
-    "innateShard": "Aghanimin sirpale"
+    "innateShard": "Aghanimin sirpale",
+    "innateNeedsAbility": "Vaatii lisäksi: {{abilities}}"
   },
   "role": {
     "aria": "Roolisuositukset",

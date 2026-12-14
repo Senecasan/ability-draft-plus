@@ -127,7 +127,7 @@
     "pickAsap": "Comunidade: pegue o quanto antes — vence {{wr}}, costuma sair até a escolha {{pick}}",
     "innateMatch": "{innateName}: {reason}",
     "innateReasons": {
-      "beastmasterSummons": "Suas criaturas invocadas sob seu controle recebem velocidade de ataque adicional de Inner Beast do Beastmaster.",
+      "beastmasterSummons": "Suas invocações controladas, creeps dominados e ilusões recebem a aura de velocidade de ataque de Inner Beast.",
       "phantomLancerIllusions": "As ilusões do seu herói recebem o dano mínimo de Illusory Armaments ao serem criadas.",
       "phantomLancerTargetIllusions": "Uma habilidade que copia um alvo só pode interagir quando o alvo copiado é Phantom Lancer; a herança da inata precisa ser confirmada no Ability Draft.",
       "terrorbladeIllusions": "Ilusões criadas por Terrorblade recebem o bônus de dano de Dark Unity, incluindo as cópias inimigas de Reflection.",

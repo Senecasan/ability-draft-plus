@@ -131,9 +131,9 @@
       "phantomLancerIllusions": "Иллюзии вашего героя при создании получают минимальный порог исходящего урона от Illusory Armaments.",
       "phantomLancerTargetIllusions": "Способность, копирующая цель, может взаимодействовать с врождёнкой только при копировании Phantom Lancer; наследование врождёнки копией нужно проверить в Ability Draft.",
       "terrorbladeIllusions": "Иллюзии, созданные Террорблейдом, получают бонус Dark Unity, включая копии врагов от Reflection.",
-      "skywrathSpellDamage": "Каждый экземпляр магического урона от вашей способности по вражескому герою даёт заряд Shield of the Scion.",
-      "earthSpiritStoneRemnant": "На модели Earth Spirit Magnetize открывает Stone Remnant, который могут использовать способности Earth Spirit.",
-      "monkeyKingMischief": "На модели Monkey King способность Wukong's Command открывает Mischief; только Monkey King может маскироваться под деревья."
+      "skywrathSpellDamage": "После выбора Mystic Flare способности, наносящие магический урон вражеским героям и запускающие эффекты при применении, дают заряды Shield of the Scion.",
+      "earthSpiritStoneRemnant": "Выбор Magnetize даёт Stone Remnant; способности Earth Spirit, такие как Boulder Smash, Geomagnetic Grip и Rolling Boulder, могут его использовать.",
+      "monkeyKingMischief": "Выбор Wukong's Command даёт Mischief. Только модель Monkey King может маскироваться под деревья."
     },
     "innateConditional": "Условное взаимодействие",
     "innateUpgradeRequired": "Требуется {{upgrade}}",

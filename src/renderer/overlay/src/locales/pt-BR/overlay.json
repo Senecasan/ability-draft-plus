@@ -131,9 +131,9 @@
       "phantomLancerIllusions": "As ilusões do seu herói recebem o dano mínimo de Illusory Armaments ao serem criadas.",
       "phantomLancerTargetIllusions": "Uma habilidade que copia um alvo só pode interagir quando o alvo copiado é Phantom Lancer; a herança da inata precisa ser confirmada no Ability Draft.",
       "terrorbladeIllusions": "Ilusões criadas por Terrorblade recebem o bônus de dano de Dark Unity, incluindo as cópias inimigas de Reflection.",
-      "skywrathSpellDamage": "Cada instância de dano mágico das suas habilidades contra heróis inimigos concede uma carga de Shield of the Scion.",
-      "earthSpiritStoneRemnant": "Com o modelo de Earth Spirit, Magnetize desbloqueia Stone Remnant, que pode ser usado pelas habilidades de Earth Spirit.",
-      "monkeyKingMischief": "Com o modelo de Monkey King, Wukong's Command desbloqueia Mischief; somente Monkey King pode se disfarçar de árvore."
+      "skywrathSpellDamage": "Depois de escolher Mystic Flare, habilidades que causam dano mágico a heróis inimigos e ativam efeitos ao serem lançadas concedem cargas de Shield of the Scion.",
+      "earthSpiritStoneRemnant": "Escolher Magnetize concede Stone Remnant; habilidades de Earth Spirit como Boulder Smash, Geomagnetic Grip e Rolling Boulder podem usá-lo.",
+      "monkeyKingMischief": "Escolher Wukong's Command concede Mischief. Somente o modelo de Monkey King pode se disfarçar de árvore."
     },
     "innateConditional": "Interação condicional",
     "innateUpgradeRequired": "Requer {{upgrade}}",

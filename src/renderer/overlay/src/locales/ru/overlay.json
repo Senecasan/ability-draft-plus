@@ -130,7 +130,8 @@
       "beastmasterSummons": "Ваши призванные существа под контролем героя получают бонус к скорости атаки от Inner Beast Бистмастера.",
       "phantomLancerIllusions": "Иллюзии вашего героя при создании получают минимальный порог исходящего урона от Illusory Armaments.",
       "phantomLancerTargetIllusions": "Способность, копирующая цель, может взаимодействовать с врождёнкой только при копировании Phantom Lancer; наследование врождёнки копией нужно проверить в Ability Draft.",
-      "terrorbladeIllusions": "Иллюзии, созданные Террорблейдом, получают бонус Dark Unity, включая копии врагов от Reflection."
+      "terrorbladeIllusions": "Иллюзии, созданные Террорблейдом, получают бонус Dark Unity, включая копии врагов от Reflection.",
+      "skywrathSpellDamage": "Каждый экземпляр магического урона от вашей способности по вражескому герою даёт заряд Shield of the Scion."
     },
     "innateConditional": "Условное взаимодействие",
     "innateUpgradeRequired": "Требуется {{upgrade}}",

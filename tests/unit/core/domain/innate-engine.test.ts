@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { evaluateInnateModifiers, type InnateRule } from '@core/domain/innate-engine'
 import { INNATE_RULES } from '@core/domain/innate-rules'
 import { INNATE_HERO_CATALOG } from '@core/domain/innate-hero-catalog'
+import { getInnateAbilityMechanics, INNATE_ABILITY_MECHANICS } from '@core/domain/innate-ability-mechanics'
 import heroMeta from '../../../../resources/data/hero_meta.json'
 
 const exactMatchRule: InnateRule = {
@@ -52,7 +53,8 @@ describe('INNATE_RULES', () => {
       expect(
         (rule.abilityNames?.length ?? 0) +
           (rule.allTags?.length ?? 0) +
-          (rule.anyTags?.length ?? 0),
+          (rule.anyTags?.length ?? 0) +
+          (rule.mechanicSelectors?.length ?? 0),
       ).toBeGreaterThan(0)
     }
   })
@@ -181,3 +183,168 @@ describe('evaluateInnateModifiers', () => {
     ])
   })
 })
+
+describe('illusion mechanic metadata and innate selectors', () => {
+  const candidate = (abilityName: string) => ({
+    abilityName,
+    displayName: abilityName,
+    mechanics: getInnateAbilityMechanics(abilityName),
+  })
+
+  it('indexes the core illusion creators from caster copies through Aghanim variants', () => {
+    expect(Object.keys(INNATE_ABILITY_MECHANICS)).toEqual(
+      expect.arrayContaining([
+        'naga_siren_mirror_image',
+        'phantom_lancer_spirit_lance',
+        'phantom_lancer_doppelwalk',
+        'phantom_lancer_juxtapose',
+        'shadow_demon_disruption',
+        'terrorblade_conjure_image',
+        'terrorblade_reflection',
+        'grimstroke_soul_chain',
+        'dark_seer_wall_of_replica',
+        'bane_fiends_grip',
+        'vengefulspirit_command_aura',
+      ]),
+    )
+
+    const darkPortrait = getInnateAbilityMechanics('grimstroke_soul_chain')[0]
+    expect(darkPortrait).toMatchObject({
+      kind: 'illusion',
+      copySource: 'target',
+      targetTeam: 'enemy',
+      strong: true,
+      upgrade: 'scepter',
+      variantAbilityName: 'grimstroke_dark_portrait',
+      requiredHeroModel: 'grimstroke',
+      requiredAbilities: ['grimstroke_soul_chain'],
+    })
+  })
+
+  it('matches self and allied-hero illusion sources for Illusory Armaments', () => {
+    const result = evaluateInnateModifiers({
+      heroName: 'phantomlancer',
+      candidates: [
+        candidate('naga_siren_mirror_image'),
+        candidate('phantom_lancer_spirit_lance'),
+        candidate('phantom_lancer_doppelwalk'),
+        candidate('phantom_lancer_juxtapose'),
+        candidate('chaos_knight_phantasm'),
+        candidate('terrorblade_reflection'),
+        candidate('grimstroke_soul_chain'),
+      ],
+      rules: INNATE_RULES,
+    })
+
+    expect(result.map((match) => match.abilityName)).toEqual([
+      'naga_siren_mirror_image',
+      'phantom_lancer_spirit_lance',
+      'phantom_lancer_doppelwalk',
+      'phantom_lancer_juxtapose',
+      'chaos_knight_phantasm',
+    ])
+    expect(result.every((match) => match.effect === 'illusion_damage')).toBe(true)
+  })
+
+  it('marks target-copy spells as conditional for a Phantom Lancer model', () => {
+    const result = evaluateInnateModifiers({
+      heroName: 'phantomlancer',
+      candidates: [candidate('shadow_demon_disruption')],
+      rules: INNATE_RULES,
+    })
+
+    expect(result).toHaveLength(1)
+    expect(result[0]).toMatchObject({
+      reason: 'tooltip.innateReasons.phantomLancerTargetIllusions',
+      conditional: true,
+    })
+  })
+
+  it('matches Terrorblade Dark Unity to self copies and enemy-hero copies', () => {
+    const result = evaluateInnateModifiers({
+      heroName: 'terrorblade',
+      candidates: [
+        candidate('naga_siren_mirror_image'),
+        candidate('shadow_demon_disruption'),
+        candidate('terrorblade_conjure_image'),
+        candidate('terrorblade_reflection'),
+        candidate('grimstroke_soul_chain'),
+        candidate('morphling_morph'),
+      ],
+      rules: INNATE_RULES,
+    })
+
+    expect(result.map((match) => match.abilityName)).toEqual([
+      'naga_siren_mirror_image',
+      'shadow_demon_disruption',
+      'terrorblade_conjure_image',
+      'terrorblade_reflection',
+    ])
+    expect(result.every((match) => match.reason === 'tooltip.innateReasons.terrorbladeIllusions')).toBe(true)
+  })
+
+  it('carries Scepter and Shard requirements and checks companion abilities', () => {
+    const withPhantasm = evaluateInnateModifiers({
+      heroName: 'terrorblade',
+      candidates: [candidate('chaos_knight_chaos_bolt'), candidate('chaos_knight_phantasm')],
+      rules: INNATE_RULES,
+    })
+    expect(withPhantasm.find((match) => match.abilityName === 'chaos_knight_chaos_bolt')).toMatchObject({
+      upgrade: 'shard',
+      requiredAbilities: ['chaos_knight_phantasm'],
+    })
+
+    const withoutPhantasm = evaluateInnateModifiers({
+      heroName: 'terrorblade',
+      candidates: [candidate('chaos_knight_chaos_bolt')],
+      rules: INNATE_RULES,
+    })
+    expect(withoutPhantasm).toEqual([])
+
+    const bane = evaluateInnateModifiers({
+      heroName: 'terrorblade',
+      candidates: [candidate('bane_fiends_grip')],
+      rules: INNATE_RULES,
+    })
+    expect(bane[0]).toMatchObject({ upgrade: 'scepter' })
+  })
+
+  it('does not advertise a normal-mode illusion upgrade as Ability Draft synergy', () => {
+    const result = evaluateInnateModifiers({
+      heroName: 'terrorblade',
+      candidates: [candidate('morphling_morph')],
+      rules: INNATE_RULES,
+    })
+    expect(result).toEqual([])
+  })
+
+  it('gates Grimstroke Dark Portrait and Dark Seer Normal Punch by their hero models', () => {
+    const testRule: InnateRule = {
+      heroName: 'grimstroke',
+      id: 'test-illusion',
+      innateName: 'Test Illusion Innate',
+      effect: 'illusion_damage',
+      mechanicSelectors: [{ kind: 'illusion' }],
+      reason: 'test',
+      verifiedPatch: 'test',
+      evidence: 'test',
+    }
+    const grimstroke = evaluateInnateModifiers({
+      heroName: 'grimstroke',
+      candidates: [candidate('grimstroke_soul_chain')],
+      rules: [testRule],
+    })
+    expect(grimstroke[0]).toMatchObject({
+      upgrade: 'scepter',
+      requiredAbilities: ['grimstroke_soul_chain'],
+    })
+
+    const wrongModel = evaluateInnateModifiers({
+      heroName: 'phantomlancer',
+      candidates: [candidate('grimstroke_soul_chain')],
+      rules: INNATE_RULES,
+    })
+    expect(wrongModel).toEqual([])
+  })
+})
+

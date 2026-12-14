@@ -242,7 +242,12 @@ describe('illusion mechanic metadata and innate selectors', () => {
       'phantom_lancer_doppelwalk',
       'phantom_lancer_juxtapose',
       'chaos_knight_phantasm',
+      'chaos_knight_phantasm',
     ])
+    expect(result.find((match) => match.upgrade === 'scepter')).toMatchObject({
+      abilityName: 'chaos_knight_phantasm',
+      variantDisplayName: 'Allied hero illusions',
+    })
     expect(result.every((match) => match.effect === 'illusion_damage')).toBe(true)
   })
 

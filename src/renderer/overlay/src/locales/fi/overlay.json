@@ -131,7 +131,9 @@
       "phantomLancerIllusions": "Sankarihahmosi illuusiot saavat Illusory Armaments -kyvyn vähimmäisvahingon luontihetkellä.",
       "phantomLancerTargetIllusions": "Kohteen kopioiva kyky voi vaikuttaa vain, jos kopioitu kohde on Phantom Lancer; innaten periytyminen on varmistettava Ability Draftissa.",
       "terrorbladeIllusions": "Terrorbladen luomat illuusiot saavat Dark Unityn vahinkobonuksen, myös Reflectionin viholliskopiot.",
-      "skywrathSpellDamage": "Jokainen kykyjesi aiheuttama maagisen vahingon osuma vihollissankariin antaa Shield of the Scion -pinon."
+      "skywrathSpellDamage": "Jokainen kykyjesi aiheuttama maagisen vahingon osuma vihollissankariin antaa Shield of the Scion -pinon.",
+      "earthSpiritStoneRemnant": "Earth Spiritin mallilla Magnetize avaa Stone Remnantin, jota Earth Spiritin kyvyt voivat käyttää.",
+      "monkeyKingMischief": "Monkey Kingin mallilla Wukong's Command avaa Mischiefin; vain Monkey King voi naamioitua puuksi."
     },
     "innateConditional": "Ehdollinen yhteisvaikutus",
     "innateUpgradeRequired": "Vaatii: {{upgrade}}",

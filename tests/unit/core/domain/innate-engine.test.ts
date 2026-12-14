@@ -485,6 +485,8 @@ describe('typed ability mechanic selectors', () => {
       candidate('earth_spirit_boulder_smash'),
       candidate('earth_spirit_geomagnetic_grip'),
       candidate('earth_spirit_rolling_boulder'),
+      candidate('monkey_king_wukongs_command'),
+      candidate('tinker_rearm'),
     ]
     const active = evaluateInnateModifiers({
       heroName: null,
@@ -513,7 +515,11 @@ describe('typed ability mechanic selectors', () => {
   it('activates Mischief from Wukong\'s Command regardless of hero model', () => {
     const active = evaluateInnateModifiers({
       heroName: 'phantomlancer',
-      candidates: [candidate('monkey_king_wukongs_command')],
+      candidates: [
+        candidate('monkey_king_wukongs_command'),
+        candidate('earth_spirit_magnetize'),
+        candidate('tinker_rearm'),
+      ],
       draftedAbilityNames: ['monkey_king_wukongs_command'],
       rules: INNATE_RULES,
     })
@@ -551,11 +557,16 @@ describe('typed ability mechanic selectors', () => {
 
     const tinker = evaluateInnateModifiers({
       heroName: null,
-      candidates: [candidate('tinker_rearm')],
+      candidates: [
+        candidate('tinker_rearm'),
+        candidate('earth_spirit_magnetize'),
+        candidate('monkey_king_wukongs_command'),
+      ],
       draftedAbilityNames: ['tinker_rearm'],
       rules: INNATE_RULES,
     })
     expect(tinker).toHaveLength(1)
+    expect(tinker.map((match) => match.abilityName)).toEqual(['tinker_rearm'])
     expect(tinker[0]).toMatchObject({
       heroName: 'tinker',
       abilityName: 'tinker_rearm',
@@ -731,6 +742,16 @@ describe('typed ability mechanic selectors', () => {
       candidate('troll_warlord_whirling_axes_melee'),
       candidate('troll_warlord_whirling_axes_ranged'),
       candidate('lycan_summon_wolves'),
+      {
+        abilityName: 'test_unrelated_transformation',
+        displayName: 'Unrelated Transformation',
+        mechanics: [{
+          kind: 'transformation' as const,
+          trigger: 'cast' as const,
+          verifiedPatch: 'test-fixture',
+          evidence: 'Test fixture only',
+        }],
+      },
     ]
     const active = evaluateInnateModifiers({
       heroName: 'trollwarlord',
@@ -782,7 +803,11 @@ describe('typed ability mechanic selectors', () => {
   })
 
   it('matches Sand King Caustic Finale to Burrowstrike on the Sand King model only', () => {
-    const candidates = [candidate('sandking_burrowstrike'), candidate('sandking_epicenter')]
+    const candidates = [
+      candidate('sandking_burrowstrike'),
+      candidate('sandking_epicenter'),
+      candidate('bane_nightmare'),
+    ]
     const active = evaluateInnateModifiers({
       heroName: 'sandking',
       candidates,
@@ -831,6 +856,8 @@ describe('typed ability mechanic selectors', () => {
     const candidates = [
       candidate('skeleton_king_reincarnation'),
       candidate('skeleton_king_bone_guard'),
+      candidate('broodmother_spawn_spiderlings'),
+      candidate('undying_tombstone'),
     ]
     const active = evaluateInnateModifiers({
       heroName: 'skeletonking',

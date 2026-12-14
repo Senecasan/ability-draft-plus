@@ -82,7 +82,9 @@ export const INNATE_RULES: readonly InnateRule[] = [
     id: 'tinker-rearm-grants-keen-conveyance',
     innateName: 'Keen Conveyance',
     effect: 'utility',
-    mechanicSelectors: [{ kind: 'ability_grant' }],
+    mechanicSelectors: [
+      { kind: 'ability_grant', abilityNames: ['tinker_rearm'] },
+    ],
     reason: 'tooltip.innateReasons.tinkerKeenConveyance',
     verifiedPatch: '7.42a',
     evidence:
@@ -96,7 +98,7 @@ export const INNATE_RULES: readonly InnateRule[] = [
     innateName: 'Stone Remnant',
     effect: 'utility',
     mechanicSelectors: [
-      { kind: 'ability_grant' },
+      { kind: 'ability_grant', abilityNames: ['earth_spirit_magnetize'] },
       { kind: 'resource_interaction', resourceNames: ['stone_remnant'] },
     ],
     reason: 'tooltip.innateReasons.earthSpiritStoneRemnant',
@@ -111,7 +113,9 @@ export const INNATE_RULES: readonly InnateRule[] = [
     id: 'monkey-king-mischief-wukongs-command-unlock',
     innateName: 'Mischief',
     effect: 'utility',
-    mechanicSelectors: [{ kind: 'ability_grant' }],
+    mechanicSelectors: [
+      { kind: 'ability_grant', abilityNames: ['monkey_king_wukongs_command'] },
+    ],
     reason: 'tooltip.innateReasons.monkeyKingMischief',
     verifiedPatch: '7.42a',
     evidence:
@@ -146,6 +150,7 @@ export const INNATE_RULES: readonly InnateRule[] = [
     mechanicSelectors: [
       {
         kind: 'transformation',
+        abilityNames: ['troll_warlord_whirling_axes_melee', 'troll_warlord_whirling_axes_ranged'],
         reason: 'tooltip.innateReasons.trollBattleStanceAxes',
       },
     ],
@@ -181,6 +186,7 @@ export const INNATE_RULES: readonly InnateRule[] = [
     mechanicSelectors: [
       {
         kind: 'debuff',
+        abilityNames: ['sandking_burrowstrike'],
         triggers: ['cast'],
         reason: 'tooltip.innateReasons.sandKingCausticFinale',
       },
@@ -216,6 +222,7 @@ export const INNATE_RULES: readonly InnateRule[] = [
     mechanicSelectors: [
       {
         kind: 'summon',
+        abilityNames: ['skeleton_king_reincarnation'],
         triggers: ['on_death'],
         reason: 'tooltip.innateReasons.wraithKingVampiricSpirit',
       },

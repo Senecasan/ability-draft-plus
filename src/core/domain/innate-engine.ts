@@ -56,6 +56,8 @@ export interface InnateRule {
 
 export interface InnateMechanicSelector {
   kind: AbilityMechanicKind
+  /** Restrict this mechanic family to specific abilities when it is not unique. */
+  abilityNames?: readonly string[]
   copySources?: readonly NonNullable<InnateAbilityMechanic['copySource']>[]
   targetTeams?: readonly NonNullable<InnateAbilityMechanic['targetTeam']>[]
   triggers?: readonly InnateAbilityMechanic['trigger'][]
@@ -141,6 +143,7 @@ function ruleMatches(
   for (const selector of rule.mechanicSelectors ?? []) {
     for (const mechanic of ability.mechanics ?? []) {
       if (mechanic.kind !== selector.kind || mechanic.availableInAbilityDraft === false) continue
+      if (selector.abilityNames && !selector.abilityNames.includes(ability.abilityName)) continue
       if (
         selector.copySources &&
         (!mechanic.copySource || !selector.copySources.includes(mechanic.copySource))

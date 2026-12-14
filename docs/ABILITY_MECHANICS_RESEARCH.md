@@ -50,7 +50,7 @@ The eventual interaction graph must distinguish at least these contexts:
 
 Skywrath Mage's Shield of the Scion now has a typed rule for verified magical damage instances against enemy heroes. The scan converts existing verified damage-profile components into `damage` mechanic facts; with the current 0 verified damage profiles, it deliberately emits no speculative matches.
 
-The current scan pipeline evaluates the selected model's rules against the current pool and drafted abilities. It does not yet calculate a complete cross-product of all allied/enemy model innates and every other player's draft. That is a separate implementation milestone; do not describe the current behavior as full model-pair coverage.
+The scan pipeline evaluates model-bound rules against the current selected model and evaluates Ability Draft innate adaptations when their activating ability is among the user's own drafted picks. It does not yet calculate the complete cross-product of all allied/enemy models, their innates, and every other player's draft. That is a separate implementation milestone; do not describe the current behavior as full model-pair coverage.
 
 ## Example: illusion sources are not interchangeable
 
@@ -75,22 +75,23 @@ Snapshot: `feature/innate-hero-synergy`, audited against the repository's shippe
 |---|---:|---|
 | Hero metadata / innate name catalogue | 127 heroes | Names are inventoried; this is not a full mechanical analysis. |
 | Ability tag dataset | 513 abilities | Broad tags help search/filter; they are not full mechanic dossiers. |
-| Ability mechanic fact index | 20 ability entries | 18 entries are in the Ability Draft pool; 2 normal-mode entries are explicitly excluded. The index contains 18 illusion-source records and 2 model-gated ability grants. |
+| Ability mechanic fact index | 23 ability entries | 21 entries are in the Ability Draft pool; 2 normal-mode entries are explicitly excluded. The index contains 16 illusion facts, 3 Stone Remnant interactions, and 2 ability-granted innate adaptations. |
 | Innate interaction rules | 6 heroes | Phantom Lancer, Terrorblade, Beastmaster, Skywrath Mage, Earth Spirit, and Monkey King have registered rules. |
 | Full ability dossiers | 0 | A partial illusion fact must not be called a complete ability review. |
 | Cross-model team interaction graph | Not implemented | Current evaluation is selected-model-centric. |
 
-The current 20-record mechanic index contains these ability keys:
+The current 23-record mechanic index contains these ability keys:
 
 - **Illusion creation/copy:** `naga_siren_mirror_image`, `chaos_knight_phantasm`, `chaos_knight_chaos_bolt`, `phantom_lancer_spirit_lance`, `phantom_lancer_doppelwalk`, `phantom_lancer_juxtapose`, `shadow_demon_disruption`, `spectre_shadow_step`, `terrorblade_conjure_image`, `terrorblade_reflection`, `dark_seer_wall_of_replica`, `grimstroke_soul_chain`, `bane_fiends_grip`, `antimage_counterspell`, `hoodwink_sharpshooter`, and `vengefulspirit_command_aura`.
-- **Model-gated ability grants:** `earth_spirit_magnetize` (Stone Remnant) and `monkey_king_wukongs_command` (Mischief).
+- **Shared-resource interactions:** `earth_spirit_boulder_smash`, `earth_spirit_geomagnetic_grip`, and `earth_spirit_rolling_boulder` use Stone Remnants.
+- **Ability-granted innate adaptations:** drafting `earth_spirit_magnetize` grants Stone Remnant; drafting `monkey_king_wukongs_command` grants Mischief. Both are available to the drafter regardless of selected model; only the tree-disguise behavior of Mischief is restricted to Monkey King.
 - **Explicitly unavailable in Ability Draft:** `ringmaster_funhouse_mirror` and `morphling_morph`.
 
-This index is intentionally narrow. It is not a claim that the 18 in-pool abilities have been fully documented across damage, targeting, status effects, variants, dependencies, and every interaction.
+This index is intentionally narrow. It is not a claim that the 21 in-pool abilities have been fully documented across damage, targeting, status effects, variants, dependencies, and every interaction.
 
 The innate catalogue also does not yet include Bex & Bogg, released by Valve on December 9, 2026. Valve's hero page identifies Mouth of Madness as the innate and lists Cosmic Horrors, Eldritch Grasp, Shriek of Shuggoth, The Howling Mass, Engorge, and the Scepter-granted Tendril from Beyond. The current generated hero metadata has no `bex` entry (127 heroes total), and the ability tag data has no Bex abilities. Generated hero metadata, ability tags, model classes, and classifier artifacts must be refreshed through their source pipelines; do not hand-edit generated files to make the hero appear present. Primary references: https://www.dota2.com/newsentry/689775938650508005 and https://www.dota2.com/bex.
 
-The new coverage audit functions in `ability-mechanic-research.ts` report documented versus undocumented facts and registered innate rules. A hero without a registered rule is a gap to investigate, not evidence that the innate has no interactions. Current examples include Skywrath Mage's magical-damage trigger, Earth Spirit's Magnetize-to-Stone-Remnant unlock, and Monkey King's Wukong's-Command-to-Mischief unlock. The Skywrath rule is intentionally dormant until verified per-ability damage profiles exist; the project currently has 0 verified damage profiles.
+The new coverage audit functions in `ability-mechanic-research.ts` report documented versus undocumented facts and registered innate rules. A hero without a registered rule is a gap to investigate, not evidence that the innate has no interactions. Current examples include Skywrath Mage's Shield of the Scion (activated by drafting Mystic Flare and limited to magical damage against enemy heroes from sources with on-cast effects), Earth Spirit's Stone Remnant adaptation (activated by Magnetize and used by three Earth Spirit spells), and Monkey King's Mischief (activated by Wukong's Command for any drafter, with tree disguise restricted to the Monkey King model). The Skywrath rule remains dormant until verified per-ability damage profiles include target-team and on-cast metadata; the project currently has 0 verified damage profiles.
 
 ## Evidence and promotion rules
 

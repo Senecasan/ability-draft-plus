@@ -524,12 +524,24 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   // Windrun's observational pair/triplet statistics or alter scores yet.
   const innateMatchesByAbility = new Map<string, InnateMatch[]>()
   if (myModel !== undefined) {
-    const innateCandidates = [...uniquePoolNames, ...pickedAbilityNames].map((name) => ({
-      abilityName: name,
-      displayName: abilityDetailsMap.get(name)?.displayName ?? name,
-      tags: deps.tags?.getTags(name),
-      mechanics: getInnateAbilityMechanics(name),
-    }))
+    const innateCandidates = [...uniquePoolNames, ...pickedAbilityNames].map((name) => {
+      const damageProfile = deps.tags?.getDamageProfile(name)
+      const damageMechanics =
+        damageProfile?.components.map((component) => ({
+          kind: 'damage' as const,
+          trigger: 'damage_dealt' as const,
+          damageType: component.type,
+          damageMechanism: component.mechanism,
+          verifiedPatch: damageProfile.sourcePatch,
+          evidence: damageProfile.evidence,
+        })) ?? []
+      return {
+        abilityName: name,
+        displayName: abilityDetailsMap.get(name)?.displayName ?? name,
+        tags: deps.tags?.getTags(name),
+        mechanics: [...getInnateAbilityMechanics(name), ...damageMechanics],
+      }
+    })
     for (const match of evaluateInnateModifiers({
       heroName: myModel.heroName,
       candidates: innateCandidates,

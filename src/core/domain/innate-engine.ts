@@ -1,4 +1,4 @@
-import type { AbilityTag, AbilityUpgrade } from './ability-tags'
+import type { AbilityTag, UpgradeKind } from './ability-tags'
 import type { InnateAbilityMechanic } from './innate-ability-mechanics'
 
 // @DEV-GUIDE: Pure, data-driven matching for hero-model innate modifiers.
@@ -66,7 +66,7 @@ export interface InnateMatch {
   verifiedPatch: string
   evidence: string
   conditional?: boolean
-  upgrade?: AbilityUpgrade
+  upgrade?: UpgradeKind
   requiredAbilities?: readonly string[]
 }
 

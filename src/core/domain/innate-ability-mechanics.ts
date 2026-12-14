@@ -1,8 +1,4 @@
-import type {
-  AbilityDamageMechanism,
-  AbilityDamageType,
-  UpgradeKind,
-} from './ability-tags'
+import type { AbilityDamageMechanism, AbilityDamageType, UpgradeKind } from './ability-tags'
 
 // Mechanical facts about ability behavior: created/affected unit classes, triggers,
 // damage delivery, upgrade variants, and model/ability gates. These are deliberately
@@ -36,7 +32,7 @@ export type AbilityMechanicKind =
   | 'transformation'
   | 'ability_grant'
 
-/** Unit classes are explicit so a clone, illusion, and controlled creep never collapse into one tag. */
+/** Unit classes explicitly distinguish clones, illusions, and controlled creeps. */
 export type AbilityMechanicUnitType =
   | 'hero'
   | 'hero_illusion'

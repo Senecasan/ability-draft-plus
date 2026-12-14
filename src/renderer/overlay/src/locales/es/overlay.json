@@ -129,7 +129,7 @@
     "innateReasons": {
       "beastmasterSummons": "Tus criaturas invocadas bajo tu control reciben velocidad de ataque adicional de Inner Beast de Beastmaster.",
       "phantomLancerIllusions": "Las ilusiones de tu héroe reciben el daño mínimo de Illusory Armaments al crearse.",
-      "phantomLancerTargetIllusions": "Un hechizo que copia a un objetivo solo se beneficia si copia a tu Phantom Lancer o a un aliado Phantom Lancer.",
+      "phantomLancerTargetIllusions": "Un hechizo que copia un objetivo solo puede interactuar cuando el objetivo copiado es Phantom Lancer; la herencia de la innata debe comprobarse en Ability Draft.",
       "terrorbladeIllusions": "Las ilusiones creadas por Terrorblade reciben el daño adicional de Dark Unity, incluidas las copias de enemigos de Reflection."
     },
     "innateConditional": "Interacción condicional",

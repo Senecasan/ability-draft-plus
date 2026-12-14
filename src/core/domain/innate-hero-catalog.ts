@@ -115,7 +115,12 @@ export const INNATE_HERO_CATALOG: readonly InnateHeroProfile[] = [
     verifiedPatch: '7.42a',
     evidence: SENSEOS_CATALOG_EVIDENCE,
   },
-  { heroName: 'chen', innateName: 'Zealot', verifiedPatch: '7.42a', evidence: SENSEOS_CATALOG_EVIDENCE },
+  {
+    heroName: 'chen',
+    innateName: 'Zealot',
+    verifiedPatch: '7.42a',
+    evidence: SENSEOS_CATALOG_EVIDENCE,
+  },
   {
     heroName: 'clinkz',
     innateName: 'Infernal Shred',
@@ -698,7 +703,12 @@ export const INNATE_HERO_CATALOG: readonly InnateHeroProfile[] = [
     verifiedPatch: '7.42a',
     evidence: SENSEOS_CATALOG_EVIDENCE,
   },
-  { heroName: 'ursa', innateName: 'Maul', verifiedPatch: '7.42a', evidence: SENSEOS_CATALOG_EVIDENCE },
+  {
+    heroName: 'ursa',
+    innateName: 'Maul',
+    verifiedPatch: '7.42a',
+    evidence: SENSEOS_CATALOG_EVIDENCE,
+  },
   {
     heroName: 'vengefulspirit',
     innateName: 'Retribution',

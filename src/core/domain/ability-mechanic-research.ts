@@ -16,6 +16,7 @@ export type AbilityMechanicResearchDomain =
   | 'upgrade_variant'
   | 'hero_model_gate'
   | 'ability_dependency'
+  | 'ability_grant'
   | 'ability_draft_exclusion'
 
 export type AbilityMechanicResearchStatus = 'not_documented' | 'partial'
@@ -66,6 +67,7 @@ function domainsForMechanics(
     if (mechanic.kind === 'illusion') domains.add('illusion_creation')
     if (mechanic.damageType || mechanic.damageMechanism) domains.add('damage_type_and_delivery')
     if (mechanic.upgrade) domains.add('upgrade_variant')
+    if (mechanic.kind === 'ability_grant') domains.add('ability_grant')
     if (mechanic.requiredHeroModel) domains.add('hero_model_gate')
     if (mechanic.requiredAbilities?.length) domains.add('ability_dependency')
     if (mechanic.availableInAbilityDraft === false) domains.add('ability_draft_exclusion')

@@ -45,6 +45,7 @@ export type AbilityMechanicUnitType =
   | 'strong_illusion'
   | 'hero_clone'
   | 'controlled_summon'
+  | 'controlled_creep'
   | 'neutral_creep'
   | 'ward'
   | 'building'
@@ -339,6 +340,136 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       verifiedPatch: '7.42a',
       evidence:
         'https://liquipedia.net/dota2/Vengeful_Spirit — Scepter creates a strong Vengeance illusion when the aura owner dies.',
+    },
+  ],
+  beastmaster_summon_razorback: [
+    {
+      kind: 'summon',
+      unitType: 'controlled_summon',
+      trigger: 'cast',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Beastmaster — Summon Razorback creates a player-controlled summoned creep that attacks for Beastmaster.',
+    },
+  ],
+  brewmaster_primal_split: [
+    {
+      kind: 'summon',
+      unitType: 'controlled_summon',
+      trigger: 'cast',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Brewmaster — Primal Split creates player-controlled elemental spirits that fight for Brewmaster.',
+    },
+  ],
+  broodmother_spawn_spiderlings: [
+    {
+      kind: 'summon',
+      unitType: 'controlled_summon',
+      trigger: 'on_death',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Broodmother — Spawn Spiderlings creates player-owned Spiderlings when the debuffed target dies.',
+    },
+  ],
+  chen_holy_persuasion: [
+    {
+      kind: 'summon',
+      unitType: 'controlled_creep',
+      trigger: 'cast',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Chen — Holy Persuasion converts a neutral or enemy creep into a unit under Chen’s control.',
+    },
+  ],
+  enchantress_enchant: [
+    {
+      kind: 'summon',
+      unitType: 'controlled_creep',
+      trigger: 'cast',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Enchantress — Enchant converts a neutral creep into an allied controlled unit.',
+    },
+  ],
+  enigma_demonic_conversion: [
+    {
+      kind: 'summon',
+      unitType: 'controlled_summon',
+      trigger: 'cast',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Enigma — Demonic Conversion summons Eidolons that are under Enigma’s control.',
+    },
+  ],
+  furion_force_of_nature: [
+    {
+      kind: 'summon',
+      unitType: 'controlled_summon',
+      trigger: 'cast',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Nature%27s_Prophet — Nature’s Call creates Treants under the Prophet’s command.',
+    },
+  ],
+  invoker_forge_spirit_ad: [
+    {
+      kind: 'summon',
+      unitType: 'controlled_summon',
+      trigger: 'cast',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Invoker — Forge Spirits are player-controlled summoned units.',
+    },
+  ],
+  lycan_summon_wolves: [
+    {
+      kind: 'summon',
+      unitType: 'controlled_summon',
+      trigger: 'cast',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Lycan — Summon Wolves creates allied wolf summons that fight for Lycan.',
+    },
+  ],
+  skeleton_king_bone_guard: [
+    {
+      kind: 'summon',
+      unitType: 'controlled_summon',
+      trigger: 'cast',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Wraith_King — Bone Guard creates skeleton warriors that fight for Wraith King.',
+    },
+  ],
+  undying_tombstone: [
+    {
+      kind: 'summon',
+      unitType: 'controlled_summon',
+      trigger: 'on_death',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Undying — Tombstone creates allied Zombies from enemy deaths within its effect.',
+    },
+  ],
+  visage_summon_familiars: [
+    {
+      kind: 'summon',
+      unitType: 'controlled_summon',
+      trigger: 'cast',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Visage — Summon Familiars conjures controllable Familiars to fight for Visage.',
+    },
+  ],
+  warlock_rain_of_chaos: [
+    {
+      kind: 'summon',
+      unitType: 'controlled_summon',
+      trigger: 'cast',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Warlock — Rain of Chaos summons a controllable Golem that fights for Warlock.',
     },
   ],
   bane_nightmare: [

@@ -135,7 +135,9 @@
       "earthSpiritStoneRemnant": "Escolher Magnetize concede Stone Remnant; habilidades de Earth Spirit como Boulder Smash, Geomagnetic Grip e Rolling Boulder podem usá-lo.",
       "monkeyKingMischief": "Escolher Wukong's Command concede Mischief. Somente o modelo de Monkey King pode se disfarçar de árvore.",
       "baneNightmareAttacks": "Depois de escolher Nightmare, seu herói e suas ilusões podem atacar unidades afetadas por Nightmare sem acordá-las.",
-      "tinkerKeenConveyance": "Escolher Rearm concede Keen Conveyance."
+      "tinkerKeenConveyance": "Escolher Rearm concede Keen Conveyance.",
+      "trollBattleStanceAxes": "Com o modelo Troll Warlord, Whirling Axes (Ranged) desativa Battle Stance e retorna à forma de longo alcance; Whirling Axes (Melee) ativa a postura e muda para a forma corpo a corpo.",
+      "visageFamiliars": "Com o modelo Visage, o bônus de movimento e voo de Silent as the Grave afeta apenas os Familiars, não outras unidades controladas. Todos os modelos de herói escolhidos ainda recebem visão voadora."
     },
     "innateConditional": "Interação condicional",
     "innateUpgradeRequired": "Requer {{upgrade}}",

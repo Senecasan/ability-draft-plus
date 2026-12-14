@@ -135,7 +135,9 @@
       "earthSpiritStoneRemnant": "选取 Magnetize 后会获得 Stone Remnant；Boulder Smash、Geomagnetic Grip 和 Rolling Boulder 等 Earth Spirit 技能都可以使用它。",
       "monkeyKingMischief": "选取 Wukong's Command 后会获得 Mischief。只有 Monkey King 模型可以伪装成树。",
       "baneNightmareAttacks": "选取 Nightmare 后，你的英雄及其幻象可以攻击受 Nightmare 影响的单位而不会将其唤醒。",
-      "tinkerKeenConveyance": "选取 Rearm 后会获得 Keen Conveyance。"
+      "tinkerKeenConveyance": "选取 Rearm 后会获得 Keen Conveyance。",
+      "trollBattleStanceAxes": "选择 Troll Warlord 英雄模型时，远程 Whirling Axes 会关闭 Battle Stance 并切回远程形态；近战 Whirling Axes 会开启姿态并切换为近战形态。",
+      "visageFamiliars": "选择 Visage 英雄模型时，Silent as the Grave 的移动与飞行增益只作用于使魔，不作用于其他受控单位。所有已选择的英雄模型仍会获得飞行视野。"
     },
     "innateConditional": "条件性互动",
     "innateUpgradeRequired": "需要{{upgrade}}",

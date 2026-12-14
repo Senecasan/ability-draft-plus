@@ -138,6 +138,39 @@ export const INNATE_RULES: readonly InnateRule[] = [
     evidence:
       'https://liquipedia.net/dota2/Beastmaster — Inner Beast grants attack speed to Beastmaster and units under his control; the aura also affects his illusions. The selectors distinguish controlled summons/creeps from unrelated summon-tagged abilities.',
   },
+  {
+    heroName: 'trollwarlord',
+    id: 'troll-warlord-battle-stance-whirling-axes',
+    innateName: 'Battle Stance',
+    effect: 'utility',
+    mechanicSelectors: [
+      {
+        kind: 'transformation',
+        reason: 'tooltip.innateReasons.trollBattleStanceAxes',
+      },
+    ],
+    reason: 'tooltip.innateReasons.trollBattleStanceAxes',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Troll_Warlord — Battle Stance is Troll Warlord’s innate; Whirling Axes (Ranged) switches it off and Whirling Axes (Melee) switches it on. Both Whirling Axes are independently draftable.',
+  },
+  {
+    heroName: 'visage',
+    id: 'visage-silent-as-the-grave-familiars',
+    innateName: 'Silent as the Grave',
+    effect: 'mobility',
+    mechanicSelectors: [
+      {
+        kind: 'summon',
+        unitTypes: ['familiar'],
+        reason: 'tooltip.innateReasons.visageFamiliars',
+      },
+    ],
+    reason: 'tooltip.innateReasons.visageFamiliars',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Visage — Silent as the Grave’s movement/flying buff affects Familiars only in Ability Draft; all drafted hero models gain flying vision, while other controlled units do not receive the Familiar buff.',
+  },
 ]
 
 // Lina's current innate is Slow Burn. It adds spell damage over time, but the

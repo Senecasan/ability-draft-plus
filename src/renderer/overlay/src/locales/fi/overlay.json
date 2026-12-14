@@ -135,7 +135,9 @@
       "earthSpiritStoneRemnant": "Magnetizen valitseminen antaa Stone Remnantin; Earth Spiritin kyvyt, kuten Boulder Smash, Geomagnetic Grip ja Rolling Boulder, voivat käyttää sitä.",
       "monkeyKingMischief": "Wukong's Commandin valitseminen antaa Mischiefin. Vain Monkey King -malli voi naamioitua puuksi.",
       "baneNightmareAttacks": "Nightmaren valitseminen antaa sankarillesi ja sen illuusioille mahdollisuuden hyökätä Nightmare-kohteisiin herättämättä niitä.",
-      "tinkerKeenConveyance": "Rearmin valitseminen antaa Keen Conveyancen."
+      "tinkerKeenConveyance": "Rearmin valitseminen antaa Keen Conveyancen.",
+      "trollBattleStanceAxes": "Troll Warlord -mallilla Whirling Axes (Ranged) poistaa Battle Stancen käytöstä ja palauttaa etämuodon; Whirling Axes (Melee) ottaa sen käyttöön ja vaihtaa lähitaistelumuotoon.",
+      "visageFamiliars": "Visagen mallilla Silent as the Grave -kyvyn liikkumis- ja lentobonus vaikuttaa vain Familiars-yksiköihin, ei muihin hallittuihin yksiköihin. Kaikki valitut sankarimallit saavat silti lentonäön."
     },
     "innateConditional": "Ehdollinen yhteisvaikutus",
     "innateUpgradeRequired": "Vaatii: {{upgrade}}",

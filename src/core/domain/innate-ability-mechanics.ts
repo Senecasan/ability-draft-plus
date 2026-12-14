@@ -36,6 +36,7 @@ export type AbilityMechanicKind =
   | 'channel'
   | 'transformation'
   | 'ability_grant'
+  | 'ability_dependency'
   | 'resource_interaction'
 
 /** Unit classes explicitly distinguish clones, illusions, and controlled creeps. */
@@ -46,6 +47,7 @@ export type AbilityMechanicUnitType =
   | 'hero_clone'
   | 'controlled_summon'
   | 'controlled_creep'
+  | 'familiar'
   | 'neutral_creep'
   | 'ward'
   | 'building'
@@ -454,11 +456,11 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
     visage_summon_familiars: [
       {
         kind: 'summon',
-        unitType: 'controlled_summon',
+        unitType: 'familiar',
         trigger: 'cast',
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Visage — Summon Familiars conjures controllable Familiars to fight for Visage.',
+          'https://liquipedia.net/dota2/Visage — Summon Familiars creates controllable Familiar units; the Ability Draft notes distinguish their special interactions from ordinary player-controlled units.',
       },
     ],
     warlock_rain_of_chaos: [
@@ -560,6 +562,156 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         verifiedPatch: '7.42a',
         evidence:
           'https://dota2.fandom.com/wiki/Morphling — Scepter alt-cast creates a strong target illusion; page explicitly says Morph is unavailable in Ability Draft.',
+      },
+    ],
+    troll_warlord_whirling_axes_melee: [
+      {
+        kind: 'transformation',
+        trigger: 'cast',
+        requiredHeroModel: 'trollwarlord',
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Troll_Warlord — Whirling Axes (Melee) switches Battle Stance on and changes the Troll Warlord model to melee form; the effect is model-specific.',
+      },
+    ],
+    troll_warlord_whirling_axes_ranged: [
+      {
+        kind: 'transformation',
+        trigger: 'cast',
+        requiredHeroModel: 'trollwarlord',
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Troll_Warlord — Whirling Axes (Ranged) switches Battle Stance off and changes the Troll Warlord model to ranged form; the effect is model-specific.',
+      },
+    ],
+    batrider_flamebreak: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['batrider_sticky_napalm'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — batrider flamebreak requires batrider sticky napalm to apply its dependent component in Ability Draft.',
+      },
+    ],
+    bounty_hunter_shuriken_toss: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['bounty_hunter_jinada'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — bounty hunter shuriken toss requires bounty hunter jinada to apply its dependent component in Ability Draft.',
+      },
+    ],
+    faceless_void_time_walk: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['faceless_void_time_lock'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — faceless void time walk requires faceless void time lock to apply its dependent component in Ability Draft.',
+      },
+    ],
+    gyrocopter_homing_missile: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['gyrocopter_rocket_barrage'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — gyrocopter homing missile requires gyrocopter rocket barrage to apply its dependent component in Ability Draft.',
+      },
+    ],
+    legion_commander_duel: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['legion_commander_press_the_attack'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — legion commander duel requires legion commander press the attack to apply its dependent component in Ability Draft.',
+      },
+    ],
+    medusa_mystic_snake: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['medusa_stone_gaze'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — medusa mystic snake requires medusa stone gaze to apply its dependent component in Ability Draft.',
+      },
+    ],
+    mirana_arrow: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['mirana_starfall'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — mirana arrow requires mirana starfall to apply its dependent component in Ability Draft.',
+      },
+    ],
+    pangolier_shield_crash: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['pangolier_swashbuckle'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — pangolier shield crash requires pangolier swashbuckle to apply its dependent component in Ability Draft.',
+      },
+    ],
+    slardar_slithereen_crush: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['slardar_amplify_damage'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — slardar slithereen crush requires slardar amplify damage to apply its dependent component in Ability Draft.',
+      },
+    ],
+    spectre_dispersion: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['spectre_spectral_dagger'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — spectre dispersion requires spectre spectral dagger to apply its dependent component in Ability Draft.',
+      },
+    ],
+    ursa_earthshock: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['ursa_enrage'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — ursa earthshock requires ursa enrage to apply its dependent component in Ability Draft.',
+      },
+    ],
+    venomancer_venomous_gale: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['venomancer_plague_ward'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — venomancer venomous gale requires venomancer plague ward to apply its dependent component in Ability Draft.',
+      },
+    ],
+    winter_wyvern_cold_embrace: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['winter_wyvern_splinter_blast'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — winter wyvern cold embrace requires winter wyvern splinter blast to apply its dependent component in Ability Draft.',
       },
     ],
   }

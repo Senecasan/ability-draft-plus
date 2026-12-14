@@ -714,6 +714,59 @@ describe('typed ability mechanic selectors', () => {
 
     expect(result.map((match) => match.abilityName)).toEqual(['test_summon'])
   })
+  it('matches Troll Warlord Battle Stance only with its two Whirling Axes abilities', () => {
+    const candidates = [
+      candidate('troll_warlord_whirling_axes_melee'),
+      candidate('troll_warlord_whirling_axes_ranged'),
+      candidate('lycan_summon_wolves'),
+    ]
+    const active = evaluateInnateModifiers({
+      heroName: 'trollwarlord',
+      candidates,
+      rules: INNATE_RULES,
+    })
+
+    expect(active.map((match) => match.abilityName)).toEqual([
+      'troll_warlord_whirling_axes_melee',
+      'troll_warlord_whirling_axes_ranged',
+    ])
+    expect(active.every((match) => match.innateName === 'Battle Stance')).toBe(true)
+
+    const wrongModel = evaluateInnateModifiers({
+      heroName: 'visage',
+      candidates,
+      rules: INNATE_RULES,
+    })
+    expect(wrongModel).toEqual([])
+  })
+
+  it('matches Visage Silent as the Grave only to Familiar summons', () => {
+    const candidates = [
+      candidate('visage_summon_familiars'),
+      candidate('lycan_summon_wolves'),
+      candidate('beastmaster_summon_razorback'),
+    ]
+    const active = evaluateInnateModifiers({
+      heroName: 'visage',
+      candidates,
+      rules: INNATE_RULES,
+    })
+
+    expect(active.map((match) => match.abilityName)).toEqual(['visage_summon_familiars'])
+    expect(active[0]).toMatchObject({
+      heroName: 'visage',
+      innateName: 'Silent as the Grave',
+      effect: 'mobility',
+    })
+
+    const wrongModel = evaluateInnateModifiers({
+      heroName: 'trollwarlord',
+      candidates,
+      rules: INNATE_RULES,
+    })
+    expect(wrongModel).toEqual([])
+  })
+
 })
 
 describe('mechanic research coverage audit', () => {
@@ -744,12 +797,31 @@ describe('mechanic research coverage audit', () => {
     })
   })
 
+  it('records Ability Draft companion-ability dependencies as a separate mechanic domain', () => {
+    const shippedAbilityNames = new Set(Object.keys(abilityTags.abilities))
+    for (const [abilityName, requiredAbility] of Object.entries({"batrider_flamebreak":"batrider_sticky_napalm","bounty_hunter_shuriken_toss":"bounty_hunter_jinada","faceless_void_time_walk":"faceless_void_time_lock","gyrocopter_homing_missile":"gyrocopter_rocket_barrage","legion_commander_duel":"legion_commander_press_the_attack","medusa_mystic_snake":"medusa_stone_gaze","mirana_arrow":"mirana_starfall","pangolier_shield_crash":"pangolier_swashbuckle","slardar_slithereen_crush":"slardar_amplify_damage","spectre_dispersion":"spectre_spectral_dagger","ursa_earthshock":"ursa_enrage","venomancer_venomous_gale":"venomancer_plague_ward","winter_wyvern_cold_embrace":"winter_wyvern_splinter_blast"})) {
+      expect(shippedAbilityNames.has(abilityName)).toBe(true)
+      expect(shippedAbilityNames.has(requiredAbility)).toBe(true)
+      expect(getInnateAbilityMechanics(abilityName)).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            kind: 'ability_dependency',
+            requiredAbilities: [requiredAbility],
+          }),
+        ]),
+      )
+      expect(getAbilityMechanicResearchRecord(abilityName).documentedDomains).toContain(
+        'ability_dependency',
+      )
+    }
+  })
+
   it('makes the innate-rule coverage gap explicit without treating missing rules as negative proof', () => {
     const report = auditInnateInteractionCoverage(INNATE_HERO_CATALOG, INNATE_RULES)
 
     expect(report.totalInnates).toBe(INNATE_HERO_CATALOG.length)
-    expect(report.innatesWithRegisteredRules).toBe(6)
-    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 6)
+    expect(report.innatesWithRegisteredRules).toBe(8)
+    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 8)
     expect(report.heroesWithoutRegisteredRules).not.toContain('phantomlancer')
     expect(report.heroesWithoutRegisteredRules).not.toContain('terrorblade')
     expect(report.heroesWithoutRegisteredRules).not.toContain('beastmaster')
@@ -786,6 +858,18 @@ describe('mechanic research coverage audit', () => {
           innateName: 'Shield of the Scion',
           interactionStatus: 'rule_registered',
           ruleIds: ['skywrath-shield-of-the-scion-magical-spell-damage'],
+        }),
+        expect.objectContaining({
+          heroName: 'trollwarlord',
+          innateName: 'Battle Stance',
+          interactionStatus: 'rule_registered',
+          ruleIds: ['troll-warlord-battle-stance-whirling-axes'],
+        }),
+        expect.objectContaining({
+          heroName: 'visage',
+          innateName: 'Silent as the Grave',
+          interactionStatus: 'rule_registered',
+          ruleIds: ['visage-silent-as-the-grave-familiars'],
         }),
         expect.objectContaining({
           heroName: 'lina',

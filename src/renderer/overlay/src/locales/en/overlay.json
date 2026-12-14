@@ -135,7 +135,9 @@
       "earthSpiritStoneRemnant": "Drafting Magnetize grants Stone Remnant; Earth Spirit spells such as Boulder Smash, Geomagnetic Grip, and Rolling Boulder can use it.",
       "monkeyKingMischief": "Drafting Wukong's Command grants Mischief. Only the Monkey King model can disguise as trees.",
       "baneNightmareAttacks": "After you draft Nightmare, your hero and illusions can attack Nightmare-affected units without waking them.",
-      "tinkerKeenConveyance": "Drafting Rearm grants Keen Conveyance."
+      "tinkerKeenConveyance": "Drafting Rearm grants Keen Conveyance.",
+      "trollBattleStanceAxes": "On the Troll Warlord model, Whirling Axes (Ranged) switches Battle Stance off and returns to ranged form; Whirling Axes (Melee) switches it on and changes to melee form.",
+      "visageFamiliars": "On the Visage model, Silent as the Grave’s movement and flying buff affects Familiars only; other controlled units do not receive it. All drafted hero models still gain flying vision."
     },
     "innateConditional": "Conditional interaction",
     "innateUpgradeRequired": "Requires {{upgrade}}",

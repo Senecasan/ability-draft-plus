@@ -135,7 +135,9 @@
       "earthSpiritStoneRemnant": "Ang pagpili sa Magnetize ay nagbibigay ng Stone Remnant; magagamit ito ng mga kakayahan ni Earth Spirit gaya ng Boulder Smash, Geomagnetic Grip, at Rolling Boulder.",
       "monkeyKingMischief": "Ang pagpili sa Wukong's Command ay nagbibigay ng Mischief. Ang model lang ni Monkey King ang puwedeng mag-anyong puno.",
       "baneNightmareAttacks": "Kapag napili ang Nightmare, maaaring atakihin ng iyong hero at mga illusion ang mga unit na apektado ng Nightmare nang hindi ginigising ang mga ito.",
-      "tinkerKeenConveyance": "Ang pagpili sa Rearm ay nagbibigay ng Keen Conveyance."
+      "tinkerKeenConveyance": "Ang pagpili sa Rearm ay nagbibigay ng Keen Conveyance.",
+      "trollBattleStanceAxes": "Sa modelong Troll Warlord, pinapatay ng Whirling Axes (Ranged) ang Battle Stance at ibinabalik ang ranged form; ini-on ito ng Whirling Axes (Melee) at inililipat sa melee form.",
+      "visageFamiliars": "Sa modelong Visage, ang movement at flying buff ng Silent as the Grave ay para lamang sa Familiars, hindi sa iba pang controlled units. Nakakakuha pa rin ng flying vision ang lahat ng drafted hero model."
     },
     "innateConditional": "May kundisyong interaksiyon",
     "innateUpgradeRequired": "Kailangan ang {{upgrade}}",

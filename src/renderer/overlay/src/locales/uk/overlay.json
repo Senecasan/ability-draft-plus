@@ -135,7 +135,9 @@
       "earthSpiritStoneRemnant": "Вибір Magnetize дає Stone Remnant; здібності Earth Spirit, як-от Boulder Smash, Geomagnetic Grip і Rolling Boulder, можуть його використовувати.",
       "monkeyKingMischief": "Вибір Wukong's Command дає Mischief. Лише модель Monkey King може маскуватися під дерева.",
       "baneNightmareAttacks": "Після вибору Nightmare ваш герой та його ілюзії можуть атакувати приспані цілі, не пробуджуючи їх.",
-      "tinkerKeenConveyance": "Вибір Rearm відкриває Keen Conveyance."
+      "tinkerKeenConveyance": "Вибір Rearm відкриває Keen Conveyance.",
+      "trollBattleStanceAxes": "На моделі Troll Warlord Whirling Axes (Ranged) вимикає Battle Stance і повертає дальню форму, а Whirling Axes (Melee) вмикає стійку та переводить героя в ближню форму.",
+      "visageFamiliars": "На моделі Visage бонус руху й польоту від Silent as the Grave діє лише на фамільярів, а не на інших підконтрольних істот. Усі вибрані моделі героїв водночас отримують летючий огляд."
     },
     "innateConditional": "Умовна взаємодія",
     "innateUpgradeRequired": "Потрібен {{upgrade}}",

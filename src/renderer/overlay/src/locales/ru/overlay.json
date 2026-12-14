@@ -129,7 +129,7 @@
     "innateReasons": {
       "beastmasterSummons": "Ваши призванные существа под контролем героя получают бонус к скорости атаки от Inner Beast Бистмастера.",
       "phantomLancerIllusions": "Иллюзии вашего героя при создании получают минимальный порог исходящего урона от Illusory Armaments.",
-      "phantomLancerTargetIllusions": "Способность, копирующая цель, сработает только если копирует вашего или союзного Phantom Lancer.",
+      "phantomLancerTargetIllusions": "Способность, копирующая цель, может взаимодействовать с врождёнкой только при копировании Phantom Lancer; наследование врождёнки копией нужно проверить в Ability Draft.",
       "terrorbladeIllusions": "Иллюзии, созданные Террорблейдом, получают бонус Dark Unity, включая копии врагов от Reflection."
     },
     "innateConditional": "Условное взаимодействие",

@@ -61,6 +61,7 @@ export interface InnateMatch {
   abilityName: string
   displayName: string
   ruleId: string
+  matchId: string
   innateName: string
   effect: InnateEffectKind
   reason: string
@@ -87,8 +88,8 @@ function ruleMatches(
   ability: InnateAbilityCandidate,
   heroName: string,
   availableAbilityNames: ReadonlySet<string>,
-): InnateRuleMatch | null {
-  if (rule.excludedAbilityNames?.includes(ability.abilityName)) return null
+): InnateRuleMatch[] {
+  if (rule.excludedAbilityNames?.includes(ability.abilityName)) return []
 
   const abilityNames = rule.abilityNames ?? []
   const allTags = rule.allTags ?? []
@@ -106,8 +107,10 @@ function ruleMatches(
   const tagSelectorMatches =
     (hasAllTags || hasAnyTags) && (!hasAllTags || allTagsMatch) && (!hasAnyTags || anyTagsMatch)
 
-  if (nameMatches || tagSelectorMatches) return { reason: rule.reason }
+  if (nameMatches || tagSelectorMatches) return [{ reason: rule.reason }]
 
+  const matches: InnateRuleMatch[] = []
+  const seenMechanics = new Set<string>()
   for (const selector of rule.mechanicSelectors ?? []) {
     for (const mechanic of ability.mechanics ?? []) {
       if (mechanic.kind !== selector.kind || mechanic.availableInAbilityDraft === false) continue
@@ -118,18 +121,27 @@ function ruleMatches(
       if (mechanic.requiredHeroModel && mechanic.requiredHeroModel !== heroName) continue
       if (mechanic.requiredAbilities?.some((required) => !availableAbilityNames.has(required))) continue
 
-      return {
+      const mechanicKey = [
+        mechanic.copySource,
+        mechanic.trigger,
+        mechanic.upgrade ?? 'base',
+        mechanic.variantAbilityName ?? '',
+        mechanic.targetTeam ?? '',
+      ].join(':')
+      if (seenMechanics.has(mechanicKey)) continue
+      seenMechanics.add(mechanicKey)
+      matches.push({
         reason: selector.reason ?? rule.reason,
         conditional: selector.conditional,
         upgrade: mechanic.upgrade,
         variantAbilityName: mechanic.variantAbilityName,
         variantDisplayName: mechanic.variantDisplayName,
         requiredAbilities: mechanic.requiredAbilities,
-      }
+      })
     }
   }
 
-  return null
+  return matches
 }
 
 /**
@@ -155,29 +167,40 @@ export function evaluateInnateModifiers(args: {
 
   for (const ability of candidates) {
     for (const rule of heroRules) {
-      const ruleMatch = ruleMatches(rule, ability, heroName, availableAbilityNames)
-      if (ruleMatch === null) continue
-      const key = `${ability.abilityName}:${rule.id}`
-      if (seen.has(key)) continue
-      seen.add(key)
-      matches.push({
-        heroName,
-        abilityName: ability.abilityName,
-        displayName: ability.displayName,
-        ruleId: rule.id,
-        innateName: rule.innateName,
-        effect: rule.effect,
-        reason: ruleMatch.reason,
-        verifiedPatch: rule.verifiedPatch,
-        evidence: rule.evidence,
-        conditional: ruleMatch.conditional,
-        upgrade: ruleMatch.upgrade,
-        variantAbilityName: ruleMatch.variantAbilityName,
-        variantDisplayName: ruleMatch.variantDisplayName,
-        requiredAbilities: ruleMatch.requiredAbilities?.map(
-          (required) => displayNameByAbilityName.get(required) ?? required.replace(/_/g, ' '),
-        ),
-      })
+      const ruleMatchesForAbility = ruleMatches(rule, ability, heroName, availableAbilityNames)
+      for (const ruleMatch of ruleMatchesForAbility) {
+        const matchId = [
+          ability.abilityName,
+          rule.id,
+          ruleMatch.upgrade ?? 'base',
+          ruleMatch.variantAbilityName ?? '',
+          ruleMatch.variantDisplayName ?? '',
+        ].join(':')
+        if (seen.has(matchId)) continue
+        seen.add(matchId)
+        matches.push({
+          heroName,
+          abilityName: ability.abilityName,
+          displayName: ability.displayName,
+          ruleId: rule.id,
+          matchId,
+          innateName: rule.innateName,
+          effect: rule.effect,
+          reason: ruleMatch.reason,
+          verifiedPatch: rule.verifiedPatch,
+          evidence: rule.evidence,
+          conditional: ruleMatch.conditional,
+          upgrade: ruleMatch.upgrade,
+          variantAbilityName: ruleMatch.variantAbilityName,
+          variantDisplayName: ruleMatch.variantDisplayName,
+          requiredAbilities: ruleMatch.requiredAbilities
+            ?.filter((required) => required !== ability.abilityName)
+            .map(
+              (required) =>
+                displayNameByAbilityName.get(required) ?? required.replace(/_/g, ' '),
+            ),
+        })
+      }
     }
   }
 

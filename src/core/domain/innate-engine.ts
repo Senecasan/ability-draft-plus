@@ -39,7 +39,9 @@ export interface InnateRule {
   anyTags?: readonly AbilityTag[]
   /** Exact ability names explicitly excluded from the rule. */
   excludedAbilityNames?: readonly string[]
-  /** Mechanics such as illusion creation retain copy source and upgrade scope, unlike broad role tags. */
+  /**
+   * Mechanic selectors retain copy source and upgrade scope, unlike broad role tags.
+   */
   mechanicSelectors?: readonly InnateMechanicSelector[]
   /** Human-readable explanation shown alongside a recommendation. */
   reason: string

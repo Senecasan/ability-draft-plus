@@ -840,6 +840,61 @@ describe('typed ability mechanic selectors', () => {
     })
     expect(wrongModel).toEqual([])
   })
+  it('matches Zeus Static Field only with its Ability Draft lightning spells on the Zeus model', () => {
+    const candidates = [
+      candidate('zuus_arc_lightning'),
+      candidate('zuus_lightning_bolt'),
+      candidate('zuus_thundergods_wrath'),
+      candidate('zuus_heavenly_jump'),
+      candidate('fireball'),
+    ]
+    const active = evaluateInnateModifiers({
+      heroName: 'zeus',
+      candidates,
+      rules: INNATE_RULES,
+    })
+
+    expect(active.map((match) => match.abilityName)).toEqual([
+      'zuus_arc_lightning',
+      'zuus_lightning_bolt',
+      'zuus_thundergods_wrath',
+    ])
+    expect(active.every((match) => match.innateName === 'Static Field')).toBe(true)
+
+    const wrongModel = evaluateInnateModifiers({
+      heroName: 'lonedruid',
+      candidates,
+      rules: INNATE_RULES,
+    })
+    expect(wrongModel).toEqual([])
+  })
+
+  it('matches Lone Druid Spirit Bear effects only on the Lone Druid model', () => {
+    const candidates = [
+      candidate('lone_druid_spirit_link'),
+      candidate('lone_druid_savage_roar'),
+      candidate('lone_druid_true_form'),
+    ]
+    const active = evaluateInnateModifiers({
+      heroName: 'lonedruid',
+      candidates,
+      rules: INNATE_RULES,
+    })
+
+    expect(active.map((match) => match.abilityName)).toEqual([
+      'lone_druid_spirit_link',
+      'lone_druid_savage_roar',
+    ])
+    expect(active.every((match) => match.innateName === 'Summon Spirit Bear')).toBe(true)
+
+    const wrongModel = evaluateInnateModifiers({
+      heroName: 'zeus',
+      candidates,
+      rules: INNATE_RULES,
+    })
+    expect(wrongModel).toEqual([])
+  })
+
 
 })
 
@@ -883,7 +938,7 @@ describe('mechanic research coverage audit', () => {
         }),
       ]),
     )
-    for (const [abilityName, requiredAbility] of Object.entries({"batrider_flamebreak":"batrider_sticky_napalm","bounty_hunter_shuriken_toss":"bounty_hunter_jinada","faceless_void_time_walk":"faceless_void_time_lock","gyrocopter_homing_missile":"gyrocopter_rocket_barrage","legion_commander_duel":"legion_commander_press_the_attack","medusa_mystic_snake":"medusa_stone_gaze","mirana_arrow":"mirana_starfall","pangolier_shield_crash":"pangolier_swashbuckle","slardar_slithereen_crush":"slardar_amplify_damage","spectre_dispersion":"spectre_spectral_dagger","ursa_earthshock":"ursa_enrage","venomancer_venomous_gale":"venomancer_plague_ward","winter_wyvern_cold_embrace":"winter_wyvern_splinter_blast","abaddon_borrowed_time":"abaddon_death_coil","axe_berserkers_call":"axe_battle_hunger","bristleback_bristleback":"bristleback_quill_spray","crystal_maiden_freezing_field":"crystal_maiden_frostbite","dark_willow_cursed_crown":"dark_willow_bramble_maze","drow_ranger_multishot":"drow_ranger_frost_arrows","earthshaker_fissure":"earthshaker_aftershock","elder_titan_natural_order":"elder_titan_ancestral_spirit","luna_eclipse":"luna_lucent_beam","furion_sprout":"furion_force_of_nature","shadow_shaman_shackles":"shadow_shaman_mass_serpent_ward","spirit_breaker_charge_of_darkness":"spirit_breaker_greater_bash","spirit_breaker_nether_strike":"spirit_breaker_greater_bash","undying_flesh_golem":"undying_tombstone","spectre_shadow_step":"spectre_spectral_dagger"})) {
+    for (const [abilityName, requiredAbility] of Object.entries({"batrider_flamebreak":"batrider_sticky_napalm","bounty_hunter_shuriken_toss":"bounty_hunter_jinada","faceless_void_time_walk":"faceless_void_time_lock","gyrocopter_homing_missile":"gyrocopter_rocket_barrage","legion_commander_duel":"legion_commander_press_the_attack","medusa_mystic_snake":"medusa_stone_gaze","mirana_arrow":"mirana_starfall","pangolier_shield_crash":"pangolier_swashbuckle","slardar_slithereen_crush":"slardar_amplify_damage","spectre_dispersion":"spectre_spectral_dagger","ursa_earthshock":"ursa_enrage","venomancer_venomous_gale":"venomancer_plague_ward","winter_wyvern_cold_embrace":"winter_wyvern_splinter_blast","abaddon_borrowed_time":"abaddon_death_coil","axe_berserkers_call":"axe_battle_hunger","bristleback_bristleback":"bristleback_quill_spray","crystal_maiden_freezing_field":"crystal_maiden_frostbite","dark_willow_cursed_crown":"dark_willow_bramble_maze","drow_ranger_multishot":"drow_ranger_frost_arrows","earthshaker_fissure":"earthshaker_aftershock","elder_titan_natural_order":"elder_titan_ancestral_spirit","luna_eclipse":"luna_lucent_beam","furion_sprout":"furion_force_of_nature","shadow_shaman_shackles":"shadow_shaman_mass_serpent_ward","spirit_breaker_charge_of_darkness":"spirit_breaker_greater_bash","spirit_breaker_nether_strike":"spirit_breaker_greater_bash","undying_flesh_golem":"undying_tombstone","spectre_shadow_step":"spectre_spectral_dagger","lone_druid_spirit_link":"spirit_breaker_greater_bash"})) {
       expect(shippedAbilityNames.has(abilityName)).toBe(true)
       expect(shippedAbilityNames.has(requiredAbility)).toBe(true)
       expect(getInnateAbilityMechanics(abilityName)).toEqual(
@@ -904,12 +959,14 @@ describe('mechanic research coverage audit', () => {
     const report = auditInnateInteractionCoverage(INNATE_HERO_CATALOG, INNATE_RULES)
 
     expect(report.totalInnates).toBe(INNATE_HERO_CATALOG.length)
-    expect(report.innatesWithRegisteredRules).toBe(11)
-    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 11)
+    expect(report.innatesWithRegisteredRules).toBe(14)
+    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 14)
     expect(report.heroesWithoutRegisteredRules).not.toContain('phantomlancer')
     expect(report.heroesWithoutRegisteredRules).not.toContain('terrorblade')
     expect(report.heroesWithoutRegisteredRules).not.toContain('beastmaster')
     expect(report.heroesWithoutRegisteredRules).not.toContain('earthspirit')
+    expect(report.heroesWithoutRegisteredRules).not.toContain('zeus')
+    expect(report.heroesWithoutRegisteredRules).not.toContain('lonedruid')
     expect(report.heroesWithoutRegisteredRules).not.toContain('monkey_king')
     expect(report.records).toEqual(
       expect.arrayContaining([
@@ -972,6 +1029,21 @@ describe('mechanic research coverage audit', () => {
           innateName: 'Vampiric Spirit',
           interactionStatus: 'rule_registered',
           ruleIds: ['wraith-king-vampiric-spirit-reincarnation'],
+        }),
+        expect.objectContaining({
+          heroName: 'zeus',
+          innateName: 'Static Field',
+          interactionStatus: 'rule_registered',
+          ruleIds: ['zeus-static-field-ability-draft-lightning-spells'],
+        }),
+        expect.objectContaining({
+          heroName: 'lonedruid',
+          innateName: 'Summon Spirit Bear',
+          interactionStatus: 'rule_registered',
+          ruleIds: [
+            'lone-druid-summon-spirit-bear-savage-roar',
+            'lone-druid-summon-spirit-bear-spirit-link',
+          ],
         }),
         expect.objectContaining({
           heroName: 'lina',

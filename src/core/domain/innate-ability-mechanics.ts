@@ -895,6 +895,16 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
           'https://liquipedia.net/dota2/Ability_Draft — undying flesh golem requires undying tombstone to apply its dependent component in Ability Draft.',
       },
     ],
+    lone_druid_spirit_link: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['spirit_breaker_greater_bash'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — Greater Bash must be drafted for Lone Druid’s Spirit Link component to apply in Ability Draft.',
+      },
+    ],
   }
 
 /** Returns the reviewed mechanics for a candidate ability, if any. */

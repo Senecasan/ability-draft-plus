@@ -97,6 +97,11 @@ The innate catalogue also does not yet include Bex & Bogg, released by Valve on 
 
 The new coverage audit functions in `ability-mechanic-research.ts` report documented versus undocumented facts and registered innate rules. A hero without a registered rule is a gap to investigate, not evidence that the innate has no interactions. Current examples include Beastmaster's Inner Beast (only typed player-controlled units/creeps and illusions are matched), Skywrath Mage's Shield of the Scion (activated by Mystic Flare and limited to magical damage against enemy heroes from sources with on-cast effects), Earth Spirit's Stone Remnant (activated by Magnetize and used by three Earth Spirit spells), Monkey King's Mischief (activated by Wukong's Command), Bane's Nightmare attack exception, and Tinker's Keen Conveyance (activated by Rearm). The Skywrath rule remains dormant until verified per-ability damage profiles include target-team and on-cast metadata; the project currently has 0 verified damage profiles.
 
+## Additional model-native interactions reviewed in 7.42a
+
+- **Zeus — Static Field:** Ability Draft compatibility is limited to Arc Lightning, Lightning Bolt, Nimbus, and Thundergod’s Wrath. The rule maps the three draftable parent ability keys; Nimbus is treated as the Scepter-granted Lightning Bolt component, not as a separate base pool ability.
+- **Lone Druid — Summon Spirit Bear:** drafting Savage Roar grants that ability to the Spirit Bear on the Lone Druid model. Spirit Link affects the drafting hero and the Spirit Bear, not unrelated controlled units. The Ability Draft page also lists Greater Bash as a required companion for the Spirit Link component, tracked separately as a soft dependency hint.
+
 ## Evidence and promotion rules
 
 Use these evidence states when the research dataset is expanded:

@@ -225,6 +225,39 @@ export const INNATE_RULES: readonly InnateRule[] = [
     evidence:
       'https://liquipedia.net/dota2/Wraith_King — Reincarnation summons Wraith King Skeletons on proc; the Ability Draft interaction relies on Wraith King’s Vampiric Spirit innate.',
   },
+  {
+    heroName: 'zeus',
+    id: 'zeus-static-field-ability-draft-lightning-spells',
+    innateName: 'Static Field',
+    effect: 'spell_damage',
+    abilityNames: ['zuus_arc_lightning', 'zuus_lightning_bolt', 'zuus_thundergods_wrath'],
+    reason: 'tooltip.innateReasons.zeusStaticField',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Ability_Draft — Static Field works with Arc Lightning, Lightning Bolt, Nimbus, and Thundergod’s Wrath. Nimbus is the Scepter-granted Lightning Bolt component of Thundergod’s Wrath.',
+  },
+  {
+    heroName: 'lonedruid',
+    id: 'lone-druid-summon-spirit-bear-savage-roar',
+    innateName: 'Summon Spirit Bear',
+    effect: 'utility',
+    abilityNames: ['lone_druid_savage_roar'],
+    reason: 'tooltip.innateReasons.loneDruidSavageRoar',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Ability_Draft — Savage Roar must also be drafted for the Spirit Bear to gain the ability when the Lone Druid model is selected.',
+  },
+  {
+    heroName: 'lonedruid',
+    id: 'lone-druid-summon-spirit-bear-spirit-link',
+    innateName: 'Summon Spirit Bear',
+    effect: 'survivability',
+    abilityNames: ['lone_druid_spirit_link'],
+    reason: 'tooltip.innateReasons.loneDruidSpiritLink',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Ability_Draft — Spirit Link affects only the drafted hero and the innate Spirit Bear, not other player-controlled units; Greater Bash must also be drafted for its component to apply.',
+  },
 ]
 
 // Lina's current innate is Slow Burn. It adds spell damage over time, but the

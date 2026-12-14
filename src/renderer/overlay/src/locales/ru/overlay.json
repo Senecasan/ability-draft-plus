@@ -140,7 +140,10 @@
       "visageFamiliars": "Выбор Summon Familiars даёт Silent as the Grave. Бонус движения и полёта действует только на фамильяров; все выбранные модели героев при этом получают летающий обзор.",
       "sandKingCausticFinale": "На модели Sand King способность Burrowstrike накладывает Caustic Finale на задетых врагов.",
       "venomancerPoisonSting": "На модели Venomancer атаки Plague Ward накладывают Poison Sting.",
-      "wraithKingVampiricSpirit": "На модели Wraith King Reincarnation призывает скелетов в рамках взаимодействия с Vampiric Spirit."
+      "wraithKingVampiricSpirit": "На модели Wraith King Reincarnation призывает скелетов в рамках взаимодействия с Vampiric Spirit.",
+      "zeusStaticField": "На модели Zeus Static Field срабатывает от Arc Lightning, Lightning Bolt и Thundergod’s Wrath (Nimbus открывается улучшением Aghanim’s Scepter).",
+      "loneDruidSavageRoar": "На модели Lone Druid Spirit Bear тоже получает Savage Roar, если вы выбрали эту способность.",
+      "loneDruidSpiritLink": "На модели Lone Druid Spirit Link действует и на Spirit Bear, разделяя вампиризм и скорость передвижения."
     },
     "innateConditional": "Условное взаимодействие",
     "innateUpgradeRequired": "Требуется {{upgrade}}",

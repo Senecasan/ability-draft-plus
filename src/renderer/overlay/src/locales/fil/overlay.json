@@ -140,7 +140,10 @@
       "visageFamiliars": "Kapag pinili ang Summon Familiars, ibinibigay ang Silent as the Grave. Ang movement at flying buff nito ay para lamang sa Familiars; nakakakuha pa rin ng flying vision ang lahat ng drafted hero model.",
       "sandKingCausticFinale": "Sa modelong Sand King, inilalapat ng Burrowstrike ang Caustic Finale sa mga natamaan na kalaban.",
       "venomancerPoisonSting": "Sa modelong Venomancer, inilalapat ng mga atake ng Plague Ward ang Poison Sting.",
-      "wraithKingVampiricSpirit": "Sa modelong Wraith King, nagpapatawag ng mga skeleton ang Reincarnation bilang bahagi ng interaksiyon ng Vampiric Spirit."
+      "wraithKingVampiricSpirit": "Sa modelong Wraith King, nagpapatawag ng mga skeleton ang Reincarnation bilang bahagi ng interaksiyon ng Vampiric Spirit.",
+      "zeusStaticField": "Sa modelong Zeus, naa-activate ang Static Field mula sa Arc Lightning, Lightning Bolt, at Thundergod’s Wrath (nakukuha ang Nimbus sa Scepter upgrade).",
+      "loneDruidSavageRoar": "Sa modelong Lone Druid, nakakakuha rin ng Savage Roar ang Spirit Bear kapag pinili mo ito.",
+      "loneDruidSpiritLink": "Sa modelong Lone Druid, naaapektuhan din ng Spirit Link ang Spirit Bear at naghahati sila sa lifesteal at movement speed."
     },
     "innateConditional": "May kundisyong interaksiyon",
     "innateUpgradeRequired": "Kailangan ang {{upgrade}}",

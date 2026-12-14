@@ -140,7 +140,10 @@
       "visageFamiliars": "Ao escolher Summon Familiars, Silent as the Grave é concedida. Seu bônus de movimento e voo afeta apenas os Familiars; todos os modelos de herói escolhidos ainda recebem visão voadora.",
       "sandKingCausticFinale": "Com o modelo Sand King, Burrowstrike aplica Caustic Finale aos inimigos atingidos.",
       "venomancerPoisonSting": "Com o modelo Venomancer, os ataques de Plague Ward aplicam Poison Sting.",
-      "wraithKingVampiricSpirit": "Com o modelo Wraith King, Reincarnation invoca esqueletos como parte da interação de Vampiric Spirit."
+      "wraithKingVampiricSpirit": "Com o modelo Wraith King, Reincarnation invoca esqueletos como parte da interação de Vampiric Spirit.",
+      "zeusStaticField": "Com o modelo Zeus, Static Field é ativado por Arc Lightning, Lightning Bolt e Thundergod’s Wrath (Nimbus é concedido pela melhoria de Scepter).",
+      "loneDruidSavageRoar": "Com o modelo Lone Druid, o Spirit Bear também recebe Savage Roar quando você escolhe essa habilidade.",
+      "loneDruidSpiritLink": "Com o modelo Lone Druid, Spirit Link também afeta o Spirit Bear, compartilhando roubo de vida e velocidade de movimento."
     },
     "innateConditional": "Interação condicional",
     "innateUpgradeRequired": "Requer {{upgrade}}",

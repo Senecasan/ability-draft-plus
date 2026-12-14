@@ -140,7 +140,10 @@
       "visageFamiliars": "Drafting Summon Familiars grants Silent as the Grave. Its movement and flying buff affects Familiars only; all drafted hero models still gain flying vision.",
       "sandKingCausticFinale": "On the Sand King model, Burrowstrike applies Caustic Finale to affected enemies.",
       "venomancerPoisonSting": "On the Venomancer model, Plague Ward attacks apply Poison Sting.",
-      "wraithKingVampiricSpirit": "On the Wraith King model, Reincarnation summons skeletons as part of the Vampiric Spirit interaction."
+      "wraithKingVampiricSpirit": "On the Wraith King model, Reincarnation summons skeletons as part of the Vampiric Spirit interaction.",
+      "zeusStaticField": "On the Zeus model, Static Field is triggered by Arc Lightning, Lightning Bolt and Thundergod’s Wrath (Nimbus is granted through the Scepter upgrade).",
+      "loneDruidSavageRoar": "On the Lone Druid model, the Spirit Bear also gains Savage Roar when you draft it.",
+      "loneDruidSpiritLink": "On the Lone Druid model, Spirit Link also affects the innate Spirit Bear, sharing lifesteal and movement speed."
     },
     "innateConditional": "Conditional interaction",
     "innateUpgradeRequired": "Requires {{upgrade}}",

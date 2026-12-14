@@ -522,7 +522,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   // ability to be among MY drafted picks (e.g. Mystic Flare -> Shield of the Scion).
   // These explanations do not double-count Windrun's observational pair/triplet stats.
   const innateMatchesByAbility = new Map<string, InnateMatch[]>()
-  const innateCandidates = [...uniquePoolNames, ...pickedAbilityNames].map((name) => {
+  const innateCandidates = [...uniquePoolNames, ...myPickNames].map((name) => {
     const damageProfile = deps.tags?.getDamageProfile?.(name)
     const damageMechanics =
       damageProfile?.components.map((component) => ({

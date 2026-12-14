@@ -186,10 +186,6 @@ function ruleMatches(
         continue
       }
       if (mechanic.requiredHeroModel && mechanic.requiredHeroModel !== heroName) continue
-      if (mechanic.modelRestrictedBehavior && mechanic.modelRestrictedBehavior.requiredHeroModel) {
-        // The shared ability grant still matches every model. The restriction
-        // is explanatory metadata and must not hide the base interaction.
-      }
       if (mechanic.requiredAbilities?.some((required) => !draftedAbilityNames.has(required))) {
         continue
       }

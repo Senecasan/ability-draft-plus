@@ -514,6 +514,44 @@ describe('typed ability mechanic selectors', () => {
     expect(inactive).toEqual([])
   })
 
+  it('activates Bane Nightmare and Tinker Keen Conveyance from their draft abilities on any model', () => {
+    const bane = evaluateInnateModifiers({
+      heroName: 'terrorblade',
+      candidates: [candidate('bane_nightmare')],
+      draftedAbilityNames: ['bane_nightmare'],
+      rules: INNATE_RULES,
+    })
+    expect(bane).toHaveLength(1)
+    expect(bane[0]).toMatchObject({
+      heroName: 'bane',
+      abilityName: 'bane_nightmare',
+      innateName: 'Nightmare',
+      scope: 'ability_granted',
+    })
+
+    const tinker = evaluateInnateModifiers({
+      heroName: null,
+      candidates: [candidate('tinker_rearm')],
+      draftedAbilityNames: ['tinker_rearm'],
+      rules: INNATE_RULES,
+    })
+    expect(tinker).toHaveLength(1)
+    expect(tinker[0]).toMatchObject({
+      heroName: 'tinker',
+      abilityName: 'tinker_rearm',
+      innateName: 'Keen Conveyance',
+      variantDisplayName: 'Keen Conveyance',
+      scope: 'ability_granted',
+    })
+
+    const withoutRearm = evaluateInnateModifiers({
+      heroName: 'terrorblade',
+      candidates: [candidate('tinker_rearm')],
+      rules: INNATE_RULES,
+    })
+    expect(withoutRearm).toEqual([])
+  })
+
   it('requires Mystic Flare, enemy magical damage, and an on-cast effect for Shield of the Scion', () => {
     const candidates = [
       {
@@ -690,15 +728,29 @@ describe('mechanic research coverage audit', () => {
     const report = auditInnateInteractionCoverage(INNATE_HERO_CATALOG, INNATE_RULES)
 
     expect(report.totalInnates).toBe(INNATE_HERO_CATALOG.length)
-    expect(report.innatesWithRegisteredRules).toBe(6)
-    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 6)
+    expect(report.innatesWithRegisteredRules).toBe(8)
+    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 8)
     expect(report.heroesWithoutRegisteredRules).not.toContain('phantomlancer')
     expect(report.heroesWithoutRegisteredRules).not.toContain('terrorblade')
     expect(report.heroesWithoutRegisteredRules).not.toContain('beastmaster')
+    expect(report.heroesWithoutRegisteredRules).not.toContain('bane')
+    expect(report.heroesWithoutRegisteredRules).not.toContain('tinker')
     expect(report.heroesWithoutRegisteredRules).not.toContain('earthspirit')
     expect(report.heroesWithoutRegisteredRules).not.toContain('monkey_king')
     expect(report.records).toEqual(
       expect.arrayContaining([
+        expect.objectContaining({
+          heroName: 'bane',
+          innateName: 'Nightmare',
+          interactionStatus: 'rule_registered',
+          ruleIds: ['bane-nightmare-attacks-on-sleeping-units'],
+        }),
+        expect.objectContaining({
+          heroName: 'tinker',
+          innateName: 'Keen Conveyance',
+          interactionStatus: 'rule_registered',
+          ruleIds: ['tinker-rearm-grants-keen-conveyance'],
+        }),
         expect.objectContaining({
           heroName: 'earthspirit',
           innateName: 'Stone Remnant',

@@ -1,4 +1,8 @@
-import type { UpgradeKind } from './ability-tags'
+import type {
+  AbilityDamageMechanism,
+  AbilityDamageType,
+  UpgradeKind,
+} from './ability-tags'
 
 // Mechanical facts about what an ability actually creates. This is deliberately
 // separate from broad role tags: "illusion" is not one interchangeable unit
@@ -12,19 +16,65 @@ export type IllusionCopySource =
   | 'enemy_heroes_crossing_wall'
 
 export type IllusionTargetTeam = 'ally' | 'enemy' | 'ally_or_enemy'
+
+/** Mechanical families used by innate rules and ability research records. */
+export type AbilityMechanicKind =
+  | 'illusion'
+  | 'summon'
+  | 'clone'
+  | 'damage'
+  | 'attack_modifier'
+  | 'aura'
+  | 'buff'
+  | 'debuff'
+  | 'heal'
+  | 'shield'
+  | 'dispel'
+  | 'reposition'
+  | 'projectile'
+  | 'channel'
+  | 'transformation'
+  | 'ability_grant'
+
+/** Unit classes are explicit so a clone, illusion, and controlled creep never collapse into one tag. */
+export type AbilityMechanicUnitType =
+  | 'hero'
+  | 'hero_illusion'
+  | 'strong_illusion'
+  | 'hero_clone'
+  | 'controlled_summon'
+  | 'neutral_creep'
+  | 'ward'
+  | 'building'
+  | 'projectile'
+  | 'other'
+
 export type AbilityMechanicTrigger =
   | 'cast'
   | 'attack'
   | 'on_hit'
   | 'on_death'
+  | 'damage_taken'
+  | 'damage_dealt'
+  | 'aura_tick'
+  | 'channel_tick'
   | 'crossing_wall'
 
+/**
+ * A researched mechanical fact about a draftable ability or one of its variants.
+ * Optional fields are intentionally explicit: absence means unknown, not false.
+ */
 export interface InnateAbilityMechanic {
-  kind: 'illusion'
+  kind: AbilityMechanicKind
   /** Which unit is copied; this is not the same as who controls the illusion. */
-  copySource: IllusionCopySource
+  copySource?: IllusionCopySource
   targetTeam?: IllusionTargetTeam
   trigger: AbilityMechanicTrigger
+  /** Exact unit class affected or created by this mechanic. */
+  unitType?: AbilityMechanicUnitType
+  /** Damage facts remain paired; do not infer missing type/mechanism values. */
+  damageType?: AbilityDamageType
+  damageMechanism?: AbilityDamageMechanism
   strong?: boolean
   /** Item upgrade that unlocks this variant. */
   upgrade?: UpgradeKind

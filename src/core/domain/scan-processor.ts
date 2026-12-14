@@ -1707,6 +1707,7 @@ function enrichSlots(
       displayName: details.displayName,
       innateMatches: innateMatchesByAbility.get(slot.name)?.map((match) => ({
         ruleId: match.ruleId,
+        matchId: match.matchId,
         innateName: match.innateName,
         effect: match.effect,
         reason: match.reason,

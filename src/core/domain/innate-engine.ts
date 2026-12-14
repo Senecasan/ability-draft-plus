@@ -30,7 +30,7 @@ export interface InnateRule {
   anyTags?: readonly AbilityTag[]
   /** Exact ability names explicitly excluded from the rule. */
   excludedAbilityNames?: readonly string[]
-  /** Mechanics such as illusion creation; unlike broad role tags these retain copy source and upgrade scope. */
+  /** Mechanics such as illusion creation retain copy source and upgrade scope, unlike broad role tags. */
   mechanicSelectors?: readonly InnateMechanicSelector[]
   /** Human-readable explanation shown alongside a recommendation. */
   reason: string
@@ -110,7 +110,9 @@ function ruleMatches(
   const tagSelectorMatches =
     (hasAllTags || hasAnyTags) && (!hasAllTags || allTagsMatch) && (!hasAnyTags || anyTagsMatch)
 
-  if (nameMatches || tagSelectorMatches) return [{ reason: rule.reason, matchKey: 'ability-selector' }]
+  if (nameMatches || tagSelectorMatches) {
+    return [{ reason: rule.reason, matchKey: 'ability-selector' }]
+  }
 
   const matches: InnateRuleMatch[] = []
   const seenMechanics = new Set<string>()
@@ -118,11 +120,18 @@ function ruleMatches(
     for (const mechanic of ability.mechanics ?? []) {
       if (mechanic.kind !== selector.kind || mechanic.availableInAbilityDraft === false) continue
       if (selector.copySources && !selector.copySources.includes(mechanic.copySource)) continue
-      if (selector.targetTeams && (!mechanic.targetTeam || !selector.targetTeams.includes(mechanic.targetTeam))) {
+      if (
+        selector.targetTeams &&
+        (!mechanic.targetTeam || !selector.targetTeams.includes(mechanic.targetTeam))
+      ) {
         continue
       }
       if (mechanic.requiredHeroModel && mechanic.requiredHeroModel !== heroName) continue
-      if (mechanic.requiredAbilities?.some((required) => !availableAbilityNames.has(required))) continue
+      if (
+        mechanic.requiredAbilities?.some((required) => !availableAbilityNames.has(required))
+      ) {
+        continue
+      }
 
       const mechanicKey = [
         mechanic.copySource,

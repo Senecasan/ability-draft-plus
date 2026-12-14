@@ -298,7 +298,9 @@ function AbilityTooltipContent({
             <span>
               {' · '}
               {t('tooltip.innateUpgradeRequired', {
-                upgrade: t(match.upgrade === 'scepter' ? 'tooltip.innateScepter' : 'tooltip.innateShard'),
+                upgrade: t(
+                  match.upgrade === 'scepter' ? 'tooltip.innateScepter' : 'tooltip.innateShard',
+                ),
               })}
               {match.variantDisplayName ? ` — ${match.variantDisplayName}` : ''}
             </span>

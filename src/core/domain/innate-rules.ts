@@ -41,6 +41,25 @@ export const INNATE_RULES: readonly InnateRule[] = [
       'https://liquipedia.net/dota2/Terrorblade — Dark Unity grants bonus damage to Terrorblade-created illusions, including Reflection illusions.',
   },
   {
+    heroName: 'skywrathmage',
+    id: 'skywrath-shield-of-the-scion-magical-spell-damage',
+    innateName: 'Shield of the Scion',
+    effect: 'survivability',
+    mechanicSelectors: [
+      {
+        kind: 'damage',
+        triggers: ['damage_dealt'],
+        damageTypes: ['magical'],
+        damageMechanisms: ['direct', 'periodic', 'attack_modifier', 'conditional'],
+        reason: 'tooltip.innateReasons.skywrathSpellDamage',
+      },
+    ],
+    reason: 'tooltip.innateReasons.skywrathSpellDamage',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Skywrath_Mage — Shield of the Scion gains stacks for magical damage instances against enemy heroes; Ability Draft interactions confirm it is not limited to Dragonus abilities.',
+  },
+  {
     heroName: 'beastmaster',
     id: 'beastmaster-inner-beast-controlled-summons',
     innateName: 'Inner Beast',

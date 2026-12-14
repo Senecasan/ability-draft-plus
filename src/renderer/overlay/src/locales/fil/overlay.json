@@ -141,7 +141,7 @@
       "sandKingCausticFinale": "Sa modelong Sand King, inilalapat ng Burrowstrike ang Caustic Finale sa mga natamaan na kalaban.",
       "venomancerPoisonSting": "Sa modelong Venomancer, inilalapat ng mga atake ng Plague Ward ang Poison Sting.",
       "wraithKingVampiricSpirit": "Sa modelong Wraith King, nagpapatawag ng mga skeleton ang Reincarnation bilang bahagi ng interaksiyon ng Vampiric Spirit.",
-      "zeusStaticField": "Sa modelong Zeus, naa-activate ang Static Field mula sa Arc Lightning, Lightning Bolt, at Thundergod’s Wrath (nakukuha ang Nimbus sa Scepter upgrade).",
+      "zeusStaticField": "Sa Zeus model, nagti-trigger ang Static Field mula sa Arc Lightning, Lightning Bolt, Heavenly Jump, at Thundergod’s Wrath. Nakukuha ang Nimbus sa Thundergod’s Wrath gamit ang Aghanim’s Scepter; kailangan ding piliin ang Lightning Bolt para gumana ang Lightning Bolt component nito.",
       "loneDruidSavageRoar": "Sa modelong Lone Druid, nakakakuha rin ng Savage Roar ang Spirit Bear kapag pinili mo ito.",
       "loneDruidSpiritLink": "Sa modelong Lone Druid, naaapektuhan din ng Spirit Link ang Spirit Bear at naghahati sila sa lifesteal at movement speed."
     },

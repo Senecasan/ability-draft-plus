@@ -141,7 +141,7 @@
       "sandKingCausticFinale": "选择 Sand King 英雄模型时，Burrowstrike 会对命中的敌人施加 Caustic Finale。",
       "venomancerPoisonSting": "选择 Venomancer 英雄模型时，Plague Ward 的攻击会施加 Poison Sting。",
       "wraithKingVampiricSpirit": "选择 Wraith King 英雄模型时，Reincarnation 会触发 Vampiric Spirit 相关的骷髅召唤效果。",
-      "zeusStaticField": "选择 Zeus 英雄模型时，Static Field 会由 Arc Lightning、Lightning Bolt 和 Thundergod’s Wrath 触发（Nimbus 通过神杖升级获得）。",
+      "zeusStaticField": "选择 Zeus 模型时，Static Field 会由 Arc Lightning、Lightning Bolt、Heavenly Jump 和 Thundergod’s Wrath 触发。Nimbus 通过 Thundergod’s Wrath 与 Aghanim’s Scepter 解锁；要使其中的 Lightning Bolt 组件生效，还必须选择 Lightning Bolt。",
       "loneDruidSavageRoar": "选择 Lone Druid 英雄模型时，若选取 Savage Roar，Spirit Bear 也会获得该技能。",
       "loneDruidSpiritLink": "选择 Lone Druid 英雄模型时，Spirit Link 也会作用于 Spirit Bear，使双方共享生命偷取和移动速度。"
     },

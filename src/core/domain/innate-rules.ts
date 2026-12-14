@@ -230,11 +230,11 @@ export const INNATE_RULES: readonly InnateRule[] = [
     id: 'zeus-static-field-ability-draft-lightning-spells',
     innateName: 'Static Field',
     effect: 'spell_damage',
-    abilityNames: ['zuus_arc_lightning', 'zuus_lightning_bolt', 'zuus_thundergods_wrath'],
+    abilityNames: ['zuus_arc_lightning', 'zuus_lightning_bolt', 'zuus_heavenly_jump', 'zuus_thundergods_wrath'],
     reason: 'tooltip.innateReasons.zeusStaticField',
     verifiedPatch: '7.42a',
     evidence:
-      'https://liquipedia.net/dota2/Ability_Draft — Static Field works with Arc Lightning, Lightning Bolt, Nimbus, and Thundergod’s Wrath. Nimbus is the Scepter-granted Lightning Bolt component of Thundergod’s Wrath.',
+      'https://liquipedia.net/dota2/Zeus — Static Field applies to Arc Lightning, Lightning Bolt, Heavenly Jump, Nimbus, and Thundergod’s Wrath; the Zeus page explicitly lists Heavenly Jump in Ability Draft. Nimbus is granted by Thundergod’s Wrath with Aghanim’s Scepter; its Lightning Bolt component requires Lightning Bolt to be drafted. https://liquipedia.net/dota2/Ability_Draft.',
   },
   {
     heroName: 'lonedruid',
@@ -256,7 +256,7 @@ export const INNATE_RULES: readonly InnateRule[] = [
     reason: 'tooltip.innateReasons.loneDruidSpiritLink',
     verifiedPatch: '7.42a',
     evidence:
-      'https://liquipedia.net/dota2/Ability_Draft — Spirit Link affects only the drafted hero and the innate Spirit Bear, not other player-controlled units; Greater Bash must also be drafted for its component to apply.',
+      'https://liquipedia.net/dota2/Ability_Draft — Spirit Link affects only the drafted hero and the innate Spirit Bear, not other player-controlled units.',
   },
 ]
 

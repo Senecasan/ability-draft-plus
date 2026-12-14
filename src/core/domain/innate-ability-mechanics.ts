@@ -895,14 +895,56 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
           'https://liquipedia.net/dota2/Ability_Draft — undying flesh golem requires undying tombstone to apply its dependent component in Ability Draft.',
       },
     ],
-    lone_druid_spirit_link: [
+    zuus_arc_lightning: [
       {
-        kind: 'ability_dependency',
-        trigger: 'cast',
-        requiredAbilities: ['spirit_breaker_greater_bash'],
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'magical',
+        damageMechanism: 'direct',
+        targetTeam: 'enemy',
+        triggersOnCastEffect: true,
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Ability_Draft — Greater Bash must be drafted for Lone Druid’s Spirit Link component to apply in Ability Draft.',
+          'https://liquipedia.net/dota2/Zeus — Arc Lightning deals direct magical spell damage to enemy units; Static Field applies its additional damage after each bounce. Arc Lightning is listed as Ability Draft-compatible.',
+      },
+    ],
+    zuus_heavenly_jump: [
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'magical',
+        damageMechanism: 'direct',
+        targetTeam: 'enemy',
+        triggersOnCastEffect: true,
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Zeus — Heavenly Jump deals direct magical spell damage to its enemy target, then applies Static Field. The Zeus page explicitly lists Heavenly Jump as Ability Draft-compatible.',
+      },
+    ],
+    zuus_lightning_bolt: [
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'magical',
+        damageMechanism: 'direct',
+        targetTeam: 'enemy',
+        triggersOnCastEffect: true,
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Zeus — Lightning Bolt deals direct magical spell damage to enemy units; Static Field applies after the hit. Nimbus uses Lightning Bolt values.',
+      },
+    ],
+    zuus_thundergods_wrath: [
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'magical',
+        damageMechanism: 'direct',
+        targetTeam: 'enemy',
+        triggersOnCastEffect: true,
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Zeus — Thundergod’s Wrath deals direct magical spell damage to enemy heroes and triggers Static Field. Nimbus is its Scepter-granted Lightning Bolt component.',
       },
     ],
   }

@@ -16,6 +16,7 @@ export type AbilityMechanicResearchDomain =
   | 'ability_grant'
   | 'resource_interaction'
   | 'ability_draft_exclusion'
+  | 'status_effect_and_targeting'
 
 export type AbilityMechanicResearchStatus = 'not_documented' | 'partial'
 
@@ -59,6 +60,23 @@ function domainsForMechanics(
 ): AbilityMechanicResearchDomain[] {
   const domains = new Set<AbilityMechanicResearchDomain>()
   for (const mechanic of mechanics) {
+    if (
+      [
+        'attack_modifier',
+        'aura',
+        'buff',
+        'debuff',
+        'heal',
+        'shield',
+        'dispel',
+        'reposition',
+        'projectile',
+        'channel',
+        'transformation',
+      ].includes(mechanic.kind)
+    ) {
+      domains.add('status_effect_and_targeting')
+    }
     if (mechanic.kind === 'illusion' || mechanic.kind === 'summon' || mechanic.kind === 'clone') {
       domains.add('unit_creation')
     }

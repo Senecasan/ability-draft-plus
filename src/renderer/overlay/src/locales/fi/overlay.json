@@ -141,7 +141,7 @@
       "sandKingCausticFinale": "Sand King -mallilla Burrowstrike lisää Caustic Finale -heikennyksen osumiinsa vihollisiin.",
       "venomancerPoisonSting": "Venomancer-mallilla Plague Wardin hyökkäykset käyttävät Poison Sting -vaikutusta.",
       "wraithKingVampiricSpirit": "Wraith King -mallilla Reincarnation kutsuu luurankoja osana Vampiric Spirit -vuorovaikutusta.",
-      "zeusStaticField": "Zeus-mallilla Static Field aktivoituu Arc Lightningista, Lightning Boltista ja Thundergod’s Wrathista (Nimbus saadaan Aghanim’s Scepter -päivityksellä).",
+      "zeusStaticField": "Zeus-mallilla Static Field aktivoituu kyvyistä Arc Lightning, Lightning Bolt, Heavenly Jump ja Thundergod’s Wrath. Nimbus saadaan Thundergod’s Wrathin Aghanim’s Scepter -parannuksella; sen Lightning Bolt -osa edellyttää, että myös Lightning Bolt valitaan.",
       "loneDruidSavageRoar": "Lone Druid -mallilla Spirit Bear saa myös Savage Roar -kyvyn, kun valitset sen.",
       "loneDruidSpiritLink": "Lone Druid -mallilla Spirit Link vaikuttaa myös Spirit Beariin ja jakaa elämänvarastusta sekä liikkumisnopeutta."
     },

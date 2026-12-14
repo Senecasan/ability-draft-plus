@@ -77,30 +77,29 @@ Snapshot: `feature/innate-hero-synergy`, audited against the repository's shippe
 |---|---:|---|
 | Hero metadata / innate name catalogue | 127 heroes | Names are inventoried; this is not a full mechanical analysis. |
 | Ability tag dataset | 513 abilities | Broad tags help search/filter; they are not full mechanic dossiers. |
-| Ability mechanic fact index | 38 ability entries | 36 entries are in the Ability Draft pool; 2 normal-mode entries are explicitly excluded. The index contains 16 illusion facts, 13 controlled-unit facts, 3 Stone Remnant interactions, 3 ability grants, and 1 Nightmare interaction. |
-| Innate interaction rules | 8 heroes | Phantom Lancer, Terrorblade, Beastmaster, Skywrath Mage, Earth Spirit, Monkey King, Bane, and Tinker have registered rules. |
-| Full ability dossiers | 0 | A partial illusion fact must not be called a complete ability review. |
-| Cross-model team interaction graph | Not implemented | Current evaluation is selected-model-centric. |
+| Ability mechanic fact index | 74 ability entries | 72 entries map to current Ability Draft abilities; 2 normal-mode entries are explicitly excluded. |
+| Ability mechanic fact coverage | 72/513 (14.0%) | These are partial, selected facts; complete ability dossiers remain at 0. |
+| Innate interaction coverage | 13/127 innate identities | 13 catalogued innates have at least one rule for that exact innate; 114 remain catalogue-only. Lone Druid's two rule IDs share one innate identity. |
+| Separate Ability Draft innate adaptations | 2 | Bane/Nightmare and Tinker/Rearm are registered ability-granted effects, not rules for Bane's Ichor of Nyctasha or Tinker's Eureka!. |
+| Generated damage profiles | 0 | Four manually reviewed Zeus spell facts are maintained separately; the generated per-ability damage-profile dataset remains empty. |
+| Full ability dossiers | 0 | A partial mechanic fact must not be called a complete ability review. |
+| Cross-model team interaction graph | Not implemented | Current evaluation is selected-model-centric and does not compute the full allied/enemy model cross-product. |
 
-The current 38-record mechanic index contains these ability keys:
+The curated index now includes illusion and target-copy variants, controlled summons and creeps, shared-resource interactions, model/ability gates, upgrade variants, Ability Draft dependencies and exceptions, status-effect facts, and four direct magical damage facts for Zeus's lightning spells. The exhaustive in-pool key list and the remaining research queue are maintained in `ABILITY_MECHANIC_COVERAGE_7.42a.md`.
 
-- **Illusion creation/copy:** `naga_siren_mirror_image`, `chaos_knight_phantasm`, `chaos_knight_chaos_bolt`, `phantom_lancer_spirit_lance`, `phantom_lancer_doppelwalk`, `phantom_lancer_juxtapose`, `shadow_demon_disruption`, `spectre_shadow_step`, `terrorblade_conjure_image`, `terrorblade_reflection`, `dark_seer_wall_of_replica`, `grimstroke_soul_chain`, `bane_fiends_grip`, `antimage_counterspell`, `hoodwink_sharpshooter`, and `vengefulspirit_command_aura`.
-- **Controlled units and creeps:** `beastmaster_summon_razorback`, `brewmaster_primal_split`, `broodmother_spawn_spiderlings`, `chen_holy_persuasion`, `enchantress_enchant`, `enigma_demonic_conversion`, `furion_force_of_nature`, `invoker_forge_spirit_ad`, `lycan_summon_wolves`, `skeleton_king_bone_guard`, `undying_tombstone`, `visage_summon_familiars`, and `warlock_rain_of_chaos` create or control units that can receive the Beastmaster aura.
-- **Shared-resource interactions:** `earth_spirit_boulder_smash`, `earth_spirit_geomagnetic_grip`, and `earth_spirit_rolling_boulder` use Stone Remnants.
-- **Ability-granted innate adaptations:** drafting `earth_spirit_magnetize` grants Stone Remnant; drafting `monkey_king_wukongs_command` grants Mischief; drafting `tinker_rearm` grants Keen Conveyance. These are attached to the activating Ability Draft pick rather than gated by the drafting hero model.
-- **Nightmare attack exception:** drafting `bane_nightmare` enables the drafting hero and their illusions to attack Nightmared units without waking them.
-- **Explicitly unavailable in Ability Draft:** `ringmaster_funhouse_mirror` and `morphling_morph`.
+Ability Draft-specific examples include:
 
-This index is intentionally narrow. It is not a claim that the 68 in-pool abilities have been fully documented across damage, targeting, status effects, variants, dependencies, and every interaction.
+- **Bane — Nightmare:** drafting Nightmare enables the drafter and their illusions to attack Nightmared units without waking them. This is a separate ability-granted adaptation, not research coverage for Ichor of Nyctasha.
+- **Tinker — Rearm:** drafting Rearm grants Keen Conveyance. This is separate from Tinker's catalogued Eureka! innate.
+- **Lone Druid — Summon Spirit Bear:** Savage Roar grants that ability to the Spirit Bear on the Lone Druid model. Spirit Link affects only the drafting hero and the Spirit Bear, not unrelated controlled units. Greater Bash is not a Lone Druid Spirit Link requirement; in Ability Draft it is a companion ability for Spirit Breaker's Charge of Darkness and Nether Strike.
+- **Zeus — Static Field:** the Zeus-specific mechanics page explicitly includes Arc Lightning, Lightning Bolt, Heavenly Jump, Nimbus, and Thundergod's Wrath in Ability Draft compatibility. The generic Ability Draft overview lists a shorter set that omits Heavenly Jump; the hero-specific Zeus page also explicitly describes Static Field applying after Heavenly Jump, so the rule follows that more specific source. Nimbus is unlocked by Thundergod's Wrath with Aghanim's Scepter; Lightning Bolt must also be drafted for its corresponding Nimbus component to work. References: https://liquipedia.net/dota2/Zeus and https://liquipedia.net/dota2/Ability_Draft.
+- **Skywrath Mage — Shield of the Scion:** after Mystic Flare is drafted, other drafted abilities can grant stacks when they deal magical damage to enemy heroes and trigger on-cast effects. The four manually reviewed Zeus spell facts are eligible for this explanation. References: https://liquipedia.net/dota2/Skywrath_Mage and https://liquipedia.net/dota2/Ability_Draft.
+
+The generated damage-profile pipeline still reports 0 profiles. This is distinct from the four manually reviewed Zeus spell mechanics above; damage facts for other abilities must remain unknown until their own evidence is reviewed.
 
 The innate catalogue also does not yet include Bex & Bogg, released by Valve on December 9, 2026. Valve's hero page identifies Mouth of Madness as the innate and lists Cosmic Horrors, Eldritch Grasp, Shriek of Shuggoth, The Howling Mass, Engorge, and the Scepter-granted Tendril from Beyond. The current generated hero metadata has no `bex` entry (127 heroes total), and the ability tag data has no Bex abilities. Generated hero metadata, ability tags, model classes, and classifier artifacts must be refreshed through their source pipelines; do not hand-edit generated files to make the hero appear present. Primary references: https://www.dota2.com/newsentry/689775938650508005 and https://www.dota2.com/bex.
 
-The new coverage audit functions in `ability-mechanic-research.ts` report documented versus undocumented facts and registered innate rules. A hero without a registered rule is a gap to investigate, not evidence that the innate has no interactions. Current examples include Beastmaster's Inner Beast (only typed player-controlled units/creeps and illusions are matched), Skywrath Mage's Shield of the Scion (activated by Mystic Flare and limited to magical damage against enemy heroes from sources with on-cast effects), Earth Spirit's Stone Remnant (activated by Magnetize and used by three Earth Spirit spells), Monkey King's Mischief (activated by Wukong's Command), Bane's Nightmare attack exception, and Tinker's Keen Conveyance (activated by Rearm). The Skywrath rule remains dormant until verified per-ability damage profiles include target-team and on-cast metadata; the project currently has 0 verified damage profiles.
-
-## Additional model-native interactions reviewed in 7.42a
-
-- **Zeus — Static Field:** Ability Draft compatibility is limited to Arc Lightning, Lightning Bolt, Nimbus, and Thundergod’s Wrath. The rule maps the three draftable parent ability keys; Nimbus is treated as the Scepter-granted Lightning Bolt component, not as a separate base pool ability.
-- **Lone Druid — Summon Spirit Bear:** drafting Savage Roar grants that ability to the Spirit Bear on the Lone Druid model. Spirit Link affects the drafting hero and the Spirit Bear, not unrelated controlled units. The Ability Draft page also lists Greater Bash as a required companion for the Spirit Link component, tracked separately as a soft dependency hint.
+The next major implementation milestone remains the cross-model interaction graph for self, ally and enemy contexts. Until that is implemented and independently validated in Ability Draft, do not describe the current scanner as full model-pair coverage.
 
 ## Evidence and promotion rules
 

@@ -639,6 +639,12 @@ describe('typed ability mechanic selectors', () => {
         ],
       },
     ]
+    candidates.push(
+      candidate('zuus_arc_lightning'),
+      candidate('zuus_lightning_bolt'),
+      candidate('zuus_heavenly_jump'),
+      candidate('zuus_thundergods_wrath'),
+    )
     const active = evaluateInnateModifiers({
       heroName: 'terrorblade',
       candidates,
@@ -646,7 +652,13 @@ describe('typed ability mechanic selectors', () => {
       rules: INNATE_RULES,
     })
 
-    expect(active.map((match) => match.abilityName)).toEqual(['test_magic_on_cast'])
+    expect(active.map((match) => match.abilityName)).toEqual([
+      'test_magic_on_cast',
+      'zuus_arc_lightning',
+      'zuus_lightning_bolt',
+      'zuus_heavenly_jump',
+      'zuus_thundergods_wrath',
+    ])
     expect(active[0]).toMatchObject({
       heroName: 'skywrathmage',
       innateName: 'Shield of the Scion',
@@ -858,6 +870,7 @@ describe('typed ability mechanic selectors', () => {
       'zuus_arc_lightning',
       'zuus_lightning_bolt',
       'zuus_thundergods_wrath',
+      'zuus_heavenly_jump',
     ])
     expect(active.every((match) => match.innateName === 'Static Field')).toBe(true)
 
@@ -904,10 +917,18 @@ describe('mechanic research coverage audit', () => {
     const report = auditAbilityMechanicResearchCoverage(abilityNames)
 
     expect(report.totalAbilities).toBe(abilityNames.length)
-    expect(report.partiallyDocumentedAbilities).toBeGreaterThan(0)
-    expect(report.undocumentedAbilities).toBeGreaterThan(0)
+    expect(report.partiallyDocumentedAbilities).toBe(72)
+    expect(report.undocumentedAbilities).toBe(441)
     expect(report.completeDossiers).toBe(0)
 
+    expect(getAbilityMechanicResearchRecord('zuus_heavenly_jump')).toMatchObject({
+      status: 'partial',
+      documentedDomains: ['damage_type_and_delivery'],
+    })
+    expect(getAbilityMechanicResearchRecord('bane_nightmare')).toMatchObject({
+      status: 'partial',
+      documentedDomains: ['status_effect_and_targeting'],
+    })
     expect(getAbilityMechanicResearchRecord('naga_siren_mirror_image')).toMatchObject({
       status: 'partial',
       documentedDomains: expect.arrayContaining(['unit_creation', 'illusion_creation']),
@@ -959,8 +980,8 @@ describe('mechanic research coverage audit', () => {
     const report = auditInnateInteractionCoverage(INNATE_HERO_CATALOG, INNATE_RULES)
 
     expect(report.totalInnates).toBe(INNATE_HERO_CATALOG.length)
-    expect(report.innatesWithRegisteredRules).toBe(14)
-    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 14)
+    expect(report.innatesWithRegisteredRules).toBe(13)
+    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 13)
     expect(report.heroesWithoutRegisteredRules).not.toContain('phantomlancer')
     expect(report.heroesWithoutRegisteredRules).not.toContain('terrorblade')
     expect(report.heroesWithoutRegisteredRules).not.toContain('beastmaster')

@@ -141,7 +141,7 @@
       "sandKingCausticFinale": "На модели Sand King способность Burrowstrike накладывает Caustic Finale на задетых врагов.",
       "venomancerPoisonSting": "На модели Venomancer атаки Plague Ward накладывают Poison Sting.",
       "wraithKingVampiricSpirit": "На модели Wraith King Reincarnation призывает скелетов в рамках взаимодействия с Vampiric Spirit.",
-      "zeusStaticField": "На модели Zeus Static Field срабатывает от Arc Lightning, Lightning Bolt и Thundergod’s Wrath (Nimbus открывается улучшением Aghanim’s Scepter).",
+      "zeusStaticField": "На модели Zeus Static Field срабатывает от Arc Lightning, Lightning Bolt, Heavenly Jump и Thundergod’s Wrath. Nimbus открывается через Thundergod’s Wrath с Aghanim’s Scepter; для работы его компонента Lightning Bolt нужно также выбрать Lightning Bolt.",
       "loneDruidSavageRoar": "На модели Lone Druid Spirit Bear тоже получает Savage Roar, если вы выбрали эту способность.",
       "loneDruidSpiritLink": "На модели Lone Druid Spirit Link действует и на Spirit Bear, разделяя вампиризм и скорость передвижения."
     },

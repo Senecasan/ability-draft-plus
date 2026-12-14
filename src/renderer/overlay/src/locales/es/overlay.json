@@ -136,7 +136,8 @@
     "innateUpgradeRequired": "Requiere {{upgrade}}",
     "innateScepter": "Cetro de Aghanim",
     "innateShard": "Fragmento de Aghanim",
-    "innateNeedsAbility": "También requiere: {{abilities}}"
+    "innateNeedsAbility": "También requiere: {{abilities}}",
+    "innateStrongIllusion": "Ilusión fuerte"
   },
   "role": {
     "aria": "Sugerencias según rol",

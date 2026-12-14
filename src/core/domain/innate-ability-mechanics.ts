@@ -34,8 +34,6 @@ export interface InnateAbilityMechanic {
   evidence: string
 }
 
-const LIQUIPEDIA_ILLUSIONS = 'https://liquipedia.net/dota2/Illusions'
-
 /**
  * Patch-reviewed illusion sources for the current Ability Draft vocabulary.
  * Entries describe the mechanic, including upgrade-only variants; they do not

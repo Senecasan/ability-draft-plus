@@ -238,6 +238,7 @@ export interface EnrichedScanSlot extends ScanResult {
     reason: string
     verifiedPatch: string
     conditional?: boolean
+    strong?: boolean
     upgrade?: 'shard' | 'scepter'
     variantAbilityName?: string
     variantDisplayName?: string

@@ -60,6 +60,28 @@ export const INNATE_RULES: readonly InnateRule[] = [
       'https://liquipedia.net/dota2/Skywrath_Mage — Shield of the Scion gains stacks for magical damage instances against enemy heroes; Ability Draft interactions confirm it is not limited to Dragonus abilities.',
   },
   {
+    heroName: 'earthspirit',
+    id: 'earth-spirit-stone-remnant-magnetize-unlock',
+    innateName: 'Stone Remnant',
+    effect: 'utility',
+    mechanicSelectors: [{ kind: 'ability_grant' }],
+    reason: 'tooltip.innateReasons.earthSpiritStoneRemnant',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Earth_Spirit — Ability Draft requires Magnetize to unlock Stone Remnant for the Earth Spirit model; Earth Spirit abilities can use the remnant.',
+  },
+  {
+    heroName: 'monkey_king',
+    id: 'monkey-king-mischief-wukongs-command-unlock',
+    innateName: 'Mischief',
+    effect: 'utility',
+    mechanicSelectors: [{ kind: 'ability_grant' }],
+    reason: 'tooltip.innateReasons.monkeyKingMischief',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Monkey_King — Ability Draft unlocks Mischief through Wukong\'s Command; only Monkey King can disguise as trees.',
+  },
+  {
     heroName: 'beastmaster',
     id: 'beastmaster-inner-beast-controlled-summons',
     innateName: 'Inner Beast',

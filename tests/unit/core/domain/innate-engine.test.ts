@@ -467,7 +467,7 @@ describe('typed ability mechanic selectors', () => {
       candidate('earth_spirit_rolling_boulder'),
     ]
     const active = evaluateInnateModifiers({
-      heroName: 'terrorblade',
+      heroName: null,
       candidates,
       draftedAbilityNames: ['earth_spirit_magnetize'],
       rules: INNATE_RULES,

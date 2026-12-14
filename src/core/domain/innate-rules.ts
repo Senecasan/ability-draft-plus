@@ -63,6 +63,32 @@ export const INNATE_RULES: readonly InnateRule[] = [
       'https://liquipedia.net/dota2/Ability_Draft — Shield of the Scion is bound to Mystic Flare in Ability Draft and works with the drafter’s abilities that trigger on-cast effects; the Skywrath Mage mechanics page restricts stacks to magical damage instances applied to enemy heroes and excludes sources without on-cast effects.',
   },
   {
+    heroName: 'bane',
+    scope: 'ability_granted',
+    grantedByAbilityNames: ['bane_nightmare'],
+    id: 'bane-nightmare-attacks-on-sleeping-units',
+    innateName: 'Nightmare',
+    effect: 'utility',
+    abilityNames: ['bane_nightmare'],
+    reason: 'tooltip.innateReasons.baneNightmareAttacks',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Ability_Draft — drafting Nightmare allows the drafting hero and their illusions to attack Nightmare-affected units without waking them.',
+  },
+  {
+    heroName: 'tinker',
+    scope: 'ability_granted',
+    grantedByAbilityNames: ['tinker_rearm'],
+    id: 'tinker-rearm-grants-keen-conveyance',
+    innateName: 'Keen Conveyance',
+    effect: 'utility',
+    mechanicSelectors: [{ kind: 'ability_grant' }],
+    reason: 'tooltip.innateReasons.tinkerKeenConveyance',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Ability_Draft — Keen Conveyance is bound to Rearm and is granted to the player who drafts Rearm.',
+  },
+  {
     heroName: 'earthspirit',
     scope: 'ability_granted',
     grantedByAbilityNames: ['earth_spirit_magnetize'],

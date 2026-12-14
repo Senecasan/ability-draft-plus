@@ -532,6 +532,8 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
           trigger: 'damage_dealt' as const,
           damageType: component.type,
           damageMechanism: component.mechanism,
+          targetTeam: component.targetTeam,
+          triggersOnCastEffect: component.triggersOnCastEffect,
           verifiedPatch: damageProfile.sourcePatch,
           evidence: damageProfile.evidence,
         })) ?? []

@@ -1,4 +1,4 @@
-"""INT8 regression gate + report — runs ISOLATED from the training environment.
+"""FP16 ONNX regression gate + report — runs ISOLATED from the training environment.
 
 Why separate: tf2onnx pins an old `onnx`, which caps onnxruntime at a version
 whose CPU provider cannot execute signed-int8 ConvInteger ("Could not find an
@@ -12,7 +12,7 @@ artifacts produced by train.py in --output-dir:
     train_summary.json             training context (keras accuracy, dataset, ...)
 
 Outputs metrics.json + report.md and exits 1 when the gate fails:
-FP16 accuracy < --min-accuracy, or conversion drop > --max-quant-drop.
+FP16 accuracy < --min-accuracy, or conversion drop > --max-conversion-drop.
 """
 
 import argparse
@@ -28,13 +28,14 @@ BATCH = 64
 
 
 def parse_args():
-    p = argparse.ArgumentParser(description="INT8 regression gate")
+    p = argparse.ArgumentParser(description="FP16 ONNX regression gate")
     p.add_argument("--output-dir", default="training_output",
                    help="Directory holding train.py's artifacts; reports go here too")
     p.add_argument("--min-accuracy", type=float, default=0.97,
                    help="Gate: minimum converted-model test accuracy")
-    p.add_argument("--max-quant-drop", type=float, default=0.01,
-                   help="Gate: maximum accuracy drop from Keras to the converted model")
+    p.add_argument("--max-conversion-drop", "--max-quant-drop", dest="max_conversion_drop",
+                   type=float, default=0.01,
+                   help="Gate: maximum accuracy drop from Keras to the FP16 ONNX model")
     p.add_argument("--no-gate", action="store_true",
                    help="Report metrics but never fail (experiments)")
     return p.parse_args()
@@ -71,8 +72,8 @@ def main():
 
     model_acc = float((y_true == y_pred).mean())
     keras_acc = summary["kerasTestAccuracy"]
-    quant_drop = keras_acc - model_acc
-    print(f"FP16 test accuracy: {model_acc:.4f} (drop vs Keras: {quant_drop:+.4f})")
+    conversion_drop = keras_acc - model_acc
+    print(f"FP16 test accuracy: {model_acc:.4f} (conversion delta vs Keras: {conversion_drop:+.4f})")
 
     per_class_recall = {}
     confusions = Counter()
@@ -85,7 +86,7 @@ def main():
         if t != p:
             confusions[(class_names[t], class_names[p])] += 1
 
-    gate_passed = model_acc >= args.min_accuracy and quant_drop <= args.max_quant_drop
+    gate_passed = model_acc >= args.min_accuracy and conversion_drop <= args.max_conversion_drop
     worst_classes = sorted(per_class_recall.items(), key=lambda kv: kv[1])[:15]
     top_confusions = confusions.most_common(10)
 
@@ -132,10 +133,10 @@ def main():
     metrics = {
         **summary,
         "fp16TestAccuracy": round(model_acc, 5),
-        "conversionDrop": round(float(quant_drop), 5),
+        "conversionDrop": round(float(conversion_drop), 5),
         "gate": {
             "minAccuracy": args.min_accuracy,
-            "maxQuantDrop": args.max_quant_drop,
+            "maxConversionDrop": args.max_conversion_drop,
             "passed": gate_passed,
         },
         "worstClassRecall": {name: round(r, 4) for name, r in worst_classes},
@@ -157,8 +158,8 @@ def main():
         f"- Dataset: v{summary.get('datasetVersion', '?')} ({summary.get('datasetCreatedAt', 'unknown date')})",
         f"- Classes: **{summary['numClasses']}** ({summary['trainImages']} training images, seed {summary['seed']})",
         f"- Keras test accuracy: **{keras_acc:.2%}**",
-        f"- FP16 ONNX test accuracy: **{model_acc:.2%}** (conversion drop {quant_drop:+.2%})",
-        f"- Gate (≥{args.min_accuracy:.0%}, drop ≤{args.max_quant_drop:.0%}): "
+        f"- FP16 ONNX test accuracy: **{model_acc:.2%}** (conversion delta {conversion_drop:+.2%})",
+        f"- Gate (≥{args.min_accuracy:.0%}, conversion delta ≤{args.max_conversion_drop:.0%}): "
         + ("**PASSED** ✅" if gate_passed else "**FAILED** ❌"),
         f"- Fine-tuned top block: {'yes' if summary.get('fineTuned') else 'no'}",
         f"- FP16 size: {summary.get('modelSizeMb', '?')} MB",

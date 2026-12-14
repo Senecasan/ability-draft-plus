@@ -15,8 +15,8 @@ Replaces the 17 loose Colab cells (colab/step*.py) with one reproducible script:
         ▼
     REGRESSION GATE (training/gate.py, isolated env): the actual FP16 artifact
     is evaluated on the test split. Fails if accuracy < min or the conversion
-    drops more than max-quant-drop below the Keras model (guards against the
-    historical "quantization destroyed accuracy" failure modes).
+    drops more than max-conversion-drop below the Keras model (guards against
+    historical model-conversion accuracy regressions).
 
 Outputs in --output-dir:
     ability_classifier_fp16.onnx   ← ships in resources/model/
@@ -38,6 +38,8 @@ import sys
 from datetime import datetime, timezone
 
 import numpy as np
+
+from dataset_validation import load_dataset_manifest, validate_dataset_layout
 
 IMG_SIZE = 96
 IMG_SHAPE = (IMG_SIZE, IMG_SIZE, 3)
@@ -69,13 +71,8 @@ def set_seeds(seed):
     tf.random.set_seed(seed)
 
 
-def load_datasets(tf, data_dir, batch_size, seed):
-    """Load the three pre-split folders with a deterministic class order."""
-    train_dir = os.path.join(data_dir, "train")
-    class_names = sorted(
-        d for d in os.listdir(train_dir)
-        if os.path.isdir(os.path.join(train_dir, d))
-    )
+def load_datasets(tf, data_dir, batch_size, seed, class_names):
+    """Load validated train/validation/test splits with one stable class order."""
 
     def load(split, shuffle):
         return tf.keras.utils.image_dataset_from_directory(
@@ -95,16 +92,9 @@ def load_datasets(tf, data_dir, batch_size, seed):
     return class_names, train_ds, val_ds, test_ds
 
 
-def compute_class_weights(data_dir, class_names):
-    """Inverse-frequency class weights so 8-image tail classes aren't drowned out."""
-    counts = []
-    for name in class_names:
-        class_dir = os.path.join(data_dir, "train", name)
-        counts.append(sum(
-            1 for f in os.listdir(class_dir)
-            if f.lower().endswith((".png", ".jpg", ".jpeg"))
-        ))
-    counts = np.array(counts, dtype=np.float64)
+def compute_class_weights(train_image_counts, class_names):
+    """Inverse-frequency class weights based on the validated training split."""
+    counts = np.array([train_image_counts[name] for name in class_names], dtype=np.float64)
     weights = counts.sum() / (len(counts) * np.maximum(counts, 1))
     return {i: float(w) for i, w in enumerate(weights)}, counts
 
@@ -216,19 +206,15 @@ def main():
 
     os.makedirs(args.output_dir, exist_ok=True)
 
-    manifest = {}
-    manifest_path = os.path.join(args.data_dir, "manifest.json")
-    if os.path.isfile(manifest_path):
-        with open(manifest_path, encoding="utf-8") as f:
-            manifest = json.load(f)
-
-    class_names, train_ds, val_ds, test_ds = load_datasets(
-        tf, args.data_dir, args.batch_size, args.seed
+    manifest = load_dataset_manifest(args.data_dir)
+    class_names, split_image_counts = validate_dataset_layout(args.data_dir)
+    train_ds, val_ds, test_ds = load_datasets(
+        tf, args.data_dir, args.batch_size, args.seed, class_names
     )
     num_classes = len(class_names)
     print(f"{num_classes} classes")
 
-    class_weights, train_counts = compute_class_weights(args.data_dir, class_names)
+    class_weights, train_counts = compute_class_weights(split_image_counts["train"], class_names)
 
     autotune = tf.data.AUTOTUNE
     train_ds_p = train_ds.cache().shuffle(1000, seed=args.seed).prefetch(autotune)
@@ -246,7 +232,7 @@ def main():
     )
 
     print(f"\n=== Phase 1: head training (max {args.epochs} epochs) ===")
-    history = model.fit(
+    head_history = model.fit(
         train_ds_p,
         validation_data=val_ds_p,
         epochs=args.epochs,
@@ -254,6 +240,7 @@ def main():
         callbacks=[early_stop],
     )
 
+    fine_tune_history = None
     if args.fine_tune:
         print(f"\n=== Phase 2: fine-tuning top block (max {args.fine_tune_epochs} epochs) ===")
         base_model.trainable = True
@@ -265,7 +252,7 @@ def main():
             loss=tf.keras.losses.SparseCategoricalCrossentropy(),
             metrics=["accuracy"],
         )
-        model.fit(
+        fine_tune_history = model.fit(
             train_ds_p,
             validation_data=val_ds_p,
             epochs=args.fine_tune_epochs,
@@ -329,7 +316,16 @@ def main():
         "trainImages": int(train_counts.sum()),
         "seed": args.seed,
         "fineTuned": bool(args.fine_tune),
-        "epochsRun": len(history.history.get("accuracy", [])),
+        "epochsRun": len(head_history.history.get("accuracy", []))
+        + (len(fine_tune_history.history.get("accuracy", [])) if fine_tune_history else 0),
+        "headEpochsRun": len(head_history.history.get("accuracy", [])),
+        "fineTuneEpochsRun": (
+            len(fine_tune_history.history.get("accuracy", [])) if fine_tune_history else 0
+        ),
+        "splitImageCounts": {
+            split: sum(counts.values()) for split, counts in split_image_counts.items()
+        },
+        "datasetManifestPresent": bool(manifest),
         "kerasTestAccuracy": round(float(keras_acc), 5),
         "classesAdded": added,
         "classesRemoved": removed,

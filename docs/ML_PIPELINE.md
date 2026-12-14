@@ -51,6 +51,10 @@ access for `upload_dataset.py`.
 - Deterministic: seeded TF/NumPy/Python, class order = sorted train subfolders,
   written to `class_names.json` (the app derives its class count from this file —
   there is no hardcoded count anymore).
+- Dataset preflight: the trainer checks that `train/`, `validation/`, and `test/`
+  contain the same classes, that every class has at least one supported image in
+  every split, and that an optional `manifest.json` is valid JSON with well-typed
+  `version` / `createdAt` metadata when those fields are present.
 - Input contract: raw 0–255 float32 `[N,96,96,3]`; rescaling to [-1,1] lives
   inside the graph. This matches `src/core/ml/preprocessing.ts`, which
   deliberately does not normalize.
@@ -81,7 +85,7 @@ python training/train.py --data-dir ../tf_training_data --output-dir training_ou
 - PRs opened with the default `GITHUB_TOKEN` do not trigger the CI workflow
   automatically — close and reopen the PR (or push an empty commit) to run CI,
   or configure a PAT in `create-pull-request` if this becomes annoying.
-- The gate checks aggregate accuracy and quantization drop; a subtle per-class
+- The gate checks aggregate accuracy and conversion accuracy delta; a subtle per-class
   regression can pass it. The PR body lists the 15 worst per-class recalls and
   top confusions — review them before merging.
 - A lobby holds 12 heroes, so a gaps file spanning more than 12 heroes needs

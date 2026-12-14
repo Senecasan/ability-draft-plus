@@ -82,9 +82,7 @@ export const INNATE_RULES: readonly InnateRule[] = [
     id: 'tinker-rearm-grants-keen-conveyance',
     innateName: 'Keen Conveyance',
     effect: 'utility',
-    mechanicSelectors: [
-      { kind: 'ability_grant', abilityNames: ['tinker_rearm'] },
-    ],
+    mechanicSelectors: [{ kind: 'ability_grant', abilityNames: ['tinker_rearm'] }],
     reason: 'tooltip.innateReasons.tinkerKeenConveyance',
     verifiedPatch: '7.42a',
     evidence:
@@ -113,9 +111,7 @@ export const INNATE_RULES: readonly InnateRule[] = [
     id: 'monkey-king-mischief-wukongs-command-unlock',
     innateName: 'Mischief',
     effect: 'utility',
-    mechanicSelectors: [
-      { kind: 'ability_grant', abilityNames: ['monkey_king_wukongs_command'] },
-    ],
+    mechanicSelectors: [{ kind: 'ability_grant', abilityNames: ['monkey_king_wukongs_command'] }],
     reason: 'tooltip.innateReasons.monkeyKingMischief',
     verifiedPatch: '7.42a',
     evidence:
@@ -150,10 +146,7 @@ export const INNATE_RULES: readonly InnateRule[] = [
     mechanicSelectors: [
       {
         kind: 'transformation',
-        abilityNames: [
-          'troll_warlord_whirling_axes_melee',
-          'troll_warlord_whirling_axes_ranged',
-        ],
+        abilityNames: ['troll_warlord_whirling_axes_melee', 'troll_warlord_whirling_axes_ranged'],
         reason: 'tooltip.innateReasons.trollBattleStanceAxes',
       },
     ],

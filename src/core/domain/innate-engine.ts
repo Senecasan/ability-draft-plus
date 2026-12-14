@@ -1,5 +1,6 @@
 import type {
   AbilityDamageMechanism,
+  AbilityDamageTargetTeam,
   AbilityDamageType,
   AbilityTag,
   UpgradeKind,
@@ -25,8 +26,12 @@ export type InnateEffectKind =
   | 'custom'
 
 export interface InnateRule {
-  /** Hero internal name used by hero_meta.json / the draft model lookup. */
+  /** Hero that owns the innate; for ability-granted rules this is provenance, not a model gate. */
   heroName: string
+  /** Defaults to hero_model. Ability-draft adaptations may instead be activated by drafted abilities. */
+  scope?: 'hero_model' | 'ability_granted'
+  /** Ability Draft abilities that activate this innate adaptation for the current drafter. */
+  grantedByAbilityNames?: readonly string[]
   /** Stable identifier, unique within a hero's rule set. */
   id: string
   innateName: string
@@ -57,6 +62,9 @@ export interface InnateMechanicSelector {
   targetTeams?: readonly NonNullable<InnateAbilityMechanic['targetTeam']>[]
   triggers?: readonly InnateAbilityMechanic['trigger'][]
   unitTypes?: readonly AbilityMechanicUnitType[]
+  resourceNames?: readonly NonNullable<InnateAbilityMechanic['resourceName']>[]
+  affectedTeams?: readonly AbilityDamageTargetTeam[]
+  requiresOnCastEffect?: boolean
   damageTypes?: readonly AbilityDamageType[]
   damageMechanisms?: readonly AbilityDamageMechanism[]
   /** Explanatory reason override for conditional cases such as copying an ally. */
@@ -88,6 +96,7 @@ export interface InnateMatch {
   variantAbilityName?: string
   variantDisplayName?: string
   requiredAbilities?: readonly string[]
+  scope?: 'hero_model' | 'ability_granted'
 }
 
 interface InnateRuleMatch {
@@ -105,7 +114,7 @@ function ruleMatches(
   rule: InnateRule,
   ability: InnateAbilityCandidate,
   heroName: string,
-  availableAbilityNames: ReadonlySet<string>,
+  draftedAbilityNames: ReadonlySet<string>,
 ): InnateRuleMatch[] {
   if (rule.excludedAbilityNames?.includes(ability.abilityName)) return []
 
@@ -154,6 +163,19 @@ function ruleMatches(
         continue
       }
       if (
+        selector.resourceNames &&
+        (!mechanic.resourceName || !selector.resourceNames.includes(mechanic.resourceName))
+      ) {
+        continue
+      }
+      if (
+        selector.affectedTeams &&
+        (!mechanic.targetTeam || !selector.affectedTeams.includes(mechanic.targetTeam))
+      ) {
+        continue
+      }
+      if (selector.requiresOnCastEffect && mechanic.triggersOnCastEffect !== true) continue
+      if (
         selector.damageTypes &&
         (!mechanic.damageType || !selector.damageTypes.includes(mechanic.damageType))
       ) {
@@ -167,7 +189,7 @@ function ruleMatches(
       }
       if (mechanic.requiredHeroModel && mechanic.requiredHeroModel !== heroName) continue
       if (
-        mechanic.requiredAbilities?.some((required) => !availableAbilityNames.has(required))
+        mechanic.requiredAbilities?.some((required) => !draftedAbilityNames.has(required))
       ) {
         continue
       }
@@ -179,6 +201,9 @@ function ruleMatches(
         mechanic.unitType ?? '',
         mechanic.damageType ?? '',
         mechanic.damageMechanism ?? '',
+        mechanic.resourceName ?? '',
+        mechanic.targetTeam ?? '',
+        mechanic.triggersOnCastEffect ?? '',
         mechanic.upgrade ?? 'base',
         mechanic.variantAbilityName ?? '',
         mechanic.targetTeam ?? '',
@@ -211,12 +236,16 @@ export function evaluateInnateModifiers(args: {
   heroName: string | null
   candidates: readonly InnateAbilityCandidate[]
   rules: readonly InnateRule[]
+  draftedAbilityNames?: readonly string[]
 }): InnateMatch[] {
   const { heroName, candidates, rules } = args
-  if (heroName === null) return []
-
-  const heroRules = rules.filter((rule) => rule.heroName === heroName)
-  const availableAbilityNames = new Set(candidates.map((candidate) => candidate.abilityName))
+  const draftedAbilityNames = new Set(args.draftedAbilityNames ?? [])
+  const applicableRules = rules.filter((rule) =>
+    rule.scope === 'ability_granted'
+      ? rule.grantedByAbilityNames?.some((name) => draftedAbilityNames.has(name)) === true
+      : heroName !== null && rule.heroName === heroName,
+  )
+  if (applicableRules.length === 0) return []
   const displayNameByAbilityName = new Map(
     candidates.map((candidate) => [candidate.abilityName, candidate.displayName]),
   )
@@ -224,8 +253,8 @@ export function evaluateInnateModifiers(args: {
   const seen = new Set<string>()
 
   for (const ability of candidates) {
-    for (const rule of heroRules) {
-      const ruleMatchesForAbility = ruleMatches(rule, ability, heroName, availableAbilityNames)
+    for (const rule of applicableRules) {
+      const ruleMatchesForAbility = ruleMatches(rule, ability, heroName, draftedAbilityNames)
       for (const ruleMatch of ruleMatchesForAbility) {
         const matchId = [
           ability.abilityName,
@@ -252,7 +281,8 @@ export function evaluateInnateModifiers(args: {
           variantAbilityName: ruleMatch.variantAbilityName,
           variantDisplayName: ruleMatch.variantDisplayName,
           requiredAbilities: ruleMatch.requiredAbilities
-            ?.filter((required) => required !== ability.abilityName)
+            ?.filter((required) => required !== ability.abilityName),
+          scope: rule.scope ?? 'hero_model'
             .map(
               (required) =>
                 displayNameByAbilityName.get(required) ?? required.replace(/_/g, ' '),

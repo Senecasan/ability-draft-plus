@@ -171,11 +171,16 @@ function ruleMatches(
       }
 
       const mechanicKey = [
+        mechanic.kind,
         mechanic.copySource ?? '',
         mechanic.trigger,
+        mechanic.unitType ?? '',
+        mechanic.damageType ?? '',
+        mechanic.damageMechanism ?? '',
         mechanic.upgrade ?? 'base',
         mechanic.variantAbilityName ?? '',
         mechanic.targetTeam ?? '',
+        [...(mechanic.requiredAbilities ?? [])].sort().join(','),
       ].join(':')
       if (seenMechanics.has(mechanicKey)) continue
       seenMechanics.add(mechanicKey)

@@ -22,6 +22,8 @@ export interface SynergyPartner {
   partnerDisplayName: string
   partnerInternalName: string
   synergyWinrate: number
+  /** Win-rate lift over the baseline for this pair; optional only for legacy lookup stubs. */
+  synergyIncrease?: number
 }
 
 export interface AbilitySynergyPair {
@@ -205,6 +207,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
       const forwardRows = db
         .select({
           synergyWinrate: abilitySynergies.synergyWinrate,
+          synergyIncrease: abilitySynergies.synergyIncrease,
           partnerDisplayName: a2.displayName,
           partnerInternalName: a2.name,
           partnerHeroId: a2.heroId,
@@ -219,6 +222,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
       const reverseRows = db
         .select({
           synergyWinrate: abilitySynergies.synergyWinrate,
+          synergyIncrease: abilitySynergies.synergyIncrease,
           partnerDisplayName: a1.displayName,
           partnerInternalName: a1.name,
           partnerHeroId: a1.heroId,
@@ -244,6 +248,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
           partnerDisplayName: row.partnerDisplayName ?? row.partnerInternalName,
           partnerInternalName: row.partnerInternalName,
           synergyWinrate: row.synergyWinrate,
+          synergyIncrease: row.synergyIncrease,
         })
       }
 
@@ -275,6 +280,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
         .select({
           baseName: a1.name,
           synergyWinrate: abilitySynergies.synergyWinrate,
+          synergyIncrease: abilitySynergies.synergyIncrease,
           partnerDisplayName: a2.displayName,
           partnerInternalName: a2.name,
           partnerHeroId: a2.heroId,
@@ -289,6 +295,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
         .select({
           baseName: a2.name,
           synergyWinrate: abilitySynergies.synergyWinrate,
+          synergyIncrease: abilitySynergies.synergyIncrease,
           partnerDisplayName: a1.displayName,
           partnerInternalName: a1.name,
           partnerHeroId: a1.heroId,
@@ -323,6 +330,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
           partnerDisplayName: row.partnerDisplayName ?? row.partnerInternalName,
           partnerInternalName: row.partnerInternalName,
           synergyWinrate: row.synergyWinrate,
+          synergyIncrease: row.synergyIncrease,
         })
       }
 

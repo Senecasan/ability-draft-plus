@@ -28,7 +28,9 @@ jobs:
           npm audit --json > npm-audit.json
           $auditExit = $LASTEXITCODE
           node -e "const a=require('./npm-audit.json'); const v=Object.values(a.vulnerabilities||{}); const counts=Object.fromEntries(['critical','high','moderate','low','info'].map(k=>[k,v.filter(x=>x.severity===k).length])); console.log('npm audit summary:', JSON.stringify(counts)); for (const x of v) console.log(JSON.stringify({name:x.name,severity:x.severity,isDirect:x.isDirect,range:x.range,fixAvailable:x.fixAvailable,via:(x.via||[]).map(y=>typeof y==='string'?y:{title:y.title,url:y.url,range:y.range})})); if (counts.critical > 0 || counts.high > 0) { console.error('Blocking dependency audit: high/critical advisories remain.'); process.exitCode = 1; }"
+          $reportExit = $LASTEXITCODE
           if ($auditExit -gt 1) { exit $auditExit }
+          if ($reportExit -ne 0) { exit $reportExit }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

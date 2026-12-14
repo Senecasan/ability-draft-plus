@@ -285,6 +285,14 @@ function AbilityTooltipContent({
             reason: t(match.reason),
           })}
           {match.conditional && <span> · {t('tooltip.innateConditional')}</span>}
+          {match.requiredAbilities && match.requiredAbilities.length > 0 && (
+            <span>
+              {' · '}
+              {t('tooltip.innateNeedsAbility', {
+                abilities: match.requiredAbilities.join(', '),
+              })}
+            </span>
+          )}
           {match.upgrade && (
             <span>
               {' · '}

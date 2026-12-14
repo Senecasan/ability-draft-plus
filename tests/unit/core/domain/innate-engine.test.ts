@@ -593,5 +593,21 @@ describe('mechanic research coverage audit', () => {
     expect(report.heroesWithoutRegisteredRules).not.toContain('phantomlancer')
     expect(report.heroesWithoutRegisteredRules).not.toContain('terrorblade')
     expect(report.heroesWithoutRegisteredRules).not.toContain('beastmaster')
+    expect(report.records).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          heroName: 'skywrathmage',
+          innateName: 'Shield of the Scion',
+          interactionStatus: 'rule_registered',
+          ruleIds: ['skywrath-shield-of-the-scion-magical-spell-damage'],
+        }),
+        expect.objectContaining({
+          heroName: 'lina',
+          innateName: 'Slow Burn',
+          interactionStatus: 'catalogue_only',
+          ruleIds: [],
+        }),
+      ]),
+    )
   })
 })

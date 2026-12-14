@@ -102,8 +102,8 @@ export interface InnateAbilityMechanic {
 
 /**
  * Curated, patch-reviewed ability mechanic facts for Ability Draft.
- * The current subset focuses on illusion sources and model-gated ability grants;
- * it is not yet a complete dossier for every ability in the draft pool.
+ * The current subset focuses on illusion sources, shared-resource interactions,
+ * and ability-granted innate adaptations; it is not a full dossier for every spell.
  */
 export const INNATE_ABILITY_MECHANICS: Readonly<
   Record<string, readonly InnateAbilityMechanic[]>
@@ -379,7 +379,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       variantDisplayName: 'Stone Remnant',
       verifiedPatch: '7.42a',
       evidence:
-        'https://liquipedia.net/dota2/Earth_Spirit — in Ability Draft, drafting Magnetize unlocks Stone Remnant for the Earth Spirit model; Earth Spirit abilities can use the remnant.',
+        'https://liquipedia.net/dota2/Ability_Draft — Stone Remnant is bound to Magnetize in Ability Draft; it is granted to the drafter, and Earth Spirit abilities can use the shared remnant.',
     },
   ],
   monkey_king_wukongs_command: [

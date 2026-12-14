@@ -135,7 +135,8 @@
     "innateConditional": "条件性互动",
     "innateUpgradeRequired": "需要{{upgrade}}",
     "innateScepter": "阿哈利姆神杖",
-    "innateShard": "阿哈利姆魔晶"
+    "innateShard": "阿哈利姆魔晶",
+    "innateNeedsAbility": "还需要：{{abilities}}"
   },
   "role": {
     "aria": "分路推荐",

@@ -136,7 +136,8 @@
     "innateUpgradeRequired": "Требуется {{upgrade}}",
     "innateScepter": "Aghanim's Scepter",
     "innateShard": "Aghanim's Shard",
-    "innateNeedsAbility": "Дополнительно требуется: {{abilities}}"
+    "innateNeedsAbility": "Дополнительно требуется: {{abilities}}",
+    "innateStrongIllusion": "Сильная иллюзия"
   },
   "role": {
     "aria": "Подсказки по ролям",

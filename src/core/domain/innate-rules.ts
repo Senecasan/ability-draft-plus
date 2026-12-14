@@ -19,7 +19,7 @@ export const INNATE_RULES: readonly InnateRule[] = [
       {
         kind: 'illusion',
         copySources: ['target'],
-        targetTeams: ['ally_or_enemy'],
+        targetTeams: ['ally', 'enemy', 'ally_or_enemy'],
         reason: 'tooltip.innateReasons.phantomLancerTargetIllusions',
         conditional: true,
       },

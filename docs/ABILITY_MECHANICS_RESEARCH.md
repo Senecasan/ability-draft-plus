@@ -80,6 +80,14 @@ Snapshot: `feature/innate-hero-synergy`, audited against the repository's shippe
 | Full ability dossiers | 0 | A partial illusion fact must not be called a complete ability review. |
 | Cross-model team interaction graph | Not implemented | Current evaluation is selected-model-centric. |
 
+The current 20-record mechanic index contains these ability keys:
+
+- **Illusion creation/copy:** `naga_siren_mirror_image`, `chaos_knight_phantasm`, `chaos_knight_chaos_bolt`, `phantom_lancer_spirit_lance`, `phantom_lancer_doppelwalk`, `phantom_lancer_juxtapose`, `shadow_demon_disruption`, `spectre_shadow_step`, `terrorblade_conjure_image`, `terrorblade_reflection`, `dark_seer_wall_of_replica`, `grimstroke_soul_chain`, `bane_fiends_grip`, `antimage_counterspell`, `hoodwink_sharpshooter`, and `vengefulspirit_command_aura`.
+- **Model-gated ability grants:** `earth_spirit_magnetize` (Stone Remnant) and `monkey_king_wukongs_command` (Mischief).
+- **Explicitly unavailable in Ability Draft:** `ringmaster_funhouse_mirror` and `morphling_morph`.
+
+This index is intentionally narrow. It is not a claim that the 18 in-pool abilities have been fully documented across damage, targeting, status effects, variants, dependencies, and every interaction.
+
 The innate catalogue also does not yet include Bex & Bogg, released by Valve on December 9, 2026. Valve's hero page identifies Mouth of Madness as the innate and lists Cosmic Horrors, Eldritch Grasp, Shriek of Shuggoth, The Howling Mass, Engorge, and the Scepter-granted Tendril from Beyond. The current generated hero metadata has no `bex` entry (127 heroes total), and the ability tag data has no Bex abilities. Generated hero metadata, ability tags, model classes, and classifier artifacts must be refreshed through their source pipelines; do not hand-edit generated files to make the hero appear present. Primary references: https://www.dota2.com/newsentry/689775938650508005 and https://www.dota2.com/bex.
 
 The new coverage audit functions in `ability-mechanic-research.ts` report documented versus undocumented facts and registered innate rules. A hero without a registered rule is a gap to investigate, not evidence that the innate has no interactions. Current examples include Skywrath Mage's magical-damage trigger, Earth Spirit's Magnetize-to-Stone-Remnant unlock, and Monkey King's Wukong's-Command-to-Mischief unlock. The Skywrath rule is intentionally dormant until verified per-ability damage profiles exist; the project currently has 0 verified damage profiles.

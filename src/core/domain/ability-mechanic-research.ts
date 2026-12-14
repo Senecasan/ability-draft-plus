@@ -100,7 +100,9 @@ export function auditAbilityMechanicResearchCoverage(
 ): AbilityMechanicResearchCoverage {
   const uniqueNames = [...new Set(abilityNames)].sort()
   const records = uniqueNames.map(getAbilityMechanicResearchRecord)
-  const partiallyDocumentedAbilities = records.filter((record) => record.status === 'partial').length
+  const partiallyDocumentedAbilities = records.filter(
+    (record) => record.status === 'partial',
+  ).length
   const undocumentedAbilities = records.length - partiallyDocumentedAbilities
   return {
     totalAbilities: records.length,
@@ -122,7 +124,9 @@ export function auditInnateInteractionCoverage(
 ): InnateInteractionCoverage {
   const heroNames = [...new Set(profiles.map((profile) => profile.heroName))].sort()
   const heroesWithRules = new Set(rules.map((rule) => rule.heroName))
-  const heroesWithoutRegisteredRules = heroNames.filter((heroName) => !heroesWithRules.has(heroName))
+  const heroesWithoutRegisteredRules = heroNames.filter(
+    (heroName) => !heroesWithRules.has(heroName),
+  )
   const innatesWithRegisteredRules = heroNames.length - heroesWithoutRegisteredRules.length
   const rulesByHero = new Map<string, string[]>()
   for (const rule of rules) {
@@ -138,7 +142,8 @@ export function auditInnateInteractionCoverage(
       return {
         heroName: profile.heroName,
         innateName: profile.innateName,
-        interactionStatus: ruleIds.length > 0 ? ('rule_registered' as const) : ('catalogue_only' as const),
+        interactionStatus:
+          ruleIds.length > 0 ? ('rule_registered' as const) : ('catalogue_only' as const),
         ruleIds,
       }
     })

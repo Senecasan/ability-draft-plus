@@ -1,5 +1,14 @@
-import type { AbilityTag, UpgradeKind } from './ability-tags'
-import type { InnateAbilityMechanic } from './innate-ability-mechanics'
+import type {
+  AbilityDamageMechanism,
+  AbilityDamageType,
+  AbilityTag,
+  UpgradeKind,
+} from './ability-tags'
+import type {
+  AbilityMechanicKind,
+  AbilityMechanicUnitType,
+  InnateAbilityMechanic,
+} from './innate-ability-mechanics'
 
 // @DEV-GUIDE: Pure, data-driven matching for hero-model innate modifiers.
 // Rules are deliberately supplied by the caller: this module contains no
@@ -41,9 +50,13 @@ export interface InnateRule {
 }
 
 export interface InnateMechanicSelector {
-  kind: InnateAbilityMechanic['kind']
-  copySources?: readonly InnateAbilityMechanic['copySource'][]
+  kind: AbilityMechanicKind
+  copySources?: readonly NonNullable<InnateAbilityMechanic['copySource']>[]
   targetTeams?: readonly NonNullable<InnateAbilityMechanic['targetTeam']>[]
+  triggers?: readonly InnateAbilityMechanic['trigger'][]
+  unitTypes?: readonly AbilityMechanicUnitType[]
+  damageTypes?: readonly AbilityDamageType[]
+  damageMechanisms?: readonly AbilityDamageMechanism[]
   /** Explanatory reason override for conditional cases such as copying an ally. */
   reason?: string
   conditional?: boolean
@@ -119,10 +132,34 @@ function ruleMatches(
   for (const selector of rule.mechanicSelectors ?? []) {
     for (const mechanic of ability.mechanics ?? []) {
       if (mechanic.kind !== selector.kind || mechanic.availableInAbilityDraft === false) continue
-      if (selector.copySources && !selector.copySources.includes(mechanic.copySource)) continue
+      if (
+        selector.copySources &&
+        (!mechanic.copySource || !selector.copySources.includes(mechanic.copySource))
+      ) {
+        continue
+      }
       if (
         selector.targetTeams &&
         (!mechanic.targetTeam || !selector.targetTeams.includes(mechanic.targetTeam))
+      ) {
+        continue
+      }
+      if (selector.triggers && !selector.triggers.includes(mechanic.trigger)) continue
+      if (
+        selector.unitTypes &&
+        (!mechanic.unitType || !selector.unitTypes.includes(mechanic.unitType))
+      ) {
+        continue
+      }
+      if (
+        selector.damageTypes &&
+        (!mechanic.damageType || !selector.damageTypes.includes(mechanic.damageType))
+      ) {
+        continue
+      }
+      if (
+        selector.damageMechanisms &&
+        (!mechanic.damageMechanism || !selector.damageMechanisms.includes(mechanic.damageMechanism))
       ) {
         continue
       }
@@ -134,7 +171,7 @@ function ruleMatches(
       }
 
       const mechanicKey = [
-        mechanic.copySource,
+        mechanic.copySource ?? '',
         mechanic.trigger,
         mechanic.upgrade ?? 'base',
         mechanic.variantAbilityName ?? '',

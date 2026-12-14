@@ -748,13 +748,11 @@ describe('mechanic research coverage audit', () => {
     const report = auditInnateInteractionCoverage(INNATE_HERO_CATALOG, INNATE_RULES)
 
     expect(report.totalInnates).toBe(INNATE_HERO_CATALOG.length)
-    expect(report.innatesWithRegisteredRules).toBe(8)
-    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 8)
+    expect(report.innatesWithRegisteredRules).toBe(6)
+    expect(report.innatesWithoutRegisteredRules).toBe(report.totalInnates - 6)
     expect(report.heroesWithoutRegisteredRules).not.toContain('phantomlancer')
     expect(report.heroesWithoutRegisteredRules).not.toContain('terrorblade')
     expect(report.heroesWithoutRegisteredRules).not.toContain('beastmaster')
-    expect(report.heroesWithoutRegisteredRules).not.toContain('bane')
-    expect(report.heroesWithoutRegisteredRules).not.toContain('tinker')
     expect(report.heroesWithoutRegisteredRules).not.toContain('earthspirit')
     expect(report.heroesWithoutRegisteredRules).not.toContain('monkey_king')
     expect(report.records).toEqual(
@@ -762,14 +760,14 @@ describe('mechanic research coverage audit', () => {
         expect.objectContaining({
           heroName: 'bane',
           innateName: 'Ichor of Nyctasha',
-          interactionStatus: 'rule_registered',
-          ruleIds: ['bane-nightmare-attacks-on-sleeping-units'],
+          interactionStatus: 'catalogue_only',
+          ruleIds: [],
         }),
         expect.objectContaining({
           heroName: 'tinker',
           innateName: 'Eureka!',
-          interactionStatus: 'rule_registered',
-          ruleIds: ['tinker-rearm-grants-keen-conveyance'],
+          interactionStatus: 'catalogue_only',
+          ruleIds: [],
         }),
         expect.objectContaining({
           heroName: 'earthspirit',

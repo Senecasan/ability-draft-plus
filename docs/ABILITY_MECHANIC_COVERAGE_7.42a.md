@@ -5,7 +5,7 @@ Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-he
 ## Summary
 
 - **Innate catalogue:** 127 hero models.
-- **Innates with registered interaction rules:** 8; **catalogue-only:** 119. Catalogue-only means no curated rule is registered yet, not that no interaction exists.
+- **Innates with matching registered interaction rules:** 6; **catalogue-only:** 121. Catalogue-only means no curated rule is registered yet, not that no interaction exists.
 - **Ability tag dataset:** 513 abilities.
 - **Abilities with partial mechanic facts:** 36/513 (7.0%). These facts are focused records, not complete ability dossiers.
 - **Abilities without a curated mechanic fact:** 477/513. They are pending research, not verified non-synergies.
@@ -14,6 +14,8 @@ Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-he
 - **Bex & Bogg:** missing from the generated hero/ability datasets at this snapshot; see the intake note in `ABILITY_MECHANICS_RESEARCH.md`.
 
 ## Innate-by-innate registry
+
+> Coverage counts a rule only when its `innateName` matches the hero's catalogued innate. Ability Draft adaptations such as Bane's Nightmare behavior and Tinker's Keen Conveyance remain separately registered mechanics; they do not count as research coverage for Ichor of Nyctasha or Eureka!.
 
 | Hero key | Innate | Interaction research status | Registered rule IDs |
 |---|---|---|---|
@@ -24,7 +26,7 @@ Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-he
 | `antimage` | Persecutor | catalogue only — research pending | — |
 | `arc_warden` | Runic Infusion | catalogue only — research pending | — |
 | `axe` | One Man Army | catalogue only — research pending | — |
-| `bane` | Ichor of Nyctasha | rule registered | `bane-nightmare-attacks-on-sleeping-units` |
+| `bane` | Ichor of Nyctasha | catalogue only — research pending | — |
 | `batrider` | Smoldering Resin | catalogue only — research pending | — |
 | `beastmaster` | Inner Beast | rule registered | `beastmaster-inner-beast-player-controlled-units` |
 | `bloodseeker` | Sanguivore | catalogue only — research pending | — |
@@ -125,7 +127,7 @@ Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-he
 | `templarassassin` | Inner Peace | catalogue only — research pending | — |
 | `terrorblade` | Dark Unity | rule registered | `terrorblade-dark-unity-all-created-illusions` |
 | `tidehunter` | Leviathan's Catch | catalogue only — research pending | — |
-| `tinker` | Eureka! | rule registered | `tinker-rearm-grants-keen-conveyance` |
+| `tinker` | Eureka! | catalogue only — research pending | — |
 | `tiny` | Insurmountable | catalogue only — research pending | — |
 | `treant` | Nature's Guise | catalogue only — research pending | — |
 | `trollwarlord` | Battle Stance | catalogue only — research pending | — |

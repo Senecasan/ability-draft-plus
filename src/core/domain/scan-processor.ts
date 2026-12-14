@@ -523,11 +523,11 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   // Mechanical matches are explanatory metadata only; they do not double-count
   // Windrun's observational pair/triplet statistics or alter scores yet.
   const innateMatchesByAbility = new Map<string, InnateMatch[]>()
-  if (deps.tags !== undefined && myModel !== undefined) {
+  if (myModel !== undefined) {
     const innateCandidates = [...uniquePoolNames, ...pickedAbilityNames].map((name) => ({
       abilityName: name,
       displayName: abilityDetailsMap.get(name)?.displayName ?? name,
-      tags: deps.tags!.getTags(name),
+      tags: deps.tags?.getTags(name),
       mechanics: getInnateAbilityMechanics(name),
     }))
     for (const match of evaluateInnateModifiers({

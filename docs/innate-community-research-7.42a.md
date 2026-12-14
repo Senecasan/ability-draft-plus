@@ -408,3 +408,63 @@ A review of the first profile schema found that independent `types` and `mechani
 The schema is therefore component-based. Each profile contains explicit pairs such as `{ type: "magical", mechanism: "summon" }` and `{ type: "physical", mechanism: "direct" }`. Team amp demand matches any component with the relevant damage type. Self spell-amp demand requires one individual component to be magical/pure AND direct/periodic/conditional; it cannot combine facts from separate components. Pure conditional damage remains eligible. Summon and attack-modifier components remain excluded from self spell amp unless another qualifying component is independently present.
 
 The parser rejects the entire profile if any component is malformed or duplicated; it does not silently salvage a partial classification. The generator applies the same strict rule before writing generated data. Regression tests cover the mixed-component false-positive case and pure conditional damage.
+
+## December 14, 2026: mechanic-level illusion coverage
+
+The first implementation pass replaces broad "illusion" assumptions with an explicit mechanic record per ability/upgrade in src/core/domain/innate-ability-mechanics.ts. Records distinguish:
+
+- what is copied: the caster, a selected target, all enemy heroes, allied heroes, or enemies crossing a wall;
+- the target team and creation trigger (cast, attack, hit, death, wall crossing);
+- whether the result is a strong illusion;
+- whether the mechanic exists only with Aghanim's Scepter/Shard;
+- model and companion-ability gates for Ability Draft;
+- source URL and reviewed patch.
+
+This distinction is necessary because innate wording is not interchangeable. Terrorblade's Dark Unity affects illusions created by Terrorblade, including Reflection copies of enemies; Phantom Lancer's Illusory Armaments sets a damage floor on illusions of Azwraith. A target-copy spell such as Disruption is therefore conditional for Phantom Lancer: it matters when the copied target is Phantom Lancer, not whenever any enemy is copied.
+
+### Registered sources
+
+| Ability / variant | Mechanic recorded | Ability Draft condition |
+|---|---|---|
+| Naga Siren — Mirror Image | Copies caster | Base ability |
+| Chaos Knight — Phantasm | Strong copies of caster | Base ability |
+| Chaos Knight — Chaos Bolt | Phantasm-based caster copy on hit | Shard and Phantasm must also be drafted |
+| Chaos Knight — Phantasm (Scepter variant) | Copies allied heroes | Scepter |
+| Phantom Lancer — Spirit Lance, Doppelganger, Juxtapose | Copies caster; Juxtapose is attack-triggered | Base abilities |
+| Shadow Demon — Disruption | Copies selected target | Target may be ally or enemy; PL interaction is conditional |
+| Spectre — Shadow Step | Copies selected enemy hero | Base ability |
+| Spectre — Haunt | Copies all enemy heroes | Scepter variant unlocked from Shadow Step |
+| Terrorblade — Conjure Image | Copies caster | Base ability |
+| Terrorblade — Reflection | Copies enemy heroes | Base ability; Dark Unity applies |
+| Dark Seer — Wall of Replica | Copies enemies crossing the wall | Base ability |
+| Dark Seer — Normal Punch | Copies struck enemy | Shard variant; Wall of Replica/model dependency |
+| Grimstroke — Dark Portrait | Strong copy of selected enemy hero | Scepter + Grimstroke model + Soulbind |
+| Bane — Fiend's Grip | Two caster illusions channel Fiend's Grip | Scepter |
+| Vengeful Spirit — Vengeance Aura | Strong caster illusion on death | Scepter |
+| Morphling — Morph (alt-cast) | Strong target illusion | Explicitly excluded: Wiki says Morph is unavailable in Ability Draft |
+
+Sources for the catalog: Valve hero descriptions for [Phantom Lancer](https://www.dota2.com/hero/phantomlancer), [Terrorblade](https://www.dota2.com/hero/terrorblade), and [Spectre](https://www.dota2.com/hero/spectre); Liquipedia's [Illusions](https://liquipedia.net/dota2/Illusions), [Grimstroke](https://liquipedia.net/dota2/Grimstroke), [Chaos Knight](https://liquipedia.net/dota2/Chaos_Knight), [Bane](https://liquipedia.net/dota2/Bane), [Vengeful Spirit](https://liquipedia.net/dota2/Vengeful_Spirit), and [Dark Seer](https://liquipedia.net/dota2/Dark_Seer) pages; Dota 2 Wiki's Ability Draft notes for [Grimstroke](https://dota2.fandom.com/wiki/Grimstroke) and [Spectre](https://dota2.fandom.com/wiki/Spectre).
+
+### Innate rules now using this catalog
+
+- **Phantom Lancer — Illusory Armaments:** matches abilities that copy the caster or all allied heroes. Target-copy abilities are marked conditional and explain that the target must be an allied Phantom Lancer. Enemy-only target copies do not get a positive PL match.
+- **Terrorblade — Dark Unity:** matches any Ability Draft illusion-creating mechanic because the selected Terrorblade model is the creator. This includes target-copy effects such as Reflection, rather than only spells whose description says "illusion of self."
+
+The engine carries Scepter/Shard and companion-ability requirements into the tooltip. Innate matches remain explanatory metadata and do not change the statistical score.
+
+### Important exclusion and remaining coverage
+
+Dark Portrait is recorded as a strong illusion variant of Soulbind, but it is not treated as a freely draftable spell. In Ability Draft it requires Grimstroke's hero model, Soulbind, and Scepter. Consequently it must not be suggested as a Phantom Lancer/Terrorblade synergy when those models cannot unlock it. The data catalog includes it so future model-specific rules can use the same mechanic.
+
+This is a first category pass, not a claim that every illusion source in Dota is now represented. The shipped Ability Draft ability dataset currently has 513 ability records; some Wiki illusion sources are absent from that pool or are added sub-abilities that need separate model/pool validation (for example Anti-Mage Counterspell's shard interaction, Hoodwink Decoy, Ringmaster Funhouse Mirror, and other future pool updates). They remain validation backlog rather than guessed matches. Morphling's Scepter illusion is catalogued as not available in Ability Draft and must remain excluded.
+
+### Community feedback handling
+
+Reddit reports are used to discover interactions, not to prove that a mechanic is intended. For example, the June 2025 community discussion about Ability Draft innates describes innates that bind to one specific spell, innates that trigger from broad classes of drafted abilities, and model-specific exceptions. The December 2026 community roundup reports an unintended Largo Encore / Grimstroke Dark Portrait illusion-buff copy that was fixed; that is a bug record, not a positive synergy. These leads stay separate from verified mechanics until tested in the current Ability Draft patch.
+
+Discovery sources:
+- https://www.reddit.com/r/Abilitydraft/comments/1jlp1v1/innates_and_ability_draft_interactions/
+- https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability_draft_updates_in_last_patch/
+
+Retest the catalog after patches touching illusion creation, ability upgrades, draft dependencies, or innate effects. Revisit any unknown or community-only lead before promoting it into INNATE_RULES.
+

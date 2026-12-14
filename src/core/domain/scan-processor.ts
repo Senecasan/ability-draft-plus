@@ -525,7 +525,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   const innateMatchesByAbility = new Map<string, InnateMatch[]>()
   if (myModel !== undefined) {
     const innateCandidates = [...uniquePoolNames, ...pickedAbilityNames].map((name) => {
-      const damageProfile = deps.tags?.getDamageProfile(name)
+      const damageProfile = deps.tags?.getDamageProfile?.(name)
       const damageMechanics =
         damageProfile?.components.map((component) => ({
           kind: 'damage' as const,

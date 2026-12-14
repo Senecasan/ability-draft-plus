@@ -136,7 +136,8 @@
     "innateUpgradeRequired": "Vaatii: {{upgrade}}",
     "innateScepter": "Aghanimin valtikka",
     "innateShard": "Aghanimin sirpale",
-    "innateNeedsAbility": "Vaatii lisäksi: {{abilities}}"
+    "innateNeedsAbility": "Vaatii lisäksi: {{abilities}}",
+    "innateStrongIllusion": "Vahva illuusio"
   },
   "role": {
     "aria": "Roolisuositukset",

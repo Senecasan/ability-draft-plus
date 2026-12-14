@@ -332,6 +332,30 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
         'https://liquipedia.net/dota2/Vengeful_Spirit — Scepter creates a strong Vengeance illusion when the aura owner dies.',
     },
   ],
+  earth_spirit_magnetize: [
+    {
+      kind: 'ability_grant',
+      trigger: 'cast',
+      variantAbilityName: 'earth_spirit_stone_caller',
+      variantDisplayName: 'Stone Remnant',
+      requiredHeroModel: 'earthspirit',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Earth_Spirit — in Ability Draft, drafting Magnetize unlocks Stone Remnant for the Earth Spirit model; Earth Spirit abilities can use the remnant.',
+    },
+  ],
+  monkey_king_wukongs_command: [
+    {
+      kind: 'ability_grant',
+      trigger: 'cast',
+      variantAbilityName: 'monkey_king_mischief',
+      variantDisplayName: 'Mischief',
+      requiredHeroModel: 'monkey_king',
+      verifiedPatch: '7.42a',
+      evidence:
+        'https://liquipedia.net/dota2/Monkey_King — in Ability Draft, Wukong\'s Command unlocks Mischief; only the Monkey King model can disguise as trees.',
+    },
+  ],
   morphling_morph: [
     {
       kind: 'illusion',

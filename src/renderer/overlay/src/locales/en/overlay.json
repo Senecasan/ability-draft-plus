@@ -135,7 +135,8 @@
     "innateConditional": "Conditional interaction",
     "innateUpgradeRequired": "Requires {{upgrade}}",
     "innateScepter": "Aghanim's Scepter",
-    "innateShard": "Aghanim's Shard"
+    "innateShard": "Aghanim's Shard",
+    "innateNeedsAbility": "Also requires: {{abilities}}"
   },
   "role": {
     "aria": "Role suggestions",

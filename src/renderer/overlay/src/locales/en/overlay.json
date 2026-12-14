@@ -127,8 +127,15 @@
     "pickAsap": "Community: pick as soon as possible — wins {{wr}}, usually gone by pick {{pick}}",
     "innateMatch": "{innateName}: {reason}",
     "innateReasons": {
-      "beastmasterSummons": "Your controlled summons gain bonus attack speed from Beastmaster's Inner Beast."
-    }
+      "beastmasterSummons": "Your controlled summons gain bonus attack speed from Beastmaster's Inner Beast.",
+      "phantomLancerIllusions": "Illusions of your hero receive Illusory Armaments' minimum outgoing-damage floor when created.",
+      "phantomLancerTargetIllusions": "A target-copy spell can benefit only when it copies your Phantom Lancer (or an allied Phantom Lancer).",
+      "terrorbladeIllusions": "Illusions created by Terrorblade gain Dark Unity's bonus damage, including enemy-hero copies from Reflection."
+    },
+    "innateConditional": "Conditional interaction",
+    "innateUpgradeRequired": "Requires {{upgrade}}",
+    "innateScepter": "Aghanim's Scepter",
+    "innateShard": "Aghanim's Shard"
   },
   "role": {
     "aria": "Role suggestions",

@@ -232,6 +232,7 @@ export interface EnrichedScanSlot extends ScanResult {
   /** Verified model-innate interactions relevant to this ability. Explanatory only. */
   innateMatches?: {
     ruleId: string
+    matchId: string
     innateName: string
     effect: string
     reason: string

@@ -127,8 +127,15 @@
     "pickAsap": "Yhteisö: ota heti — voittaa {{wr}}, yleensä poissa valintaan {{pick}} mennessä",
     "innateMatch": "{innateName}: {reason}",
     "innateReasons": {
-      "beastmasterSummons": "Hallitsemasi kutsutut yksiköt saavat Beastmasterin Inner Beastiltä lisää hyökkäysnopeutta."
-    }
+      "beastmasterSummons": "Hallitsemasi kutsutut yksiköt saavat Beastmasterin Inner Beastiltä lisää hyökkäysnopeutta.",
+      "phantomLancerIllusions": "Sankarihahmosi illuusiot saavat Illusory Armaments -kyvyn vähimmäisvahingon luontihetkellä.",
+      "phantomLancerTargetIllusions": "Kohteen kopioiva kyky hyödyttää vain, jos se kopioi oman tai liittolaisesi Phantom Lancerin.",
+      "terrorbladeIllusions": "Terrorbladen luomat illuusiot saavat Dark Unityn vahinkobonuksen, myös Reflectionin viholliskopiot."
+    },
+    "innateConditional": "Ehdollinen yhteisvaikutus",
+    "innateUpgradeRequired": "Vaatii: {{upgrade}}",
+    "innateScepter": "Aghanimin valtikka",
+    "innateShard": "Aghanimin sirpale"
   },
   "role": {
     "aria": "Roolisuositukset",

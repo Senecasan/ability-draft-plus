@@ -1012,7 +1012,7 @@ describe('processScanResults', () => {
     expect(satisfiedTimeWalk.unmetRequirement).toBeUndefined()
   })
 
-describe('role-aware suggestions', () => {describe('role-aware suggestions', () => {
+describe('role-aware suggestions', () => {
   function depsWithRole(
     roleMode: string,
     roleFixedPositions: number[] = [],

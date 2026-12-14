@@ -279,9 +279,11 @@ export function evaluateInnateModifiers(args: {
           upgrade: ruleMatch.upgrade,
           variantAbilityName: ruleMatch.variantAbilityName,
           variantDisplayName: ruleMatch.variantDisplayName,
-          requiredAbilities: ruleMatch.requiredAbilities?.filter(
-            (required) => required !== ability.abilityName,
-          ).map((required) => displayNameByAbilityName.get(required) ?? required.replace(/_/g, ' ')),
+          requiredAbilities: ruleMatch.requiredAbilities
+            ?.filter((required) => required !== ability.abilityName)
+            .map(
+              (required) => displayNameByAbilityName.get(required) ?? required.replace(/_/g, ' '),
+            ),
           scope: rule.scope ?? 'hero_model',
         })
       }

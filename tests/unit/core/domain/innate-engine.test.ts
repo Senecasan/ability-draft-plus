@@ -473,6 +473,12 @@ describe('illusion mechanic metadata and innate selectors', () => {
 
 
 describe('typed ability mechanic selectors', () => {
+  const candidate = (abilityName: string) => ({
+    abilityName,
+    displayName: abilityName,
+    mechanics: getInnateAbilityMechanics(abilityName),
+  })
+
   it('activates Stone Remnant from Magnetize for any model and links Earth Spirit remnant abilities', () => {
     const candidates = [
       candidate('earth_spirit_magnetize'),
@@ -755,7 +761,7 @@ describe('mechanic research coverage audit', () => {
       expect.arrayContaining([
         expect.objectContaining({
           heroName: 'bane',
-          innateName: 'Nightmare',
+          innateName: 'Ichor of Nyctasha',
           interactionStatus: 'rule_registered',
           ruleIds: ['bane-nightmare-attacks-on-sleeping-units'],
         }),

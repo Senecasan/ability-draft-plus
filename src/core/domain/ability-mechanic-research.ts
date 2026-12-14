@@ -1,9 +1,6 @@
 import type { InnateRule } from './innate-engine'
 import type { InnateHeroProfile } from './innate-hero-catalog'
-import {
-  INNATE_ABILITY_MECHANICS,
-  type InnateAbilityMechanic,
-} from './innate-ability-mechanics'
+import { INNATE_ABILITY_MECHANICS, type InnateAbilityMechanic } from './innate-ability-mechanics'
 
 /**
  * Research coverage is deliberately separate from ability role tags.

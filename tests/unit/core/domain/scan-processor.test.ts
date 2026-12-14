@@ -1129,26 +1129,16 @@ describe('role-aware suggestions', () => {
 
   it('applies the selected model innate after a late model choice without changing the base score', () => {
     const initial = processScanResults(makeInitialScanInput())
-    const tags = {
-      ...mockTags,
-      getTags(name: string) {
-        const existing = mockTags.getTags(name)
-        return name === 'firestorm' || name === 'fireball'
-          ? new Set([...(existing ?? []), 'summon']) as ReturnType<
-              NonNullable<ScanProcessorDeps['tags']>['getTags']
-            >
-          : existing
-      },
-    }
+    const tags = mockTags
     const stateWithoutModel: DraftSessionState = {
       ...initial.updatedState,
       initialPoolAbilitiesCache: {
         ...initial.updatedState.initialPoolAbilitiesCache,
-        standard: initial.updatedState.initialPoolAbilitiesCache.standard.filter(
-          (slot) => slot.name !== 'fireball',
+        standard: initial.updatedState.initialPoolAbilitiesCache.standard.map((slot) =>
+          slot.name === 'beastmaster_summon_razorback' ? { ...slot, name: 'beastmaster_summon_razorback' } : slot,
         ),
       },
-      selectedAbilitiesCache: [makeScanResult('fireball', 0, 0, false)],
+      selectedAbilitiesCache: [makeScanResult('broodmother_spawn_spiderlings', 0, 0, false)],
     }
     const baseInput: ScanProcessorInput = {
       rawResults: [] as ScanResult[],
@@ -1173,21 +1163,21 @@ describe('role-aware suggestions', () => {
     const withModel = processScanResults({ ...baseInput, state: selectedState })
 
     const baseFirestorm = withoutModel.overlayPayload.scanData!.standard.find(
-      (slot) => slot.name === 'firestorm',
+      (slot) => slot.name === 'beastmaster_summon_razorback',
     )!
     const beastmasterFirestorm = withModel.overlayPayload.scanData!.standard.find(
-      (slot) => slot.name === 'firestorm',
+      (slot) => slot.name === 'beastmaster_summon_razorback',
     )!
 
     expect(baseFirestorm.innateMatches).toBeUndefined()
     const expectedMatch = expect.objectContaining({
-      ruleId: 'beastmaster-inner-beast-controlled-summons',
+      ruleId: 'beastmaster-inner-beast-player-controlled-units',
       innateName: 'Inner Beast',
       effect: 'summon_attack_speed',
     })
     expect(beastmasterFirestorm.innateMatches).toEqual([expectedMatch])
     const draftedFireball = withModel.overlayPayload.scanData!.selectedAbilities.find(
-      (slot) => slot.name === 'fireball',
+      (slot) => slot.name === 'broodmother_spawn_spiderlings',
     )!
     expect(draftedFireball.innateMatches).toEqual([expectedMatch])
 
@@ -1201,12 +1191,12 @@ describe('role-aware suggestions', () => {
     }
     const afterModelCorrection = processScanResults({ ...baseInput, state: changedModelState })
     expect(
-      afterModelCorrection.overlayPayload.scanData!.standard.find((slot) => slot.name === 'firestorm')!
+      afterModelCorrection.overlayPayload.scanData!.standard.find((slot) => slot.name === 'beastmaster_summon_razorback')!
         .innateMatches,
     ).toBeUndefined()
     expect(
       afterModelCorrection.overlayPayload.scanData!.selectedAbilities.find(
-        (slot) => slot.name === 'fireball',
+        (slot) => slot.name === 'broodmother_spawn_spiderlings',
       )!.innateMatches,
     ).toBeUndefined()
 

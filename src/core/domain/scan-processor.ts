@@ -773,7 +773,9 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       }
       const combos = deps.synergies.getHighWinrateCombinations(slot.name, poolNamesArray)
       for (const combo of combos) {
-        if (combo.synergyWinrate >= 0.5) {
+        // A >50% combined win rate can still be below the pair's baseline.
+        // Only prioritize a My Spot partner when its measured synergy lift is positive.
+        if (combo.synergyWinrate >= 0.5 && (combo.synergyIncrease ?? 0) > 0) {
           synergisticPartnersInPool.add(combo.partnerInternalName)
         }
       }

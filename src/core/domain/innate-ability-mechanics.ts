@@ -4,9 +4,9 @@ import type {
   UpgradeKind,
 } from './ability-tags'
 
-// Mechanical facts about what an ability actually creates. This is deliberately
-// separate from broad role tags: "illusion" is not one interchangeable unit
-// class, and hero-model innates can care about who is copied or who created it.
+// Mechanical facts about ability behavior: created/affected unit classes, triggers,
+// damage delivery, upgrade variants, and model/ability gates. These are deliberately
+// separate from broad role tags, which are discovery hints rather than full mechanics.
 
 export type IllusionCopySource =
   | 'caster'

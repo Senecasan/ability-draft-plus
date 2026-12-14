@@ -91,7 +91,14 @@ describe('parseAbilityTagsDataset', () => {
         verified: {
           tags: ['teamfight_ult'],
           damage: {
-            components: [{ type: 'magical', mechanism: 'periodic' }],
+            components: [
+              {
+                type: 'magical',
+                mechanism: 'periodic',
+                targetTeam: 'enemy',
+                triggersOnCastEffect: true,
+              },
+            ],
             verified: true,
             source: 'valve_kv',
             sourcePatch: '7.42a',
@@ -141,11 +148,27 @@ describe('parseAbilityTagsDataset', () => {
             evidence: 'one valid component',
           },
         },
+        badTarget: {
+          damage: {
+            components: [
+              { type: 'magical', mechanism: 'direct', targetTeam: 'neutral' },
+            ],
+            verified: true,
+            source: 'manual_review',
+            sourcePatch: '7.42a',
+            evidence: 'invalid target team',
+          },
+        },
       },
     })!
 
     expect(parsed.damageByAbility.get('verified')!.components).toEqual([
-      { type: 'magical', mechanism: 'periodic' },
+      {
+        type: 'magical',
+        mechanism: 'periodic',
+        targetTeam: 'enemy',
+        triggersOnCastEffect: true,
+      },
     ])
     expect(parsed.damageByAbility.get('mixed')!.components).toEqual([
       { type: 'magical', mechanism: 'summon' },
@@ -159,6 +182,7 @@ describe('parseAbilityTagsDataset', () => {
     expect(parsed.damageByAbility.has('unverified')).toBe(false)
     expect(parsed.damageByAbility.has('malformed')).toBe(false)
     expect(parsed.damageByAbility.has('partial')).toBe(false)
+    expect(parsed.damageByAbility.has('badTarget')).toBe(false)
   })
 
   it('parses roleAvoid never-recommend positions like roleMust', () => {

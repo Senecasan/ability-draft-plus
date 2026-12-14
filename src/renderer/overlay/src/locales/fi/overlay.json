@@ -133,7 +133,9 @@
       "terrorbladeIllusions": "Terrorbladen luomat illuusiot saavat Dark Unityn vahinkobonuksen, myös Reflectionin viholliskopiot.",
       "skywrathSpellDamage": "Kun Mystic Flare on valittu, vihollissankareihin maagista vahinkoa tekevät ja loitsun käytöstä aktivoituvat kyvyt antavat Shield of the Scion -pinoja.",
       "earthSpiritStoneRemnant": "Magnetizen valitseminen antaa Stone Remnantin; Earth Spiritin kyvyt, kuten Boulder Smash, Geomagnetic Grip ja Rolling Boulder, voivat käyttää sitä.",
-      "monkeyKingMischief": "Wukong's Commandin valitseminen antaa Mischiefin. Vain Monkey King -malli voi naamioitua puuksi."
+      "monkeyKingMischief": "Wukong's Commandin valitseminen antaa Mischiefin. Vain Monkey King -malli voi naamioitua puuksi.",
+      "baneNightmareAttacks": "Nightmaren valitseminen antaa sankarillesi ja sen illuusioille mahdollisuuden hyökätä Nightmare-kohteisiin herättämättä niitä.",
+      "tinkerKeenConveyance": "Rearmin valitseminen antaa Keen Conveyancen."
     },
     "innateConditional": "Ehdollinen yhteisvaikutus",
     "innateUpgradeRequired": "Vaatii: {{upgrade}}",

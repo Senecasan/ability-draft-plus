@@ -17,7 +17,9 @@ Use sources for the kind of evidence they can actually provide:
 5. **Reddit, Steam discussions, YouTube and replay reports** — discovery of bugs, edge cases, and player-observed combinations. A single post or clip is a lead. Promote it to a confirmed rule only after independent reports, reproducible Ability Draft testing, or an official fix/note supports it.
 6. **Dotabuff, OpenDota, STRATZ and Windrun data** — use for pick rates, win rates, and empirical outcomes. Do not use statistical association as proof of the underlying game mechanic.
 
-The direct HowDoIPlay homepage was not retrievable by the audit browser. Its indexed description and references identify it as Tsunami's collection of hero tips, counters and guides. Individual page claims must be fetched and verified before being copied into a dossier.
+A useful community-research example is the November 30, 2026 r/DotA2 report about Luna's Moon Glaives, Faceless Void's Time Lock, and Slark's Essence Shift producing a recursive on-hit interaction. The author describes testing it in a private lobby, and the discussion includes ways to test Ability Draft combinations. This is exactly the kind of cross-ability trigger chain the research layer should capture, but it remains a community lead until the exact build, game mode, and current patch behavior are independently reproduced: https://www.reddit.com/r/DotA2/comments/1y9ka44/new_patch_part_6_glaive_create_endless_feedback/.
+
+The direct HowDoIPlay homepage was not retrievable by the audit browser. Its indexed description and references identify it as Tsunami's collection of hero tips, counters and guides. Search results also surface legacy HowDoIPlay Warding PDFs from roughly 2014; for example, the Phantom Lancer, Terrorblade and Naga notes are historical balance commentary, not current 7.42a mechanical truth. Every HowDoIPlay item therefore needs an article date and patch check before it is reused. Individual page claims must be fetched and verified before being copied into a dossier.
 
 ## Research record contract
 

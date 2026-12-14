@@ -979,7 +979,12 @@ describe('processScanResults', () => {
       (slot) => slot.name === 'faceless_void_time_walk',
     )!
     expect(timeWalk.mechanicDependencies).toEqual([
-      { abilityName: 'faceless_void_time_lock', displayName: 'Time Lock', satisfied: false },
+      {
+        abilityName: 'faceless_void_time_lock',
+        displayName: 'Time Lock',
+        satisfied: false,
+        upgrade: 'scepter',
+      },
     ])
     expect(timeWalk.unmetRequirement).toBeUndefined()
     expect(first.overlayPayload.scanData!.standard.some(
@@ -1007,7 +1012,12 @@ describe('processScanResults', () => {
       (slot) => slot.name === 'faceless_void_time_walk',
     )!
     expect(satisfiedTimeWalk.mechanicDependencies).toEqual([
-      { abilityName: 'faceless_void_time_lock', displayName: 'Time Lock', satisfied: true },
+      {
+        abilityName: 'faceless_void_time_lock',
+        displayName: 'Time Lock',
+        satisfied: true,
+        upgrade: 'scepter',
+      },
     ])
     expect(satisfiedTimeWalk.unmetRequirement).toBeUndefined()
   })

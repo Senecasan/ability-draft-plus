@@ -218,6 +218,14 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         evidence:
           'https://dota2.fandom.com/wiki/Spectre — Ability Draft unlocks Haunt from Shadow Step with Aghanim’s Scepter.',
       },
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['spectre_spectral_dagger'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — Shadow Step requires Spectral Dagger for its dependent component.',
+      },
     ],
     terrorblade_conjure_image: [
       {
@@ -640,6 +648,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
       {
         kind: 'ability_dependency',
         trigger: 'cast',
+        upgrade: 'scepter',
         requiredAbilities: ['faceless_void_time_lock'],
         verifiedPatch: '7.42a',
         evidence:
@@ -746,7 +755,147 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
           'https://liquipedia.net/dota2/Ability_Draft — winter wyvern cold embrace requires winter wyvern splinter blast to apply its dependent component in Ability Draft.',
       },
     ],
-  }
+    abaddon_borrowed_time: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['abaddon_death_coil'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — abaddon borrowed time requires abaddon death coil to apply its dependent component in Ability Draft.',
+      },
+    ],
+    axe_berserkers_call: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['axe_battle_hunger'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — axe berserkers call requires axe battle hunger to apply its dependent component in Ability Draft.',
+      },
+    ],
+    bristleback_bristleback: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['bristleback_quill_spray'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — bristleback bristleback requires bristleback quill spray to apply its dependent component in Ability Draft.',
+      },
+    ],
+    crystal_maiden_freezing_field: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['crystal_maiden_frostbite'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — crystal maiden freezing field requires crystal maiden frostbite to apply its dependent component in Ability Draft.',
+      },
+    ],
+    dark_willow_cursed_crown: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['dark_willow_bramble_maze'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — dark willow cursed crown requires dark willow bramble maze to apply its dependent component in Ability Draft.',
+      },
+    ],
+    drow_ranger_multishot: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['drow_ranger_frost_arrows'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — drow ranger multishot requires drow ranger frost arrows to apply its dependent component in Ability Draft.',
+      },
+    ],
+    earthshaker_fissure: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['earthshaker_aftershock'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — earthshaker fissure requires earthshaker aftershock to apply its dependent component in Ability Draft.',
+      },
+    ],
+    elder_titan_natural_order: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['elder_titan_ancestral_spirit'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — elder titan natural order requires elder titan ancestral spirit to apply its dependent component in Ability Draft.',
+      },
+    ],
+    luna_eclipse: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['luna_lucent_beam'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — luna eclipse requires luna lucent beam to apply its dependent component in Ability Draft.',
+      },
+    ],
+    furion_sprout: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['furion_force_of_nature'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — furion sprout requires furion force of nature to apply its dependent component in Ability Draft.',
+      },
+    ],
+    shadow_shaman_shackles: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['shadow_shaman_mass_serpent_ward'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — shadow shaman shackles requires shadow shaman mass serpent ward to apply its dependent component in Ability Draft.',
+      },
+    ],
+    spirit_breaker_charge_of_darkness: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['spirit_breaker_greater_bash'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — spirit breaker charge of darkness requires spirit breaker greater bash to apply its dependent component in Ability Draft.',
+      },
+    ],
+    spirit_breaker_nether_strike: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['spirit_breaker_greater_bash'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — spirit breaker nether strike requires spirit breaker greater bash to apply its dependent component in Ability Draft.',
+      },
+    ],
+    undying_flesh_golem: [
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['undying_tombstone'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — undying flesh golem requires undying tombstone to apply its dependent component in Ability Draft.',
+      },
+    ],
+    }
 
 /** Returns the reviewed mechanics for a candidate ability, if any. */
 export function getInnateAbilityMechanics(abilityName: string): readonly InnateAbilityMechanic[] {

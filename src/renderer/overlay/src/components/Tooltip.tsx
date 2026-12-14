@@ -315,6 +315,18 @@ function AbilityTooltipContent({
         .map((dependency) => (
           <div className="tooltip-stat" key={dependency.abilityName}>
             {t('tooltip.abilityDependency', { name: dependency.displayName })}
+            {dependency.upgrade && (
+              <span>
+                {' · '}
+                {t('tooltip.innateUpgradeRequired', {
+                  upgrade: t(
+                    dependency.upgrade === 'scepter'
+                      ? 'tooltip.innateScepter'
+                      : 'tooltip.innateShard',
+                  ),
+                })}
+              </span>
+            )}
           </div>
         ))}
       {slot.unmetRequirement && (

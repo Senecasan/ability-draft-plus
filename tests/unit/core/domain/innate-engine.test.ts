@@ -873,7 +873,17 @@ describe('mechanic research coverage audit', () => {
 
   it('records Ability Draft companion-ability dependencies as a separate mechanic domain', () => {
     const shippedAbilityNames = new Set(Object.keys(abilityTags.abilities))
-    for (const [abilityName, requiredAbility] of Object.entries({"batrider_flamebreak":"batrider_sticky_napalm","bounty_hunter_shuriken_toss":"bounty_hunter_jinada","faceless_void_time_walk":"faceless_void_time_lock","gyrocopter_homing_missile":"gyrocopter_rocket_barrage","legion_commander_duel":"legion_commander_press_the_attack","medusa_mystic_snake":"medusa_stone_gaze","mirana_arrow":"mirana_starfall","pangolier_shield_crash":"pangolier_swashbuckle","slardar_slithereen_crush":"slardar_amplify_damage","spectre_dispersion":"spectre_spectral_dagger","ursa_earthshock":"ursa_enrage","venomancer_venomous_gale":"venomancer_plague_ward","winter_wyvern_cold_embrace":"winter_wyvern_splinter_blast"})) {
+    // Time Walk's dependency belongs to its Scepter component.
+    expect(getInnateAbilityMechanics('faceless_void_time_walk')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'ability_dependency',
+          upgrade: 'scepter',
+          requiredAbilities: ['faceless_void_time_lock'],
+        }),
+      ]),
+    )
+    for (const [abilityName, requiredAbility] of Object.entries({"batrider_flamebreak":"batrider_sticky_napalm","bounty_hunter_shuriken_toss":"bounty_hunter_jinada","faceless_void_time_walk":"faceless_void_time_lock","gyrocopter_homing_missile":"gyrocopter_rocket_barrage","legion_commander_duel":"legion_commander_press_the_attack","medusa_mystic_snake":"medusa_stone_gaze","mirana_arrow":"mirana_starfall","pangolier_shield_crash":"pangolier_swashbuckle","slardar_slithereen_crush":"slardar_amplify_damage","spectre_dispersion":"spectre_spectral_dagger","ursa_earthshock":"ursa_enrage","venomancer_venomous_gale":"venomancer_plague_ward","winter_wyvern_cold_embrace":"winter_wyvern_splinter_blast","abaddon_borrowed_time":"abaddon_death_coil","axe_berserkers_call":"axe_battle_hunger","bristleback_bristleback":"bristleback_quill_spray","crystal_maiden_freezing_field":"crystal_maiden_frostbite","dark_willow_cursed_crown":"dark_willow_bramble_maze","drow_ranger_multishot":"drow_ranger_frost_arrows","earthshaker_fissure":"earthshaker_aftershock","elder_titan_natural_order":"elder_titan_ancestral_spirit","luna_eclipse":"luna_lucent_beam","furion_sprout":"furion_force_of_nature","shadow_shaman_shackles":"shadow_shaman_mass_serpent_ward","spirit_breaker_charge_of_darkness":"spirit_breaker_greater_bash","spirit_breaker_nether_strike":"spirit_breaker_greater_bash","undying_flesh_golem":"undying_tombstone","spectre_shadow_step":"spectre_spectral_dagger"})) {
       expect(shippedAbilityNames.has(abilityName)).toBe(true)
       expect(shippedAbilityNames.has(requiredAbility)).toBe(true)
       expect(getInnateAbilityMechanics(abilityName)).toEqual(

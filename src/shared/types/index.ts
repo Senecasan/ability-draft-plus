@@ -202,7 +202,12 @@ export interface EnrichedScanSlot extends ScanResult {
    * top-tier until satisfied; the tooltip names what is missing. */
   unmetRequirement?: { kind: 'ability' | 'model' | 'tag'; displayName: string }
   /** Soft Ability Draft companion dependencies; these never hard-gate the base spell. */
-  mechanicDependencies?: { abilityName: string; displayName: string; satisfied: boolean }[]
+  mechanicDependencies?: {
+    abilityName: string
+    displayName: string
+    satisfied: boolean
+    upgrade?: 'shard' | 'scepter'
+  }[]
   /** Curated never-recommend for the drafter's positions (all five = always)
    * — hard-excluded from suggestions; the tooltip explains. */
   roleAvoided?: boolean

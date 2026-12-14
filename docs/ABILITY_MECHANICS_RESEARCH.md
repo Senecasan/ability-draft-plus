@@ -91,7 +91,7 @@ The current 38-record mechanic index contains these ability keys:
 - **Nightmare attack exception:** drafting `bane_nightmare` enables the drafting hero and their illusions to attack Nightmared units without waking them.
 - **Explicitly unavailable in Ability Draft:** `ringmaster_funhouse_mirror` and `morphling_morph`.
 
-This index is intentionally narrow. It is not a claim that the 54 in-pool abilities have been fully documented across damage, targeting, status effects, variants, dependencies, and every interaction.
+This index is intentionally narrow. It is not a claim that the 68 in-pool abilities have been fully documented across damage, targeting, status effects, variants, dependencies, and every interaction.
 
 The innate catalogue also does not yet include Bex & Bogg, released by Valve on December 9, 2026. Valve's hero page identifies Mouth of Madness as the innate and lists Cosmic Horrors, Eldritch Grasp, Shriek of Shuggoth, The Howling Mass, Engorge, and the Scepter-granted Tendril from Beyond. The current generated hero metadata has no `bex` entry (127 heroes total), and the ability tag data has no Bex abilities. Generated hero metadata, ability tags, model classes, and classifier artifacts must be refreshed through their source pipelines; do not hand-edit generated files to make the hero appear present. Primary references: https://www.dota2.com/newsentry/689775938650508005 and https://www.dota2.com/bex.
 

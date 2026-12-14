@@ -431,6 +431,11 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
         abilityName,
         displayName: abilityDetailsMap.get(abilityName)?.displayName ?? abilityName,
         satisfied: myPickNames.has(abilityName),
+        upgrade: getInnateAbilityMechanics(name).find(
+          (mechanic) =>
+            mechanic.kind === 'ability_dependency' &&
+            mechanic.requiredAbilities?.includes(abilityName),
+        )?.upgrade,
       })),
     )
   }

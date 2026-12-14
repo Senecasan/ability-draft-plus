@@ -56,7 +56,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       trigger: 'cast',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://liquipedia.net/dota2/Naga_Siren — Mirror Image creates controlled images of the caster.'',
+        'https://liquipedia.net/dota2/Naga_Siren — Mirror Image creates controlled images of the caster.',
     },
   ],
   chaos_knight_phantasm: [
@@ -67,7 +67,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       strong: true,
       verifiedPatch: '7.42a',
       evidence:
-        ''https://liquipedia.net/dota2/Chaos_Knight — Phantasm creates strong illusions of the caster.'',
+        'https://liquipedia.net/dota2/Chaos_Knight — Phantasm creates strong illusions of the caster.',
     },
     {
       kind: 'illusion',
@@ -78,7 +78,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       variantDisplayName: 'Allied hero illusions',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://liquipedia.net/dota2/Chaos_Knight — Scepter creates an illusion of each allied hero.'',
+        'https://liquipedia.net/dota2/Chaos_Knight — Scepter creates an illusion of each allied hero.',
     },
   ],
   chaos_knight_chaos_bolt: [
@@ -91,7 +91,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       requiredAbilities: ['chaos_knight_phantasm'],
       verifiedPatch: '7.42a',
       evidence:
-        ''https://liquipedia.net/dota2/Chaos_Knight — Shard creates a Phantasm-based illusion on impact; Phantasm must also be drafted.'',
+        'https://liquipedia.net/dota2/Chaos_Knight — Shard creates a Phantasm-based illusion on impact; Phantasm must also be drafted.',
     },
   ],
   phantom_lancer_spirit_lance: [
@@ -101,7 +101,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       trigger: 'on_hit',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://www.dota2.com/hero/phantomlancer — Spirit Lance summons an illusory phantom of the caster.'',
+        'https://www.dota2.com/hero/phantomlancer — Spirit Lance summons an illusory phantom of the caster.',
     },
   ],
   phantom_lancer_doppelwalk: [
@@ -111,7 +111,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       trigger: 'cast',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://www.dota2.com/hero/phantomlancer — Doppelganger creates additional doppelgangers of Phantom Lancer.'',
+        'https://www.dota2.com/hero/phantomlancer — Doppelganger creates additional doppelgangers of Phantom Lancer.',
     },
   ],
   phantom_lancer_juxtapose: [
@@ -121,7 +121,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       trigger: 'attack',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://www.dota2.com/hero/phantomlancer — Juxtapose creates illusions of Phantom Lancer on attacks.'',
+        'https://www.dota2.com/hero/phantomlancer — Juxtapose creates illusions of Phantom Lancer on attacks.',
     },
   ],
   shadow_demon_disruption: [
@@ -132,7 +132,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       trigger: 'cast',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://liquipedia.net/dota2/Shadow_Demon — Disruption creates illusions of the banished target.'',
+        'https://liquipedia.net/dota2/Shadow_Demon — Disruption creates illusions of the banished target.',
     },
   ],
   spectre_shadow_step: [
@@ -143,7 +143,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       trigger: 'cast',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://liquipedia.net/dota2/Spectre — Shadow Step sends an illusion to the targeted enemy hero.'',
+        'https://liquipedia.net/dota2/Spectre — Shadow Step sends an illusion to the targeted enemy hero.',
     },
     {
       kind: 'illusion',
@@ -155,7 +155,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       variantDisplayName: 'Haunt',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://dota2.fandom.com/wiki/Spectre — Ability Draft unlocks Haunt from Shadow Step with Aghanim’s Scepter.'',
+        'https://dota2.fandom.com/wiki/Spectre — Ability Draft unlocks Haunt from Shadow Step with Aghanim’s Scepter.',
     },
   ],
   terrorblade_conjure_image: [
@@ -165,7 +165,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       trigger: 'cast',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://www.dota2.com/hero/terrorblade — Conjure Image creates an illusion of Terrorblade.'',
+        'https://www.dota2.com/hero/terrorblade — Conjure Image creates an illusion of Terrorblade.',
     },
   ],
   terrorblade_reflection: [
@@ -176,7 +176,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       trigger: 'cast',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://www.dota2.com/hero/terrorblade — Reflection creates a copy of each enemy hero; these are affected by Dark Unity.'',
+        'https://www.dota2.com/hero/terrorblade — Reflection creates a copy of each enemy hero; these are affected by Dark Unity.',
     },
   ],
   dark_seer_wall_of_replica: [
@@ -187,7 +187,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       trigger: 'crossing_wall',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://liquipedia.net/dota2/Dark_Seer — Wall of Replica creates copies of enemy heroes who cross the wall.'',
+        'https://liquipedia.net/dota2/Dark_Seer — Wall of Replica creates copies of enemy heroes who cross the wall.',
     },
     {
       kind: 'illusion',
@@ -200,7 +200,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       requiredHeroModel: 'darkseer',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://liquipedia.net/dota2gameru/Dark_Seer — Shard grants Normal Punch, which creates an illusion of the struck enemy hero.'',
+        'https://liquipedia.net/dota2gameru/Dark_Seer — Shard grants Normal Punch, which creates an illusion of the struck enemy hero.',
     },
   ],
   grimstroke_soul_chain: [
@@ -216,7 +216,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       requiredHeroModel: 'grimstroke',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://liquipedia.net/dota2/Grimstroke — Ability Draft unlocks strong Dark Portrait from Soulbind with Grimstroke’s model and Aghanim’s Scepter.'',
+        'https://liquipedia.net/dota2/Grimstroke — Ability Draft unlocks strong Dark Portrait from Soulbind with Grimstroke’s model and Aghanim’s Scepter.',
     },
   ],
   bane_fiends_grip: [
@@ -229,7 +229,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       variantDisplayName: "Fiend's Grip illusions",
       verifiedPatch: '7.42a',
       evidence:
-        ''https://liquipedia.net/dota2/Bane — Scepter creates two caster illusions that channel Fiend’s Grip on the same target.'',
+        'https://liquipedia.net/dota2/Bane — Scepter creates two caster illusions that channel Fiend’s Grip on the same target.',
     },
   ],
   antimage_counterspell: [
@@ -242,7 +242,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       variantDisplayName: 'Counterspell Ally',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://liquipedia.net/dota2/Anti-Mage — Counterspell creates an illusion when reflecting a unit-targeted spell; Shard also grants Counterspell Ally, which creates the same caster illusion.'',
+        'https://liquipedia.net/dota2/Anti-Mage — Counterspell creates an illusion when reflecting a unit-targeted spell; Shard also grants Counterspell Ally, which creates the same caster illusion.',
     },
   ],
   hoodwink_sharpshooter: [
@@ -255,7 +255,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       variantDisplayName: 'Decoy',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://liquipedia.net/dota2/Hoodwink — Ability Draft requires Sharpshooter; Aghanim’s Scepter unlocks Decoy, which creates an illusion of the casting hero.'',
+        'https://liquipedia.net/dota2/Hoodwink — Ability Draft requires Sharpshooter; Aghanim’s Scepter unlocks Decoy, which creates an illusion of the casting hero.',
     },
   ],
   ringmaster_funhouse_mirror: [
@@ -266,7 +266,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       availableInAbilityDraft: false,
       verifiedPatch: '7.42a',
       evidence:
-        ''https://liquipedia.net/dota2/Ringmaster — Funhouse Mirror is a Ringmaster innate souvenir, not a draft-pool ability.'',
+        'https://liquipedia.net/dota2/Ringmaster — Funhouse Mirror is a Ringmaster innate souvenir, not a draft-pool ability.',
     },
   ],
   vengefulspirit_command_aura: [
@@ -279,7 +279,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       variantAbilityName: 'vengefulspirit_command_aura',
       verifiedPatch: '7.42a',
       evidence:
-        ''https://liquipedia.net/dota2/Vengeful_Spirit — Scepter creates a strong Vengeance illusion when the aura owner dies.'',
+        'https://liquipedia.net/dota2/Vengeful_Spirit — Scepter creates a strong Vengeance illusion when the aura owner dies.',
     },
   ],
   morphling_morph: [
@@ -293,7 +293,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<
       availableInAbilityDraft: false,
       verifiedPatch: '7.42a',
       evidence:
-        ''https://dota2.fandom.com/wiki/Morphling — Scepter alt-cast creates a strong target illusion; page explicitly says Morph is unavailable in Ability Draft.'',
+        'https://dota2.fandom.com/wiki/Morphling — Scepter alt-cast creates a strong target illusion; page explicitly says Morph is unavailable in Ability Draft.',
     },
   ],
 }

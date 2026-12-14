@@ -242,7 +242,7 @@ describe('illusion mechanic metadata and innate selectors', () => {
       upgrade: 'scepter',
       variantAbilityName: 'grimstroke_dark_portrait',
       requiredHeroModel: 'grimstroke',
-      requiredAbilities: ['grimstroke_soul_chain'],
+      variantDisplayName: 'Dark Portrait',
     })
   })
 
@@ -337,6 +337,16 @@ describe('illusion mechanic metadata and innate selectors', () => {
       rules: INNATE_RULES,
     })
     expect(bane[0]).toMatchObject({ upgrade: 'scepter' })
+
+    const antiMage = evaluateInnateModifiers({
+      heroName: 'terrorblade',
+      candidates: [candidate('antimage_counterspell')],
+      rules: INNATE_RULES,
+    })
+    expect(antiMage[0]).toMatchObject({
+      upgrade: 'shard',
+      variantDisplayName: 'Counterspell Ally',
+    })
   })
 
   it('returns base and Aghanim-granted illusion variants for the same drafted ability', () => {
@@ -368,7 +378,7 @@ describe('illusion mechanic metadata and innate selectors', () => {
   it('does not advertise a normal-mode illusion upgrade as Ability Draft synergy', () => {
     const result = evaluateInnateModifiers({
       heroName: 'terrorblade',
-      candidates: [candidate('morphling_morph')],
+      candidates: [candidate('morphling_morph'), candidate('ringmaster_funhouse_mirror')],
       rules: INNATE_RULES,
     })
     expect(result).toEqual([])

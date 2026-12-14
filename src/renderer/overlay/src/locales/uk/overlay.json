@@ -133,7 +133,9 @@
       "terrorbladeIllusions": "Ілюзії, створені Терорблейдом, отримують бонус Dark Unity, зокрема копії ворогів від Reflection.",
       "skywrathSpellDamage": "Після вибору Mystic Flare здібності, що завдають магічної шкоди ворожим героям і запускають ефекти під час застосування, дають заряди Shield of the Scion.",
       "earthSpiritStoneRemnant": "Вибір Magnetize дає Stone Remnant; здібності Earth Spirit, як-от Boulder Smash, Geomagnetic Grip і Rolling Boulder, можуть його використовувати.",
-      "monkeyKingMischief": "Вибір Wukong's Command дає Mischief. Лише модель Monkey King може маскуватися під дерева."
+      "monkeyKingMischief": "Вибір Wukong's Command дає Mischief. Лише модель Monkey King може маскуватися під дерева.",
+      "baneNightmareAttacks": "Після вибору Nightmare ваш герой та його ілюзії можуть атакувати приспані цілі, не пробуджуючи їх.",
+      "tinkerKeenConveyance": "Вибір Rearm відкриває Keen Conveyance."
     },
     "innateConditional": "Умовна взаємодія",
     "innateUpgradeRequired": "Потрібен {{upgrade}}",

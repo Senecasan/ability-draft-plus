@@ -238,6 +238,8 @@ export interface EnrichedScanSlot extends ScanResult {
     verifiedPatch: string
     conditional?: boolean
     upgrade?: 'shard' | 'scepter'
+    variantAbilityName?: string
+    variantDisplayName?: string
     requiredAbilities?: readonly string[]
   }[]
   /** Strong Shard / Scepter upgrade markers — only present when the

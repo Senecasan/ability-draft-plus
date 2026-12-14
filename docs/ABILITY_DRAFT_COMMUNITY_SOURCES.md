@@ -15,7 +15,7 @@ This is a source index for discovering player-reported interactions, bugs, patch
 ### Valve bug and patch tracking
 
 - [ValveSoftware/Dota2-Gameplay](https://github.com/ValveSoftware/Dota2-Gameplay) — Valve's public Dota 2 gameplay bug tracker. Search by ability internal/display name, hero model, innate, facet, and the words Ability Draft. Prefer reports containing Match IDs, timestamps, game build, exact draft, and steps to reproduce. A player-submitted issue is not itself confirmation that the behavior is a bug or that the claimed behavior is correct.
-- [Issue #38087: Bex & Bogg and Zeus don't properly apply their innates to abilities in AD](https://github.com/ValveSoftware/Dota2-Gameplay/issues/38087) — opened December 10, 2026. It claims the two innates only work with corresponding native spells, but gives no Match ID or reproduction steps and has no comments. This conflicts with later Bex player observations; keep it open as an unresolved report rather than treating it as a settled mechanic.
+- [Issue #38087: Bex & Bogg and Zeus don't properly apply their innates to abilities in AD](https://github.com/ValveSoftware/Dota2-Gameplay/issues/38087) — opened December 10, 2026. It claims the two innates only work with corresponding native spells, but gives no Match ID or reproduction steps and has no comments. The December 14 direct test of Bex model + non-native Kunkka Torrent contradicts the Bex part of that claim. Treat #38087 as an earlier-build, stale, or unverified report unless reproduced on the current client; it does not change the general rule that an innate belongs to its hero model.
 - [Issue #30406: ability draft](https://github.com/ValveSoftware/Dota2-Gameplay/issues/30406) — broad report of AD ability/innate/facet issues with example Match IDs for some interactions.
 - [Issue #18851: issues with Innates and Facets in Ability Draft after 7.36](https://github.com/ValveSoftware/Dota2-Gameplay/issues/18851) and [#18366: Facet and Innate Abilities should be draftable in Ability Draft](https://github.com/ValveSoftware/Dota2-Gameplay/issues/18366) — useful historical context for model-bound innates and facets, but not proof of current 7.42a behavior.
 - [Official Dota 2 updates](https://www.dota2.com/news/updates/) and [Bex & Bogg hero page](https://www.dota2.com/bex) — use for canonical hero/ability identity and official patch statements. Absence of a note does not prove that no silent change occurred.
@@ -33,20 +33,20 @@ A May 27, 2024 r/DotA2 post about Ability Draft problems after 7.36 also refers 
 
 | Claim | Source / date | Evidence state | Current treatment |
 |---|---|---|---|
-| Bex model + Kunkka Torrent applies Madness from a non-native drafted spell | First-hand in-game report supplied during this audit, December 14, 2026 | User-reproduced; build and Match ID not recorded | Accept as a strong lead; preserve exact combo, but do not infer a numeric stack amount |
-| Bex model applies Madness from repeated spell-damage ticks; Sandstorm works | r/AbilityDraft thread, December 12, 2026 | Community-reported; several replies, mixed certainty | Supports testing multi-tick spells; not an exhaustive compatibility list |
+| Bex model + Kunkka Torrent applies Madness from a non-native drafted spell | First-hand in-game test supplied by the user, December 14, 2026 | Directly observed; build and Match ID not recorded | Confirm at least this non-native spell interaction; do not infer the exact stack count or universal DoT compatibility |
+| Bex model applies Madness from repeated spell-damage ticks; Sandstorm works | r/AbilityDraft thread, December 12, 2026 | Community-reported; several replies, mixed certainty | Keep Sandstorm as an unverified candidate; it supports multi-tick testing but is not an exhaustive compatibility list |
 | Ability Draft spell-damage Madness parameter is 3 | DotaFury Bex page, checked December 14, 2026 | Secondary parameter reference | Record as a reported value; keep separate from Reddit's 2-per-tick statement until build/event semantics are confirmed |
-| Bex and Zeus innates fail on non-native drafted abilities | Valve tracker issue #38087, opened December 10, 2026 | Open player bug report; no Match ID/comments/repro steps | Conflicting signal only; verify against current build and later reports |
+| Bex and Zeus innates fail on non-native drafted abilities | Valve tracker issue #38087, opened December 10, 2026 | Open player bug report; no Match ID/comments/repro steps | Contradicted for Bex + Torrent by the December 14 direct test; treat as stale/build-specific or unverified, not as the current Bex rule |
 
 ### Working hypothesis — not yet a production rule
 
-The Bex hero model likely has an Ability Draft-specific listener that adds Madness when a spell damage event is registered. If so, spells that produce many separate damage events may build Madness faster than a one-hit nuke. That is a more precise hypothesis than simply saying that every DoT is synergistic: a nominal DoT can apply one damage event, periodic ticks, or a mixture of initial and periodic events.
+The direct test establishes that the Bex model's Mouth of Madness can react to at least one non-native drafted spell (Kunkka's Torrent). The remaining hypothesis is about scope and event cadence: spells that produce many separate damage events may build Madness faster than a one-hit nuke, but not every ability labelled as a DoT necessarily emits the same number or type of damage events.
 
 ### Reproduction matrix
 
 For each test, record the exact public client build/date, game mode, Bex model, drafted spell names, ability levels, upgrade/talent state, target type, Match ID or demo-lobby setup, and observed Madness after each damage event.
 
-1. Bex model + Kunkka's Torrent: measure stacks on the initial damage and each later damage event; this is the user-reported combination to reproduce.
+1. Bex model + Kunkka's Torrent: use this already-observed non-native interaction as the baseline; measure stacks before the cast, on the initial hit, and on every later damage event.
 2. Bex model + Sandstorm: repeat with a stationary enemy hero and count stacks across the full damage duration; this is the strongest community-reported DoT lead.
 3. Bex model + a one-hit spell: compare the stack count against the multi-event abilities.
 4. Non-Bex model + the same spells: control for the spell's native effects and verify that the extra Madness is model-bound.

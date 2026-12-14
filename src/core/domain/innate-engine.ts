@@ -11,7 +11,7 @@ import type {
   InnateAbilityMechanic,
 } from './innate-ability-mechanics'
 
-// @DEV-GUIDE: Pure, data-driven matching for hero-model and ability-granted innate modifiers.
+// @DEV-GUIDE: Pure, data-driven matching for model-bound hero innates and separate Ability Draft adaptations.
 // Rules are deliberately supplied by the caller: this module contains no
 // guessed patch mechanics and does not add a second statistical score layer.
 
@@ -26,11 +26,11 @@ export type InnateEffectKind =
   | 'custom'
 
 export interface InnateRule {
-  /** Hero that owns the innate; for ability-granted rules this is provenance, not a model gate. */
+  /** Hero model that owns this innate; for separate ability-granted AD adaptations this is provenance, not a model gate. */
   heroName: string
-  /** Defaults to hero_model. AD adaptations may be granted by a pick or be a separate model-bound behavior outside the innate catalogue. */
+  /** Actual hero innates use hero_model. Other scopes represent separate AD adaptations, not exceptions to innate ownership. */
   scope?: 'hero_model' | 'ability_granted' | 'hero_model_adaptation'
-  /** Ability Draft abilities that activate this innate adaptation for the current drafter. */
+  /** Ability Draft abilities that activate a separate ability-granted adaptation for the current drafter. */
   grantedByAbilityNames?: readonly string[]
   /** Stable identifier, unique within a hero's rule set. */
   id: string
@@ -227,8 +227,10 @@ function ruleMatches(
 
 /**
  * Re-evaluate the current candidate set whenever the model or the user's
- * drafted abilities change. Model innates are model-gated; Ability Draft
- * innate adaptations are activated by the exact ability that grants them.
+ * drafted abilities change. Every actual hero innate is gated by the selected
+ * hero model and may match relevant drafted abilities regardless of native owner.
+ * The ability_granted scope is reserved for separate AD adaptations activated
+ * by drafting a particular spell; it is not a hero-innate ownership rule.
  *
  * No score is modified here: callers can display the mechanical explanation
  * separately from Windrun's observational pair/triplet statistics.

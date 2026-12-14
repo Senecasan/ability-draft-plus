@@ -6,6 +6,8 @@ Ability Draft companion dependencies registered as `ability_dependency` facts ar
 
 Ability Draft Plus must reason about the mechanic an ability actually performs, not only its role label or original hero. The research layer exists to explain interactions between a selected hero model's innate, drafted abilities, Aghanim's Scepter/Shard variants, ability dependencies, and (eventually) allied/enemy hero-model pairs.
 
+**Hero innates are always owned by and bound to their hero model.** In Ability Draft, the selected model is the gate for its innate; the innate can affect that player's drafted abilities even when those spells belong to other heroes, provided they satisfy the innate's actual trigger and mechanic. A spell's native owner is not an additional gate unless the specific mechanic explicitly says so. `ability_granted` entries describe separate Ability Draft adaptations activated by drafting a particular spell; they are not exceptions to innate ownership. `hero_model_adaptation` entries describe other model-bound AD behavior that is tracked separately from the hero's named innate.
+
 This is separate from Windrun's observational win-rate data. A statistical correlation can prioritize what to investigate, but it cannot prove that a mechanic works.
 
 ## Source policy
@@ -44,8 +46,8 @@ Unknown is not false. A missing record must never be treated as proof that an ab
 
 The eventual interaction graph must distinguish at least these contexts:
 
-- selected model innate -> abilities the same player may draft;
-- selected model innate -> abilities already drafted by that player;
+- selected model innate -> any relevant abilities the same player may draft, including abilities native to other heroes;
+- selected model innate -> abilities already drafted by that player, regardless of those abilities' original hero;
 - one allied model's innate -> another ally's units/abilities, only when the innate's actual scope allows it;
 - enemy model innate -> opposing drafted abilities, for counter and risk explanations;
 - model-specific ability unlocks -> required hero model + Scepter/Shard + parent drafted ability;
@@ -109,13 +111,15 @@ A mode-specific update was reported on December 10 by DotaNews (@newdota): all B
 
 ### Bex & Bogg — Mouth of Madness in Ability Draft (7.42a, provisional)
 
-The Bex model's Mouth of Madness appears to receive an Ability Draft-specific spell-damage trigger, rather than being limited to Bex's native spell names. A first-hand in-game report supplied for this audit says that selecting the Bex model with Kunkka's Torrent causes the foreign ability to apply Madness stacks. A December 12, 2026 r/AbilityDraft discussion independently reports Madness from spell-damage ticks on the Bex model and specifically mentions Sandstorm as working. These observations support testing repeated damage instances and damage-over-time spells as potential synergies.
+Mouth of Madness belongs to the **Bex hero model**. In Ability Draft, the selected Bex model applies Madness to qualifying spell damage from that player's drafted abilities, including spells that are not native to Bex. This is not a special ability-granted effect and does not require the drafted spell to belong to Bex. A first-hand in-game test supplied for this audit confirms that **Bex model + Kunkka's Torrent** applies Madness stacks.
+
+A December 12, 2026 r/AbilityDraft discussion independently reports Madness from spell-damage ticks on the Bex model and specifically mentions Sandstorm as working. This makes multi-event damage spells important synergy candidates, but Sandstorm remains community-reported here until its event-by-event behavior is reproduced. The current direct test establishes Torrent as a working non-native example; it does not by itself prove that every damage-over-time, aura, channel, or spell-damage ability qualifies.
 
 The exact Madness amount per damage event is unresolved. The Reddit thread mentions 2 stacks per tick, while the current DotaFury Bex page lists an Ability Draft parameter named `ABILITY DRAFT SPELL DAMAGE MADNESS` with value 3. Do not silently normalize these into one number: the sources may describe different client builds, event types, or an outdated observation.
 
-There is a conflicting open report in Valve's public tracker: issue [#38087](https://github.com/ValveSoftware/Dota2-Gameplay/issues/38087), opened December 10, 2026, claims Bex's and Zeus's innates do not affect non-native drafted abilities unless their corresponding native abilities are also drafted. It has no Match ID, no comments, and no reproduction details. The later player observations conflict with that report; its presence is a useful bug lead, not proof of intended behavior. Silent client updates during December 10–12 may be relevant, but do not assume they fixed the issue without a before/after reproduction.
+Valve tracker issue [#38087](https://github.com/ValveSoftware/Dota2-Gameplay/issues/38087), opened December 10, 2026, claims Bex's and Zeus's innates do not affect non-native drafted abilities unless their corresponding native abilities are also drafted. It has no Match ID, no comments, and no reproduction details. The December 14 direct Bex + Torrent test contradicts that broad claim for Bex. Treat #38087 as an earlier-build, stale, or otherwise unverified report unless it is reproduced against the current client; it must not be used to impose a native-ability restriction on Mouth of Madness.
 
-For now, record the interaction as **user-reproduced on Bex model + Kunkka Torrent**, with the exact client build and stack count still unrecorded; record Sandstorm as a **community-reported lead**. The reasonable working hypothesis is that the Bex model's Ability Draft-specific damage listener adds Madness on spell damage instances, making abilities with many distinct damage ticks unusually effective. Do not generalize this to every DoT, aura, channel, or damage-over-time ability until the event cadence is tested.
+The working mechanic is therefore model-bound and already has one direct non-native spell example: Bex's Mouth of Madness reacts to Torrent damage. The next research question is the exact event/stack cadence and the full set of qualifying spell-damage sources, not whether the innate is tied to Bex's model.
 
 The current application data is not ready to turn this into a live recommendation rule: the generated hero roster still has 127 entries and omits Bex, while the curated ability-mechanics index has no per-event damage records for Kunkka's Torrent or Sandstorm. The engine can represent damage triggers, but the missing source facts must be ingested and reviewed first. Do not hand-edit generated hero/model artifacts or award synergy score from this provisional observation.
 

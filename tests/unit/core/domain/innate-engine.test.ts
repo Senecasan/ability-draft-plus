@@ -96,6 +96,42 @@ describe('evaluateInnateModifiers', () => {
     })
   })
 
+  it('applies a model-bound innate to a non-native drafted ability only on its owning model', () => {
+    const modelInnateRule: InnateRule = {
+      heroName: 'bex',
+      id: 'test-model-innate-foreign-spell',
+      innateName: 'Test Model Innate',
+      effect: 'custom',
+      abilityNames: ['foreign_hero_spell'],
+      reason: 'A model-bound innate can affect a spell drafted from another hero.',
+      verifiedPatch: 'test-fixture',
+      evidence: 'Test fixture only; this verifies model ownership, not a live Bex mechanic.',
+    }
+    const candidates = [
+      { abilityName: 'foreign_hero_spell', displayName: 'Foreign Hero Spell' },
+    ]
+
+    const onOwningModel = evaluateInnateModifiers({
+      heroName: 'bex',
+      candidates,
+      rules: [modelInnateRule],
+    })
+    expect(onOwningModel).toHaveLength(1)
+    expect(onOwningModel[0]).toMatchObject({
+      heroName: 'bex',
+      abilityName: 'foreign_hero_spell',
+      innateName: 'Test Model Innate',
+      scope: 'hero_model',
+    })
+
+    const onOriginalSpellOwner = evaluateInnateModifiers({
+      heroName: 'spell_owner',
+      candidates,
+      rules: [modelInnateRule],
+    })
+    expect(onOriginalSpellOwner).toEqual([])
+  })
+
   it('matches Inner Beast only to typed player-controlled units and illusions', () => {
     const result = evaluateInnateModifiers({
       heroName: 'beastmaster',

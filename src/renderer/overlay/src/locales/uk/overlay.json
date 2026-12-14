@@ -127,8 +127,15 @@
     "pickAsap": "Спільнота: брати одразу — вінрейт {{wr}}, зазвичай зникає до піку {{pick}}",
     "innateMatch": "{innateName}: {reason}",
     "innateReasons": {
-      "beastmasterSummons": "Ваші призвані істоти під контролем героя отримують бонус до швидкості атаки від Inner Beast Бістмастера."
-    }
+      "beastmasterSummons": "Ваші призвані істоти під контролем героя отримують бонус до швидкості атаки від Inner Beast Бістмастера.",
+      "phantomLancerIllusions": "Ілюзії вашого героя під час створення отримують мінімальний поріг вихідної шкоди від Illusory Armaments.",
+      "phantomLancerTargetIllusions": "Здатність, що копіює ціль, спрацює лише якщо копіює вашого або союзного Phantom Lancer.",
+      "terrorbladeIllusions": "Ілюзії, створені Терорблейдом, отримують бонус Dark Unity, зокрема копії ворогів від Reflection."
+    },
+    "innateConditional": "Умовна взаємодія",
+    "innateUpgradeRequired": "Потрібен {{upgrade}}",
+    "innateScepter": "Aghanim's Scepter",
+    "innateShard": "Aghanim's Shard"
   },
   "role": {
     "aria": "Підказки за ролями",

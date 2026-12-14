@@ -16,7 +16,7 @@ export type IllusionCopySource =
   | 'ally_heroes'
   | 'enemy_heroes_crossing_wall'
 
-export type IllusionTargetTeam = 'ally' | 'enemy' | 'ally_or_enemy'
+export type IllusionTargetTeam = AbilityDamageTargetTeam
 
 /** Mechanical families used by innate rules and ability research records. */
 export type AbilityMechanicKind =
@@ -70,14 +70,13 @@ export interface InnateAbilityMechanic {
   kind: AbilityMechanicKind
   /** Which unit is copied; this is not the same as who controls the illusion. */
   copySource?: IllusionCopySource
+  /** Team of the target for copy or damage mechanics. */
   targetTeam?: IllusionTargetTeam
   trigger: AbilityMechanicTrigger
   /** Exact unit class affected or created by this mechanic. */
   unitType?: AbilityMechanicUnitType
   /** Shared resource consumed, moved, or otherwise used by the ability. */
   resourceName?: 'stone_remnant' | 'essence' | 'soul' | 'charge' | 'other'
-  /** Team of the target hit by this damage component. */
-  targetTeam?: AbilityDamageTargetTeam
   /** Whether this ability source triggers effects that listen for on-cast events. */
   triggersOnCastEffect?: boolean
   /** Damage facts remain paired; do not infer missing type/mechanism values. */

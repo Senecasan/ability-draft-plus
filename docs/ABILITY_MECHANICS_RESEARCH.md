@@ -23,6 +23,7 @@ A useful community-research example is the November 30, 2026 r/DotA2 report abou
 
 The direct HowDoIPlay homepage was not retrievable by the audit browser. Its indexed description and references identify it as Tsunami's collection of hero tips, counters and guides. Search results also surface legacy HowDoIPlay Warding PDFs from roughly 2014; for example, the Phantom Lancer, Terrorblade and Naga notes are historical balance commentary, not current 7.42a mechanical truth. Every HowDoIPlay item therefore needs an article date and patch check before it is reused. Individual page claims must be fetched and verified before being copied into a dossier.
 
+Community testing and bug-report sources are indexed in [ABILITY_DRAFT_COMMUNITY_SOURCES.md](ABILITY_DRAFT_COMMUNITY_SOURCES.md). Use those reports to discover mechanics and edge cases, but keep player observations, reproducible tests, secondary stat pages, and Valve patch notes as distinct evidence classes.
 ## Research record contract
 
 Each ability dossier should eventually record:
@@ -106,6 +107,19 @@ The innate catalogue also does not yet include Bex & Bogg, released by Valve on 
 
 A mode-specific update was reported on December 10 by DotaNews (@newdota): all Bex abilities were said to be draftable, and it listed additional Shard/Scepter components for Undying, Techies and Clinkz. This is community reporting, not a Valve patch note; record the exact unlock conditions as provisional until reproduced in a live Ability Draft lobby. The same post's headline says Multicast is now in Ability Draft, but the current Liquipedia Ability Draft page still lists Ogre Magi's Multicast as unavailable for balance reasons. Treat that claim as conflicting/unverified and do not add `ogre_magi_multicast` to the supported pool on this evidence alone. Liquipedia's current page reports 128 hero models available, but this does not establish that every new hero ability or upgrade is represented in the shipped classifier/database. The repository snapshot remains at 127 heroes and 513 ability records, so Bex is currently unidentified by the shipped hero/ability artifacts. References: https://tvgram.ru/newdota/41900, https://liquipedia.net/dota2/Ability_Draft, and https://liquipedia.net/dota2/Techies/Changelogs.
 
+### Bex & Bogg — Mouth of Madness in Ability Draft (7.42a, provisional)
+
+The Bex model's Mouth of Madness appears to receive an Ability Draft-specific spell-damage trigger, rather than being limited to Bex's native spell names. A first-hand in-game report supplied for this audit says that selecting the Bex model with Kunkka's Torrent causes the foreign ability to apply Madness stacks. A December 12, 2026 r/AbilityDraft discussion independently reports Madness from spell-damage ticks on the Bex model and specifically mentions Sandstorm as working. These observations support testing repeated damage instances and damage-over-time spells as potential synergies.
+
+The exact Madness amount per damage event is unresolved. The Reddit thread mentions 2 stacks per tick, while the current DotaFury Bex page lists an Ability Draft parameter named `ABILITY DRAFT SPELL DAMAGE MADNESS` with value 3. Do not silently normalize these into one number: the sources may describe different client builds, event types, or an outdated observation.
+
+There is a conflicting open report in Valve's public tracker: issue [#38087](https://github.com/ValveSoftware/Dota2-Gameplay/issues/38087), opened December 10, 2026, claims Bex's and Zeus's innates do not affect non-native drafted abilities unless their corresponding native abilities are also drafted. It has no Match ID, no comments, and no reproduction details. The later player observations conflict with that report; its presence is a useful bug lead, not proof of intended behavior. Silent client updates during December 10–12 may be relevant, but do not assume they fixed the issue without a before/after reproduction.
+
+For now, record the interaction as **user-reproduced on Bex model + Kunkka Torrent**, with the exact client build and stack count still unrecorded; record Sandstorm as a **community-reported lead**. The reasonable working hypothesis is that the Bex model's Ability Draft-specific damage listener adds Madness on spell damage instances, making abilities with many distinct damage ticks unusually effective. Do not generalize this to every DoT, aura, channel, or damage-over-time ability until the event cadence is tested.
+
+The current application data is not ready to turn this into a live recommendation rule: the generated hero roster still has 127 entries and omits Bex, while the curated ability-mechanics index has no per-event damage records for Kunkka's Torrent or Sandstorm. The engine can represent damage triggers, but the missing source facts must be ingested and reviewed first. Do not hand-edit generated hero/model artifacts or award synergy score from this provisional observation.
+
+The reproduction checklist and candidate test matrix are maintained in [ABILITY_DRAFT_COMMUNITY_SOURCES.md](ABILITY_DRAFT_COMMUNITY_SOURCES.md).
 The next major implementation milestone remains the cross-model interaction graph for self, ally and enemy contexts. Until that is implemented and independently validated in Ability Draft, do not describe the current scanner as full model-pair coverage.
 
 ## Evidence and promotion rules

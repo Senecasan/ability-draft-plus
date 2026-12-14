@@ -263,7 +263,6 @@ describe('illusion mechanic metadata and innate selectors', () => {
       variantAbilityName: 'grimstroke_dark_portrait',
       requiredHeroModel: 'grimstroke',
       variantDisplayName: 'Dark Portrait',
-      strong: true,
     })
   })
 

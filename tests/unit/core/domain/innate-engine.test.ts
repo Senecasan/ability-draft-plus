@@ -4,6 +4,7 @@ import { INNATE_RULES } from '@core/domain/innate-rules'
 import { INNATE_HERO_CATALOG } from '@core/domain/innate-hero-catalog'
 import { getInnateAbilityMechanics, INNATE_ABILITY_MECHANICS } from '@core/domain/innate-ability-mechanics'
 import heroMeta from '../../../../resources/data/hero_meta.json'
+import abilityTags from '../../../../resources/data/ability_tags.json'
 
 const exactMatchRule: InnateRule = {
   heroName: 'test_hero',
@@ -189,6 +190,25 @@ describe('illusion mechanic metadata and innate selectors', () => {
     abilityName,
     displayName: abilityName,
     mechanics: getInnateAbilityMechanics(abilityName),
+  })
+
+  it('keeps every illusion source aligned with the shipped Ability Draft ability dataset', () => {
+    const draftableAbilities = new Set(Object.keys(abilityTags.abilities))
+    for (const [abilityName, mechanics] of Object.entries(INNATE_ABILITY_MECHANICS)) {
+      if (!draftableAbilities.has(abilityName)) {
+        expect(
+          mechanics.every((mechanic) => mechanic.availableInAbilityDraft === false),
+          `${abilityName} is outside the shipped Ability Draft pool and must be explicitly excluded`,
+        ).toBe(true)
+      }
+      for (const mechanic of mechanics) {
+        expect(mechanic.evidence.trim().length).toBeGreaterThan(0)
+        expect(mechanic.verifiedPatch).toBe('7.42a')
+        if (mechanic.variantAbilityName && !draftableAbilities.has(mechanic.variantAbilityName)) {
+          expect(mechanic.variantDisplayName).toBeTruthy()
+        }
+      }
+    }
   })
 
   it('indexes the core illusion creators from caster copies through Aghanim variants', () => {

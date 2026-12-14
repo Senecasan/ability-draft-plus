@@ -236,6 +236,9 @@ export interface EnrichedScanSlot extends ScanResult {
     effect: string
     reason: string
     verifiedPatch: string
+    conditional?: boolean
+    upgrade?: 'shard' | 'scepter'
+    requiredAbilities?: readonly string[]
   }[]
   /** Strong Shard / Scepter upgrade markers — only present when the
    * aghsMarkersEnabled setting is on (payload-gated; pool slots only). */

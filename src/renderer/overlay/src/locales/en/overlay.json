@@ -131,7 +131,9 @@
       "phantomLancerIllusions": "Illusions of your hero receive Illusory Armaments' minimum outgoing-damage floor when created.",
       "phantomLancerTargetIllusions": "A target-copy spell can interact only when the copied target is Phantom Lancer; target/innate inheritance should be confirmed in Ability Draft.",
       "terrorbladeIllusions": "Illusions created by Terrorblade gain Dark Unity's bonus damage, including enemy-hero copies from Reflection.",
-      "skywrathSpellDamage": "Every magical damage instance from your abilities against enemy heroes grants a Shield of the Scion stack."
+      "skywrathSpellDamage": "Every magical damage instance from your abilities against enemy heroes grants a Shield of the Scion stack.",
+      "earthSpiritStoneRemnant": "On the Earth Spirit model, Magnetize unlocks Stone Remnant, which can be used by Earth Spirit abilities.",
+      "monkeyKingMischief": "On the Monkey King model, Wukong's Command unlocks Mischief; only Monkey King can disguise as trees."
     },
     "innateConditional": "Conditional interaction",
     "innateUpgradeRequired": "Requires {{upgrade}}",

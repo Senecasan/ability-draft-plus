@@ -545,7 +545,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         },
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Monkey_King — in Ability Draft, Wukong\'s Command unlocks Mischief; only the Monkey King model can disguise as trees.',
+          "https://liquipedia.net/dota2/Monkey_King — in Ability Draft, Wukong's Command unlocks Mischief; only the Monkey King model can disguise as trees.",
       },
     ],
     morphling_morph: [

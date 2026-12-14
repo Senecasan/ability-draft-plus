@@ -767,7 +767,7 @@ describe('mechanic research coverage audit', () => {
         }),
         expect.objectContaining({
           heroName: 'tinker',
-          innateName: 'Keen Conveyance',
+          innateName: 'Eureka!',
           interactionStatus: 'rule_registered',
           ruleIds: ['tinker-rearm-grants-keen-conveyance'],
         }),

@@ -1134,13 +1134,14 @@ describe('role-aware suggestions', () => {
       ...initial.updatedState,
       initialPoolAbilitiesCache: {
         ...initial.updatedState.initialPoolAbilitiesCache,
-        standard: initial.updatedState.initialPoolAbilitiesCache.standard
-          .filter((slot) => slot.name !== 'broodmother_spawn_spiderlings')
-          .map((slot) =>
-            slot.name === 'firestorm'
-              ? { ...slot, name: 'beastmaster_summon_razorback' }
-              : slot,
+        standard: [
+          ...initial.updatedState.initialPoolAbilitiesCache.standard.filter(
+            (slot) =>
+              slot.name !== 'broodmother_spawn_spiderlings' &&
+              slot.name !== 'beastmaster_summon_razorback',
           ),
+          makeScanResult('beastmaster_summon_razorback', 0, 3, false),
+        ],
       },
       selectedAbilitiesCache: [makeScanResult('broodmother_spawn_spiderlings', 0, 0, false)],
     }
@@ -1166,24 +1167,24 @@ describe('role-aware suggestions', () => {
     }
     const withModel = processScanResults({ ...baseInput, state: selectedState })
 
-    const baseFirestorm = withoutModel.overlayPayload.scanData!.standard.find(
+    const baseRazorback = withoutModel.overlayPayload.scanData!.standard.find(
       (slot) => slot.name === 'beastmaster_summon_razorback',
     )!
-    const beastmasterFirestorm = withModel.overlayPayload.scanData!.standard.find(
+    const beastmasterRazorback = withModel.overlayPayload.scanData!.standard.find(
       (slot) => slot.name === 'beastmaster_summon_razorback',
     )!
 
-    expect(baseFirestorm.innateMatches).toBeUndefined()
+    expect(baseRazorback.innateMatches).toBeUndefined()
     const expectedMatch = expect.objectContaining({
       ruleId: 'beastmaster-inner-beast-player-controlled-units',
       innateName: 'Inner Beast',
       effect: 'summon_attack_speed',
     })
-    expect(beastmasterFirestorm.innateMatches).toEqual([expectedMatch])
-    const draftedFireball = withModel.overlayPayload.scanData!.selectedAbilities.find(
+    expect(beastmasterRazorback.innateMatches).toEqual([expectedMatch])
+    const draftedSpiderlings = withModel.overlayPayload.scanData!.selectedAbilities.find(
       (slot) => slot.name === 'broodmother_spawn_spiderlings',
     )!
-    expect(draftedFireball.innateMatches).toEqual([expectedMatch])
+    expect(draftedSpiderlings.innateMatches).toEqual([expectedMatch])
 
     // Changing the selected model must invalidate the previous model's matches
     // on the next scan; no stale innate metadata may survive a model correction.
@@ -1205,7 +1206,7 @@ describe('role-aware suggestions', () => {
     ).toBeUndefined()
 
     // Innate matches are explanatory metadata only; no second score bonus.
-    expect(beastmasterFirestorm.consolidatedScore).toBe(baseFirestorm.consolidatedScore)
+    expect(beastmasterRazorback.consolidatedScore).toBe(baseRazorback.consolidatedScore)
   })
 
   it('surfaces Naga Mirror Image for Phantom Lancer Illusory Armaments without changing score', () => {

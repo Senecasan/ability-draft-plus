@@ -22,8 +22,8 @@ export interface SynergyPartner {
   partnerDisplayName: string
   partnerInternalName: string
   synergyWinrate: number
-  /** Win-rate lift over the baseline for this pair; optional only for legacy lookup stubs. */
-  synergyIncrease?: number
+  /** Win-rate lift over the baseline; null/undefined is treated as unknown, not positive. */
+  synergyIncrease?: number | null
 }
 
 export interface AbilitySynergyPair {

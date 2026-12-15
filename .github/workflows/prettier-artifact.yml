@@ -7,11 +7,17 @@ on:
     paths:
       - .github/workflows/prettier-artifact.yml
 
+permissions:
+  contents: write
+
 jobs:
   format:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: feature/innate-hero-synergy
+          persist-credentials: true
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -25,13 +31,12 @@ jobs:
           src/core/domain/mechanic-fact-matcher.ts
           src/core/domain/mechanic-fact-model.ts
           src/core/domain/mechanic-fact-validator.ts
-      - uses: actions/upload-artifact@v4
-        with:
-          name: prettier-formatted-domain
-          path: |
-            src/core/domain/index.ts
-            src/core/domain/legacy-mechanic-adapter.ts
-            src/core/domain/mechanic-fact-matcher.ts
-            src/core/domain/mechanic-fact-model.ts
-            src/core/domain/mechanic-fact-validator.ts
-          retention-days: 1
+      - name: Commit formatted files and remove temporary workflow
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/core/domain/index.ts src/core/domain/legacy-mechanic-adapter.ts src/core/domain/mechanic-fact-matcher.ts src/core/domain/mechanic-fact-model.ts src/core/domain/mechanic-fact-validator.ts
+          git rm .github/workflows/prettier-artifact.yml
+          git commit -m "style(domain): apply Prettier to mechanic fact modules"
+          git push origin HEAD:feature/innate-hero-synergy

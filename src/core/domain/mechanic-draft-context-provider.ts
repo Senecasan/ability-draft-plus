@@ -314,12 +314,14 @@ export function buildRuntimeMechanicDraftContext(
       facts: [...abilityFacts(slot.name, input.facts, abilityFactCache)],
     }))
 
-  const candidateCoverage: CollectionCoverage =
-    poolSlots.length === 0
-      ? { state: 'unknown', unknownCount: 1 }
-      : unreadableCandidates === 0
-        ? { state: 'known' }
-        : { state: 'partial', unknownCount: unreadableCandidates }
+  let candidateCoverage: CollectionCoverage
+  if (poolSlots.length === 0) {
+    candidateCoverage = { state: 'unknown', unknownCount: 1 }
+  } else if (unreadableCandidates === 0) {
+    candidateCoverage = { state: 'known' }
+  } else {
+    candidateCoverage = { state: 'partial', unknownCount: unreadableCandidates }
+  }
 
   const selfOrder = input.mySelectedSpotHeroOrder
   const self =

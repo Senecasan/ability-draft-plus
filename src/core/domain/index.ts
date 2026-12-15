@@ -48,6 +48,8 @@ export type {
   MechanicCondition,
   MechanicEffect,
   MechanicTrigger,
+  MechanicDamageDescriptor,
+  MechanicDamageEventFilter,
   MechanicRelationship,
   MechanicEvidence,
   MechanicUnitType,
@@ -57,6 +59,7 @@ export type {
 export { validateMechanicFactDataset, isMechanicFactDataset } from './mechanic-fact-validator'
 export { adaptLegacyAbilityMechanics } from './legacy-mechanic-adapter'
 export { adaptAbilityInteractionRule } from './ability-interaction-fact-adapter'
+export type { AbilityDamageEventProperty, AbilityDamageEventProperties } from './ability-tags'
 
 export { matchMechanicFactInteractions, matchMechanicFactDataset } from './mechanic-fact-matcher'
 export type {

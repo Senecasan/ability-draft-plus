@@ -1861,6 +1861,7 @@ function enrichSlots(
           verifiedPatch: match.verifiedPatch,
           conditional: match.conditional,
           targetDebuffRequired: match.targetDebuffRequired,
+          targetStatusIdsRequired: match.targetStatusIdsRequired,
           requiredUpgrade: match.requiredUpgrade,
           requiredAbilities: match.requiredAbilities,
         })),
@@ -1870,6 +1871,8 @@ function enrichSlots(
         sourceNames: match.sourceNames,
         effects: match.effects,
         confidence: match.confidence,
+        statusTypes: match.statusTypes,
+        statusRelationship: match.statusRelationship,
       })),
       innateMatches: innateMatchesByAbility.get(slot.name)?.map((match) => ({
         ruleId: match.ruleId,

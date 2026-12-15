@@ -23,6 +23,30 @@ interface TooltipProps {
 const MARGIN = 10
 const MAX_SYNERGIES = 5
 
+const STATUS_RELATIONSHIP_LABELS: Record<
+  string,
+  { requires: string; benefits: string }
+> = {
+  en: { requires: 'Requires target status', benefits: 'Benefits against target status' },
+  ru: { requires: 'Требуется статус на цели', benefits: 'Получает бонус против статуса на цели' },
+  es: { requires: 'Requiere este estado en el objetivo', benefits: 'Obtiene una bonificación contra este estado' },
+  fi: { requires: 'Kohteella on oltava tämä tila', benefits: 'Hyötyy tätä tilaa kantavaa kohdetta vastaan' },
+  fil: { requires: 'Kailangan ang status na ito sa target', benefits: 'May bonus laban sa target na may ganitong status' },
+  'pt-BR': { requires: 'Exige este efeito no alvo', benefits: 'Recebe bônus contra alvos com este efeito' },
+  uk: { requires: 'На цілі має бути цей статус', benefits: 'Отримує бонус проти цілі з цим статусом' },
+  'zh-CN': { requires: '目标必须具有此状态', benefits: '对具有此状态的目标获得加成' },
+}
+
+function statusRelationshipLabel(language: string, relationship: 'requires' | 'benefits'): string {
+  const languageKey = language.toLowerCase().split('-')[0]
+  return (
+    STATUS_RELATIONSHIP_LABELS[language]?.[relationship] ??
+    STATUS_RELATIONSHIP_LABELS[languageKey]?.[relationship] ??
+    STATUS_RELATIONSHIP_LABELS.en[relationship]
+  )
+}
+
+
 // Coerced defensively — v1-era databases can hold text-typed numerics (#77)
 function formatWinrate(value: number | null): string {
   const n = typeof value === 'number' ? value : Number(value)
@@ -191,7 +215,7 @@ function positionTooltip(el: HTMLDivElement, anchorRect: DOMRect): void {
 }
 
 export function Tooltip({ data, anchorRect }: TooltipProps): React.ReactElement | null {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const prevAnchorRef = useRef<DOMRect | null>(null)
 
   // Use callback ref to position immediately when DOM mounts/updates
@@ -280,7 +304,9 @@ function AbilityTooltipContent({
       <PairingStatLine scoreDelta={slot.pairingScoreDelta} t={t} />
       {slot.draftPlanMatches?.map((match) => (
         <div key={match.matchId} className="tooltip-stat tooltip-aghs">
-          {t(`tooltip.draftPlans.${match.plan}`, { sources: match.sourceNames.join(', ') })}
+          {match.plan === 'statusFollowup'
+            ? `${statusRelationshipLabel(i18n.language, match.statusRelationship ?? 'requires')}: ${(match.statusTypes ?? []).map((status) => status.replace(/_/g, ' ')).join(', ')} — ${match.sourceNames.join(', ')}`
+            : t(`tooltip.draftPlans.${match.plan}`, { sources: match.sourceNames.join(', ') })}
           {match.effects.length > 0 && (
             <span>
               {' · '}
@@ -331,6 +357,9 @@ function AbilityTooltipContent({
           <span> · {t(match.reason)}</span>
           {match.targetDebuffRequired && (
             <span> · {t('tooltip.abilityInteractionTargetDebuff')}</span>
+          )}
+          {match.targetStatusIdsRequired && match.targetStatusIdsRequired.length > 0 && (
+            <span> · {match.targetStatusIdsRequired.map((status) => status.replace(/_/g, ' ')).join(', ')}</span>
           )}
           {match.requiredAbilities && match.requiredAbilities.length > 0 && (
             <span>

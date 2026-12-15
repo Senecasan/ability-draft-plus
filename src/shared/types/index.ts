@@ -251,16 +251,19 @@ export interface EnrichedScanSlot extends ScanResult {
     verifiedPatch: string
     conditional?: boolean
     targetDebuffRequired?: boolean
+    targetStatusIdsRequired?: string[]
     requiredUpgrade?: 'shard' | 'scepter'
     requiredAbilities?: readonly string[]
   }[]
   /** Contextual build-plan matches composed from typed mechanics, model innates and broad tags. */
   draftPlanMatches?: {
     matchId: string
-    plan: 'controlledUnits' | 'attackCarry'
+    plan: 'controlledUnits' | 'attackCarry' | 'statusFollowup'
     sourceNames: string[]
     effects: string[]
     confidence: 'verified' | 'possible' | 'inferred'
+    statusTypes?: string[]
+    statusRelationship?: 'requires' | 'benefits'
   }[]
   /** Verified model-innate interactions relevant to this ability. Explanatory only. */
   innateMatches?: {

@@ -23,6 +23,8 @@ export interface AbilityInteractionRule {
   excludedSourceAbilityNames?: readonly string[]
   /** The target must already carry the reactor's debuff for the proc to happen. */
   targetDebuffRequired?: boolean
+  /** Exact named target statuses required for the reactive component. */
+  targetStatusIdsRequired?: readonly string[]
   /** Extra abilities required to activate the reactor in Ability Draft. */
   requiredAbilities?: readonly string[]
   /** Upgrade-gated unlocks are shown as conditional until inventory is known. */
@@ -57,6 +59,7 @@ export interface AbilityInteractionMatch {
   /** All draft-pick gates are met; upgrade gates are false until inventory is known. */
   draftReady: boolean
   targetDebuffRequired?: boolean
+  targetStatusIdsRequired?: readonly string[]
   requiredUpgrade?: UpgradeKind
   requiredAbilities?: readonly string[]
   procDamagePerEventByLevel?: readonly number[]
@@ -142,9 +145,13 @@ export function evaluateAbilityInteractions(args: {
             interactionNameKey: rule.interactionNameKey,
             reason: rule.reason,
             verifiedPatch: rule.verifiedPatch,
-            conditional: rule.requiredUpgrade !== undefined || rule.targetDebuffRequired === true,
+            conditional:
+              rule.requiredUpgrade !== undefined ||
+              rule.targetDebuffRequired === true ||
+              (rule.targetStatusIdsRequired?.length ?? 0) > 0,
             draftReady: rule.requiredUpgrade === undefined,
             targetDebuffRequired: rule.targetDebuffRequired,
+            targetStatusIdsRequired: rule.targetStatusIdsRequired,
             requiredUpgrade: rule.requiredUpgrade,
             requiredAbilities: rule.requiredAbilities,
             procDamagePerEventByLevel: rule.procDamagePerEventByLevel,

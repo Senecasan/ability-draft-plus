@@ -127,3 +127,8 @@ The matcher is a pure domain utility. It is not connected to the active scan pip
 Tests cover exact and family status matching, wrong-status rejection, strong-vs-basic dispel, cleanse/purge direction, unknown/undispellable status exclusions, exact summon recipient classes, event attribution/damage filters, availability confidence, and patch expiry.
 
 **Not yet complete:** multi-edge plan composition, full compatibility parity with every legacy engine branch, and runtime scan integration. Those remain follow-up Phase 2/3 work.
+
+## Phase 2 source formatting
+
+The canonical model, validator, compatibility adapter, matcher, and domain exports were formatted using the repository-pinned Prettier version. The formatted sources are committed in `29d02227522bccefc8ccc7995a5408f924b33ac0`. The temporary formatting workflow was removed in the same commit.
+

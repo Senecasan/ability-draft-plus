@@ -48,13 +48,17 @@ function composeWithSource(
   ruleId: string,
   sourceMechanic: InnateAbilityMechanic,
   draftedAbilityNames?: readonly string[],
+  companionOwnerRole: MechanicFactBinding['ownerRole'] = 'self',
 ) {
   const rule = interactionRule(ruleId)
   const listenerFacts = adaptAbilityInteractionRule(rule)
   const drafted = [
     ...listenerFacts.map((fact) => ({ fact, ownerSide: 'friendly' as const })),
     ...(draftedAbilityNames ?? []).flatMap((abilityName) =>
-      bindFacts(abilityName, getInnateAbilityMechanics(abilityName)),
+      bindFacts(abilityName, getInnateAbilityMechanics(abilityName)).map((binding) => ({
+        ...binding,
+        ownerRole: companionOwnerRole,
+      })),
     ),
   ]
   return composeMechanicPlans({
@@ -187,10 +191,19 @@ describe('adaptAbilityInteractionRule', () => {
     const withoutCompanion = composeWithSource(rule.id, eligiblePeriodicDamage)
     expect(matchingEvents(withoutCompanion, 'jakiro_macropyre')).toEqual([])
 
+    const teammateCompanion = composeWithSource(
+      rule.id,
+      eligiblePeriodicDamage,
+      ['jakiro_liquid_fire'],
+      'teammate',
+    )
+    expect(matchingEvents(teammateCompanion, 'jakiro_macropyre')).toEqual([])
+
     const withCompanion = composeWithSource(
       rule.id,
       eligiblePeriodicDamage,
       ['jakiro_liquid_fire'],
+      'self',
     )
     const matches = matchingEvents(withCompanion, 'jakiro_macropyre')
     expect(matches).toHaveLength(1)

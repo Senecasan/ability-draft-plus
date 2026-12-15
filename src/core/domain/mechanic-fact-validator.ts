@@ -304,6 +304,16 @@ function validateEventCounters(
           return
         }
         if (
+          event.sourceAttribution !== undefined &&
+          !includes(enumSets.sourceAttributions, event.sourceAttribution)
+        ) {
+          addError(
+            issues,
+            `${eventPath}.sourceAttribution`,
+            'Invalid event-counter source attribution.',
+          )
+        }
+        if (
           event.includesMissedEvents !== undefined &&
           typeof event.includesMissedEvents !== 'boolean'
         ) {

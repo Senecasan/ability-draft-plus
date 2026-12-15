@@ -764,7 +764,11 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
             dispel: 'strong',
             debuffImmunity: 'blocked',
             durationSecondsByLevel: [2, 2.4, 2.8, 3.2],
-            magnitude: { valuesByLevel: [120, 120, 120, 120], unit: 'units', operation: 'set_base' },
+            magnitude: {
+              valuesByLevel: [120, 120, 120, 120],
+              unit: 'units',
+              operation: 'set_base',
+            },
           },
         ],
         verifiedPatch: '7.42a',
@@ -816,7 +820,11 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
             targetTeam: 'ally',
             targetScope: 'primary_target',
             durationSecondsByLevel: [5, 5, 5, 5],
-            magnitude: { valuesByLevel: [10, 20, 30, 60], unit: 'mana_per_second', operation: 'add' },
+            magnitude: {
+              valuesByLevel: [10, 20, 30, 60],
+              unit: 'mana_per_second',
+              operation: 'add',
+            },
           },
         ],
         verifiedPatch: '7.42a',
@@ -839,7 +847,11 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
             dispel: 'strong',
             debuffImmunity: 'blocked',
             durationSecondsByLevel: [2, 2.3, 2.6, 2.9],
-            magnitude: { valuesByLevel: [100, 100, 100, 100], unit: 'units', operation: 'set_base' },
+            magnitude: {
+              valuesByLevel: [100, 100, 100, 100],
+              unit: 'units',
+              operation: 'set_base',
+            },
           },
           {
             id: 'shadow_shaman_voodoo',

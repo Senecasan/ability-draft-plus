@@ -143,7 +143,8 @@ function statusSelectorKey(
 ): { key: string; kind: 'exact' | 'type' | 'family' } {
   if (interaction.statusId !== undefined) return { key: interaction.statusId, kind: 'exact' }
   if (interaction.statusType !== undefined) return { key: interaction.statusType, kind: 'type' }
-  if (interaction.statusFamily !== undefined) return { key: interaction.statusFamily, kind: 'family' }
+  if (interaction.statusFamily !== undefined)
+    return { key: interaction.statusFamily, kind: 'family' }
   throw new Error('A target-status interaction must define exactly one selector.')
 }
 
@@ -212,7 +213,9 @@ export function discoverDraftPlanMatches(args: {
           status,
           targetTeam: effectiveTargetTeam(status.targetTeam, mechanic.targetTeam),
         }))
-        .filter(({ status, targetTeam }) => status.disposition !== 'neutral' && targetTeam !== undefined)
+        .filter(
+          ({ status, targetTeam }) => status.disposition !== 'neutral' && targetTeam !== undefined,
+        )
         .map(({ status, targetTeam }) => ({
           displayName: ability.displayName,
           statusId: status.id,

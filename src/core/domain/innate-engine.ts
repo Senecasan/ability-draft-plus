@@ -83,6 +83,8 @@ export interface InnateAbilityCandidate {
 
 export interface InnateMatch {
   heroName: string
+  /** Display label of the hero model when this match came from the model matrix. */
+  modelDisplayName?: string
   abilityName: string
   displayName: string
   ruleId: string
@@ -314,6 +316,7 @@ export function evaluateInnateModifiers(args: {
 /** One concrete hero model evaluated against the current draft-pool candidates. */
 export interface InnateModelContext {
   heroName: string
+  heroDisplayName?: string
 }
 
 export interface InnateModelMatrixMatch extends InnateMatch {
@@ -351,7 +354,11 @@ export function evaluateInnateModelMatrix(args: {
       draftedAbilityNames: args.draftedAbilityNames,
     })
     for (const match of matches) {
-      results.push({ ...match, modelContextId })
+      results.push({
+        ...match,
+        modelContextId,
+        ...(context.heroDisplayName ? { modelDisplayName: context.heroDisplayName } : {}),
+      })
     }
   }
 

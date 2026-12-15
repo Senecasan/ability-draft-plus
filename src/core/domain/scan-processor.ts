@@ -47,7 +47,11 @@ import {
   filterRelevantHeroTraps,
 } from './op-trap-filter'
 import { determineTopTierEntities } from './top-tier'
-import { evaluateInnateModifiers, type InnateMatch } from './innate-engine'
+import {
+  evaluateInnateModelMatrix,
+  evaluateInnateModifiers,
+  type InnateMatch,
+} from './innate-engine'
 import { INNATE_RULES } from './innate-rules'
 import { getInnateAbilityMechanics } from './innate-ability-mechanics'
 import { evaluateAbilityInteractions } from './ability-interaction-engine'
@@ -557,11 +561,16 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       ? deps.tags.getHeroAttackType(myModel.heroName)
       : undefined
 
-  // Re-evaluate model innates and Ability Draft innate adaptations on every scan.
-  // Model rules require the selected model; AD adaptations require their bound
-  // ability to be among MY drafted picks (e.g. Mystic Flare -> Shield of the Scion).
-  // These explanations do not double-count Windrun's observational pair/triplet stats.
+  // Evaluate hero-model innates across every model identified on the draft board.
+  // These are explanatory matches for candidates and picked abilities; they never
+  // alter the statistical score. Ability-granted adaptations remain tied to MY
+  // drafted picks and are evaluated separately from model-owned innate rules.
   const innateMatchesByAbility = new Map<string, InnateMatch[]>()
+  const addInnateMatch = (match: InnateMatch): void => {
+    const existing = innateMatchesByAbility.get(match.abilityName) ?? []
+    existing.push(match)
+    innateMatchesByAbility.set(match.abilityName, existing)
+  }
   const innateCandidates = [...uniquePoolNames, ...myPickNames].map((name) => {
     const damageProfile = deps.tags?.getDamageProfile?.(name)
     const damageMechanics =
@@ -583,15 +592,24 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       mechanics: [...getInnateAbilityMechanics(name), ...damageMechanics],
     }
   })
-  for (const match of evaluateInnateModifiers({
-    heroName: myModel?.heroName ?? null,
+  for (const match of evaluateInnateModelMatrix({
+    modelContexts: state.identifiedHeroModelsCache.map((model) => ({
+      heroName: model.heroName,
+      heroDisplayName: model.heroDisplayName,
+    })),
     candidates: innateCandidates,
     rules: INNATE_RULES,
     draftedAbilityNames: [...myPickNames],
   })) {
-    const existing = innateMatchesByAbility.get(match.abilityName) ?? []
-    existing.push(match)
-    innateMatchesByAbility.set(match.abilityName, existing)
+    addInnateMatch(match)
+  }
+  for (const match of evaluateInnateModifiers({
+    heroName: myModel?.heroName ?? null,
+    candidates: innateCandidates,
+    rules: INNATE_RULES.filter((rule) => rule.scope === 'ability_granted'),
+    draftedAbilityNames: [...myPickNames],
+  })) {
+    addInnateMatch(match)
   }
 
   // Pair-level interaction rules react to eligible damage events from abilities
@@ -1816,6 +1834,7 @@ function enrichSlots(
         ruleId: match.ruleId,
         matchId: match.matchId,
         innateName: match.innateName,
+        modelDisplayName: match.modelDisplayName,
         effect: match.effect,
         reason: match.reason,
         verifiedPatch: match.verifiedPatch,

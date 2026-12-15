@@ -284,6 +284,7 @@ function AbilityTooltipContent({
             innateName: match.innateName,
             reason: t(match.reason),
           })}
+          {match.modelDisplayName && <span> · {match.modelDisplayName}</span>}
           {match.conditional && <span> · {t('tooltip.innateConditional')}</span>}
           {match.strong && <span> · {t('tooltip.innateStrongIllusion')}</span>}
           {match.requiredAbilities && match.requiredAbilities.length > 0 && (

@@ -255,6 +255,7 @@ export interface EnrichedScanSlot extends ScanResult {
     ruleId: string
     matchId: string
     innateName: string
+    modelDisplayName?: string
     effect: string
     reason: string
     verifiedPatch: string

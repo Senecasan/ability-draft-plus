@@ -1327,6 +1327,52 @@ describe('role-aware suggestions', () => {
     expect(beastmasterRazorback.consolidatedScore).toBe(baseRazorback.consolidatedScore)
   })
 
+  it('surfaces innate matches for every recognized model, not only My Model', () => {
+    const initial = processScanResults(makeInitialScanInput())
+    const state: DraftSessionState = {
+      ...initial.updatedState,
+      initialPoolAbilitiesCache: {
+        ...initial.updatedState.initialPoolAbilitiesCache,
+        standard: [
+          ...initial.updatedState.initialPoolAbilitiesCache.standard.filter(
+            (slot) => slot.name !== 'beastmaster_summon_razorback',
+          ),
+          makeScanResult('beastmaster_summon_razorback', 0, 3, false),
+        ],
+      },
+      identifiedHeroModelsCache: initial.updatedState.identifiedHeroModelsCache.map((model, index) =>
+        index === 0
+          ? { ...model, heroName: 'beastmaster', heroDisplayName: 'Beastmaster' }
+          : model,
+      ),
+    }
+    const input: ScanProcessorInput = {
+      rawResults: [] as ScanResult[],
+      isInitialScan: false,
+      state,
+      deps: { ...depsWithRole('off'), tags: mockTags },
+      modelCoords: [makeCoord(0), makeCoord(1)],
+      heroesCoords: [makeCoord(0), makeCoord(1)],
+      heroesParams: { width: 358, height: 170 },
+      targetResolution: '1920x1080',
+      scaleFactor: 1.0,
+    }
+    const { overlayPayload } = processScanResults(input)
+    const razorback = overlayPayload.scanData!.standard.find(
+      (slot) => slot.name === 'beastmaster_summon_razorback',
+    )!
+
+    expect(razorback.innateMatches).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          ruleId: 'beastmaster-inner-beast-player-controlled-units',
+          innateName: 'Inner Beast',
+          modelDisplayName: 'Beastmaster',
+        }),
+      ]),
+    )
+  })
+
   it('surfaces Naga Mirror Image for Phantom Lancer Illusory Armaments without changing score', () => {
     const initial = processScanResults(makeInitialScanInput())
     const stateWithoutModel: DraftSessionState = {

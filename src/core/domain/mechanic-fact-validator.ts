@@ -279,6 +279,66 @@ function validateDamageDescriptor(
   }
 }
 
+function validateEventCounters(value: unknown, path: string, issues: MechanicFactValidationIssue[]): void {
+  if (!Array.isArray(value)) {
+    addError(issues, path, 'eventCounters must be an array.')
+    return
+  }
+  value.forEach((counter, counterIndex) => {
+    const counterPath = `${path}[${counterIndex}]`
+    if (!isRecord(counter)) {
+      addError(issues, counterPath, 'Event counter must be an object.')
+      return
+    }
+    if (!Array.isArray(counter.events) || counter.events.length === 0) {
+      addError(issues, `${counterPath}.events`, 'Event counter requires at least one event source.')
+    } else {
+      counter.events.forEach((event, eventIndex) => {
+        const eventPath = `${counterPath}.events[${eventIndex}]`
+        if (!isRecord(event) || !includes(enumSets.eventTypes, event.event)) {
+          addError(issues, `${eventPath}.event`, 'Event counter source must use a supported event.')
+          return
+        }
+        if (
+          event.includesMissedEvents !== undefined &&
+          typeof event.includesMissedEvents !== 'boolean'
+        ) {
+          addError(issues, `${eventPath}.includesMissedEvents`, 'includesMissedEvents must be boolean.')
+        }
+        if (
+          event.requiredUpgrade !== undefined &&
+          !['shard', 'scepter'].includes(String(event.requiredUpgrade))
+        ) {
+          addError(issues, `${eventPath}.requiredUpgrade`, 'requiredUpgrade must be shard or scepter.')
+        }
+      })
+    }
+    if (
+      counter.requiredCountByLevel !== undefined &&
+      (!Array.isArray(counter.requiredCountByLevel) ||
+        !counter.requiredCountByLevel.every(
+          (count: unknown) => Number.isInteger(count) && (count as number) > 0,
+        ))
+    ) {
+      addError(
+        issues,
+        `${counterPath}.requiredCountByLevel`,
+        'Event counter thresholds must be positive integers.',
+      )
+    }
+    if (
+      counter.resetsAfterTrigger !== undefined &&
+      typeof counter.resetsAfterTrigger !== 'boolean'
+    ) {
+      addError(
+        issues,
+        `${counterPath}.resetsAfterTrigger`,
+        'resetsAfterTrigger must be boolean.',
+      )
+    }
+  })
+}
+
 function validateDamageEventFilter(
   value: unknown,
   path: string,
@@ -403,6 +463,13 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
       validateDamageEventFilter(
         value.trigger.damageEventFilter,
         `${path}.trigger.damageEventFilter`,
+        issues,
+      )
+    }
+    if (value.trigger.eventCounters !== undefined) {
+      validateEventCounters(
+        value.trigger.eventCounters,
+        `${path}.trigger.eventCounters`,
         issues,
       )
     }

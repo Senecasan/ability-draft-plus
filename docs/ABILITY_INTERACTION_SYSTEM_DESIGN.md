@@ -629,6 +629,7 @@ The intended end state is a mechanic graph that can discover new plans when eith
 - [x] Bounded generic plan-graph composer vertical slice with multi-edge paths, cycle prevention, friendly-candidate filtering, confidence/evidence aggregation, and deterministic limits.
 - [x] Normalized draft context, bidirectional composition, and an internal runtime snapshot exposed by the scan processor (Phase 3.2–3.3; no ranking/overlay effects).
 - [x] Shared one-to-one model-pick attribution for playing OCR and spectate/replay GSI when a pool tile and player row are identified (Phase 3.4).
+- [x] Partial legacy parity fixtures for exact status follow-up, explicit dispel counters, and controlled-unit recipients; unsupported legacy families are inventoried in `MECHANIC_LEGACY_PARITY_7.42a.md`.
 - [ ] Full legacy-engine parity, authoritative current-patch/canonical fact coverage, broader relationship families, and measured runtime benchmarks.
 - [ ] Bulk runtime dataset migration and legacy schema removal (after parity).
 

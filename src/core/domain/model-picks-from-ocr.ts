@@ -1,5 +1,7 @@
 import type { PickEvent } from '@shared/types/stream'
 import { heroNameToken } from './own-row-detection'
+import type { ModelAssignment } from './model-pick-attribution'
+export type { ModelAssignment } from './model-pick-attribution'
 import { isUnidentifiedModel } from './hero-identification'
 
 // @DEV-GUIDE: Model picks from CARD OCR — the single source of "which player
@@ -31,14 +33,6 @@ import { isUnidentifiedModel } from './hero-identification'
 //   stands for. A later read that changes a row's model re-labels that row's
 //   marker in place instead of appending a second one, so draft history and
 //   the Twitch pick order never double-count or keep a stale owner.
-
-/** A picked hero model attributed to the player who drafted it. */
-export interface ModelAssignment {
-  /** Pool hero row 0-11. */
-  poolHeroOrder: number
-  /** Player index 0-9 (scan convention). */
-  playerIndex: number
-}
 
 export interface ResolveModelAssignmentsInput {
   /** The draft's pool heroes (identifiedHeroModelsCache). */

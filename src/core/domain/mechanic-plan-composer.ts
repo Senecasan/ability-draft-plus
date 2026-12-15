@@ -6,6 +6,8 @@ import {
 } from './mechanic-fact-matcher'
 import type { MechanicCondition } from './mechanic-fact-model'
 
+export type MechanicPlanDirection = 'draft_to_pool' | 'pool_to_draft'
+
 export interface ComposeMechanicPlansInput {
   /** Facts already active in the draft; their owner side must be explicit. */
   draftedFacts: readonly MechanicFactBinding[]
@@ -20,13 +22,18 @@ export interface ComposeMechanicPlansInput {
 
 export interface MechanicPlanStep {
   abilityName: string
+  role: 'enabler' | 'follow_up'
   /** Fact IDs used by the incoming edge and, when needed, the outgoing edge. */
   factIds: readonly string[]
 }
 
 export interface MechanicPlan {
   id: string
+  direction: MechanicPlanDirection
+  /** First already-drafted ability anchoring the plan. */
   sourceAbilityName: string
+  /** Existing abilities whose facts participate in this plan. */
+  existingAbilityNames: readonly string[]
   /** Missing abilities, ordered from the first enabler to the final follow-up. */
   steps: readonly MechanicPlanStep[]
   matches: readonly MechanicFactMatch[]
@@ -69,22 +76,10 @@ function uniqueConditions(conditions: readonly MechanicCondition[]): MechanicCon
   })
 }
 
-function buildPlan(
+function weakestConfidence(
   matches: readonly MechanicFactMatch[],
   bindingsByFactId: ReadonlyMap<string, MechanicFactBinding>,
-): MechanicPlan {
-  const steps = matches.map((match, index) => {
-    const factIds = [match.candidateFactId]
-    const nextMatch = matches[index + 1]
-    if (nextMatch?.sourceAbilityName === match.candidateAbilityName) {
-      factIds.push(nextMatch.sourceFactId)
-    }
-    return {
-      abilityName: match.candidateAbilityName,
-      factIds: unique(factIds),
-    }
-  })
-
+): MechanicMatchConfidence {
   let confidence = matches.reduce<MechanicMatchConfidence>(
     (current, match) =>
       CONFIDENCE_RANK[match.confidence] > CONFIDENCE_RANK[current] ? match.confidence : current,
@@ -96,18 +91,94 @@ function buildPlan(
   if (usedFactIds.some((factId) => bindingsByFactId.get(factId)?.ownerSide === 'unknown')) {
     confidence = 'possible'
   }
+  return confidence
+}
 
+function buildCommonPlanFields(
+  matches: readonly MechanicFactMatch[],
+  bindingsByFactId: ReadonlyMap<string, MechanicFactBinding>,
+): Pick<MechanicPlan, 'matches' | 'confidence' | 'evidenceUrls' | 'conditions'> {
   return {
-    id: `mechanic-plan:${matches.map((match) => match.id).join('>')}`,
-    sourceAbilityName: matches[0].sourceAbilityName,
-    steps,
     matches: [...matches],
-    confidence,
-    reason: matches
-      .map((match) => `${match.sourceAbilityName} → ${match.candidateAbilityName}: ${match.reason}`)
-      .join(' '),
+    confidence: weakestConfidence(matches, bindingsByFactId),
     evidenceUrls: unique(matches.flatMap((match) => match.evidenceUrls)),
     conditions: uniqueConditions(matches.flatMap((match) => match.conditions)),
+  }
+}
+
+function buildForwardPlan(
+  matches: readonly MechanicFactMatch[],
+  bindingsByFactId: ReadonlyMap<string, MechanicFactBinding>,
+): MechanicPlan {
+  const steps = matches.map((match, index) => {
+    const factIds = [match.candidateFactId]
+    const nextMatch = matches[index + 1]
+    if (nextMatch?.sourceAbilityName === match.candidateAbilityName) {
+      factIds.push(nextMatch.sourceFactId)
+    }
+    return {
+      abilityName: match.candidateAbilityName,
+      role: 'follow_up' as const,
+      factIds: unique(factIds),
+    }
+  })
+
+  return {
+    id: `mechanic-plan:draft_to_pool:${matches.map((match) => match.id).join('>')}`,
+    direction: 'draft_to_pool',
+    sourceAbilityName: matches[0].sourceAbilityName,
+    existingAbilityNames: [matches[0].sourceAbilityName],
+    steps,
+    reason: matches
+      .map((match) => `${match.sourceAbilityName} enables ${match.candidateAbilityName}: ${match.reason}`)
+      .join(' '),
+    ...buildCommonPlanFields(matches, bindingsByFactId),
+  }
+}
+
+function buildReversePlan(
+  rootMatches: readonly MechanicFactMatch[],
+  followUpMatches: readonly MechanicFactMatch[],
+  bindingsByFactId: ReadonlyMap<string, MechanicFactBinding>,
+): MechanicPlan {
+  const matches = [...rootMatches, ...followUpMatches]
+  const steps: MechanicPlanStep[] = [
+    {
+      abilityName: rootMatches[0].sourceAbilityName,
+      role: 'enabler',
+      factIds: unique(rootMatches.map((match) => match.sourceFactId)),
+    },
+    ...followUpMatches.map((match, index) => {
+      const factIds = [match.candidateFactId]
+      const nextMatch = followUpMatches[index + 1]
+      if (nextMatch?.sourceAbilityName === match.candidateAbilityName) {
+        factIds.push(nextMatch.sourceFactId)
+      }
+      return {
+        abilityName: match.candidateAbilityName,
+        role: 'follow_up' as const,
+        factIds: unique(factIds),
+      }
+    }),
+  ]
+
+  return {
+    id: `mechanic-plan:pool_to_draft:${matches.map((match) => match.id).join('>')}`,
+    direction: 'pool_to_draft',
+    sourceAbilityName: rootMatches[0].candidateAbilityName,
+    existingAbilityNames: unique(rootMatches.map((match) => match.candidateAbilityName)),
+    steps,
+    reason: [
+      ...rootMatches.map(
+        (match) =>
+          `${match.sourceAbilityName} can enable existing ${match.candidateAbilityName}: ${match.reason}`,
+      ),
+      ...followUpMatches.map(
+        (match) =>
+          `${match.sourceAbilityName} enables ${match.candidateAbilityName}: ${match.reason}`,
+      ),
+    ].join(' '),
+    ...buildCommonPlanFields(matches, bindingsByFactId),
   }
 }
 
@@ -115,21 +186,31 @@ function comparePlans(left: MechanicPlan, right: MechanicPlan): number {
   const confidenceDifference = CONFIDENCE_RANK[left.confidence] - CONFIDENCE_RANK[right.confidence]
   if (confidenceDifference !== 0) return confidenceDifference
   if (left.steps.length !== right.steps.length) return left.steps.length - right.steps.length
+  if (left.direction !== right.direction) return left.direction.localeCompare(right.direction)
   return left.id.localeCompare(right.id)
 }
 
+function groupByAbility(
+  bindings: readonly MechanicFactBinding[],
+): Map<string, MechanicFactBinding[]> {
+  const grouped = new Map<string, MechanicFactBinding[]>()
+  for (const binding of bindings) {
+    const abilityName = binding.fact.source.name
+    const group = grouped.get(abilityName) ?? []
+    group.push(binding)
+    grouped.set(abilityName, group)
+  }
+  return grouped
+}
+
 /**
- * Composes bounded multi-ability paths over the generic mechanic matcher.
+ * Composes bounded mechanic paths in both directions:
+ * - an existing pick enables a missing pool ability;
+ * - a missing pool ability supplies a mechanic required by an existing pick.
  *
- * The first edge starts at a fact already present in the draft. Every later
- * edge starts from any fact owned by the previously selected ability, allowing
- * separate facts on one ability to participate in the same plan. A candidate
- * ability can appear only once in a path. Enemy-owned candidates are excluded:
- * this input represents the friendly team's remaining pick pool. Enemy-owned
- * drafted facts may seed only a typed dispel-counter edge.
- *
- * This is a pure domain utility. It does not construct draft context or alter
- * the legacy scan output.
+ * Reverse-seeded paths may continue through the existing pick into further
+ * friendly pool abilities. Enemy picks remain sources only for typed dispel
+ * counters; they are never treated as friendly offensive enablers.
  */
 export function composeMechanicPlans(
   input: ComposeMechanicPlansInput,
@@ -148,14 +229,9 @@ export function composeMechanicPlans(
     (binding) =>
       binding.ownerSide !== 'enemy' && !draftedAbilityNames.has(binding.fact.source.name),
   )
-  const candidatesByAbility = new Map<string, MechanicFactBinding[]>()
-  for (const binding of candidateFacts) {
-    const abilityName = binding.fact.source.name
-    const group = candidatesByAbility.get(abilityName) ?? []
-    group.push(binding)
-    candidatesByAbility.set(abilityName, group)
-  }
-
+  const candidatesByAbility = groupByAbility(candidateFacts)
+  const friendlyDraftedFacts = input.draftedFacts.filter((binding) => binding.ownerSide === 'friendly')
+  const draftedFactsByAbility = groupByAbility(friendlyDraftedFacts)
   const bindingsByFactId = new Map<string, MechanicFactBinding>()
   for (const binding of [...input.draftedFacts, ...candidateFacts]) {
     bindingsByFactId.set(binding.fact.id, binding)
@@ -165,17 +241,20 @@ export function composeMechanicPlans(
   let exploredPaths = 0
   let truncated = false
 
-  const visit = (matches: readonly MechanicFactMatch[], pathAbilityNames: readonly string[]) => {
+  const addPlan = (plan: MechanicPlan) => {
     if (exploredPaths >= MAX_EXPLORED_PATHS) {
       truncated = true
-      return
+      return false
     }
-
     exploredPaths += 1
-    const plan = buildPlan(matches, bindingsByFactId)
     plans.set(plan.id, plan)
+    return true
+  }
 
+  const visitForward = (matches: readonly MechanicFactMatch[], pathAbilityNames: readonly string[]) => {
+    if (!addPlan(buildForwardPlan(matches, bindingsByFactId))) return
     if (matches.length >= maxDepth) return
+
     const currentAbility = pathAbilityNames[pathAbilityNames.length - 1]
     const sourceFacts = candidatesByAbility.get(currentAbility) ?? []
     if (sourceFacts.length === 0) return
@@ -194,7 +273,7 @@ export function composeMechanicPlans(
 
     for (const match of nextMatches) {
       if (pathNames.has(match.candidateAbilityName)) continue
-      visit([...matches, match], [...pathAbilityNames, match.candidateAbilityName])
+      visitForward([...matches, match], [...pathAbilityNames, match.candidateAbilityName])
       if (truncated) return
     }
   }
@@ -207,10 +286,73 @@ export function composeMechanicPlans(
     })
     for (const match of firstMatches) {
       if (source.ownerSide === 'enemy' && match.kind !== 'dispel_counter') continue
-      visit([match], [match.sourceAbilityName, match.candidateAbilityName])
+      visitForward([match], [match.sourceAbilityName, match.candidateAbilityName])
       if (truncated) break
     }
     if (truncated) break
+  }
+
+  if (!truncated) {
+    const reverseMatches = matchMechanicFactInteractions({
+      sourceFacts: candidateFacts,
+      candidateFacts: friendlyDraftedFacts,
+      patch: input.patch,
+    }).filter((match) => match.kind !== 'dispel_counter')
+    const reverseGroups = new Map<string, MechanicFactMatch[]>()
+    for (const match of reverseMatches) {
+      const key = `${match.sourceAbilityName}::${match.candidateAbilityName}`
+      const group = reverseGroups.get(key) ?? []
+      group.push(match)
+      reverseGroups.set(key, group)
+    }
+
+    for (const rootMatches of reverseGroups.values()) {
+      const orderedRootMatches = [...rootMatches].sort((a, b) => a.id.localeCompare(b.id))
+      const candidateAbility = orderedRootMatches[0].sourceAbilityName
+      const existingAbility = orderedRootMatches[0].candidateAbilityName
+      const visitReverse = (
+        followUpMatches: readonly MechanicFactMatch[],
+        pathAbilityNames: readonly string[],
+        currentAbilityName: string,
+        useDraftFacts: boolean,
+      ) => {
+        if (!addPlan(buildReversePlan(orderedRootMatches, followUpMatches, bindingsByFactId))) {
+          return
+        }
+        if (pathAbilityNames.length >= maxDepth) return
+
+        const sourceFacts = useDraftFacts
+          ? draftedFactsByAbility.get(currentAbilityName) ?? []
+          : candidatesByAbility.get(currentAbilityName) ?? []
+        if (sourceFacts.length === 0) return
+
+        const pathNames = new Set(pathAbilityNames)
+        const nextCandidateFacts = candidateFacts.filter(
+          (binding) => !pathNames.has(binding.fact.source.name),
+        )
+        if (nextCandidateFacts.length === 0) return
+
+        const nextMatches = matchMechanicFactInteractions({
+          sourceFacts,
+          candidateFacts: nextCandidateFacts,
+          patch: input.patch,
+        })
+
+        for (const match of nextMatches) {
+          if (pathNames.has(match.candidateAbilityName)) continue
+          visitReverse(
+            [...followUpMatches, match],
+            [...pathAbilityNames, match.candidateAbilityName],
+            match.candidateAbilityName,
+            false,
+          )
+          if (truncated) return
+        }
+      }
+
+      visitReverse([], [candidateAbility], existingAbility, true)
+      if (truncated) break
+    }
   }
 
   const rankedPlans = [...plans.values()].sort(comparePlans)

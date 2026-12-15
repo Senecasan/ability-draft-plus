@@ -13,10 +13,16 @@ import type {
 
 export type MechanicFactOwnerSide = 'friendly' | 'enemy' | 'unknown'
 
+export type MechanicFactOwnerRole = 'self' | 'teammate' | 'opponent' | 'candidate' | 'unknown'
+
 export interface MechanicFactBinding {
   fact: MechanicalFact
   /** Team that owns the ability/model which produced this fact. */
   ownerSide: MechanicFactOwnerSide
+  /** Stable actor identity when the draft context can identify the owner. */
+  ownerId?: string
+  /** Owner's role relative to the player whose draft is being evaluated. */
+  ownerRole?: MechanicFactOwnerRole
 }
 
 export type MechanicInteractionKind =
@@ -34,6 +40,10 @@ export interface MechanicFactMatch {
   candidateFactId: string
   sourceAbilityName: string
   candidateAbilityName: string
+  sourceOwnerId?: string
+  candidateOwnerId?: string
+  sourceOwnerRole?: MechanicFactOwnerRole
+  candidateOwnerRole?: MechanicFactOwnerRole
   confidence: MechanicMatchConfidence
   reason: string
   evidenceUrls: readonly string[]
@@ -106,13 +116,19 @@ function teamsOverlap(left: ResolvedTeam, right: ResolvedTeam): boolean {
   return left === right
 }
 
-function relativeTeamsOverlap(
-  left: MechanicTargetTeam | undefined,
-  right: MechanicTargetTeam | undefined,
-): boolean {
-  if (!left || left === 'unknown' || !right || right === 'unknown') return false
-  if (left === 'ally_or_enemy' || right === 'ally_or_enemy') return true
-  return left === right
+function ownerMetadata(
+  source: MechanicFactBinding,
+  candidate: MechanicFactBinding,
+): Pick<
+  MechanicFactMatch,
+  'sourceOwnerId' | 'candidateOwnerId' | 'sourceOwnerRole' | 'candidateOwnerRole'
+> {
+  return {
+    sourceOwnerId: source.ownerId,
+    candidateOwnerId: candidate.ownerId,
+    sourceOwnerRole: source.ownerRole,
+    candidateOwnerRole: candidate.ownerRole,
+  }
 }
 
 function getEffectTarget(
@@ -225,6 +241,8 @@ function statusMatchesRelationship(
   relationship: NonNullable<MechanicalFact['relationships']>[number],
   effect: MechanicEffect,
   sourceFact: MechanicalFact,
+  sourceOwnerSide: MechanicFactOwnerSide,
+  candidateOwnerSide: MechanicFactOwnerSide,
 ): boolean {
   if (relationship.targetStatusId && relationship.targetStatusId !== status.id) return false
   if (relationship.targetStatusType && relationship.targetStatusType !== status.type) return false
@@ -242,9 +260,9 @@ function statusMatchesRelationship(
   }
   if (
     relationship.targetStatusTeam &&
-    !relativeTeamsOverlap(
-      relationship.targetStatusTeam,
-      getStatusTargetTeam(status, effect, sourceFact),
+    !teamsOverlap(
+      resolveTeam(relationship.targetStatusTeam, candidateOwnerSide),
+      resolveTeam(getStatusTargetTeam(status, effect, sourceFact), sourceOwnerSide),
     )
   ) {
     return false
@@ -287,7 +305,18 @@ function matchStatusFollowUps(
 
   for (const { effect, status } of sourceStatuses) {
     for (const relationship of relationships) {
-      if (!statusMatchesRelationship(status, relationship, effect, source.fact)) continue
+      if (
+        !statusMatchesRelationship(
+          status,
+          relationship,
+          effect,
+          source.fact,
+          source.ownerSide,
+          candidate.ownerSide,
+        )
+      ) {
+        continue
+      }
       const conditions = collectConditions([source, candidate], relationship.conditions)
       matches.push({
         id: `status_follow_up:${source.fact.id}:${candidate.fact.id}:${status.id}`,
@@ -296,6 +325,7 @@ function matchStatusFollowUps(
         candidateFactId: candidate.fact.id,
         sourceAbilityName: source.fact.source.name,
         candidateAbilityName: candidate.fact.source.name,
+        ...ownerMetadata(source, candidate),
         confidence: confidenceFor([source, candidate], conditions, patchUnknown),
         reason:
           relationship.kind === 'requires'
@@ -362,6 +392,7 @@ function matchDispelCounters(
         candidateFactId: candidate.fact.id,
         sourceAbilityName: source.fact.source.name,
         candidateAbilityName: candidate.fact.source.name,
+        ...ownerMetadata(source, candidate),
         confidence: confidenceFor([source, candidate], conditions, patchUnknown),
         reason:
           intent === 'cleanse'
@@ -429,6 +460,21 @@ function matchUnitRecipients(
         continue
       }
 
+      if (selector.team === 'self') {
+        const casterOwnsUnit =
+          created.ownership === 'caster' ||
+          created.ownership === 'caster_created' ||
+          created.ownership === 'caster_controlled'
+        if (
+          !casterOwnsUnit ||
+          !source.ownerId ||
+          !candidate.ownerId ||
+          source.ownerId !== candidate.ownerId
+        ) {
+          continue
+        }
+      }
+
       if (selector.team) {
         const recipientTeam = resolveTeam(selector.team, candidate.ownerSide)
         const unitTeam =
@@ -454,6 +500,7 @@ function matchUnitRecipients(
         candidateFactId: candidate.fact.id,
         sourceAbilityName: source.fact.source.name,
         candidateAbilityName: candidate.fact.source.name,
+        ...ownerMetadata(source, candidate),
         confidence: confidenceFor([source, candidate], conditions, patchUnknown),
         reason: `Candidate ${effect.kind} explicitly targets ${created.unitType} units created by the source ability.`,
         evidenceUrls: evidenceUrls([source, candidate]),
@@ -549,6 +596,7 @@ function matchEventReactions(
       candidateFactId: candidate.fact.id,
       sourceAbilityName: source.fact.source.name,
       candidateAbilityName: candidate.fact.source.name,
+      ...ownerMetadata(source, candidate),
       confidence: confidenceFor([source, candidate], conditions, patchUnknown),
       reason: `Candidate listens for damage_dealt events with matching ${damage.attribution} attribution and ${damage.mechanism} delivery.`,
       evidenceUrls: evidenceUrls([source, candidate]),

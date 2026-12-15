@@ -60,6 +60,7 @@ export { matchMechanicFactInteractions, matchMechanicFactDataset } from './mecha
 export type {
   MechanicFactBinding,
   MechanicFactOwnerSide,
+  MechanicFactOwnerRole,
   MechanicFactMatch,
   MechanicInteractionKind,
   MechanicMatchConfidence,
@@ -73,3 +74,20 @@ export type {
   MechanicPlanStep,
   MechanicPlanCompositionResult,
 } from './mechanic-plan-composer'
+
+export {
+  normalizeMechanicDraftContext,
+  composeMechanicPlansFromContext,
+} from './mechanic-draft-context'
+export type {
+  DraftContextValue,
+  DraftContextCollection,
+  DraftContextActor,
+  DraftContextCandidate,
+  NormalizeMechanicDraftContextInput,
+  DraftContextCompleteness,
+  NormalizedMechanicDraftContext,
+  ComposeMechanicPlansFromContextOptions,
+  MechanicDraftContextPlanResult,
+} from './mechanic-draft-context'
+export type { MechanicPlanDirection } from './mechanic-plan-composer'

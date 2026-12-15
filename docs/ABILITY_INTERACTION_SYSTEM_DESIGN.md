@@ -644,3 +644,19 @@ The new pure domain module `src/core/domain/mechanic-plan-composer.ts` composes 
 Tests cover a three-edge status chain, depth limits, cycle prevention, already-drafted filtering, enemy candidate exclusion and enemy-counter direction, unknown-owner confidence downgrade, and invalid limits.
 
 **Scope boundary:** this composer is not wired into `scan-processor.ts`, does not build the normalized team/draft context, and does not yet support every Phase 3 relationship family or reverse-direction plans. It is an independently testable graph layer. Runtime use remains blocked on legacy-engine parity, current-patch dataset coverage, context normalization, and measured pool-size performance.
+
+## Phase 3.2 — normalized draft context and bidirectional composition
+
+The domain layer now has a normalized Ability Draft context contract in `mechanic-draft-context.ts`:
+
+- `self`, `teammates`, `opponents`, and `candidatePool` are represented independently. Collection state is explicit (`known`, `partial`, or `unknown`); observed entries may be retained when a collection is incomplete.
+- Hero identity and hero-model identity are separate known/unknown fields. Model-bound innate/adaptation facts are included only when the actor's model is known and any explicit source hero matches it.
+- Every fact binding carries team ownership plus optional actor ID and owner role (`self`, `teammate`, `opponent`, or `candidate`). Candidate facts belong to the friendly side and are attached to the self actor when that identity is known. A self-only recipient selector cannot be satisfied by a summon controlled by a different actor.
+- Fact IDs, actor IDs, candidate names, and candidate fact ownership are checked at normalization time. Unknown collections are not converted into empty-and-complete collections.
+- `composeMechanicPlansFromContext` uses the known patch when available and exposes context completeness with the result. If the patch is unknown, generated plans are downgraded to `possible`.
+
+The plan composer now supports both orientations. `draft_to_pool` means an existing pick enables a missing pool ability. `pool_to_draft` means a missing pool ability supplies a mechanic required/used by an existing pick; its first step is labeled `enabler`. A reverse-seeded path can continue through the existing pick into further missing pool abilities. Enemy picks remain eligible only as sources for typed dispel counters, never as friendly offensive enablers.
+
+Status-team selectors are compared after resolving each relative team against the owner side of the fact that declares it. This prevents an enemy-owned `enemy` target from being equated with a friendly-owned `enemy` target merely because the relative labels are the same.
+
+This is still a pure domain/context layer. It does not infer a player's hero/model, discover the actual candidate pool, populate facts from the live scan, or change overlay output. The scan processor must supply these inputs from authoritative draft state before runtime integration.

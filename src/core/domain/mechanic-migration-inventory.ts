@@ -1,7 +1,6 @@
 import { ABILITY_INTERACTION_RULES } from './ability-interaction-rules'
 import type { AbilityInteractionRule } from './ability-interaction-engine'
-import type { DraftPlanKind } from './draft-plan-engine'
-import { DRAFT_PLAN_KINDS } from './draft-plan-engine'
+import { DRAFT_PLAN_KINDS, type DraftPlanKind } from './draft-plan-engine'
 import { INNATE_RULES } from './innate-rules'
 import type { InnateRule } from './innate-engine'
 import {

@@ -139,10 +139,9 @@ export function createScanProcessingService(
               lastRescanRejected: output.rescanRejected === true,
               lastRescanHasty: output.rescanHasty === true,
             }),
-        // Picked models belong to the auto-rescan service (card OCR); the
-        // processor only clears them when a new draft's initial scan lands.
-        // Writing them back on every rescan could clobber a pick applied
-        // while this scan was being processed.
+        // Model assignments are owned by the playing OCR or spectate GSI
+        // attribution services. The processor clears them only on a new draft;
+        // writing them on every rescan could clobber a concurrent model pick.
         ...(isInitialScan
           ? {
               pickedModelHeroOrders: output.updatedState.pickedModelHeroOrders,

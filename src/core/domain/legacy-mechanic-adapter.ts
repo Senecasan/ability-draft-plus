@@ -32,6 +32,7 @@ const TRIGGER_MAP: Record<AbilityMechanicTrigger, MechanicEventType> = {
   unit_killed: 'unit_died',
   attack_landed: 'attack_landed',
   attack_missed: 'attack_missed',
+  incoming_attack_counted: 'incoming_attack_counted',
   cast_interrupted: 'ability_cast_interrupted',
   channel_interrupted: 'channel_interrupted',
   resource_gained: 'resource_gained',
@@ -375,6 +376,25 @@ export function adaptLegacyAbilityMechanics(
           : {}),
         ...(mechanic.damageTickCountByLevel
           ? { damageTickCountByLevel: mechanic.damageTickCountByLevel }
+          : {}),
+        ...(mechanic.eventCounters?.length
+          ? {
+              eventCounters: mechanic.eventCounters.map((counter) => ({
+                events: counter.events.map((event) => ({
+                  event: TRIGGER_MAP[event.event],
+                  ...(event.includesMissedEvents !== undefined
+                    ? { includesMissedEvents: event.includesMissedEvents }
+                    : {}),
+                  ...(event.requiredUpgrade ? { requiredUpgrade: event.requiredUpgrade } : {}),
+                })),
+                ...(counter.requiredCountByLevel
+                  ? { requiredCountByLevel: counter.requiredCountByLevel }
+                  : {}),
+                ...(counter.resetsAfterTrigger !== undefined
+                  ? { resetsAfterTrigger: counter.resetsAfterTrigger }
+                  : {}),
+              })),
+            }
           : {}),
       },
       ...(hasLegacyTarget ? { target: legacyTarget } : {}),

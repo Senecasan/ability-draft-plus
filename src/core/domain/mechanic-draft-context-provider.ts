@@ -138,7 +138,7 @@ function resolveModelName(
   ) {
     return {
       state: 'unknown',
-      reason: "The assigned model identity is missing or conflicts with the user's explicit selection.",
+      reason: "Assigned model identity is missing or conflicts with the user's selection.",
     }
   }
 

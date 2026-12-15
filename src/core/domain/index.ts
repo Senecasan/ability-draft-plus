@@ -30,6 +30,7 @@ export type {
   SynergyLookup,
   SettingsLookup,
   PersonalStatsLookup,
+  MechanicFactsLookup,
   ScanProcessorDeps,
 } from './types'
 
@@ -91,3 +92,12 @@ export type {
   MechanicDraftContextPlanResult,
 } from './mechanic-draft-context'
 export type { MechanicPlanDirection } from './mechanic-plan-composer'
+
+export {
+  buildRuntimeMechanicDraftContext,
+} from './mechanic-draft-context-provider'
+export type {
+  BuildMechanicDraftContextInput,
+  RuntimeMechanicDraftContext,
+  RuntimeMechanicDraftContextCoverage,
+} from './mechanic-draft-context-provider'

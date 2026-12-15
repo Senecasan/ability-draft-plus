@@ -385,8 +385,8 @@ export function adaptLegacyAbilityMechanics(
                   ...(event.sourceAttribution
                     ? { sourceAttribution: event.sourceAttribution }
                     : {}),
-                  ...(event.includesMissedEvents !== undefined
-                    ? { includesMissedEvents: event.includesMissedEvents }
+                  ...(event.countedMissReasons
+                    ? { countedMissReasons: event.countedMissReasons }
                     : {}),
                   ...(event.requiredUpgrade ? { requiredUpgrade: event.requiredUpgrade } : {}),
                 })),

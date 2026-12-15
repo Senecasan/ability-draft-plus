@@ -1,0 +1,32 @@
+name: Format Phase 3.4 model attribution
+
+on:
+  push:
+    branches:
+      - feature/innate-hero-synergy
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Format model attribution files with repository Prettier
+        run: npx --yes prettier@3.8.1 --write src/core/domain/model-pick-attribution.ts src/main/services/slot-mapping-service.ts
+      - name: Commit formatter changes when needed
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/core/domain/model-pick-attribution.ts src/main/services/slot-mapping-service.ts
+          if git diff --cached --quiet; then
+            echo "Model attribution files are already formatted."
+          else
+            git commit -m "style(domain): format shared model attribution"
+            git push
+          fi

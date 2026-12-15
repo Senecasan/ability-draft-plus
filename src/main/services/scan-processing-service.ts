@@ -92,7 +92,7 @@ export function createScanProcessingService(
       const output = processScanResults({
         rawResults,
         isInitialScan,
-        modelAssignments: state.modelAssignments,
+        modelAssignments: isInitialScan ? [] : state.modelAssignments,
         state: {
           initialPoolAbilitiesCache: state.initialPoolAbilitiesCache,
           identifiedHeroModelsCache: state.identifiedHeroModelsCache,

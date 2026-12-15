@@ -118,11 +118,12 @@ export function evaluateAbilityInteractions(args: {
         const sourceDrafted = drafted.has(source.abilityName)
         if (!reactorDrafted && !sourceDrafted) continue
 
-        const targets = reactorDrafted && sourceDrafted
-          ? [reactor, source]
-          : reactorDrafted
-            ? [source]
-            : [reactor]
+        const targets =
+          reactorDrafted && sourceDrafted
+            ? [reactor, source]
+            : reactorDrafted
+              ? [source]
+              : [reactor]
 
         for (const target of targets) {
           const partner = target.abilityName === reactor.abilityName ? source : reactor

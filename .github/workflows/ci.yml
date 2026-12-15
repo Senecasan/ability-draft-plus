@@ -54,6 +54,19 @@ jobs:
           Show-PrettierDiff 'src/core/domain/draft-plan-engine.ts' "$env:TEMP/draft-plan-engine.formatted.ts"
           Show-PrettierDiff 'src/core/domain/innate-ability-mechanics.ts' "$env:TEMP/innate-ability-mechanics.formatted.ts"
           Show-PrettierDiff 'src/core/domain/scan-processor.ts' "$env:TEMP/scan-processor.formatted.ts"
+      - name: Diagnose status engine Prettier diffs
+        if: always()
+        shell: pwsh
+        run: |
+          npx prettier src/core/domain/draft-plan-engine.ts > $env:TEMP/draft-plan-engine.formatted.ts
+          git diff --no-index src/core/domain/draft-plan-engine.ts $env:TEMP/draft-plan-engine.formatted.ts
+          if ($LASTEXITCODE -eq 1) { $global:LASTEXITCODE = 0 }
+          npx prettier src/core/domain/innate-ability-mechanics.ts > $env:TEMP/innate-ability-mechanics.formatted.ts
+          git diff --no-index src/core/domain/innate-ability-mechanics.ts $env:TEMP/innate-ability-mechanics.formatted.ts
+          if ($LASTEXITCODE -eq 1) { $global:LASTEXITCODE = 0 }
+          npx prettier src/core/domain/scan-processor.ts > $env:TEMP/scan-processor.formatted.ts
+          git diff --no-index src/core/domain/scan-processor.ts $env:TEMP/scan-processor.formatted.ts
+          if ($LASTEXITCODE -eq 1) { $global:LASTEXITCODE = 0 }
       - run: npm run format:check
       - run: node .agents/skills/i18n-sync/scripts/check-i18n.mjs
       - run: node .agents/skills/quality-and-release/scripts/audit-seed-data.mjs

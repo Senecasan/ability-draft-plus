@@ -1307,7 +1307,10 @@ describe('evaluateInnateModelMatrix', () => {
         { heroName: 'other_hero', facetNames: ['test_facet'] },
         { heroName: 'test_hero', facetNames: ['test_facet', 'test_facet'] },
       ],
-      candidates: [{ abilityName: 'foreign_spell', displayName: 'Foreign Spell' }],
+      candidates: [
+        { abilityName: 'test_spell', displayName: 'Test Spell' },
+        { abilityName: 'foreign_spell', displayName: 'Foreign Spell' },
+      ],
       rules: [facetBoundRule, exactMatchRule],
     })
 
@@ -1316,7 +1319,7 @@ describe('evaluateInnateModelMatrix', () => {
       expect.arrayContaining([
         expect.objectContaining({
           heroName: 'test_hero',
-          abilityName: 'foreign_spell',
+          abilityName: 'test_spell',
           ruleId: 'test-exact',
           modelContextId: 'test_hero::',
           facetNames: [],
@@ -1330,7 +1333,7 @@ describe('evaluateInnateModelMatrix', () => {
         }),
         expect.objectContaining({
           heroName: 'test_hero',
-          abilityName: 'foreign_spell',
+          abilityName: 'test_spell',
           ruleId: 'test-exact',
           modelContextId: 'test_hero::test_facet',
         }),

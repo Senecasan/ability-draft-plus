@@ -270,9 +270,15 @@ describe('processScanResults', () => {
         makeScanResult('batrider_sticky_napalm', 0, 1, false),
       ]
       raw.selectedAbilities = [makeScanResult('batrider_sticky_napalm', 0, 0, false)]
-      input.state.mySelectedSpotHeroOrder = 0
+      const firstPass = processScanResults(input)
+      firstPass.updatedState.mySelectedSpotHeroOrder = 0
 
-      const { overlayPayload } = processScanResults(input)
+      const { overlayPayload } = processScanResults({
+        ...input,
+        rawResults: [],
+        isInitialScan: false,
+        state: firstPass.updatedState,
+      })
       const firefly = overlayPayload.scanData!.standard.find(
         (ability) => ability.name === 'batrider_firefly',
       )

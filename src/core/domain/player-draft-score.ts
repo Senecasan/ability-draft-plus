@@ -10,8 +10,8 @@ import { normalizeWinrate } from './scoring'
 //   synergyAdj = Σ over unordered pick-pairs with a synergy row:
 //                  clamp(synergyIncrease, ±PLAYER_SCORE_MAX_PAIR_DELTA)
 //   score      = clamp01(base + PLAYER_SCORE_SYNERGY_WEIGHT * synergyAdj)
-// synergyIncrease is already "lift over expected winrate" from the AbilitySynergies table,
-// so no expected-value math is needed here. Triplet lift (AbilityTriplets) is a documented
+// synergyIncrease is the empirical-Bayes, sample-size-calibrated lift over expected winrate
+// from the AbilitySynergies table, so no additional expected-value math is needed here. Triplet lift (AbilityTriplets) is a documented
 // v1.1 extension point — intentionally NOT part of v1.
 // Confidence scales with pick count only (0 none / 1 low / 2–3 medium / 4 high): a
 // one-pick score is mostly the ability's raw winrate, not a draft evaluation.
@@ -27,6 +27,7 @@ export interface PairSynergyInput {
   ability2Name: string
   synergyWinrate: number
   synergyIncrease: number | null
+  numPicks?: number | null
 }
 
 function clamp(value: number, min: number, max: number): number {

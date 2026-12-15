@@ -212,6 +212,7 @@ export interface TransformedAbility {
 export interface TransformedAbilitySynergy {
   ability1Name: string
   ability2Name: string
+  /** Raw Windrun pair winrate; synergyIncrease is the sample-size-calibrated lift. */
   synergyWinrate: number
   synergyIncrease: number
   numPicks: number
@@ -221,6 +222,7 @@ export interface TransformedAbilitySynergy {
 export interface TransformedHeroAbilitySynergy {
   heroName: string
   abilityName: string
+  /** Raw Windrun pair winrate; synergyIncrease is the sample-size-calibrated lift. */
   synergyWinrate: number
   synergyIncrease: number
   numPicks: number

@@ -108,17 +108,11 @@ function summarizeLift(rows, winrateById) {
   }
 
   const meanLift = valid.reduce((sum, row) => sum + row.observedLift, 0) / valid.length
-  const observedVariance =
-    valid.reduce((sum, row) => sum + (row.observedLift - meanLift) ** 2, 0) /
-    (valid.length - 1)
+  const observedSecondMoment =
+    valid.reduce((sum, row) => sum + row.observedLift ** 2, 0) / valid.length
   const meanSamplingVariance =
     valid.reduce((sum, row) => sum + row.samplingVariance, 0) / valid.length
-  const betweenPairVariance = Math.max(0, observedVariance - meanSamplingVariance)
-  const meanBinomialVariance =
-    valid.reduce((sum, row) => sum + row.priorMean * (1 - row.priorMean), 0) / valid.length
-  const rawConcentration = betweenPairVariance > 0
-    ? meanBinomialVariance / betweenPairVariance - 1
-    : null
+  const priorVariance = Math.max(0, observedSecondMoment - meanSamplingVariance)
 
   return {
     pairsWithBaselineAndSampleSize: valid.length,
@@ -127,15 +121,12 @@ function summarizeLift(rows, winrateById) {
       valid.map((row) => row.observedLift).sort((a, b) => a - b),
       0.5,
     ),
-    observedLiftStandardDeviation: Math.sqrt(observedVariance),
+    observedLiftRootMeanSquare: Math.sqrt(observedSecondMoment),
     meanBinomialSamplingStandardDeviation: Math.sqrt(meanSamplingVariance),
-    estimatedBetweenPairStandardDeviation: Math.sqrt(betweenPairVariance),
-    betaPriorConcentrationMethodOfMoments:
-      rawConcentration === null ? null : Math.max(0, rawConcentration),
+    estimatedBetweenPairStandardDeviation: Math.sqrt(priorVariance),
+    empiricalBayesLiftPriorVariance: priorVariance,
     interpretation:
-      rawConcentration === null
-        ? 'No excess between-pair variance was detected beyond approximate binomial noise; do not infer a finite prior strength from this snapshot.'
-        : 'Approximate method-of-moments concentration. Treat as a calibration diagnostic, not a validated production constant.',
+      'Approximate zero-centred Gaussian random-effects prior. The production scraper applies posterior reliability tau^2 / (tau^2 + p0(1-p0)/n); pair dependence and marginal baseline error remain limitations.',
   }
 }
 

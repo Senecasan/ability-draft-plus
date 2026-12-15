@@ -1,3 +1,8 @@
+import {
+  calibratePairSynergyIncrease,
+  estimatePairLiftPriorVariance,
+  type PairLiftObservation,
+} from '@core/domain/synergy-calibration'
 import type {
   WindrunAbilityStat,
   WindrunPair,
@@ -25,7 +30,8 @@ import type {
 // - transformAbilitiesAndHeroes: Splits stats into hero vs ability entries (negative ID = hero)
 // - transformPairs: Splits pairs into ability-ability and hero-ability, calculates synergy_increase
 // - transformTriplets: Same split for 3-way combinations (hero+2 abilities or 3 abilities)
-// synergy_increase = pair_winrate - average(individual_winrates), measuring "how much better together"
+// synergy_increase = empirical-Bayes calibrated lift over the average individual winrate;
+// the raw pair winrate remains available separately for display.
 
 const OP_THRESHOLD = 0.13
 
@@ -145,6 +151,8 @@ export function transformPairs(
 } {
   const abilityPairs: TransformedAbilitySynergy[] = []
   const heroPairs: TransformedHeroAbilitySynergy[] = []
+  const abilityObservations: PairLiftObservation[] = []
+  const heroObservations: PairLiftObservation[] = []
 
   for (const pair of pairs) {
     const { abilityIdOne, abilityIdTwo, winrate, numPicks } = pair
@@ -158,7 +166,17 @@ export function transformPairs(
 
       const heroWr = abilityWinrates.get(abilityIdOne) ?? 0.5
       const abilWr = abilityWinrates.get(abilityIdTwo) ?? 0.5
-      const synergyIncrease = winrate - (heroWr + abilWr) / 2
+      const expectedWinrate = (heroWr + abilWr) / 2
+      const synergyIncrease = winrate - expectedWinrate
+
+      heroObservations.push({
+        expectedWinrate:
+          abilityWinrates.has(abilityIdOne) && abilityWinrates.has(abilityIdTwo)
+            ? expectedWinrate
+            : null,
+        observedWinrate: winrate,
+        numPicks,
+      })
 
       heroPairs.push({
         heroName: staticHero.shortName,
@@ -185,7 +203,17 @@ export function transformPairs(
 
       const wr1 = abilityWinrates.get(abilityIdOne) ?? 0.5
       const wr2 = abilityWinrates.get(abilityIdTwo) ?? 0.5
-      const synergyIncrease = winrate - (wr1 + wr2) / 2
+      const expectedWinrate = (wr1 + wr2) / 2
+      const synergyIncrease = winrate - expectedWinrate
+
+      abilityObservations.push({
+        expectedWinrate:
+          abilityWinrates.has(abilityIdOne) && abilityWinrates.has(abilityIdTwo)
+            ? expectedWinrate
+            : null,
+        observedWinrate: winrate,
+        numPicks,
+      })
 
       // Ensure ordered: name1 < name2 for consistent storage
       const [name1, name2] =
@@ -202,6 +230,36 @@ export function transformPairs(
         isOp: synergyIncrease >= OP_THRESHOLD,
       })
     }
+  }
+
+  // Empirical-Bayes shrinkage is estimated independently for ability pairs and hero-model pairs.
+  // The stored synergyIncrease is the posterior mean lift; synergyWinrate remains the raw
+  // Windrun observation for transparent display and auditing.
+  const abilityPriorVariance = estimatePairLiftPriorVariance(abilityObservations)
+  const heroPriorVariance = estimatePairLiftPriorVariance(heroObservations)
+
+  for (let index = 0; index < abilityPairs.length; index++) {
+    const pair = abilityPairs[index]
+    const observation = abilityObservations[index]
+    pair.synergyIncrease = calibratePairSynergyIncrease(
+      pair.synergyIncrease,
+      observation.expectedWinrate,
+      observation.numPicks,
+      abilityPriorVariance,
+    )
+    pair.isOp = pair.synergyIncrease >= OP_THRESHOLD
+  }
+
+  for (let index = 0; index < heroPairs.length; index++) {
+    const pair = heroPairs[index]
+    const observation = heroObservations[index]
+    pair.synergyIncrease = calibratePairSynergyIncrease(
+      pair.synergyIncrease,
+      observation.expectedWinrate,
+      observation.numPicks,
+      heroPriorVariance,
+    )
+    pair.isOp = pair.synergyIncrease >= OP_THRESHOLD
   }
 
   return { abilityPairs, heroPairs }

@@ -203,6 +203,7 @@ describe('transformPairs', () => {
     [5032, 0.50],  // Shrapnel
     [5033, 0.48],  // Headshot (same hero as Shrapnel)
     [5100, 0.52],  // Firestorm
+    [5200, 0.48],  // Ice Blast
     [-35, 0.50],   // Sniper hero
   ])
 
@@ -226,6 +227,24 @@ describe('transformPairs', () => {
     // synergy_increase = 0.70 - (0.55 + 0.52) / 2 = 0.70 - 0.535 = 0.165
     expect(abilityPairs[0].synergyIncrease).toBeCloseTo(0.165)
     expect(abilityPairs[0].isOp).toBe(true)
+  })
+
+  it('shrinks low-sample pair lift more than high-sample lift', () => {
+    const pairs: WindrunPair[] = [
+      { abilityIdOne: 5359, abilityIdTwo: 5100, numPicks: 5000, winrate: 0.70 },
+      { abilityIdOne: 5032, abilityIdTwo: 5200, numPicks: 5000, winrate: 0.49 },
+      { abilityIdOne: 5359, abilityIdTwo: 5200, numPicks: 10, winrate: 0.635 },
+    ]
+
+    const { abilityPairs } = transformPairs(pairs, winrateMap, abilityLookup, staticHeroes)
+    const highSample = abilityPairs.find((pair) => pair.ability1Name === 'doom_bringer_firestorm')
+    const lowSample = abilityPairs.find((pair) => pair.numPicks === 10)
+
+    expect(highSample).toBeDefined()
+    expect(lowSample).toBeDefined()
+    expect(highSample!.synergyIncrease).toBeGreaterThan(0.16)
+    expect(lowSample!.synergyIncrease).toBeGreaterThan(0)
+    expect(lowSample!.synergyIncrease).toBeLessThan(0.03)
   })
 
   it('filters out same-hero ability pairs', () => {

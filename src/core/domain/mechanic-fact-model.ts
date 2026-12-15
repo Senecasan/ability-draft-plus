@@ -31,6 +31,7 @@ export const MECHANIC_EVENT_TYPES = [
   'attack_started',
   'attack_landed',
   'attack_missed',
+  'incoming_attack_counted',
   'attack_modifier_applied',
   'critical_strike',
   'on_hit_proc',
@@ -415,8 +416,22 @@ export interface MechanicEffect {
   notes?: string
 }
 
+export interface MechanicCounterEvent {
+  event: MechanicEventType
+  includesMissedEvents?: boolean
+  requiredUpgrade?: UpgradeKind
+}
+
+export interface MechanicEventCounter {
+  events: readonly MechanicCounterEvent[]
+  requiredCountByLevel?: readonly number[]
+  resetsAfterTrigger?: boolean
+}
+
 export interface MechanicTrigger {
   event: MechanicEventType
+  /** Counter gates are separate from the event that actually resolves the effect. */
+  eventCounters?: readonly MechanicEventCounter[]
   sourceAttribution?: MechanicSourceAttribution
   damage?: MechanicDamageDescriptor
   /** Typed listener contract for reusable damage-event reactions. */

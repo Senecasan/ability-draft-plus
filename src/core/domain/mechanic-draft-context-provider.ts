@@ -1,4 +1,4 @@
-import type { ScanResult, SlotCoordinate } from '@shared/types'
+import type { ScanResult } from '@shared/types'
 import { isUnidentifiedModel } from './hero-identification'
 import type { IdentifiedHeroModel, MechanicFactsLookup } from './types'
 import {
@@ -17,17 +17,16 @@ import { getInnateAbilityMechanics } from './innate-ability-mechanics'
 const DRAFT_SEAT_COUNT = 10
 
 export interface BuildMechanicDraftContextInput {
+  /** Accepted pick-slot snapshot after the scan processor's rescan merge/guard. */
   selectedAbilities: readonly ScanResult[]
   candidatePool: {
     standard: readonly ScanResult[]
     ultimates: readonly ScanResult[]
   }
-  modelCoords: readonly SlotCoordinate[]
   identifiedHeroModels: readonly IdentifiedHeroModel[]
   mySelectedSpotHeroOrder: number | null
   mySelectedModelDbHeroId: number | null
   mySelectedModelHeroOrder: number | null
-  pickedModelHeroOrders: readonly number[]
   facts?: MechanicFactsLookup
 }
 
@@ -59,42 +58,50 @@ function abilityFacts(
   if (cached) return cached
 
   const supplied = lookup?.getAbilityFacts?.(abilityName)
-  const facts = (supplied ?? adaptLegacyAbilityMechanics(
-    abilityName,
-    getInnateAbilityMechanics(abilityName),
-  )).filter((fact) => fact.source.name === abilityName)
+  const facts = (
+    supplied ??
+    adaptLegacyAbilityMechanics(abilityName, getInnateAbilityMechanics(abilityName))
+  ).filter((fact) => fact.source.name === abilityName)
 
   cache.set(abilityName, facts)
   return facts
 }
 
 function resolveModelName(
-  heroOrder: number,
+  actorRole: 'self' | 'teammate' | 'opponent',
   input: BuildMechanicDraftContextInput,
 ): DraftContextValue<string | null> {
-  const model =
-    input.identifiedHeroModels.find((candidate) => candidate.heroOrder === heroOrder) ??
-    (input.mySelectedModelDbHeroId !== null
-      ? input.identifiedHeroModels.find(
-          (candidate) => candidate.dbHeroId === input.mySelectedModelDbHeroId,
-        )
-      : undefined)
-  const myModelConfirmed =
-    input.mySelectedModelDbHeroId !== null &&
-    (input.mySelectedModelHeroOrder === heroOrder || model?.dbHeroId === input.mySelectedModelDbHeroId)
-  const modelWasPicked = myModelConfirmed || input.pickedModelHeroOrders.includes(heroOrder)
-
-  if (!modelWasPicked) {
+  // The scan's identifiedHeroModelsCache is the pool of model tiles, not a
+  // seat-to-player mapping. Only the user's explicit selected model ID joins
+  // one of those tiles to a known draft actor; pickedModelHeroOrders merely
+  // says a tile was taken and does not identify which teammate/enemy took it.
+  if (actorRole !== 'self') {
     return {
       state: 'unknown',
-      reason: 'No positive model-pick observation is available for this seat.',
+      reason: 'The scan does not map teammate/opponent seats to selected model tiles.',
     }
   }
 
-  if (!model || model.dbHeroId === null || isUnidentifiedModel(model.heroName)) {
+  if (input.mySelectedModelDbHeroId === null) {
     return {
       state: 'unknown',
-      reason: 'A model pick was observed, but its hero identity was not confidently identified.',
+      reason: 'The user has not selected a positively identified hero model.',
+    }
+  }
+
+  const model = input.identifiedHeroModels.find(
+    (candidate) => candidate.dbHeroId === input.mySelectedModelDbHeroId,
+  )
+  if (
+    !model ||
+    model.dbHeroId === null ||
+    isUnidentifiedModel(model.heroName) ||
+    (input.mySelectedModelHeroOrder !== null &&
+      model.heroOrder !== input.mySelectedModelHeroOrder)
+  ) {
+    return {
+      state: 'unknown',
+      reason: 'The selected model identity is missing or inconsistent with the model scan.',
     }
   }
 
@@ -122,9 +129,39 @@ function namespaceModelFacts(
   }))
 }
 
+function getExpectedSlotCount(selectedAbilities: readonly ScanResult[]): number {
+  const slotCounts = new Map<number, number>()
+  for (const slot of selectedAbilities) {
+    slotCounts.set(slot.hero_order, (slotCounts.get(slot.hero_order) ?? 0) + 1)
+  }
+  return Math.max(0, ...slotCounts.values())
+}
+
+function getRowCoverage(
+  selectedAbilities: readonly ScanResult[],
+  heroOrder: number,
+): CollectionCoverage {
+  if (selectedAbilities.length === 0) return { state: 'unknown', unknownCount: 1 }
+
+  const expectedSlotCount = getExpectedSlotCount(selectedAbilities)
+  if (expectedSlotCount === 0) return { state: 'unknown', unknownCount: 1 }
+
+  const rowSlots = selectedAbilities.filter((slot) => slot.hero_order === heroOrder)
+  const unresolvedSlots = rowSlots.filter(
+    (slot) => slot.name === null && (slot.rejectedMatch !== undefined || slot.confidence > 0),
+  ).length
+  const missingSlots = Math.max(0, expectedSlotCount - rowSlots.length)
+  const unknownCount = unresolvedSlots + missingSlots
+
+  if (rowSlots.length === 0) return { state: 'unknown', unknownCount: expectedSlotCount }
+  return unknownCount === 0
+    ? { state: 'known' }
+    : { state: 'partial', unknownCount }
+}
+
 function buildActor(
   heroOrder: number,
-  role: 'self' | 'teammate' | 'opponent',
+  actorRole: 'self' | 'teammate' | 'opponent',
   input: BuildMechanicDraftContextInput,
   abilityFactCache: Map<string, readonly MechanicalFact[]>,
   modelFactCache: Map<string, readonly MechanicalFact[]>,
@@ -138,7 +175,7 @@ function buildActor(
   const facts = [...pickedNames].flatMap((name) =>
     abilityFacts(name, input.facts, abilityFactCache),
   )
-  const modelName = resolveModelName(heroOrder, input)
+  const modelName = resolveModelName(actorRole, input)
 
   if (modelName.state === 'known' && modelName.value !== null) {
     let modelFacts = modelFactCache.get(modelName.value)
@@ -151,41 +188,47 @@ function buildActor(
 
   return {
     id: actorId,
-    // The scan pipeline identifies model-pool entries, not a separate actor
-    // identity. Do not copy modelName into heroName or imply those are equivalent.
+    // Actor hero identity and picked hero-model identity are separate concepts.
     heroName: {
       state: 'unknown',
       reason: 'A separate actor hero identity is not present in the scan snapshot.',
     },
     modelName,
     facts,
+    factsState: getRowCoverage(input.selectedAbilities, heroOrder).state,
   }
 }
 
 function getCollectionCoverage(
   selectedAbilities: readonly ScanResult[],
   expectedRows: readonly number[],
-  modelCoords: readonly SlotCoordinate[],
 ): CollectionCoverage {
-  if (selectedAbilities.length === 0) return { state: 'unknown', unknownCount: expectedRows.length }
-
-  const slotCounts = new Map<number, number>()
-  for (const slot of selectedAbilities) {
-    slotCounts.set(slot.hero_order, (slotCounts.get(slot.hero_order) ?? 0) + 1)
+  if (selectedAbilities.length === 0) {
+    return { state: 'unknown', unknownCount: expectedRows.length }
   }
-  const expectedSlotCount = Math.max(0, ...slotCounts.values())
-  if (expectedSlotCount === 0) return { state: 'unknown', unknownCount: expectedRows.length }
 
+  const expectedSlotCount = getExpectedSlotCount(selectedAbilities)
+  if (expectedSlotCount === 0) {
+    return { state: 'unknown', unknownCount: expectedRows.length }
+  }
+
+  const expectedSet = new Set(expectedRows)
   const unresolvedSlots = selectedAbilities.filter(
-    (slot) => slot.name === null && (slot.rejectedMatch !== undefined || slot.confidence > 0),
+    (slot) =>
+      expectedSet.has(slot.hero_order) &&
+      slot.name === null &&
+      (slot.rejectedMatch !== undefined || slot.confidence > 0),
   ).length
-  const missingOrPartialRows = expectedRows.filter(
-    (heroOrder) => (slotCounts.get(heroOrder) ?? 0) < expectedSlotCount,
+  const missingSlots = expectedRows.reduce((total, heroOrder) => {
+    const rowCount = selectedAbilities.filter((slot) => slot.hero_order === heroOrder).length
+    return total + Math.max(0, expectedSlotCount - rowCount)
+  }, 0)
+  const unknownCount = unresolvedSlots + missingSlots
+  const observedRows = expectedRows.filter((heroOrder) =>
+    selectedAbilities.some((slot) => slot.hero_order === heroOrder),
   ).length
-  const modelRows = new Set(modelCoords.map((coord) => coord.hero_order))
-  const missingModelRows = expectedRows.filter((heroOrder) => !modelRows.has(heroOrder)).length
-  const unknownCount = unresolvedSlots + missingOrPartialRows + missingModelRows
 
+  if (observedRows === 0) return { state: 'unknown', unknownCount: expectedRows.length }
   return unknownCount === 0
     ? { state: 'known' }
     : { state: 'partial', unknownCount }
@@ -220,11 +263,9 @@ export function buildRuntimeMechanicDraftContext(
       : { state: 'unknown', reason: 'The current Dota patch is not supplied by the scan pipeline.' }
 
   const candidateNames = new Set<string>()
-  const unreadableCandidates = [
-    ...input.candidatePool.ultimates,
-    ...input.candidatePool.standard,
-  ].filter((slot) => slot.name === null).length
-  const candidateItems = [...input.candidatePool.ultimates, ...input.candidatePool.standard]
+  const poolSlots = [...input.candidatePool.ultimates, ...input.candidatePool.standard]
+  const unreadableCandidates = poolSlots.filter((slot) => slot.name === null).length
+  const candidateItems = poolSlots
     .filter((slot): slot is ScanResult & { name: string } => slot.name !== null)
     .filter((slot) => {
       if (candidateNames.has(slot.name)) return false
@@ -283,16 +324,8 @@ export function buildRuntimeMechanicDraftContext(
         buildActor(heroOrder, 'opponent', input, abilityFactCache, modelFactCache),
       ),
     )
-    teammateCoverage = getCollectionCoverage(
-      input.selectedAbilities,
-      teammateOrders,
-      input.modelCoords,
-    )
-    opponentCoverage = getCollectionCoverage(
-      input.selectedAbilities,
-      opponentOrders,
-      input.modelCoords,
-    )
+    teammateCoverage = getCollectionCoverage(input.selectedAbilities, teammateOrders)
+    opponentCoverage = getCollectionCoverage(input.selectedAbilities, opponentOrders)
   }
 
   const context = normalizeMechanicDraftContext({

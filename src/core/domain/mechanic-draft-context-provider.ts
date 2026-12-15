@@ -12,6 +12,7 @@ import {
 } from './mechanic-draft-context'
 import { adaptLegacyAbilityMechanics } from './legacy-mechanic-adapter'
 import type { MechanicalFact } from './mechanic-fact-model'
+import type { ModelAssignment } from './model-picks-from-ocr'
 import { getInnateAbilityMechanics } from './innate-ability-mechanics'
 
 const DRAFT_SEAT_COUNT = 10
@@ -27,6 +28,8 @@ export interface BuildMechanicDraftContextInput {
   mySelectedSpotHeroOrder: number | null
   mySelectedModelDbHeroId: number | null
   mySelectedModelHeroOrder: number | null
+  /** OCR-derived pool-tile to player-seat mapping; absent rows remain unknown. */
+  modelAssignments?: readonly ModelAssignment[]
   facts?: MechanicFactsLookup
 }
 
@@ -69,39 +72,73 @@ function abilityFacts(
 
 function resolveModelName(
   actorRole: 'self' | 'teammate' | 'opponent',
+  playerIndex: number,
   input: BuildMechanicDraftContextInput,
 ): DraftContextValue<string | null> {
-  // The scan's identifiedHeroModelsCache is the pool of model tiles, not a
-  // seat-to-player mapping. Only the user's explicit selected model ID joins
-  // one of those tiles to a known draft actor; pickedModelHeroOrders merely
-  // says a tile was taken and does not identify which teammate/enemy took it.
-  if (actorRole !== 'self') {
-    return {
-      state: 'unknown',
-      reason: 'The scan does not map teammate/opponent seats to selected model tiles.',
-    }
-  }
-
-  if (input.mySelectedModelDbHeroId === null) {
-    return {
-      state: 'unknown',
-      reason: 'The user has not selected a positively identified hero model.',
-    }
-  }
-
-  const model = input.identifiedHeroModels.find(
-    (candidate) => candidate.dbHeroId === input.mySelectedModelDbHeroId,
+  const assignments = (input.modelAssignments ?? []).filter(
+    (assignment) => assignment.playerIndex === playerIndex,
   )
+  if (assignments.length > 1) {
+    return {
+      state: 'unknown',
+      reason: 'Multiple model assignments claim the same player seat.',
+    }
+  }
+
+  let model: IdentifiedHeroModel | undefined
+  const assignment = assignments[0]
+  if (assignment) {
+    const duplicateOwners = (input.modelAssignments ?? []).filter(
+      (candidate) => candidate.poolHeroOrder === assignment.poolHeroOrder,
+    )
+    if (duplicateOwners.length > 1) {
+      return {
+        state: 'unknown',
+        reason: 'Multiple player seats claim the same model-pool tile.',
+      }
+    }
+    const poolModels = input.identifiedHeroModels.filter(
+      (candidate) => candidate.heroOrder === assignment.poolHeroOrder,
+    )
+    if (poolModels.length !== 1) {
+      return {
+        state: 'unknown',
+        reason: 'The OCR model assignment does not resolve to one identified pool model.',
+      }
+    }
+    model = poolModels[0]
+  } else if (actorRole === 'self' && input.mySelectedModelDbHeroId !== null) {
+    const ownModels = input.identifiedHeroModels.filter(
+      (candidate) => candidate.dbHeroId === input.mySelectedModelDbHeroId,
+    )
+    if (ownModels.length !== 1) {
+      return {
+        state: 'unknown',
+        reason: 'The selected model identity is missing or ambiguous in the model scan.',
+      }
+    }
+    model = ownModels[0]
+  } else {
+    return {
+      state: 'unknown',
+      reason: 'No positive model assignment is available for this player seat.',
+    }
+  }
+
   if (
     !model ||
     model.dbHeroId === null ||
     isUnidentifiedModel(model.heroName) ||
-    (input.mySelectedModelHeroOrder !== null &&
+    (actorRole === 'self' &&
+      input.mySelectedModelDbHeroId !== null &&
+      model.dbHeroId !== input.mySelectedModelDbHeroId) ||
+    (actorRole === 'self' &&
+      input.mySelectedModelHeroOrder !== null &&
       model.heroOrder !== input.mySelectedModelHeroOrder)
   ) {
     return {
       state: 'unknown',
-      reason: 'The selected model identity is missing or inconsistent with the model scan.',
+      reason: 'The assigned model identity is missing or conflicts with the user's explicit selection.',
     }
   }
 
@@ -175,7 +212,7 @@ function buildActor(
   const facts = [...pickedNames].flatMap((name) =>
     abilityFacts(name, input.facts, abilityFactCache),
   )
-  const modelName = resolveModelName(actorRole, input)
+  const modelName = resolveModelName(actorRole, heroOrder, input)
 
   if (modelName.state === 'known' && modelName.value !== null) {
     let modelFacts = modelFactCache.get(modelName.value)

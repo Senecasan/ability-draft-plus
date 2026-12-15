@@ -148,11 +148,7 @@ export interface DraftSessionState {
   selectedAbilitiesCache: ScanResult[]
   /** Consecutive contamination-guard rejections; capped so rejections can't stall forever. */
   rescanRejectionStreak: number
-  /**
-   * Pool hero orders whose model has been drafted. Written by the auto-rescan
-   * service from card OCR (see model-picks-from-ocr.ts); the scan processor only
-   * reads it.
-   */
+  /** Pool hero orders whose model has been drafted from the shared model-assignment state. */
   pickedModelHeroOrders: number[]
 }
 

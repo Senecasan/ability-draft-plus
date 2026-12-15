@@ -7,8 +7,8 @@ Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-he
 - **Innate catalogue:** 127 hero models.
 - **Innates with matching registered interaction rules:** 13; **catalogue-only:** 114. Catalogue-only means no curated rule is registered yet, not that no interaction exists.
 - **Ability tag dataset:** 513 abilities.
-- **Abilities with partial mechanic facts:** 90/513 (17.5%). These facts are focused records, not complete ability dossiers.
-- **Abilities without a curated mechanic fact:** 423/513. They are pending research, not verified non-synergies.
+- **Abilities with partial mechanic facts:** 91/513 (17.7%). These facts are focused records, not complete ability dossiers.
+- **Abilities without a curated mechanic fact:** 422/513. They are pending research, not verified non-synergies.
 - **Complete ability dossiers:** 0.
 - **Generated per-ability damage profiles:** 0. Four manually reviewed Zeus spell facts plus Kunkka Torrent and Sand King Sand Storm cadence records are maintained separately in the curated mechanic index.
 - **Bex & Bogg:** absent from the generated hero/ability datasets; a pending model profile and Mouth of Madness rule are registered, but cannot activate until the generated roster/model-identification pipeline is refreshed.
@@ -161,6 +161,7 @@ A partial fact may describe only an illusion source, a controlled summon or cree
 - `abaddon_borrowed_time`
 - `antimage_counterspell`
 - `axe_berserkers_call`
+- `axe_counter_helix`
 - `bane_fiends_grip`
 - `bane_nightmare`
 - `batrider_flamebreak`
@@ -248,7 +249,7 @@ abyssal_underlord_dark_portal, abyssal_underlord_firestorm, abyssal_underlord_pi
 alchemist_chemical_rage, alchemist_corrosive_weaponry, alchemist_unstable_concoction, ancient_apparition_chilling_touch
 ancient_apparition_cold_feet, ancient_apparition_ice_blast, ancient_apparition_ice_vortex, antimage_blink
 antimage_mana_break, antimage_mana_void, arc_warden_flux, arc_warden_magnetic_field
-arc_warden_spark_wraith, axe_battle_hunger, axe_counter_helix, axe_culling_blade
+arc_warden_spark_wraith, axe_battle_hunger, axe_culling_blade
 bane_brain_sap, bane_enfeeble, batrider_firefly, batrider_flaming_lasso
 batrider_sticky_napalm, beastmaster_primal_roar, beastmaster_summon_raptor, beastmaster_wild_axes
 bloodseeker_blood_bath, bloodseeker_bloodrage, bloodseeker_rupture, bloodseeker_thirst

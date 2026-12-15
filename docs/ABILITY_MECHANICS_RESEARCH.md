@@ -89,6 +89,10 @@ Snapshot: `feature/innate-hero-synergy`, audited against the repository's shippe
 | Full ability dossiers | 0 | A partial mechanic fact must not be called a complete ability review. |
 | Cross-model team interaction graph | Not implemented | Current evaluation is selected-model-centric and does not compute the full allied/enemy model cross-product. |
 
+### Coverage update — December 15, 2026
+
+The December 14 snapshot above is historical. The current branch's automated coverage test now expects **90 of 513 abilities (17.5%)** to have partial mechanic facts and 423 to remain undocumented. The curated appendix is maintained separately and should not be used as the programmatic count. The latest fact additions include Abaddon's Aphotic Shield and Oracle's Fortune's End.
+
 ## Cross-ability event interactions
 
 The first pair-level rules are separate from hero-model innates and from win-rate pair statistics. They read explicit source-attributed damage events and provide an explanatory recommendation when one side of the interaction is already among the drafter's own picks.

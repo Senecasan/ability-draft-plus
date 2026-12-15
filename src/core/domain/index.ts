@@ -39,3 +39,22 @@ export type {
   AbilityDraftCompatibilityKind,
   AbilityDraftCompatibilityConfidence,
 } from './ability-draft-compatibility'
+
+export { MECHANIC_FACT_SCHEMA_VERSION } from './mechanic-fact-model'
+export type {
+  MechanicalFact,
+  MechanicFactDataset,
+  MechanicCondition,
+  MechanicEffect,
+  MechanicTrigger,
+  MechanicRelationship,
+  MechanicEvidence,
+  MechanicUnitType,
+  MechanicFactValidationIssue,
+  MechanicFactValidationResult,
+} from './mechanic-fact-model'
+export {
+  validateMechanicFactDataset,
+  isMechanicFactDataset,
+} from './mechanic-fact-validator'
+export { adaptLegacyAbilityMechanics } from './legacy-mechanic-adapter'

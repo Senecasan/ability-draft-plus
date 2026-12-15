@@ -1,0 +1,253 @@
+import { describe, expect, it } from 'vitest'
+import {
+  MECHANIC_FACT_SCHEMA_VERSION,
+  type MechanicFactDataset,
+} from '@core/domain/mechanic-fact-model'
+import {
+  isMechanicFactDataset,
+  validateMechanicFactDataset,
+} from '@core/domain/mechanic-fact-validator'
+
+const validDataset = (): MechanicFactDataset => ({
+  schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
+  generatedAt: '2026-12-15T00:00:00.000Z',
+  facts: [
+    {
+      id: 'test:stun',
+      source: { kind: 'ability', name: 'test_stun' },
+      patch: { verifiedFrom: '7.42a' },
+      abilityDraftAvailability: 'available',
+      trigger: { event: 'ability_cast', sourceAttribution: 'ability_owner' },
+      target: { team: 'enemy', scope: 'primary_target', unitTypes: ['hero'] },
+      effects: [
+        {
+          kind: 'status',
+          status: {
+            id: 'test_stun',
+            type: 'stun',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            dispel: 'strong',
+          },
+          target: { team: 'enemy', scope: 'primary_target' },
+          magnitude: { unit: 'seconds', operation: 'set', valuesByLevel: [1, 2, 3, 4] },
+        },
+      ],
+      evidence: {
+        state: 'verified',
+        confidence: 'high',
+        sources: [
+          {
+            sourceType: 'secondary_reference',
+            url: 'https://liquipedia.net/dota2/Test',
+            reviewedAt: '2026-12-15',
+          },
+        ],
+      },
+    },
+  ],
+})
+
+describe('validateMechanicFactDataset', () => {
+  it('accepts a canonical dataset with typed status, target and evidence facts', () => {
+    const dataset = validDataset()
+    expect(validateMechanicFactDataset(dataset)).toEqual({ valid: true, issues: [] })
+    expect(isMechanicFactDataset(dataset)).toBe(true)
+  })
+
+  it('rejects unsupported schema versions and duplicate fact IDs', () => {
+    const dataset = validDataset()
+    const invalid = {
+      ...dataset,
+      schemaVersion: 99,
+      facts: [dataset.facts[0], dataset.facts[0]],
+    }
+
+    const result = validateMechanicFactDataset(invalid)
+    expect(result.valid).toBe(false)
+    expect(result.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ path: '$.schemaVersion' }),
+        expect.objectContaining({
+          path: 'facts[1].id',
+          message: expect.stringContaining('Duplicate'),
+        }),
+      ]),
+    )
+  })
+
+  it('rejects unknown trigger/effect/status vocabulary rather than widening matches', () => {
+    const dataset = validDataset()
+    const invalid = {
+      ...dataset,
+      facts: [
+        {
+          ...dataset.facts[0],
+          trigger: { event: 'any_event' },
+          effects: [
+            {
+              kind: 'status',
+              status: {
+                id: 'unknown',
+                type: 'generic_cc',
+                disposition: 'debuff',
+              },
+            },
+          ],
+        },
+      ],
+    }
+
+    const result = validateMechanicFactDataset(invalid)
+    expect(result.valid).toBe(false)
+    expect(result.issues.some((issue) => issue.path === 'facts[0].trigger')).toBe(true)
+    expect(result.issues.some((issue) => issue.path === 'facts[0].effects[0].status')).toBe(true)
+  })
+
+  it('validates upgrade, status, health and timing conditions', () => {
+    const dataset = validDataset()
+    const invalid = {
+      ...dataset,
+      facts: [
+        {
+          ...dataset.facts[0],
+          conditions: [
+            { kind: 'upgrade', upgrade: 'talent', state: 'required' },
+            { kind: 'status', statusId: '', state: 'present', subject: 'target' },
+            {
+              kind: 'health_threshold',
+              subject: 'target',
+              comparator: 'gte',
+              valuePercent: 140,
+            },
+            { kind: 'timing', relation: 'during', event: 'not_an_event' },
+          ],
+        },
+      ],
+    }
+
+    const result = validateMechanicFactDataset(invalid)
+    expect(result.valid).toBe(false)
+    expect(result.issues.length).toBeGreaterThanOrEqual(4)
+  })
+
+  it('validates status duration, magnitude and condition facts', () => {
+    const dataset = validDataset()
+    const invalid = {
+      ...dataset,
+      facts: [
+        {
+          ...dataset.facts[0],
+          effects: [
+            {
+              ...dataset.facts[0].effects[0],
+              status: {
+                ...dataset.facts[0].effects[0].status,
+                durationSecondsByLevel: [1, -2],
+                magnitude: {
+                  unit: 'damage_absorbed',
+                  operation: 'add',
+                  valuesByLevel: [100, Number.NaN],
+                  perStack: 'yes',
+                  maximumStacks: 0,
+                },
+                conditions: [{ kind: 'talent', talentName: '', descriptionKey: '' }],
+              },
+            },
+          ],
+        },
+      ],
+    }
+
+    const result = validateMechanicFactDataset(invalid)
+    expect(result.valid).toBe(false)
+    expect(result.issues.some((issue) => issue.path.endsWith('durationSecondsByLevel'))).toBe(true)
+    expect(
+      result.issues.some((issue) => issue.path.endsWith('status.magnitude.valuesByLevel')),
+    ).toBe(true)
+    expect(
+      result.issues.some((issue) => issue.path.endsWith('status.magnitude.maximumStacks')),
+    ).toBe(true)
+    expect(result.issues.some((issue) => issue.path.endsWith('status.conditions[0]'))).toBe(true)
+  })
+
+  it('requires explicit evidence and preserves unknown values as an allowed state', () => {
+    const dataset = validDataset()
+    const unknownButDocumented: MechanicFactDataset = {
+      ...dataset,
+      facts: [
+        {
+          ...dataset.facts[0],
+          abilityDraftAvailability: 'unknown',
+          trigger: { event: 'damage_dealt', sourceAttribution: 'unknown' },
+          evidence: {
+            state: 'needs_reproduction',
+            confidence: 'unknown',
+            sources: [
+              {
+                sourceType: 'community_report',
+                url: 'https://reddit.com/r/AbilityDraft/test',
+              },
+            ],
+          },
+        },
+      ],
+    }
+    expect(validateMechanicFactDataset(unknownButDocumented).valid).toBe(true)
+
+    const noEvidence = {
+      ...unknownButDocumented,
+      facts: [
+        {
+          ...unknownButDocumented.facts[0],
+          evidence: { state: 'verified', confidence: 'high', sources: [] },
+        },
+      ],
+    }
+    expect(validateMechanicFactDataset(noEvidence).valid).toBe(false)
+  })
+
+  it('rejects damage facts without paired type, mechanism and attribution', () => {
+    const dataset = validDataset()
+    const invalid = {
+      ...dataset,
+      facts: [
+        {
+          ...dataset.facts[0],
+          effects: [{ kind: 'damage', damage: { type: 'magical', mechanism: 'periodic' } }],
+        },
+      ],
+    }
+    const result = validateMechanicFactDataset(invalid)
+    expect(result.valid).toBe(false)
+    expect(result.issues.some((issue) => issue.path === 'facts[0].effects[0].damage')).toBe(true)
+  })
+
+  it('does not accept a community-only source as proof for a verified fact', () => {
+    const dataset = validDataset()
+    const invalid = {
+      ...dataset,
+      facts: [
+        {
+          ...dataset.facts[0],
+          evidence: {
+            state: 'verified',
+            confidence: 'high',
+            sources: [
+              {
+                sourceType: 'community_report',
+                url: 'https://reddit.com/r/AbilityDraft/test',
+              },
+            ],
+          },
+        },
+      ],
+    }
+
+    const result = validateMechanicFactDataset(invalid)
+    expect(result.valid).toBe(false)
+    expect(
+      result.issues.some((issue) => issue.message.includes('authoritative reference')),
+    ).toBe(true)
+  })
+})

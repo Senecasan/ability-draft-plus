@@ -37,7 +37,7 @@ The target branch already contains useful building blocks:
 | `ability-mechanic-research.ts` | Research-domain and coverage audits | Extend coverage reporting to distinguish unknown, partially reviewed, and explicitly absent facts. |
 | `scan-processor.ts` | Integrates mechanical matches into the scan pipeline and overlay payload | Keep the matching core pure TypeScript and integrate through the existing pipeline. |
 
-The branch's 7.42a research snapshot reports 80 of 513 abilities with partial mechanic coverage (15.6%), zero complete ability dossiers, 13 of 127 innate identities with registered interaction rules, zero generated damage profiles, and no full cross-model team interaction graph. These figures are a research-coverage snapshot, not an estimate of how many abilities have useful interactions.
+The branch's 7.42a research snapshot reports 90 of 513 abilities with partial mechanic coverage (17.5%), zero complete ability dossiers, 13 of 127 innate identities with registered interaction rules, zero generated damage profiles, and no full cross-model team interaction graph. These figures are a research-coverage snapshot, not an estimate of how many abilities have useful interactions.
 
 ### Main limitations to address
 
@@ -602,13 +602,26 @@ Do not use raw count of registered tags or rules as the primary quality metric.
 
 ## 13. First implementation milestone
 
-The recommended first coding milestone is **Phase 0 + Phase 1**, followed by a thin Phase 2 vertical slice covering four independent relationship families:
+**Phase 0 and Phase 1 are implemented** in the branch. See [the mechanic schema migration map](MECHANIC_FACT_SCHEMA_MIGRATION.md) for the field-by-field inventory, compatibility decisions, validator coverage, and intentionally deferred runtime migration.
+
+The next coding milestone is Phase 2: build a generic matcher over the canonical fact contract. Start with four independent relationship families:
 
 1. exact status -> status follow-up;
 2. status/debuff -> dispel or counter;
 3. unit creation -> recipient-compatible buff/aura;
 4. source event -> reactive ability.
 
-Use existing facts and tests first. Add new researched abilities only after the common contract and matcher can represent these families without one-off pair code. This gives the project a verifiable architecture before investing heavily in expanding the fact catalogue.
+Use existing facts and tests first. The matcher must demonstrate parity with the current engines before any live scan pipeline is switched over.
 
 The intended end state is a mechanic graph that can discover new plans when either side is newly researched. Adding a newly discovered ability should mean adding its reviewed facts and tests—not writing another bespoke combination rule.
+
+## Implementation status — 2026-12-15
+
+- [x] Phase 0 inventory and field-by-field migration map.
+- [x] Canonical schema version 1 for events, effects, targets, unit ownership, conditions, relationships, patch scope, and evidence.
+- [x] Runtime dataset validator with strict vocabulary and structural checks.
+- [x] Loss-aware adapter from the current curated ability mechanic index.
+- [x] Regression tests for status identity, recipient classes, typed status links, dispel strength, conditions, unknown values, and evidence handling.
+- [x] Existing scan engines remain unchanged pending Phase 2 parity.
+- [ ] Generic relationship matcher and graph composition (Phase 2+).
+- [ ] Bulk runtime dataset migration and legacy schema removal (after parity).

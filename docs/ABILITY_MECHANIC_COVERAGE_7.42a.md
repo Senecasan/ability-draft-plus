@@ -1,14 +1,14 @@
 # Ability and Innate Mechanics Coverage — 7.42a
 
-Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-hero-synergy` on 2026-12-14. This is a coverage ledger, not proof that the listed abilities have been mechanically validated.
+Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-hero-synergy` on 2026-12-15. This is a coverage ledger, not proof that the listed abilities have been mechanically validated.
 
 ## Summary
 
 - **Innate catalogue:** 127 hero models.
 - **Innates with matching registered interaction rules:** 13; **catalogue-only:** 114. Catalogue-only means no curated rule is registered yet, not that no interaction exists.
 - **Ability tag dataset:** 513 abilities.
-- **Abilities with partial mechanic facts:** 80/513 (15.6%). These facts are focused records, not complete ability dossiers.
-- **Abilities without a curated mechanic fact:** 433/513. They are pending research, not verified non-synergies.
+- **Abilities with partial mechanic facts:** 90/513 (17.5%). These facts are focused records, not complete ability dossiers.
+- **Abilities without a curated mechanic fact:** 423/513. They are pending research, not verified non-synergies.
 - **Complete ability dossiers:** 0.
 - **Generated per-ability damage profiles:** 0. Four manually reviewed Zeus spell facts plus Kunkka Torrent and Sand King Sand Storm cadence records are maintained separately in the curated mechanic index.
 - **Bex & Bogg:** absent from the generated hero/ability datasets; a pending model profile and Mouth of Madness rule are registered, but cannot activate until the generated roster/model-identification pipeline is refreshed.
@@ -153,10 +153,11 @@ Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-he
 | `witchdoctor` | Gris-Gris | catalogue only — research pending | — |
 | `zeus` | Static Field | rule registered | `zeus-static-field-ability-draft-lightning-spells` |
 
-## Abilities with partial mechanic facts
+## Curated examples of abilities with partial mechanic facts
 
-A partial fact may describe only an illusion source, a controlled summon or creep, a shared-resource interaction, an ability-granted adaptation, a special interaction, an upgrade, a damage component, a status effect, a cooldown exception, or a dependency. It does not certify the full ability.
+A partial fact may describe only an illusion source, a controlled summon or creep, a shared-resource interaction, an ability-granted adaptation, a special interaction, an upgrade, a damage component, a status effect, a cooldown exception, or a dependency. It does not certify the full ability. The manually maintained list below is a curated index, not the source used to compute the automated coverage count.
 
+- `abaddon_aphotic_shield`
 - `abaddon_borrowed_time`
 - `antimage_counterspell`
 - `axe_berserkers_call`
@@ -200,6 +201,7 @@ A partial fact may describe only an illusion source, a controlled summon or cree
 - `mirana_arrow`
 - `monkey_king_wukongs_command`
 - `naga_siren_mirror_image`
+- `oracle_fortunes_end`
 - `pangolier_shield_crash`
 - `phantom_lancer_doppelwalk`
 - `phantom_lancer_juxtapose`
@@ -241,7 +243,7 @@ Two additional entries in the mechanics source are explicitly outside the Abilit
 All names below exist in the current Ability Draft ability-tag dataset. They have not yet been given a dedicated mechanic fact in the curated registry.
 
 ```text
-abaddon_aphotic_shield, abaddon_death_coil, abaddon_frostmourne, abyssal_underlord_atrophy_aura
+abaddon_death_coil, abaddon_frostmourne, abyssal_underlord_atrophy_aura
 abyssal_underlord_dark_portal, abyssal_underlord_firestorm, abyssal_underlord_pit_of_malice, alchemist_acid_spray
 alchemist_chemical_rage, alchemist_corrosive_weaponry, alchemist_unstable_concoction, ancient_apparition_chilling_touch
 ancient_apparition_cold_feet, ancient_apparition_ice_blast, ancient_apparition_ice_vortex, antimage_blink
@@ -306,7 +308,7 @@ nyx_assassin_impale, nyx_assassin_jolt, nyx_assassin_spiked_carapace, nyx_assass
 obsidian_destroyer_arcane_orb, obsidian_destroyer_astral_imprisonment, obsidian_destroyer_objurgation, obsidian_destroyer_sanity_eclipse
 ogre_magi_bloodlust, ogre_magi_fireblast, ogre_magi_ignite, omniknight_guardian_angel
 omniknight_hammer_of_purity, omniknight_martyr, omniknight_purification, oracle_false_promise
-oracle_fates_edict, oracle_fortunes_end, oracle_purifying_flames, pangolier_gyroshell
+oracle_fates_edict, oracle_purifying_flames, pangolier_gyroshell
 pangolier_lucky_shot, pangolier_swashbuckle, phantom_assassin_coup_de_grace, phantom_assassin_immaterial
 phantom_assassin_phantom_strike, phantom_assassin_stifling_dagger, phantom_lancer_phantom_edge, phoenix_fire_spirits
 phoenix_icarus_dive, phoenix_sun_ray, phoenix_supernova, primal_beast_onslaught

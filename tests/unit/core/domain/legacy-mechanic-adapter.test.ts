@@ -1,0 +1,283 @@
+import { describe, expect, it } from 'vitest'
+import {
+  INNATE_ABILITY_MECHANICS,
+  type InnateAbilityMechanic,
+} from '@core/domain/innate-ability-mechanics'
+import { adaptLegacyAbilityMechanics } from '@core/domain/legacy-mechanic-adapter'
+import { validateMechanicFactDataset } from '@core/domain/mechanic-fact-validator'
+
+describe('adaptLegacyAbilityMechanics', () => {
+  it('maps created unit classes and recipient effects without hard-coded ability pairs', () => {
+    const mechanics: InnateAbilityMechanic[] = [
+      {
+        kind: 'summon',
+        trigger: 'cast',
+        unitType: 'controlled_summon',
+        verifiedPatch: '7.42a',
+        evidence: 'https://liquipedia.net/dota2/Test — creates a controlled summon.',
+      },
+      {
+        kind: 'buff',
+        trigger: 'cast',
+        targetTeam: 'ally',
+        affectedUnitTypes: ['controlled_summon'],
+        effects: ['attack_speed', 'movement_speed'],
+        verifiedPatch: '7.42a',
+        evidence: 'https://liquipedia.net/dota2/Test — buff applies to controlled summons.',
+      },
+    ]
+
+    const facts = adaptLegacyAbilityMechanics('test_spell', mechanics)
+    expect(facts).toHaveLength(2)
+    expect(facts[0].effects[0]).toMatchObject({
+      kind: 'unit_creation',
+      unitCreation: { unitType: 'controlled_summon' },
+    })
+    expect(facts[1].effects.map((effect) => effect.kind)).toEqual([
+      'other',
+      'attack_speed',
+      'movement_speed',
+    ])
+    expect(facts[1].target).toEqual({ team: 'ally', unitTypes: ['controlled_summon'] })
+    expect(facts[1].effects[1].target?.unitTypes).toEqual(['controlled_summon'])
+    expect(facts[1].effects[2].target?.unitTypes).toEqual(['controlled_summon'])
+    expect(facts[1].evidence.state).toBe('verified')
+  })
+
+  it('preserves exact status identity and status recipient', () => {
+    const mechanics: InnateAbilityMechanic[] = [
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'test_root',
+            type: 'root',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            dispel: 'basic',
+          },
+          {
+            id: 'test_silence',
+            type: 'silence',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            dispel: 'basic',
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence: 'https://liquipedia.net/dota2/Test — applies two distinct statuses.',
+      },
+    ]
+
+    const [fact] = adaptLegacyAbilityMechanics('test_control', mechanics)
+    expect(
+      fact.effects
+        .filter((effect) => effect.kind === 'status')
+        .map((effect) => effect.status?.id),
+    ).toEqual(['test_root', 'test_silence'])
+  })
+
+  it('keeps unspecified illusion strength as a generic illusion class', () => {
+    const mechanics: InnateAbilityMechanic[] = [
+      {
+        kind: 'illusion',
+        trigger: 'cast',
+        verifiedPatch: '7.42a',
+        evidence: 'https://liquipedia.net/dota2/Test — creates illusions.',
+      },
+    ]
+
+    const [fact] = adaptLegacyAbilityMechanics('test_illusion', mechanics)
+    expect(fact.effects[0]).toMatchObject({
+      kind: 'unit_creation',
+      unitCreation: { unitType: 'illusion' },
+    })
+    expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [fact] }).valid).toBe(true)
+  })
+
+  it('keeps missing damage attribution and Ability Draft availability unknown', () => {
+    const mechanics: InnateAbilityMechanic[] = [
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'magical',
+        damageMechanism: 'periodic',
+        verifiedPatch: '7.42a',
+        evidence: 'https://liquipedia.net/dota2/Test — periodic magical damage.',
+      },
+    ]
+
+    const [fact] = adaptLegacyAbilityMechanics('test_damage', mechanics)
+    expect(fact.abilityDraftAvailability).toBe('unknown')
+    expect(fact.effects[0].damage?.attribution).toBe('unknown')
+    expect(fact.trigger.sourceAttribution).toBeUndefined()
+    expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [fact] }).valid).toBe(true)
+  })
+
+  it('preserves Ability Draft, model and upgrade gates as independent conditions', () => {
+    const mechanics: InnateAbilityMechanic[] = [
+      {
+        kind: 'illusion',
+        trigger: 'cast',
+        copySource: 'target',
+        targetTeam: 'enemy',
+        upgrade: 'scepter',
+        requiredHeroModel: 'grimstroke',
+        requiredAbilities: ['grimstroke_soul_chain'],
+        availableInAbilityDraft: true,
+        variantAbilityName: 'grimstroke_dark_portrait',
+        verifiedPatch: '7.42a',
+        evidence: 'https://liquipedia.net/dota2/Grimstroke — upgrade- and model-gated illusion.',
+      },
+    ]
+
+    const [fact] = adaptLegacyAbilityMechanics('grimstroke_soul_chain', mechanics)
+    expect(fact.abilityDraftAvailability).toBe('available')
+    expect(fact.source.heroName).toBeUndefined()
+    expect(fact.conditions).toEqual(
+      expect.arrayContaining([
+        { kind: 'upgrade', upgrade: 'scepter', state: 'required' },
+        { kind: 'hero_model', heroName: 'grimstroke', state: 'required' },
+        { kind: 'ability', abilityName: 'grimstroke_soul_chain', state: 'required' },
+      ]),
+    )
+    expect(fact.relationships).toEqual(
+      expect.arrayContaining([
+        { kind: 'requires', targetAbilityName: 'grimstroke_soul_chain' },
+      ]),
+    )
+    expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [fact] }).valid).toBe(true)
+  })
+
+  it('retains explicit Ability Draft exclusion and does not infer a created unit type', () => {
+    const mechanics: InnateAbilityMechanic[] = [
+      {
+        kind: 'summon',
+        trigger: 'cast',
+        availableInAbilityDraft: false,
+        verifiedPatch: '7.42a',
+        evidence: 'https://liquipedia.net/dota2/Test — not available in Ability Draft.',
+      },
+    ]
+
+    const [fact] = adaptLegacyAbilityMechanics('test_unavailable', mechanics)
+    expect(fact.abilityDraftAvailability).toBe('unavailable')
+    expect(fact.effects[0]).toMatchObject({
+      kind: 'other',
+      notes: expect.stringContaining('does not identify'),
+    })
+    expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [fact] }).valid).toBe(true)
+  })
+
+  it('preserves exact status dependencies as typed relationship edges', () => {
+    const mechanics: InnateAbilityMechanic[] = [
+      {
+        kind: 'attack_modifier',
+        trigger: 'on_hit',
+        targetTeam: 'enemy',
+        targetStatusInteractions: [{ statusId: 'sticky_napalm', relationship: 'benefits' }],
+        verifiedPatch: '7.42a',
+        evidence: 'https://liquipedia.net/dota2/Test — benefits from a named target status.',
+      },
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        targetTeam: 'enemy',
+        targetStatusInteractions: [{ statusId: 'nightmare_sleep', relationship: 'requires' }],
+        verifiedPatch: '7.42a',
+        evidence: 'https://liquipedia.net/dota2/Test — requires a named target status.',
+      },
+    ]
+
+    const facts = adaptLegacyAbilityMechanics('test_status_followup', mechanics)
+    expect(facts[0].relationships).toEqual([
+      {
+        kind: 'benefits_from',
+        targetStatusId: 'sticky_napalm',
+        conditions: [
+          {
+            kind: 'status',
+            statusId: 'sticky_napalm',
+            state: 'present',
+            subject: 'target',
+          },
+        ],
+      },
+    ])
+    expect(facts[1].relationships?.[0]).toMatchObject({
+      kind: 'requires',
+      targetStatusId: 'nightmare_sleep',
+    })
+    expect(validateMechanicFactDataset({ schemaVersion: 1, facts }).valid).toBe(true)
+  })
+
+  it('preserves dispel strength as typed data and keeps unknown strength unknown', () => {
+    const mechanics: InnateAbilityMechanic[] = [
+      {
+        kind: 'dispel',
+        trigger: 'cast',
+        targetTeam: 'ally',
+        dispelStrength: 'strong',
+        verifiedPatch: '7.42a',
+        evidence: 'https://liquipedia.net/dota2/Test — provides a strong dispel.',
+      },
+      {
+        kind: 'dispel',
+        trigger: 'cast',
+        targetTeam: 'ally',
+        verifiedPatch: '7.42a',
+        evidence: 'https://liquipedia.net/dota2/Test — dispel strength not documented.',
+      },
+    ]
+
+    const facts = adaptLegacyAbilityMechanics('test_dispel', mechanics)
+    expect(facts[0].effects).toEqual([
+      {
+        kind: 'dispel',
+        dispel: { strength: 'strong' },
+        target: { team: 'ally' },
+      },
+    ])
+    expect(facts[1].effects[0]).toEqual({
+      kind: 'dispel',
+      dispel: { strength: 'unknown' },
+      target: { team: 'ally' },
+    })
+    expect(validateMechanicFactDataset({ schemaVersion: 1, facts }).valid).toBe(true)
+  })
+
+  it('adapts the shipped legacy mechanic registry into a valid version-1 dataset', () => {
+    const facts = Object.entries(INNATE_ABILITY_MECHANICS).flatMap(([abilityName, mechanics]) =>
+      adaptLegacyAbilityMechanics(abilityName, mechanics),
+    )
+
+    const result = validateMechanicFactDataset({
+      schemaVersion: 1,
+      facts,
+    })
+
+    expect(facts.length).toBeGreaterThan(0)
+    expect(result.valid).toBe(true)
+    expect(result.issues).toEqual([])
+  })
+
+  it('does not promote a community-only report to a verified mechanic', () => {
+    const mechanics: InnateAbilityMechanic[] = [
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'magical',
+        damageMechanism: 'periodic',
+        verifiedPatch: '7.42a',
+        evidence: 'https://reddit.com/r/AbilityDraft/test — player-reported periodic damage.',
+      },
+    ]
+
+    const [fact] = adaptLegacyAbilityMechanics('community_lead', mechanics)
+    expect(fact.evidence.state).toBe('discovered')
+    expect(fact.evidence.confidence).toBe('low')
+    expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [fact] }).valid).toBe(true)
+  })
+})

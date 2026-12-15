@@ -36,6 +36,7 @@ const overridesPath = resolve(options.get('overrides') ?? 'resources/data/abilit
 const checkOnly = options.get('check') === true
 const allowedTypes = new Set(['physical', 'magical', 'pure'])
 const allowedMechanisms = new Set(['direct', 'periodic', 'summon', 'attack_modifier', 'conditional'])
+const allowedAttributions = new Set(['ability_owner', 'controlled_unit', 'environment'])
 const allowedSources = new Set(['valve_kv', 'dotaconstants', 'manual_review'])
 
 const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'))
@@ -141,7 +142,13 @@ for (const [name, profile] of entries) {
     ) {
       throw new Error(`Invalid damage component for ${name}`)
     }
-    const key = `${component.type}:${component.mechanism}`
+    if (
+      component.damageAttribution !== undefined &&
+      !allowedAttributions.has(component.damageAttribution)
+    ) {
+      throw new Error(`Invalid damage attribution for ${name}`)
+    }
+    const key = `${component.type}:${component.mechanism}:${component.damageAttribution ?? ''}:${component.targetTeam ?? ''}:${component.triggersOnCastEffect ?? ''}`
     if (seenComponents.has(key)) {
       throw new Error(`Duplicate damage component for ${name}: ${key}`)
     }
@@ -161,6 +168,9 @@ for (const [name, profile] of entries) {
     components.push({
       type: component.type,
       mechanism: component.mechanism,
+      ...(component.damageAttribution !== undefined
+        ? { damageAttribution: component.damageAttribution }
+        : {}),
       ...(component.targetTeam !== undefined ? { targetTeam: component.targetTeam } : {}),
       ...(component.triggersOnCastEffect !== undefined
         ? { triggersOnCastEffect: component.triggersOnCastEffect }

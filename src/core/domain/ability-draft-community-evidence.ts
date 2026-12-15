@@ -9,7 +9,6 @@ export type AbilityDraftCommunityEvidenceKind =
   | 'required_ability_gate'
   | 'any_spell_with_enabler'
   | 'ultimate_scaling'
-  | 'facet_ability_combo'
   | 'model_ability_combo'
   | 'mode_specific_behavior'
   | 'reported_bug'
@@ -33,7 +32,6 @@ export interface AbilityDraftCommunityEvidence {
   kind: AbilityDraftCommunityEvidenceKind
   heroNames?: readonly string[]
   innateName?: string
-  facetName?: string
   abilityNames?: readonly string[]
   requiredAbilityNames?: readonly string[]
   abilityOwnerScope?: 'native_hero_only' | 'any_hero' | 'specific_abilities' | 'unknown'
@@ -49,7 +47,6 @@ export interface AbilityDraftCommunityEvidence {
 }
 
 const REDDIT_DEPENDENCIES = 'https://www.reddit.com/r/Abilitydraft/comments/1lhio6i/'
-const REDDIT_MODEL_FACET = 'https://www.reddit.com/r/Abilitydraft/comments/1pyhx8r/'
 const REDDIT_DEMO_TESTING = 'https://www.reddit.com/r/Abilitydraft/comments/1s9rv2p/'
 
 export const ABILITY_DRAFT_COMMUNITY_EVIDENCE: readonly AbilityDraftCommunityEvidence[] = [
@@ -143,64 +140,6 @@ export const ABILITY_DRAFT_COMMUNITY_EVIDENCE: readonly AbilityDraftCommunityEvi
     summary: 'A player reports Slardar innate scales with some drafted ultimates but not others.',
     validationTask:
       'Build positive and negative ultimates matrix; do not infer a generic ultimate tag.',
-  },
-  {
-    id: 'lone-druid-item-facet-true-form-gate',
-    kind: 'required_ability_gate',
-    heroNames: ['lonedruid'],
-    facetName: 'Item-related facet (exact current name unconfirmed)',
-    requiredAbilityNames: ['lone_druid_true_form'],
-    mode: 'ability_draft',
-    status: 'community_lead',
-    confidence: 'single_report',
-    publishedAt: '2025-06-23',
-    sourceUrl: REDDIT_DEPENDENCIES,
-    summary: 'A player reports an item-related Lone Druid facet requires True Form.',
-    validationTask: 'Resolve current facet id and test scaling with and without True Form.',
-  },
-  {
-    id: 'phoenix-ember-models-with-lucky-shot',
-    kind: 'model_ability_combo',
-    heroNames: ['phoenix', 'ember_spirit'],
-    abilityNames: ['pangolier_lucky_shot'],
-    mode: 'ability_draft',
-    status: 'community_lead',
-    confidence: 'single_report',
-    publishedAt: '2025-12-29',
-    sourceUrl: REDDIT_MODEL_FACET,
-    summary:
-      'A player lists Phoenix or Ember Spirit models with Lucky Shot as a deliberate model/ability pairing.',
-    validationTask: 'Identify the exact model effect and whether it is innate- or facet-gated.',
-  },
-  {
-    id: 'batrider-scorched-facet-with-zeus-ultimate',
-    kind: 'facet_ability_combo',
-    heroNames: ['batrider'],
-    facetName: 'Scorched (player-reported label; resolve current facet identifier)',
-    abilityNames: ['zuus_thundergods_wrath'],
-    mode: 'ability_draft',
-    status: 'community_lead',
-    confidence: 'single_report',
-    publishedAt: '2025-12-29',
-    sourceUrl: REDDIT_MODEL_FACET,
-    summary:
-      'A player reports a Batrider Firefly-related Scorched facet paired with Zeus ultimate for magic damage.',
-    validationTask: 'Resolve facet id and test with/without Thundergod’s Wrath on Batrider model.',
-  },
-  {
-    id: 'primal-beast-ultimate-with-broodmother-web-facet',
-    kind: 'facet_ability_combo',
-    heroNames: ['primal_beast'],
-    abilityNames: ['primal_beast_pulverize', 'broodmother_spin_web'],
-    mode: 'ability_draft',
-    status: 'community_lead',
-    confidence: 'single_report',
-    publishedAt: '2025-12-29',
-    sourceUrl: REDDIT_MODEL_FACET,
-    summary:
-      'A player reports a Primal Beast ultimate-related facet changes Broodmother web range globally.',
-    validationTask:
-      'Resolve facet/trigger and test web range before and after the ultimate on same model.',
   },
   {
     id: 'huskar-ball-lightning-demo-mode-mismatch',

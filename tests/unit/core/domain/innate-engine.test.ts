@@ -1287,74 +1287,56 @@ describe('mechanic research coverage audit', () => {
 
 
 describe('evaluateInnateModelMatrix', () => {
-  const facetBoundRule: InnateRule = {
-    heroName: 'test_hero',
-    id: 'test-facet-bound-innate',
-    innateName: 'Test Innate',
-    effect: 'custom',
-    abilityNames: ['foreign_spell'],
-    requiredFacetNames: ['test_facet'],
-    reason: 'This interaction only exists with the selected facet.',
-    verifiedPatch: 'test-fixture',
-    evidence: 'Test fixture only',
-  }
-
-  it('evaluates the same in-pool abilities across model and facet contexts', () => {
+  it('evaluates the same in-pool abilities across known hero models only', () => {
+    const modelBoundRule: InnateRule = {
+      heroName: 'test_hero',
+      id: 'test-model-bound-innate',
+      innateName: 'Test Innate',
+      effect: 'custom',
+      abilityNames: ['foreign_spell'],
+      reason: 'This interaction belongs to the test hero model.',
+      verifiedPatch: 'test-fixture',
+      evidence: 'Test fixture only',
+    }
     const results = evaluateInnateModelMatrix({
       modelContexts: [
         { heroName: 'test_hero' },
-        { heroName: 'test_hero', facetNames: ['test_facet'] },
-        { heroName: 'other_hero', facetNames: ['test_facet'] },
-        { heroName: 'test_hero', facetNames: ['test_facet', 'test_facet'] },
+        { heroName: 'other_hero' },
+        { heroName: 'test_hero' },
       ],
       candidates: [
         { abilityName: 'test_spell', displayName: 'Test Spell' },
         { abilityName: 'foreign_spell', displayName: 'Foreign Spell' },
       ],
-      rules: [facetBoundRule, exactMatchRule],
+      rules: [modelBoundRule, exactMatchRule],
     })
 
-    expect(results).toHaveLength(3)
+    expect(results).toHaveLength(2)
     expect(results).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           heroName: 'test_hero',
           abilityName: 'test_spell',
           ruleId: 'test-exact',
-          modelContextId: 'test_hero::',
-          facetNames: [],
+          modelContextId: 'test_hero',
         }),
         expect.objectContaining({
           heroName: 'test_hero',
           abilityName: 'foreign_spell',
-          ruleId: 'test-facet-bound-innate',
-          modelContextId: 'test_hero::test_facet',
-          facetNames: ['test_facet'],
-        }),
-        expect.objectContaining({
-          heroName: 'test_hero',
-          abilityName: 'test_spell',
-          ruleId: 'test-exact',
-          modelContextId: 'test_hero::test_facet',
+          ruleId: 'test-model-bound-innate',
+          modelContextId: 'test_hero',
         }),
       ]),
     )
+    expect(results.every((match) => match.modelContextId !== 'other_hero')).toBe(true)
   })
 
-  it('keeps facet-gated mechanics dormant when the selected facet is unknown or absent', () => {
+  it('does not evaluate model-bound rules when the hero model is unknown', () => {
     expect(
       evaluateInnateModifiers({
-        heroName: 'test_hero',
-        candidates: [{ abilityName: 'foreign_spell', displayName: 'Foreign Spell' }],
-        rules: [facetBoundRule],
-      }),
-    ).toEqual([])
-    expect(
-      evaluateInnateModifiers({
-        heroName: 'test_hero',
-        facetNames: ['other_facet'],
-        candidates: [{ abilityName: 'foreign_spell', displayName: 'Foreign Spell' }],
-        rules: [facetBoundRule],
+        heroName: null,
+        candidates: [{ abilityName: 'test_spell', displayName: 'Test Spell' }],
+        rules: [exactMatchRule],
       }),
     ).toEqual([])
   })

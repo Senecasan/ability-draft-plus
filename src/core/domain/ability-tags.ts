@@ -137,6 +137,11 @@ const DAMAGE_MECHANISM_SET: ReadonlySet<string> = new Set([
   'attack_modifier',
   'conditional',
 ])
+const DAMAGE_ATTRIBUTION_SET: ReadonlySet<string> = new Set([
+  'ability_owner',
+  'controlled_unit',
+  'environment',
+])
 const DAMAGE_SOURCE_SET: ReadonlySet<string> = new Set([
   'valve_kv',
   'dotaconstants',
@@ -378,11 +383,15 @@ export function parseAbilityTagsDataset(json: unknown): {
           const validCastTrigger =
             component.triggersOnCastEffect === undefined ||
             typeof component.triggersOnCastEffect === 'boolean'
-          if (!validTargetTeam || !validCastTrigger) {
+          const validDamageAttribution =
+            component.damageAttribution === undefined ||
+            (typeof component.damageAttribution === 'string' &&
+              DAMAGE_ATTRIBUTION_SET.has(component.damageAttribution))
+          if (!validTargetTeam || !validCastTrigger || !validDamageAttribution) {
             validComponents = false
             continue
           }
-          const key = `${component.type}:${component.mechanism}:${component.targetTeam ?? ''}:${component.triggersOnCastEffect ?? ''}`
+          const key = `${component.type}:${component.mechanism}:${component.damageAttribution ?? ''}:${component.targetTeam ?? ''}:${component.triggersOnCastEffect ?? ''}`
           if (seen.has(key)) {
             validComponents = false
             continue
@@ -391,6 +400,9 @@ export function parseAbilityTagsDataset(json: unknown): {
           components.push({
             type: component.type as AbilityDamageType,
             mechanism: component.mechanism as AbilityDamageMechanism,
+            ...(component.damageAttribution !== undefined
+              ? { damageAttribution: component.damageAttribution as AbilityDamageAttribution }
+              : {}),
             ...(component.targetTeam !== undefined
               ? { targetTeam: component.targetTeam as AbilityDamageTargetTeam }
               : {}),

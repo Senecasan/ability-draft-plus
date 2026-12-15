@@ -1,5 +1,7 @@
 # Community research: innate interactions and Ability Draft bugs (7.42a)
 
+> **Retired mechanic dimension:** Facets were removed from Dota 2 in patch 7.41. Facet-dependent community reports in this document are historical leads only; they are not represented in the active evidence registry, evaluator, or current rules. Do not add facet gates back into executable rules. Re-test any underlying non-facet behavior independently.
+
 Reviewed: 2026-12-13  
 Scope: Ability Draft reports and player-discovered interactions. This is an evidence ledger, not a list of guaranteed current mechanics.
 

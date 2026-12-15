@@ -33,7 +33,7 @@ async function fixture() {
   }).trim()
 
   const profile = {
-    components: [{ type: 'magical', mechanism: 'direct' }],
+    components: [{ type: 'magical', mechanism: 'direct', damageAttribution: 'ability_owner' }],
     verified: true,
     source: 'manual_review',
     sourcePatch: '7.42a',
@@ -101,7 +101,7 @@ describe('generate-ability-damage-profiles', () => {
       f.run()
       const generated = JSON.parse(await readFile(f.tagsPath, 'utf8'))
       expect(generated.abilities.fireball.damage).toMatchObject({
-        components: [{ type: 'magical', mechanism: 'direct' }],
+        components: [{ type: 'magical', mechanism: 'direct', damageAttribution: 'ability_owner' }],
         verified: true,
         source: 'manual_review',
       })
@@ -199,6 +199,13 @@ describe('generate-ability-damage-profiles', () => {
         },
       })
       expect(() => f.run()).toThrow(/Invalid damage component/)
+      await f.writeOverrides({
+        fireball: {
+          ...f.profile,
+          components: [{ type: 'magical', mechanism: 'direct', damageAttribution: 'other' }],
+        },
+      })
+      expect(() => f.run()).toThrow(/Invalid damage attribution/)
       await f.writeOverrides({
         missing_ability: f.profile,
       })

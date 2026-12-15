@@ -95,6 +95,7 @@ describe('parseAbilityTagsDataset', () => {
               {
                 type: 'magical',
                 mechanism: 'periodic',
+                damageAttribution: 'ability_owner',
                 targetTeam: 'enemy',
                 triggersOnCastEffect: true,
               },
@@ -159,6 +160,17 @@ describe('parseAbilityTagsDataset', () => {
             evidence: 'invalid target team',
           },
         },
+        badAttribution: {
+          damage: {
+            components: [
+              { type: 'magical', mechanism: 'direct', damageAttribution: 'enemy_hero' },
+            ],
+            verified: true,
+            source: 'manual_review',
+            sourcePatch: '7.42a',
+            evidence: 'invalid damage attribution',
+          },
+        },
       },
     })!
 
@@ -166,6 +178,7 @@ describe('parseAbilityTagsDataset', () => {
       {
         type: 'magical',
         mechanism: 'periodic',
+        damageAttribution: 'ability_owner',
         targetTeam: 'enemy',
         triggersOnCastEffect: true,
       },
@@ -183,6 +196,7 @@ describe('parseAbilityTagsDataset', () => {
     expect(parsed.damageByAbility.has('malformed')).toBe(false)
     expect(parsed.damageByAbility.has('partial')).toBe(false)
     expect(parsed.damageByAbility.has('badTarget')).toBe(false)
+    expect(parsed.damageByAbility.has('badAttribution')).toBe(false)
   })
 
   it('parses roleAvoid never-recommend positions like roleMust', () => {

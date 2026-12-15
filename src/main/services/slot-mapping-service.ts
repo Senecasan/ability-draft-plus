@@ -110,7 +110,8 @@ export function createSlotMappingService(
           if (marker.poolHeroOrder !== nextPoolHeroOrder) {
             timeline = [...timeline]
             if (nextPoolHeroOrder === undefined) {
-              const { poolHeroOrder: _poolHeroOrder, ...withoutPoolOrder } = marker
+              const withoutPoolOrder = { ...marker }
+              delete withoutPoolOrder.poolHeroOrder
               timeline[markerIndex] = withoutPoolOrder
             } else {
               timeline[markerIndex] = { ...marker, poolHeroOrder: nextPoolHeroOrder }

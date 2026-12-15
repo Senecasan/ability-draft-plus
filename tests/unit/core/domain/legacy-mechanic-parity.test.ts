@@ -203,8 +203,8 @@ describe('legacy-to-canonical draft-plan parity', () => {
           {
             statusId: 'unrelated_status',
             relationship: 'benefits',
-            targetTeam: 'ally',
-            disposition: 'buff',
+            targetTeam: 'enemy',
+            disposition: 'debuff',
           },
         ],
       },

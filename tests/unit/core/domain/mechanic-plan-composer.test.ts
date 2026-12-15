@@ -1,0 +1,219 @@
+import { describe, expect, it } from 'vitest'
+import type { AbilityStatusFact } from '@core/domain/ability-effect-model'
+import type { MechanicalFact } from '@core/domain/mechanic-fact-model'
+import type { MechanicFactBinding } from '@core/domain/mechanic-fact-matcher'
+import { composeMechanicPlans } from '@core/domain/mechanic-plan-composer'
+
+const evidence = {
+  state: 'verified' as const,
+  confidence: 'high' as const,
+  sources: [
+    {
+      sourceType: 'secondary_reference' as const,
+      url: 'https://liquipedia.net/dota2/Test',
+    },
+  ],
+}
+
+function fact(
+  id: string,
+  name: string,
+  overrides: Partial<MechanicalFact> = {},
+): MechanicalFact {
+  return {
+    id,
+    source: { kind: 'ability', name },
+    patch: { verifiedFrom: '7.42a' },
+    abilityDraftAvailability: 'available',
+    trigger: { event: 'ability_cast' },
+    effects: [],
+    evidence,
+    ...overrides,
+  }
+}
+
+function binding(
+  mechanicalFact: MechanicalFact,
+  ownerSide: MechanicFactBinding['ownerSide'] = 'friendly',
+): MechanicFactBinding {
+  return { fact: mechanicalFact, ownerSide }
+}
+
+function status(statusId: string): AbilityStatusFact {
+  return {
+    id: statusId,
+    type: 'root',
+    disposition: 'debuff',
+    targetTeam: 'enemy',
+    dispel: 'basic',
+  }
+}
+
+function producer(id: string, name: string, statusId: string): MechanicalFact {
+  return fact(id, name, {
+    effects: [{ kind: 'status', status: status(statusId) }],
+  })
+}
+
+function followUp(
+  id: string,
+  name: string,
+  requiredStatusId: string,
+  producedStatusId?: string,
+): MechanicalFact {
+  return fact(id, name, {
+    relationships: [{ kind: 'requires', targetStatusId: requiredStatusId }],
+    effects: producedStatusId
+      ? [{ kind: 'status', status: status(producedStatusId) }]
+      : [],
+  })
+}
+
+describe('composeMechanicPlans', () => {
+  it('composes a three-edge chain from facts instead of named ability pairs', () => {
+    const result = composeMechanicPlans({
+      draftedFacts: [binding(producer('root-fact', 'draft_root', 'status_a'))],
+      candidateFacts: [
+        binding(followUp('b-fact', 'ability_b', 'status_a', 'status_b')),
+        binding(followUp('c-fact', 'ability_c', 'status_b', 'status_c')),
+        binding(followUp('d-fact', 'ability_d', 'status_c')),
+      ],
+      maxDepth: 3,
+    })
+
+    const plan = result.plans.find(
+      (candidate) =>
+        candidate.steps.map((step) => step.abilityName).join(',') ===
+        'ability_b,ability_c,ability_d',
+    )
+    expect(plan).toBeDefined()
+    expect(plan?.matches).toHaveLength(3)
+    expect(plan?.confidence).toBe('verified')
+    expect(plan?.steps.map((step) => step.factIds)).toEqual([
+      ['b-fact'],
+      ['c-fact'],
+      ['d-fact'],
+    ])
+    expect(result.truncated).toBe(false)
+  })
+
+  it('respects the configured maximum chain depth', () => {
+    const result = composeMechanicPlans({
+      draftedFacts: [binding(producer('root-fact', 'draft_root', 'status_a'))],
+      candidateFacts: [
+        binding(followUp('b-fact', 'ability_b', 'status_a', 'status_b')),
+        binding(followUp('c-fact', 'ability_c', 'status_b', 'status_c')),
+        binding(followUp('d-fact', 'ability_d', 'status_c')),
+      ],
+      maxDepth: 2,
+    })
+
+    expect(
+      result.plans.some(
+        (plan) =>
+          plan.steps.map((step) => step.abilityName).join(',') ===
+          'ability_b,ability_c,ability_d',
+      ),
+    ).toBe(false)
+    expect(result.plans.every((plan) => plan.steps.length <= 2)).toBe(true)
+  })
+
+  it('does not repeat a candidate ability when a path would cycle', () => {
+    const result = composeMechanicPlans({
+      draftedFacts: [binding(producer('root-fact', 'draft_root', 'status_a'))],
+      candidateFacts: [
+        binding(followUp('b-fact', 'ability_b', 'status_a', 'status_b')),
+        binding(followUp('c-fact', 'ability_c', 'status_b', 'status_a')),
+      ],
+      maxDepth: 5,
+    })
+
+    expect(
+      result.plans.every((plan) => {
+        const names = plan.steps.map((step) => step.abilityName)
+        return new Set(names).size === names.length
+      }),
+    ).toBe(true)
+  })
+
+  it('does not recommend an ability that is already drafted', () => {
+    const drafted = producer('drafted-fact', 'drafted_ability', 'status_a')
+    const duplicateCandidate = followUp('duplicate-fact', 'drafted_ability', 'status_a')
+    const result = composeMechanicPlans({
+      draftedFacts: [binding(drafted)],
+      candidateFacts: [binding(duplicateCandidate)],
+    })
+
+    expect(result.plans).toEqual([])
+  })
+
+  it('does not use enemy-owned abilities as friendly candidate picks', () => {
+    const result = composeMechanicPlans({
+      draftedFacts: [binding(producer('root-fact', 'draft_root', 'status_a'))],
+      candidateFacts: [binding(followUp('enemy-fact', 'enemy_ability', 'status_a'), 'enemy')],
+    })
+
+    expect(result.plans).toEqual([])
+  })
+
+  it('downgrades plans that contain unknown owner-side context', () => {
+    const result = composeMechanicPlans({
+      draftedFacts: [binding(producer('root-fact', 'draft_root', 'status_a'))],
+      candidateFacts: [binding(followUp('unknown-fact', 'candidate_ability', 'status_a'), 'unknown')],
+    })
+
+    expect(result.plans).toHaveLength(1)
+    expect(result.plans[0].confidence).toBe('possible')
+  })
+
+  it('allows enemy picks to seed only typed dispel counters', () => {
+    const enemyDebuff = fact('enemy-debuff', 'enemy_ability', {
+      effects: [
+        {
+          kind: 'status',
+          status: {
+            id: 'enemy_silence',
+            type: 'silence',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            dispel: 'basic',
+          },
+        },
+      ],
+    })
+    const followUpCandidate = fact('followup', 'followup_ability', {
+      relationships: [{ kind: 'requires', targetStatusId: 'enemy_silence' }],
+    })
+    const cleanseCandidate = fact('cleanse', 'cleanse_ability', {
+      effects: [
+        {
+          kind: 'dispel',
+          dispel: { strength: 'basic' },
+          target: { team: 'ally' },
+        },
+      ],
+    })
+
+    const result = composeMechanicPlans({
+      draftedFacts: [binding(enemyDebuff, 'enemy')],
+      candidateFacts: [
+        binding(followUpCandidate),
+        binding(cleanseCandidate),
+      ],
+    })
+
+    expect(result.plans).toHaveLength(1)
+    expect(result.plans[0].matches[0].kind).toBe('dispel_counter')
+    expect(result.plans[0].steps[0].abilityName).toBe('cleanse_ability')
+  })
+
+  it('rejects unsafe depth and result limits', () => {
+    const input = {
+      draftedFacts: [binding(producer('root-fact', 'draft_root', 'status_a'))],
+      candidateFacts: [binding(followUp('candidate-fact', 'candidate', 'status_a'))],
+    }
+
+    expect(() => composeMechanicPlans({ ...input, maxDepth: 0 })).toThrow(RangeError)
+    expect(() => composeMechanicPlans({ ...input, maxPlans: 501 })).toThrow(RangeError)
+  })
+})

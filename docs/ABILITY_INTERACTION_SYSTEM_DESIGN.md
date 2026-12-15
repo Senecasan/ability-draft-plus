@@ -613,7 +613,7 @@ Phase 2 now has a pure TypeScript vertical-slice matcher in `mechanic-fact-match
 
 The matcher requires caller-supplied owner-side context, filters unavailable/stale/rejected facts and out-of-range patches, and returns deterministic explanations, evidence URLs, conditions, and confidence. Its tests are independent of specific hero pair names.
 
-This is a Phase 2 vertical slice, not a completed graph composer. Before runtime integration, the remaining work is to add parity fixtures for every legacy behavior, connect the matcher to a normalized draft-context provider, and benchmark candidate joins.
+Phase 3 now includes a pure, bounded graph-composer vertical slice in `mechanic-plan-composer.ts`. It starts from explicit drafted facts, traverses matcher edges through friendly candidate abilities, allows distinct facts on one ability to participate in adjacent edges, prevents an ability from repeating within a path, aggregates evidence/conditions/confidence, and reports when its plan or search-safety cap is reached. Enemy-owned drafted facts can seed only typed dispel-counter edges. This is not yet a normalized draft-context provider or live scan integration. Legacy parity fixtures, broader relationship families, and realistic pool benchmarks remain prerequisites for runtime adoption.
 
 The intended end state is a mechanic graph that can discover new plans when either side is newly researched. Adding a newly discovered ability should mean adding its reviewed facts and tests—not writing another bespoke combination rule.
 
@@ -626,5 +626,21 @@ The intended end state is a mechanic graph that can discover new plans when eith
 - [x] Regression tests for status identity, recipient classes, typed status links, dispel strength, conditions, unknown values, and evidence handling.
 - [x] Existing scan engines remain unchanged pending Phase 2 parity.
 - [x] Generic relationship matcher vertical slice for status, dispel, unit recipients, and damage events.
-- [ ] Full legacy-engine parity, generic plan graph composition, and runtime scan integration (Phase 2/3).
+- [x] Bounded generic plan-graph composer vertical slice with multi-edge paths, cycle prevention, friendly-candidate filtering, confidence/evidence aggregation, and deterministic limits.
+- [ ] Full legacy-engine parity, normalized draft context, complete ally/enemy/team composition, and runtime scan integration (Phase 2/3).
 - [ ] Bulk runtime dataset migration and legacy schema removal (after parity).
+
+## Phase 3 graph-composer vertical slice — 2026-12-15
+
+The new pure domain module `src/core/domain/mechanic-plan-composer.ts` composes paths from the Phase 2 matcher:
+
+- The starting node is an explicit `draftedFacts` binding; the first edge points to a remaining friendly candidate ability.
+- After selecting a candidate, every reviewed fact supplied for that ability can serve as the source for the next edge. This permits one ability's separate effects to support different outgoing interactions.
+- A candidate ability is not repeated in the same path, and abilities already present in the drafted-fact set are not suggested again.
+- Enemy-owned bindings are excluded from the friendly candidate pool. Enemy-owned drafted facts may seed only a typed dispel-counter edge. Unknown owner-side context is retained but downgrades the composed plan to `possible`.
+- Plans retain their exact matcher edges, fact IDs, conditions, evidence URLs, and explanatory reasons. Confidence is the weakest edge confidence in the path.
+- The default maximum is three missing abilities per path and fifty returned plans. Both limits are validated; the internal search is also capped and the result exposes `truncated` and `exploredPaths`.
+
+Tests cover a three-edge status chain, depth limits, cycle prevention, already-drafted filtering, enemy candidate exclusion and enemy-counter direction, unknown-owner confidence downgrade, and invalid limits.
+
+**Scope boundary:** this composer is not wired into `scan-processor.ts`, does not build the normalized team/draft context, and does not yet support every Phase 3 relationship family or reverse-direction plans. It is an independently testable graph layer. Runtime use remains blocked on legacy-engine parity, current-patch dataset coverage, context normalization, and measured pool-size performance.

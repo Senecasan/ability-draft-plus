@@ -65,3 +65,11 @@ export type {
   MechanicMatchConfidence,
   MatchMechanicFactInteractionsInput,
 } from './mechanic-fact-matcher'
+
+export { composeMechanicPlans } from './mechanic-plan-composer'
+export type {
+  ComposeMechanicPlansInput,
+  MechanicPlan,
+  MechanicPlanStep,
+  MechanicPlanCompositionResult,
+} from './mechanic-plan-composer'

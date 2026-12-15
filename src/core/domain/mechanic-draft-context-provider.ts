@@ -62,8 +62,7 @@ function abilityFacts(
 
   const supplied = lookup?.getAbilityFacts?.(abilityName)
   const facts = (
-    supplied ??
-    adaptLegacyAbilityMechanics(abilityName, getInnateAbilityMechanics(abilityName))
+    supplied ?? adaptLegacyAbilityMechanics(abilityName, getInnateAbilityMechanics(abilityName))
   ).filter((fact) => fact.source.name === abilityName)
 
   cache.set(abilityName, facts)
@@ -145,10 +144,7 @@ function resolveModelName(
   return { state: 'known', value: model.heroName }
 }
 
-function namespaceModelFacts(
-  facts: readonly MechanicalFact[],
-  actorId: string,
-): MechanicalFact[] {
+function namespaceModelFacts(facts: readonly MechanicalFact[], actorId: string): MechanicalFact[] {
   const idMap = new Map(facts.map((fact) => [fact.id, `${actorId}:${fact.id}`]))
   return facts.map((fact) => ({
     ...fact,
@@ -191,9 +187,7 @@ function getRowCoverage(
   const unknownCount = unresolvedSlots + missingSlots
 
   if (rowSlots.length === 0) return { state: 'unknown', unknownCount: expectedSlotCount }
-  return unknownCount === 0
-    ? { state: 'known' }
-    : { state: 'partial', unknownCount }
+  return unknownCount === 0 ? { state: 'known' } : { state: 'partial', unknownCount }
 }
 
 function buildActor(
@@ -266,9 +260,7 @@ function getCollectionCoverage(
   ).length
 
   if (observedRows === 0) return { state: 'unknown', unknownCount: expectedRows.length }
-  return unknownCount === 0
-    ? { state: 'known' }
-    : { state: 'partial', unknownCount }
+  return unknownCount === 0 ? { state: 'known' } : { state: 'partial', unknownCount }
 }
 
 function toCollection<T>(
@@ -332,13 +324,7 @@ export function buildRuntimeMechanicDraftContext(
         }
       : {
           state: 'known' as const,
-          value: buildActor(
-            selfOrder,
-            'self',
-            input,
-            abilityFactCache,
-            modelFactCache,
-          ),
+          value: buildActor(selfOrder, 'self', input, abilityFactCache, modelFactCache),
         }
 
   const teammates: DraftContextActor[] = []
@@ -349,10 +335,10 @@ export function buildRuntimeMechanicDraftContext(
   if (selfOrder !== null && selfOrder >= 0 && selfOrder < DRAFT_SEAT_COUNT) {
     const ownHalf = selfOrder < DRAFT_SEAT_COUNT / 2
     const teammateOrders = Array.from({ length: DRAFT_SEAT_COUNT }, (_, index) => index).filter(
-      (heroOrder) => heroOrder !== selfOrder && (heroOrder < DRAFT_SEAT_COUNT / 2) === ownHalf,
+      (heroOrder) => heroOrder !== selfOrder && heroOrder < DRAFT_SEAT_COUNT / 2 === ownHalf,
     )
     const opponentOrders = Array.from({ length: DRAFT_SEAT_COUNT }, (_, index) => index).filter(
-      (heroOrder) => (heroOrder < DRAFT_SEAT_COUNT / 2) !== ownHalf,
+      (heroOrder) => heroOrder < DRAFT_SEAT_COUNT / 2 !== ownHalf,
     )
 
     teammates.push(

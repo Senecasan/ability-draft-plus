@@ -19,8 +19,16 @@ describe('adaptLegacyAbilityMechanics', () => {
         eventCounters: [
           {
             events: [
-              { event: 'incoming_attack_counted', includesMissedEvents: true },
-              { event: 'attack_landed', requiredUpgrade: 'scepter' },
+              {
+                event: 'incoming_attack_counted',
+                sourceAttribution: 'target',
+                includesMissedEvents: true,
+              },
+              {
+                event: 'attack_landed',
+                sourceAttribution: 'ability_owner',
+                requiredUpgrade: 'scepter',
+              },
             ],
             requiredCountByLevel: [7, 6, 5, 4],
             resetsAfterTrigger: true,
@@ -43,8 +51,16 @@ describe('adaptLegacyAbilityMechanics', () => {
       eventCounters: [
         {
           events: [
-            { event: 'incoming_attack_counted', includesMissedEvents: true },
-            { event: 'attack_landed', requiredUpgrade: 'scepter' },
+            {
+              event: 'incoming_attack_counted',
+              sourceAttribution: 'target',
+              includesMissedEvents: true,
+            },
+            {
+              event: 'attack_landed',
+              sourceAttribution: 'ability_owner',
+              requiredUpgrade: 'scepter',
+            },
           ],
           requiredCountByLevel: [7, 6, 5, 4],
           resetsAfterTrigger: true,

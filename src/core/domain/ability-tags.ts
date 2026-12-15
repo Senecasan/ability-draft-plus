@@ -97,6 +97,9 @@ export const MECHANICAL_TAGS: ReadonlySet<AbilityTag> = new Set<AbilityTag>([
 export type UpgradeKind = 'shard' | 'scepter'
 
 export type AbilityDamageType = 'physical' | 'magical' | 'pure'
+/** Event flags used to exclude damage that cannot trigger selected reactions. */
+export type AbilityDamageEventProperty = 'hp_removal' | 'no_reflection' | 'item_source'
+export type AbilityDamageEventProperties = Partial<Record<AbilityDamageEventProperty, boolean>>
 export type AbilityDamageMechanism =
   | 'direct'
   | 'periodic'
@@ -115,6 +118,8 @@ export interface AbilityDamageComponent {
   damageAttribution?: AbilityDamageAttribution
   /** Team of the target hit by this damage component; unknown when omitted. */
   targetTeam?: AbilityDamageTargetTeam
+  /** Explicit flags; absent properties remain unknown rather than false. */
+  damageEventProperties?: AbilityDamageEventProperties
   /** Whether this source is eligible for effects that require an on-cast event. */
   triggersOnCastEffect?: boolean
 }

@@ -420,7 +420,7 @@ export interface MechanicCounterEvent {
   event: MechanicEventType
   /** Relative actor of the event that advances the counter. */
   sourceAttribution?: MechanicSourceAttribution
-  includesMissedEvents?: boolean
+  countedMissReasons?: readonly ('evasion' | 'blind' | 'uphill_disadvantage')[]
   requiredUpgrade?: UpgradeKind
 }
 

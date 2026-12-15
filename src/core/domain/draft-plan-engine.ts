@@ -169,7 +169,10 @@ export function discoverDraftPlanMatches(args: {
         matchId: [
           candidate.abilityName,
           'controlledUnits',
-          matchedSources.map((source) => source.id).sort().join('|'),
+          matchedSources
+            .map((source) => source.id)
+            .sort()
+            .join('|'),
         ].join(':'),
         abilityName: candidate.abilityName,
         plan: 'controlledUnits',
@@ -189,11 +192,12 @@ export function discoverDraftPlanMatches(args: {
     // A broad steroid tag can describe mixed spell + attack effects (e.g. Bloodrage).
     // Only the spell_steroid tag by itself is insufficient for a right-click hint.
     const hasAttackSteroid = candidate.tags?.has('steroid') === true
-    const hasAttackModifier = candidate.mechanics?.some(
-      (mechanic) =>
-        mechanic.kind === 'attack_modifier' &&
-        canUseMechanic(mechanic, drafted, args.modelHeroName ?? null),
-    ) === true
+    const hasAttackModifier =
+      candidate.mechanics?.some(
+        (mechanic) =>
+          mechanic.kind === 'attack_modifier' &&
+          canUseMechanic(mechanic, drafted, args.modelHeroName ?? null),
+      ) === true
 
     if (rightClickSources.length > 0 && (hasAttackSteroid || hasAttackModifier)) {
       const sourceNames = unique(rightClickSources.map((source) => source.name))

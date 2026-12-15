@@ -22,7 +22,7 @@ describe('adaptLegacyAbilityMechanics', () => {
               {
                 event: 'incoming_attack_counted',
                 sourceAttribution: 'target',
-                includesMissedEvents: true,
+                countedMissReasons: ['evasion', 'blind', 'uphill_disadvantage'],
               },
               {
                 event: 'attack_landed',
@@ -54,7 +54,7 @@ describe('adaptLegacyAbilityMechanics', () => {
             {
               event: 'incoming_attack_counted',
               sourceAttribution: 'target',
-              includesMissedEvents: true,
+              countedMissReasons: ['evasion', 'blind', 'uphill_disadvantage'],
             },
             {
               event: 'attack_landed',

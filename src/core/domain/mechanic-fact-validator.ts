@@ -314,13 +314,27 @@ function validateEventCounters(
           )
         }
         if (
-          event.includesMissedEvents !== undefined &&
-          typeof event.includesMissedEvents !== 'boolean'
+          event.countedMissReasons !== undefined &&
+          (!Array.isArray(event.countedMissReasons) ||
+            !event.countedMissReasons.every((reason: unknown) =>
+              ['evasion', 'blind', 'uphill_disadvantage'].includes(String(reason)),
+            ))
         ) {
           addError(
             issues,
-            `${eventPath}.includesMissedEvents`,
-            'includesMissedEvents must be boolean.',
+            `${eventPath}.countedMissReasons`,
+            'countedMissReasons must contain only reviewed incoming-attack miss causes.',
+          )
+        }
+        if (
+          Array.isArray(event.countedMissReasons) &&
+          event.countedMissReasons.length > 0 &&
+          event.event !== 'incoming_attack_counted'
+        ) {
+          addError(
+            issues,
+            `${eventPath}.countedMissReasons`,
+            'countedMissReasons is only valid for incoming_attack_counted events.',
           )
         }
         if (

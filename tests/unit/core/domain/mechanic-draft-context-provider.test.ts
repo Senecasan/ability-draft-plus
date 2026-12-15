@@ -75,12 +75,16 @@ function mechanicFact(
   }
 }
 
-function model(heroOrder = 2): IdentifiedHeroModel {
+function model(
+  heroOrder = 2,
+  heroName = 'phantomlancer',
+  dbHeroId = 42,
+): IdentifiedHeroModel {
   return {
     heroOrder,
-    heroName: 'phantomlancer',
-    heroDisplayName: 'Phantom Lancer',
-    dbHeroId: 42,
+    heroName,
+    heroDisplayName: heroName === 'phantomlancer' ? 'Phantom Lancer' : 'Naga Siren',
+    dbHeroId,
     winrate: null,
     highSkillWinrate: null,
     pickRate: null,
@@ -97,6 +101,7 @@ function baseInput(overrides: {
   mySelectedModelDbHeroId?: number | null
   mySelectedModelHeroOrder?: number | null
   identifiedHeroModels?: IdentifiedHeroModel[]
+  modelAssignments?: Array<{ poolHeroOrder: number; playerIndex: number }>
   facts?: MechanicFactsLookup
 } = {}) {
   return {
@@ -110,6 +115,7 @@ function baseInput(overrides: {
       overrides.mySelectedSpotHeroOrder === undefined ? 0 : overrides.mySelectedSpotHeroOrder,
     mySelectedModelDbHeroId: overrides.mySelectedModelDbHeroId ?? null,
     mySelectedModelHeroOrder: overrides.mySelectedModelHeroOrder ?? null,
+    modelAssignments: overrides.modelAssignments,
     facts: overrides.facts,
   }
 }
@@ -185,7 +191,7 @@ describe('buildRuntimeMechanicDraftContext', () => {
     })
   })
 
-  it('keeps actor model identity unknown except for the user's explicitly selected model', () => {
+  it('binds model facts only through the user's explicit selection or an OCR seat assignment', () => {
     const modelFact = mechanicFact('innate-fact', 'phantomlancer_innate', {
       source: {
         kind: 'hero_innate',
@@ -193,17 +199,22 @@ describe('buildRuntimeMechanicDraftContext', () => {
         heroName: 'phantomlancer',
       },
     })
+    const teammateModelFact = mechanicFact('naga-innate-fact', 'naga_innate', {
+      source: { kind: 'hero_innate', name: 'naga_innate', heroName: 'naga_siren' },
+    })
     const facts: MechanicFactsLookup = {
       getAbilityFacts: () => [],
-      getHeroModelFacts: () => [modelFact],
+      getHeroModelFacts: (heroName) =>
+        heroName === 'phantomlancer' ? [modelFact] : [teammateModelFact],
       getCurrentPatch: () => '7.42a',
     }
     const result = buildRuntimeMechanicDraftContext(
       baseInput({
         selectedAbilities: seatScan({ 1: { 0: 'picked_teammate' }, 5: { 0: 'picked_opponent' } }),
-        identifiedHeroModels: [model()],
+        identifiedHeroModels: [model(), model(3, 'naga_siren', 43)],
         mySelectedModelDbHeroId: 42,
         mySelectedModelHeroOrder: 2,
+        modelAssignments: [{ poolHeroOrder: 3, playerIndex: 1 }],
         facts,
       }),
     )
@@ -216,9 +227,9 @@ describe('buildRuntimeMechanicDraftContext', () => {
 
     const teammate = result.context.teammates.items[0]
     const opponent = result.context.opponents.items[0]
-    expect(teammate.modelName.state).toBe('unknown')
+    expect(teammate.modelName).toEqual({ state: 'known', value: 'naga_siren' })
     expect(opponent.modelName.state).toBe('unknown')
-    expect(teammate.facts.some((fact) => fact.id.includes('innate-fact'))).toBe(false)
+    expect(teammate.facts.map((fact) => fact.id)).toContain('seat:1:naga-innate-fact')
     expect(opponent.facts.some((fact) => fact.id.includes('innate-fact'))).toBe(false)
     expect(result.coverage).toMatchObject({
       heroModelFacts: 'injected',

@@ -1,0 +1,606 @@
+# Ability Interaction System — Development Design
+
+**Status:** Proposed architecture and implementation plan  
+**Target branch:** `feature/innate-hero-synergy`  
+**Scope:** Ability Draft mechanics, cross-ability composition, hero-model effects, team context, and evidence-backed recommendations  
+**Baseline reviewed:** 2026-12-15
+
+## 1. Executive summary
+
+Ability Draft Plus should infer useful draft directions from reusable mechanical facts rather than depend on a hand-written list of ability pairs. The engine must understand not only *what* an ability does, but also:
+
+- which event or condition activates it;
+- what effect it produces;
+- which unit or target receives that effect;
+- who owns or controls that unit;
+- which statuses, damage events, resources, or other mechanics it requires;
+- what can amplify, counter, prevent, consume, or invalidate it;
+- which hero model, ability, upgrade, talent, or Ability Draft-specific unlock gates it;
+- whether the fact is verified for the current Dota patch and Ability Draft mode.
+
+The resulting system should explain coherent plans such as a summon build, an attack-based carry, a control-to-follow-up setup, a damage-amplification composition, a dispel/counter package, a cooldown/resource engine, or a team-wide defensive plan. Those plans must be composed from facts in the current draft pool and draft state. They must not be stored as an ever-growing catalogue of named combinations.
+
+This document extends the existing mechanic model and contextual-plan foundation. It is not a proposal to replace them.
+
+## 2. Current implementation audit
+
+The target branch already contains useful building blocks:
+
+| Existing component | Current responsibility | Design implication |
+|---|---|---|
+| `ability-effect-model.ts` | Typed status vocabulary, disposition, target scope, dispel, immunity, duration, magnitude, stacking, and conditions | Preserve and extend this model; do not reduce effects to broad tags. |
+| `innate-ability-mechanics.ts` | Ability mechanic kinds, unit classes, effects, triggers, status facts, dependencies, upgrades, and evidence | Evolve into the common atomic-fact contract. |
+| `innate-engine.ts` / `innate-rules.ts` | Hero-model innates and Ability Draft-specific adaptations | Keep model ownership and unlock rules explicit. |
+| `ability-interaction-engine.ts` / `ability-interaction-rules.ts` | Pair interactions driven by source-attributed damage events | Generalize event matching beyond the current `damage_dealt` trigger. |
+| `draft-plan-engine.ts` | Composes controlled-unit, attack-carry, status-follow-up, and status-counter hints | Evolve from a small set of plan branches into a generic graph composer with reusable plan templates. |
+| `ability-tags.ts` / `board-tag-profile.ts` | Broad discovery hints, requirements, damage profiles, and draft-context summaries | Keep tags as candidate-discovery aids, not proof of mechanics. |
+| `ability-mechanic-research.ts` | Research-domain and coverage audits | Extend coverage reporting to distinguish unknown, partially reviewed, and explicitly absent facts. |
+| `scan-processor.ts` | Integrates mechanical matches into the scan pipeline and overlay payload | Keep the matching core pure TypeScript and integrate through the existing pipeline. |
+
+The branch's 7.42a research snapshot reports 80 of 513 abilities with partial mechanic coverage (15.6%), zero complete ability dossiers, 13 of 127 innate identities with registered interaction rules, zero generated damage profiles, and no full cross-model team interaction graph. These figures are a research-coverage snapshot, not an estimate of how many abilities have useful interactions.
+
+### Main limitations to address
+
+1. **Incomplete facts are the dominant limitation.** The current index is deliberately selective. A missing fact is not evidence that an ability has no interaction.
+2. **The pair event engine is narrow.** Its source trigger is currently `damage_dealt`; the general system needs event producers and event listeners for many other event families.
+3. **The effect vocabulary is uneven.** Status facts are richer than the general effect list. The latter currently covers only a small set of combat effects.
+4. **Plan composition is still narrow.** Several useful patterns are represented, but not every interaction can be expressed as a plan.
+5. **Context is incomplete.** The scan is primarily centered on the selected model and the user's own picks. Allied and enemy model/innate interactions need a separate team-context milestone.
+6. **Evidence and runtime behavior must remain separate.** A community report, a broad tag, a statistical correlation, and a reproduced current-patch mechanic are different kinds of information.
+
+Relevant existing specifications should remain the source of truth for their respective areas:
+- [Ability mechanic model](ABILITY_MECHANIC_MODEL.md)
+- [Contextual draft plans](CONTEXTUAL_DRAFT_PLANS.md)
+- [Ability and innate mechanics research](ABILITY_MECHANICS_RESEARCH.md)
+- [7.42a mechanic coverage](ABILITY_MECHANIC_COVERAGE_7.42a.md)
+- [Community research sources](ABILITY_DRAFT_COMMUNITY_SOURCES.md)
+
+## 3. Product goals and non-goals
+
+### Goals
+
+- Discover combinations by matching reusable facts, not by requiring a named pair rule for every combination.
+- Cover the full range of relevant Dota mechanics: control, buffs, debuffs, damage, healing, protection, movement, units, resources, cooldowns, vision, area control, and counters.
+- Work from the actual Ability Draft pool, current picks, selected hero model, known ally/enemy picks, and known draft-specific unlocks.
+- Find both directions of a relationship: what a current pick enables in the pool, and what a pool ability adds to an existing plan.
+- Build multi-step plans when several abilities contribute independent compatible effects.
+- Explain the exact reason for every recommendation, including conditions, exclusions, uncertainty, and evidence.
+- Keep mechanical reasoning separate from Windrun's empirical pair/triplet statistics and their sample-size calibration.
+- Remain deterministic, fast, testable, and usable offline during a draft.
+
+### Non-goals for the first release
+
+- A full combat simulator or a prediction of exact in-game DPS for every combination.
+- Claims about behavior that is not supported by current-patch evidence.
+- Treating every broad role tag as a confirmed mechanical interaction.
+- Automatically promoting unverified Reddit, video, or replay claims into production facts.
+- Replacing the existing empirical synergy model with manually curated mechanical rules.
+
+The system may estimate quantitative value only where the required facts are known. Where exact values, timing, event attribution, or target eligibility are unknown, it should explain the qualitative interaction without manufacturing a number.
+
+## 4. Unified mechanical fact model
+
+The core architectural decision is to represent abilities as collections of small, independently verifiable facts. Each fact describes one behavior. An ability can therefore have many facts, and a single fact can participate in many combinations.
+
+### 4.1 Fact dimensions
+
+Every mechanic fact should resolve the following dimensions. Existing fields can be reused where suitable; this is a target contract, not a requirement to rename every existing field immediately.
+
+| Dimension | Questions it answers |
+|---|---|
+| Identity | Which ability, innate, variant, or granted sub-ability owns the fact? |
+| Patch and mode | Which Dota patch/build and game mode does this fact apply to? Is it available in Ability Draft? |
+| Trigger/event | What makes the mechanic happen: cast, attack, hit, damage, status application, channel tick, death, resource change, area entry, and so on? |
+| Output | What does the mechanic produce: damage, status, heal, shield, movement, unit, resource change, cooldown change, vision, etc.? |
+| Recipient/target | Which unit or target receives the effect? |
+| Ownership | Is the affected unit the caster, an ally, an enemy, a caster-controlled unit, a target-owned unit, or a neutral unit? |
+| Conditions | Which statuses, stacks, health thresholds, ability levels, talents, upgrades, or other facts must already be true? |
+| Numeric behavior | Magnitude, unit, operation, duration, interval, stack limit, scaling, and refresh rules when verified. |
+| Exceptions | What is excluded, blocked, immune, non-dispellable, incompatible, or special-cased? |
+| Evidence | Source URL, source type, retrieval/review date, patch, reviewer/reproduction state, and confidence. |
+
+Absence must continue to mean **unknown**, not false. A fact may explicitly say that a mechanic is unavailable in Ability Draft or that a tested interaction does not occur. Those are reviewed negative facts, not missing data.
+
+### 4.2 Effect families to cover
+
+The ontology must be broad enough to describe the following families. A single ability may belong to several families at once.
+
+| Family | Required facts and examples |
+|---|---|
+| Damage and damage events | Physical, magical, pure; direct, periodic, summon, attack modifier, reflected, HP removal, owner attribution, target team/type, event cadence, and exclusions. |
+| Hard and soft control | Stun, mini-stun, sleep, root, leash, hex, silence, mute, break, disarm, blind, taunt, fear, shackle, cyclone, banish, trap, forced movement, and interruption behavior. |
+| Movement and positioning | Movement-speed increase/set/slow, turn rate, attack/cast range, dash, blink, pull, knockback, displacement, path/wall crossing, and area grouping. |
+| Offensive buffs and debuffs | Attack speed, attack damage, critical strike, attack modifiers, armor reduction, magic-resistance reduction, damage amplification, miss chance, spell amplification, and vulnerability. |
+| Defensive effects | Armor, magic resistance, damage reduction, evasion, barriers, shields, status resistance, debuff immunity, spell immunity, invulnerability, and damage redirection. |
+| Healing and sustain | Instant and periodic healing, lifesteal, spell lifesteal, regeneration, overheal conversion, healing amplification/reduction, and healing prevention. |
+| Unit creation and control | Controlled summons, creeps, familiars, normal/strong illusions, clones, wards, buildings, projectiles, and units copied from a caster, ally, or target. |
+| Auras and shared effects | Recipient unit classes, radius, owner/team restrictions, aura tick, stacking, source priority, and whether the effect persists after the source changes state. |
+| Resources and charges | Mana/health costs, resource gain/spend, charges, shared resources, souls/stacks, remnant-like resources, and resource transfers. |
+| Cooldown and ability economy | Cooldown reduction/reset, charge restoration, reset exclusions, recast, refresh, channel completion, and abilities that grant or unlock other abilities. |
+| Vision and information | True sight, invisibility, reveal, vision reduction, scouting units, map information, and target visibility restrictions. |
+| Area and objective utility | Area denial, zoning, terrain/wall interaction, building damage, siege effects, objective control, and building-specific targeting. |
+| State and transformation | Form changes, attack-type changes, ranged/melee changes, attack behavior conversion, temporary states, and alternate casts. |
+| Negative interactions | Mutually exclusive states, duplicate/non-stacking effects, resource competition, incompatible attack types, overwritten statuses, and abilities that disable or invalidate another mechanic. |
+
+Do not force all families into one flat list of tags. Keep semantic status types, event facts, unit selectors, numeric operations, and relationship kinds as distinct typed concepts.
+
+### 4.3 Statuses are first-class facts
+
+Preserve the current status model's important distinctions:
+
+- status identity and semantic type;
+- buff/debuff/neutral disposition from the affected unit's point of view;
+- recipient team and target scope;
+- magnitude, duration, stacking, and refresh behavior;
+- basic/strong/death-only/undispellable/unknown dispel class;
+- interaction with debuff immunity and status resistance;
+- conditions and upgrade gates.
+
+A generic `hard_cc` or `slow` tag must never substitute for the exact status. For example, a root is not a stun, a silence is not a mute, and forced movement is not the same as a movement slow. A follow-up that requires a named status must match that exact status ID, not merely a broad role category.
+
+A single ability may apply several simultaneous statuses with different recipients and dispositions. Do not assume that every effect on the primary target has the same target, duration, dispel class, immunity interaction, or beneficiary.
+
+### 4.4 General event vocabulary
+
+The event model should expand beyond `damage_dealt`. At minimum, evaluate these event groups:
+
+- ability cast, alternate cast, cast start, cast completion, and interrupted cast;
+- attack start, attack landed, attack modifier, critical strike, and on-hit proc;
+- projectile created, launched, hit, missed, or destroyed;
+- damage dealt, damage received, damage tick, damage instance, and unit death;
+- status applied, refreshed, stacked, expired, or removed;
+- heal applied/received, shield applied/broken, and lethal damage prevented;
+- channel start, channel tick, channel completion, and channel interruption;
+- unit created, controlled, transformed, or destroyed;
+- resource gained, spent, transferred, or charge restored;
+- cooldown started, reduced, reset, or completed;
+- unit enters/leaves an area, crosses terrain, becomes visible, or is revealed.
+
+The first implementation need not support every event. It must, however, be extensible without creating a new engine for each event family. Every event must include source attribution and target information where relevant. Unknown attribution must not be guessed.
+
+### 4.5 Target and ownership selectors
+
+Targeting should be normalized independently of effect type. The selector must be able to express:
+
+- self, primary target, selected ally/enemy, allies/enemies in an area, units in a path, buildings;
+- hero, illusion, strong illusion, clone, controlled summon, creep, familiar, ward, projectile, neutral, and other unit classes;
+- allied/enemy team relative to the ability owner;
+- owned by caster, controlled by caster, created by caster, owned by target, or owner unknown;
+- hero-only and building-only restrictions.
+
+This is essential for avoiding false matches. A bonus for caster-owned summons is not automatically a bonus for every summon, and a copied enemy hero is not equivalent to an illusion of the caster.
+
+### 4.6 Relationships between facts
+
+Represent relationships as typed, directed edges. The initial relationship vocabulary should include:
+
+- `requires` — one fact requires a status, event, unit, resource, ability, model, or upgrade;
+- `benefits_from` — a fact becomes more effective against a target in a known state;
+- `applies_to` — an effect reaches a compatible target or unit class;
+- `triggers_on` — an event activates a reactive mechanic;
+- `amplifies` / `mitigates` — one effect changes the value of another;
+- `counters` / `cleanses` / `purges` / `prevents` — a mechanic removes or prevents another effect;
+- `creates` / `empowers` / `controls` — a unit-producing ability connects to its consumers;
+- `consumes` / `restores` / `shares` — resources and charges connect;
+- `resets` / `excludes_reset` — cooldown interactions and exceptions;
+- `stacks_with` / `overrides` / `conflicts_with` — stacking and anti-synergy behavior;
+- `enables` — one draft choice unlocks a variant or another ability.
+
+The relationship must carry its own conditions and evidence. A link between two facts is not proof that the entire build is strong; it only explains the mechanic.
+
+## 5. Draft context model
+
+The matching engine must receive a normalized snapshot, not query UI state or infer ownership from ability names.
+
+### Context inputs
+
+1. **My draft:** abilities already drafted by the selected player.
+2. **My hero model:** selected model and its innate/model adaptations.
+3. **My team:** known teammate abilities and hero models.
+4. **Enemy team:** known enemy abilities and hero models.
+5. **Remaining pool:** candidates not yet drafted, including their Ability Draft availability.
+6. **Unlock state:** known companion ability, selected model, Shard/Scepter, talent, or other gates. An unobservable item state remains unknown/conditional.
+7. **Patch and game mode:** current data version, patch/build, Ability Draft mode, and any mode-specific exclusions.
+
+The engine must preserve ownership boundaries. A teammate's pick can contribute to a team plan when the mechanic targets allies/team units, but must not be treated as one of the user's own drafted abilities. Enemy picks are sources for counter/risk analysis, not friendly enablers. Hero-model innates remain bound to their model unless a specific verified rule says otherwise.
+
+### Context completeness
+
+Every context field should have a known/unknown state. For example, if enemy hero models cannot be identified, do not assume they have no relevant innates. A team-wide recommendation may be marked incomplete or withheld rather than computed from invented context.
+
+## 6. Inference and plan-composition pipeline
+
+The runtime should operate as a deterministic, pure TypeScript domain pipeline.
+
+### Step 1 — Build the active fact set
+
+Collect mechanic facts for:
+- own drafted abilities;
+- the selected hero model and model-bound rules;
+- known teammate and enemy picks/models;
+- remaining pool candidates.
+
+Resolve ability variants and dependencies. Keep base and upgrade-granted mechanics distinct. Facts with unmet hard gates are not active; facts with an unknown upgrade or inventory state remain conditional.
+
+### Step 2 — Index facts by compatibility dimensions
+
+Build indexes for:
+- produced status IDs and status types;
+- event types and source attribution;
+- output effect types;
+- affected/created unit classes and ownership selectors;
+- damage type and delivery mechanism;
+- resources and cooldown targets;
+- dispel strength and immunity interactions;
+- model, ability, upgrade, and Ability Draft gates.
+
+Use indexes to generate plausible joins. Avoid comparing every fact with every other fact when a typed key can narrow the candidates.
+
+### Step 3 — Match direct relationships
+
+Generate directed matches such as:
+- drafted status source -> pool ability requiring/benefiting from that exact status;
+- drafted damage event -> pool ability listening to that exact event and attribution;
+- drafted unit-creation source -> pool buff/aura compatible with the created unit;
+- selected model innate -> pool ability/event/unit it actually affects;
+- enemy status/effect -> friendly counter or prevention ability;
+- resource producer -> resource consumer;
+- ability unlock -> dependent variant;
+- area-control/setup ability -> compatible follow-up, if timing and target constraints are known.
+
+A match is emitted only when all required typed dimensions are compatible. Missing fields are not wildcards unless the rule explicitly supports an unknown/conditional result.
+
+### Step 4 — Compose multi-step plans
+
+Compose compatible edges into short, explainable draft plans. Initial plan templates should cover:
+
+| Plan template | Example composition |
+|---|---|
+| Unit army | Create controlled units -> apply movement/attack/defensive buffs -> add attack modifiers or sustain. |
+| Attack carry | Grant attack access/uptime -> attack speed/crit/attack damage -> on-hit or attack-event payoff. |
+| Control and follow-up | Apply exact disable/status -> compatible damage, channel, or conditional follow-up. |
+| Damage amplification | Apply vulnerability/resistance reduction -> matching damage type and target class. |
+| Protection and counter | Enemy threat/status -> compatible cleanse, purge, immunity, prevention, or reposition. |
+| Sustain | Healing/shield/lifesteal source -> amplification or effects that trigger on heal/low-health states. |
+| Resource engine | Generate/share resources -> spend/consume/restore charges or unlock a repeatable mechanic. |
+| Cooldown engine | Cooldown reset/reduction -> compatible abilities, respecting explicit exclusions. |
+| Area control | Slow/root/forced movement/zone -> area or projectile follow-up that can actually connect. |
+| Team utility | Ally-targeted aura/buff/protection -> matching team recipients and role gaps. |
+| Counter-build | Enemy damage/control pattern -> specific defensive or disabling answer. |
+| Anti-synergy | Competing resource, incompatible state, overwritten effect, or non-stacking duplicate. |
+
+Plan templates should describe relationship patterns, not hard-code ability names. The same template must work for new abilities as soon as their facts are added.
+
+Keep plans bounded (initially short chains of two to four abilities/fact groups), deduplicate equivalent paths, and avoid combinatorial explosion. Longer plans can be added after accuracy and performance are measured.
+
+### Step 5 — Evaluate gates and practical conditions
+
+For each match/plan, record:
+- which picks are already owned and which are still required from the pool;
+- whether the selected model is required;
+- ability dependencies and Ability Draft availability;
+- upgrade/talent gates;
+- target type/team restrictions;
+- range, radius, duration, event attribution, and timing constraints where known;
+- status stacking, dispel, immunity, and resistance constraints;
+- whether the relevant game-state condition can be observed by the app.
+
+Do not mark an upgrade-dependent plan as active when inventory is not available to the scanner. Show it as conditional.
+
+### Step 6 — Separate confidence from value
+
+Use two independent axes:
+
+**Evidence/confidence**
+- `verified`: explicit typed facts have been reviewed for the current patch and match exactly;
+- `possible`: the mechanic is supported but one relevant condition or detail is incomplete;
+- `inferred`: broad tags or adjacent facts suggest a research lead only;
+- `empirical`: a Windrun pair/triplet observation supports the combination, independently of mechanical proof.
+
+**Draft value**
+- strategic impact and plan completeness;
+- how many missing pieces are still in the pool;
+- reliability of the underlying mechanical facts;
+- fit with my/team/enemy context;
+- redundancy or conflict with existing picks;
+- statistical outcome signal and sample-size calibration, if available.
+
+A highly plausible build hypothesis must not receive the same label as a verified mechanical interaction. The Windrun statistical signal must not upgrade the evidence grade.
+
+### Step 7 — Return an explanation payload
+
+Each recommendation should explain the chain in player language:
+- what the player already has;
+- which pool pick completes or expands the plan;
+- what the interaction does;
+- which unit/status/event is shared between the facts;
+- conditions and exclusions;
+- evidence grade, patch, and source references.
+
+The output should be structured data suitable for the overlay and tooltips, not a free-form paragraph generated during every scan.
+
+## 7. Worked examples and acceptance scenarios
+
+These are design scenarios. They should become automated tests only after each underlying mechanic has a reviewed fact record.
+
+### 7.1 Lycan + Furion + Beastmaster: controlled-unit plan
+
+- Existing pick: Lycan's Shapeshift.
+- Pool candidate: Furion's Force of Nature, which creates controlled Treants.
+- Selected model: Beastmaster, whose Inner Beast can provide attack speed to compatible controlled units.
+- Expected composition: match Shapeshift's verified recipient/effect facts with Treant unit ownership/type; match Inner Beast's recipient/effect facts with the same unit class; merge both sources into one controlled-unit plan.
+- Expected explanation: fast, attack-oriented controlled units, with the exact conditions for each effect shown separately.
+
+Do not assume that every Shapeshift rider applies to summons. Only the effects whose recipient selectors explicitly include the created unit class may be composed. Aura radius, active duration, and other practical restrictions remain visible conditions.
+
+### 7.2 Control into follow-up
+
+- Existing pick applies an exact status such as stun, sleep, root, or leash.
+- Pool candidate benefits from that exact status or has a delayed/channelled effect that can exploit it.
+- Expected result: a follow-up recommendation only when target type, status ID, duration, dispel/immunity behavior, and relevant timing are compatible.
+
+A generic `hard_cc` tag may discover candidates for research, but it cannot prove the connection.
+
+### 7.3 Debuff plus damage amplification
+
+- Existing pick applies a verified armor or magic-resistance reduction, or another named damage-amplifying status.
+- Pool candidate supplies matching physical, magical, or pure damage against the same target class.
+- Expected result: a damage-amplification plan with exact target-team and event restrictions. Do not match physical damage to magic-resistance reduction merely because both facts contain the word "amplification".
+
+### 7.4 Enemy debuff plus counter
+
+- Enemy pick applies a known debuff with a documented dispel class.
+- Pool candidate supplies basic/strong dispel or another verified counter.
+- Expected result: a defensive recommendation only if target-team and dispel-strength rules allow it. Unknown or undispellable statuses must not produce an automatic cleanse recommendation.
+
+### 7.5 Damage-event interactions
+
+Sticky Napalm/Liquid Frost-style mechanics demonstrate that an ability can react to damage from another ability. The match must include exact source attribution, damage mechanism, target status, exclusions, and any Ability Draft/upgrade gate. A generic "damage over time" tag is not enough.
+
+### 7.6 Negative interactions
+
+If two effects do not stack, overwrite each other, compete for the same resource, or invalidate a required target state, the engine should be able to warn about that conflict. A missing positive edge must not be interpreted as a negative interaction.
+
+## 8. Research and data acquisition pipeline
+
+The runtime engine cannot discover facts from match statistics alone. A separate research process must expand and maintain the mechanical knowledge base.
+
+### 8.1 Source classes
+
+Keep source types distinct:
+
+1. Valve game data, official descriptions, and patch notes — identity, parameters, official unlocks, and explicitly documented changes.
+2. Liquipedia and other maintained mechanics references — detailed mechanics, Ability Draft rules, unit behavior, and exceptions; preserve attribution and applicable license terms.
+3. Reproducible private-lobby tests, match replays, and controlled experiments — direct evidence for specific builds, events, target types, and interactions.
+4. Community reports (Reddit, Steam, videos, discussions) — discovery leads and edge cases, not automatic production truth.
+5. Windrun/Dotabuff/OpenDota/STRATZ outcomes — empirical results and prioritization signals, not proof of a mechanic.
+
+### 8.2 Research record lifecycle
+
+Each fact should move through an explicit lifecycle:
+
+1. `discovered` — candidate claim found in a source or generated by a research hypothesis.
+2. `needs_reproduction` — exact patch/mode/conditions are incomplete or not independently verified.
+3. `reviewed` — source and mechanic semantics were checked.
+4. `verified` — evidence supports the typed fact for the stated patch/mode.
+5. `stale` — a patch change may have invalidated it.
+6. `rejected` — tested or sourced claim was not supported.
+
+Keep negative test results. A failed reproduction should be tied to the exact build, draft, target, ability level, upgrade state, and observed result.
+
+### 8.3 Assisted research, not automatic truth
+
+A research assistant may:
+- search approved sources for abilities, interactions, and patch changes;
+- extract candidate events, statuses, target selectors, parameters, and dependencies;
+- compare a candidate claim with existing facts and flag contradictions;
+- generate a proposed fact record and a reproducibility checklist;
+- prioritize abilities with high usage or high strategic impact but low mechanic coverage.
+
+It must not publish facts directly into the shipped runtime dataset. Promotion to `verified` requires a review step and, for behavior-sensitive interactions, reproducible in-game evidence or an authoritative patch/mechanics source.
+
+### 8.4 Coverage audit
+
+Extend the existing research audit with:
+- per-ability fact coverage by applicable domain;
+- reviewed-no-fact versus undocumented;
+- patch freshness and evidence age;
+- source count and evidence grade;
+- unresolved contradictions and reproduction queue;
+- coverage of hero innates, Ability Draft adaptations, upgrades, team effects, and cross-model edges.
+
+A complete dossier means all applicable domains were reviewed, including explicit "not applicable" or tested-negative results. It must never mean merely that an ability has one registered mechanic.
+
+## 9. Architecture and data boundaries
+
+### Domain layer
+
+Keep the matching/composition engine in `src/core/domain/` as pure TypeScript with dependency injection and zero Electron imports.
+
+Suggested responsibilities (final file names can be decided during implementation):
+
+- canonical mechanic fact types and runtime validation;
+- patch-versioned ability/model mechanic registry;
+- event and status compatibility matcher;
+- target/unit selector matcher;
+- relationship graph builder and plan composer;
+- confidence/condition evaluator;
+- explanation payload builder;
+- coverage and evidence audit helpers.
+
+The existing `innate-engine`, `ability-interaction-engine`, and `draft-plan-engine` should be migrated incrementally. Avoid maintaining two competing mechanic schemas after the transition.
+
+### Data layer
+
+- Keep large curated mechanic data in versioned, reviewable source datasets under `resources/data` (or the existing generated-data pipeline).
+- Validate datasets at load/build time; unknown future enum values should be handled safely and reported, not crash the app.
+- Preserve source URLs, patch range, evidence state, and reviewed-negative facts in the data.
+- Keep empirical Windrun tables separate from mechanic fact datasets.
+- Add database migrations only where runtime persistence or querying genuinely requires them; do not duplicate static facts into SQL without a reason.
+
+### Runtime layer
+
+- Load and validate the mechanic dataset once, then build indexes for scan-time use.
+- Recompute matches when the pool, own picks, selected model, or known team context changes.
+- Do not perform web requests or research scraping during an active draft.
+- Keep the engine deterministic and bounded; cache indexes and avoid repeated full fact scans in hover handlers.
+
+### UI layer
+
+The overlay should surface a small number of high-value plan suggestions. Each plan should have:
+- a concise label (for example, "Controlled-unit army" or "Control into burst");
+- the missing pool ability or abilities;
+- the existing picks/model effect that enable it;
+- one-line mechanical explanation;
+- verified/conditional/inferred state;
+- expandable conditions and evidence.
+
+Do not flood the normal top-pick list with every possible graph edge. Provide a focused plan section or expandable detail, while keeping OP/Trap and empirical pair statistics clearly separated.
+
+## 10. Phased implementation plan
+
+### Phase 0 — Inventory and contract audit
+
+- Map every existing mechanic field, tag, status, trigger, rule, plan kind, and dataset to the dimensions in this document.
+- Identify duplicate or overlapping representations between `ability-tags.ts`, `ability-effect-model.ts`, `innate-ability-mechanics.ts`, and the interaction engines.
+- Publish a migration map and explicit compatibility rules.
+- Add tests proving current behavior remains unchanged during the schema transition.
+
+**Exit criteria:** no undocumented parallel schema; a reviewed mapping from existing facts to the common contract.
+
+### Phase 1 — Canonical fact and validation model
+
+- Extend the existing types rather than replacing them wholesale.
+- Add normalized target/ownership selectors, event facts/listeners, effect magnitude operations, conditions, and typed relationship records.
+- Expand condition support for stack thresholds, health thresholds, target states, upgrade/model gates, and timing where needed.
+- Version the data schema and add a validator with useful per-record diagnostics.
+- Preserve unknown values as unknown; validate explicit negative facts separately.
+
+**Exit criteria:** representative facts for damage, statuses, buffs, dispels, summons, resources, cooldowns, and ability unlocks all fit the same contract without lossy conversion.
+
+### Phase 2 — Generic interaction matcher
+
+- Generalize the existing damage-event matcher into typed event/relationship matching.
+- Add exact status, recipient-unit, damage-type, resource, cooldown, and counter matching.
+- Add source ownership and target-team checks to every relevant join.
+- Keep special-case exceptions as evidence-backed facts, not hidden name checks.
+- Add indexes for status IDs, event names, recipient unit classes, effects, and prerequisites.
+
+**Exit criteria:** the same matcher handles at least one verified scenario from each implemented relationship family; no pair-specific code is required for those fixtures.
+
+### Phase 3 — Plan graph and draft context
+
+- Generalize `draft-plan-engine.ts` to compose graph edges with reusable plan templates.
+- Support both directions: existing picks enabling a pool candidate, and a candidate enabling an existing pick.
+- Merge compatible model innate + ability + unit effects into one plan.
+- Add ally/enemy ownership and known model context, while preserving unknown context.
+- Add counter, defensive, anti-synergy, and team utility plans alongside offensive plans.
+- Bound chain length and deduplicate equivalent plans.
+
+**Exit criteria:** the Lycan/Force of Nature/Beastmaster scenario and the status, counter, damage-amplification, resource, and cooldown fixtures are generated from facts rather than named combo records.
+
+### Phase 4 — Research coverage expansion
+
+Prioritize research by a combination of:
+- how often an ability appears in the Ability Draft pool;
+- the expected strategic impact of its mechanics;
+- how many other abilities can connect to the fact;
+- missing coverage in important mechanic families;
+- unresolved reports or patch changes.
+
+Research complete fact groups, not isolated labels. For example, a damage-event fact is incomplete without attribution and target information when the interaction depends on them. A status fact is incomplete for counter recommendations without dispel/immunity behavior when those properties are relevant.
+
+**Exit criteria:** each priority ability has a domain coverage record, source trail, patch state, and reviewed unknowns. Coverage progress is measured transparently rather than inferred from the number of JSON entries.
+
+### Phase 5 — Overlay explanations and ranking integration
+
+- Add plan summaries and a detail view for source -> interaction -> result.
+- Display conditional requirements and unverified leads separately.
+- Integrate verified mechanical matches into recommendation priority only through an explicit, tested policy.
+- Keep empirical winrate/sample-size confidence as a separate signal.
+- Avoid inflating score from duplicate paths that describe the same underlying mechanic.
+
+**Exit criteria:** a player can understand why the plan is recommended and what is still missing, without mistaking a hypothesis for a proven interaction.
+
+### Phase 6 — Evaluation, performance, and maintenance
+
+- Build a regression corpus of positive, negative, conditional, and patch-stale examples.
+- Measure precision at the visible recommendation cutoff, false-positive rate, fact coverage, and time to review new patch changes.
+- Benchmark graph generation at realistic pool sizes; set and enforce a scan-time budget based on measurements.
+- Add a scheduled patch-drift audit and a research queue report.
+- Require explicit patch updates and tests when facts or mechanics change.
+
+**Exit criteria:** deterministic tests pass, no unsupported verified recommendations are emitted, and scan-time performance remains within the agreed measured budget.
+
+## 11. Testing strategy
+
+### Unit tests
+
+- Exact status ID matching; similar but non-equivalent statuses must not match.
+- Buff/debuff disposition and recipient perspective.
+- Team/ownership and created-unit selector compatibility.
+- Event source attribution, damage mechanism, target team, and exclusions.
+- Dispel strength, debuff immunity, status resistance, stacking, and duration gates.
+- Ability Draft availability, companion abilities, hero-model gates, Shard/Scepter, and talent conditions.
+- Resource and cooldown dependency/exception matching.
+- Conflict and non-stacking behavior.
+- Unknown facts never become false facts or wildcard matches by accident.
+
+### Integration tests
+
+- Initial scan and rescan produce the same contextual plans for the same normalized draft state.
+- Selecting a model or adding a pick recomputes relevant plans.
+- A pool ability disappears from "missing pieces" once drafted.
+- Enemy abilities can produce counter suggestions but cannot become friendly enablers.
+- Teammate abilities contribute only when target scope allows it.
+- Conditional upgrades remain conditional when inventory cannot be observed.
+
+### Regression corpus
+
+Every verified fact should have at least one positive fixture. Facts with important exclusions should have negative fixtures. Keep examples for:
+- Lycan + controlled Treants + Beastmaster model;
+- stun/sleep/root follow-up distinctions;
+- debuff plus matching damage amplification;
+- basic versus strong dispel;
+- owner-sourced versus controlled-unit damage;
+- summon versus illusion versus clone recipients;
+- Ability Draft unlock and upgrade exceptions;
+- resource/cooldown loops and explicit reset exclusions.
+
+### Quality metrics
+
+Track:
+- precision of verified recommendations in the regression corpus;
+- false-positive count by relationship family;
+- percentage of abilities with reviewed domain coverage;
+- number and age of unresolved research leads;
+- stale facts after each patch;
+- p50/p95 scan processing time and number of candidate graph joins.
+
+Do not use raw count of registered tags or rules as the primary quality metric.
+
+## 12. Design constraints and decisions
+
+1. **Facts before combinations.** New combinations should normally emerge from reusable fact matching.
+2. **Unknown is not false.** Missing research must never suppress a valid candidate or claim no interaction.
+3. **Exact semantics before broad labels.** Tags find candidates; typed facts establish interactions.
+4. **Ownership is explicit.** User, ally, enemy, caster-controlled unit, target-owned unit, and model ownership are different concepts.
+5. **Patch and mode are mandatory context.** Normal Dota behavior cannot automatically be assumed to work in Ability Draft.
+6. **Evidence is inspectable.** Every verified recommendation must be traceable to reviewed facts and sources.
+7. **Confidence is not value.** A true interaction can be strategically weak; a promising plan can still be unverified.
+8. **No hidden score inflation.** Mechanical, statistical, and role-fit signals remain independently explainable.
+9. **Runtime is offline and deterministic.** Research happens outside the active draft; the scan consumes a validated local dataset.
+10. **Incremental migration.** Existing working behavior remains covered by tests as the new graph matcher takes over responsibilities.
+
+## 13. First implementation milestone
+
+The recommended first coding milestone is **Phase 0 + Phase 1**, followed by a thin Phase 2 vertical slice covering four independent relationship families:
+
+1. exact status -> status follow-up;
+2. status/debuff -> dispel or counter;
+3. unit creation -> recipient-compatible buff/aura;
+4. source event -> reactive ability.
+
+Use existing facts and tests first. Add new researched abilities only after the common contract and matcher can represent these families without one-off pair code. This gives the project a verifiable architecture before investing heavily in expanding the fact catalogue.
+
+The intended end state is a mechanic graph that can discover new plans when either side is newly researched. Adding a newly discovered ability should mean adding its reviewed facts and tests—not writing another bespoke combination rule.

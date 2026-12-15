@@ -1,0 +1,247 @@
+import { describe, expect, it } from 'vitest'
+import { evaluateAbilityInteractions } from '@core/domain/ability-interaction-engine'
+import { ABILITY_INTERACTION_RULES } from '@core/domain/ability-interaction-rules'
+import { adaptAbilityInteractionRule } from '@core/domain/ability-interaction-fact-adapter'
+import { adaptLegacyAbilityMechanics } from '@core/domain/legacy-mechanic-adapter'
+import { composeMechanicPlans } from '@core/domain/mechanic-plan-composer'
+import { validateMechanicFactDataset } from '@core/domain/mechanic-fact-validator'
+import { getInnateAbilityMechanics, type InnateAbilityMechanic } from '@core/domain/innate-ability-mechanics'
+import type { MechanicFactBinding } from '@core/domain/mechanic-fact-matcher'
+
+const excludedProperties = {
+  hp_removal: false,
+  no_reflection: false,
+  item_source: false,
+} as const
+
+const eligiblePeriodicDamage: InnateAbilityMechanic = {
+  kind: 'damage',
+  trigger: 'damage_dealt',
+  damageType: 'magical',
+  damageMechanism: 'periodic',
+  damageAttribution: 'ability_owner',
+  damageEventProperties: excludedProperties,
+  targetTeam: 'enemy',
+  availableInAbilityDraft: true,
+  verifiedPatch: '7.42a',
+  evidence: 'https://liquipedia.net/dota2/Kunkka — eligible owner-sourced periodic spell damage.',
+}
+
+function bindFacts(
+  abilityName: string,
+  mechanics: readonly InnateAbilityMechanic[],
+  ownerSide: MechanicFactBinding['ownerSide'] = 'friendly',
+): MechanicFactBinding[] {
+  return adaptLegacyAbilityMechanics(abilityName, mechanics).map((fact) => ({
+    fact,
+    ownerSide,
+  }))
+}
+
+function interactionRule(id: string) {
+  const rule = ABILITY_INTERACTION_RULES.find((entry) => entry.id === id)
+  if (!rule) throw new Error(`Missing interaction rule: ${id}`)
+  return rule
+}
+
+function composeWithSource(
+  ruleId: string,
+  sourceMechanic: InnateAbilityMechanic,
+  draftedAbilityNames?: readonly string[],
+) {
+  const rule = interactionRule(ruleId)
+  const listenerFacts = adaptAbilityInteractionRule(rule)
+  const drafted = [
+    ...listenerFacts.map((fact) => ({ fact, ownerSide: 'friendly' as const })),
+    ...(draftedAbilityNames ?? []).flatMap((abilityName) =>
+      bindFacts(abilityName, getInnateAbilityMechanics(abilityName)),
+    ),
+  ]
+  return composeMechanicPlans({
+    draftedFacts: drafted,
+    candidateFacts: bindFacts('kunkka_torrent', [sourceMechanic]),
+    patch: '7.42a',
+  })
+}
+
+function matchingEvents(
+  result: ReturnType<typeof composeWithSource>,
+  listenerAbilityName: string,
+) {
+  return result.plans.flatMap((plan) =>
+    plan.matches.filter(
+      (match) =>
+        match.kind === 'event_reaction' &&
+        match.sourceAbilityName === 'kunkka_torrent' &&
+        match.candidateAbilityName === listenerAbilityName,
+    ),
+  )
+}
+
+describe('adaptAbilityInteractionRule', () => {
+  it('adapts Sticky Napalm into typed listeners with exact event and target requirements', () => {
+    const rule = interactionRule('batrider-sticky-napalm-owner-damage-events')
+    const facts = adaptAbilityInteractionRule(rule)
+
+    expect(facts).toHaveLength(4)
+    expect(facts.map((fact) => fact.trigger.damageEventFilter?.damageMechanisms[0])).toEqual([
+      'direct',
+      'periodic',
+      'attack_modifier',
+      'conditional',
+    ])
+    expect(facts.every((fact) => fact.trigger.sourceAttribution === 'ability_owner')).toBe(true)
+    expect(facts.every((fact) => fact.trigger.damageEventFilter?.targetTeams.includes('enemy'))).toBe(
+      true,
+    )
+    expect(facts.every((fact) => fact.trigger.damageEventFilter?.requiredTargetStatusIds)).toEqual(
+      Array(4).fill(['sticky_napalm']),
+    )
+    expect(facts[1].trigger.damageEventFilter?.excludedDamageProperties).toEqual([
+      'hp_removal',
+      'no_reflection',
+      'item_source',
+    ])
+    expect(facts[1].effects[0]).toMatchObject({
+      kind: 'other',
+      magnitude: {
+        valuesByLevel: [6, 12, 18, 24],
+        unit: 'damage',
+        perStack: true,
+        maximumStacks: 10,
+      },
+    })
+    expect(validateMechanicFactDataset({ schemaVersion: 1, facts }).valid).toBe(true)
+  })
+
+  it('preserves the legacy Sticky Napalm candidate and requires explicit source-event exclusions', () => {
+    const rule = interactionRule('batrider-sticky-napalm-owner-damage-events')
+    const legacy = evaluateAbilityInteractions({
+      candidates: [
+        {
+          abilityName: 'batrider_sticky_napalm',
+          displayName: 'Sticky Napalm',
+          mechanics: getInnateAbilityMechanics('batrider_sticky_napalm'),
+        },
+        {
+          abilityName: 'kunkka_torrent',
+          displayName: 'Torrent',
+          mechanics: [eligiblePeriodicDamage],
+        },
+      ],
+      rules: [rule],
+      draftedAbilityNames: ['batrider_sticky_napalm'],
+    })
+    expect(legacy.some((match) => match.abilityName === 'kunkka_torrent')).toBe(true)
+
+    const result = composeWithSource(rule.id, eligiblePeriodicDamage)
+    const matches = matchingEvents(result, 'batrider_sticky_napalm')
+    expect(matches).toHaveLength(1)
+    expect(matches[0]).toMatchObject({
+      kind: 'event_reaction',
+      confidence: 'conditional',
+      damageMechanism: 'periodic',
+      requiredTargetStatusIds: ['sticky_napalm'],
+      excludedDamageProperties: ['hp_removal', 'no_reflection', 'item_source'],
+    })
+    expect(matches[0].conditions).toContainEqual({
+      kind: 'status',
+      statusId: 'sticky_napalm',
+      state: 'present',
+      subject: 'target',
+    })
+  })
+
+  it.each([
+    ['unknown event flags', undefined],
+    ['HP removal', { ...excludedProperties, hp_removal: true }],
+    ['no-reflection event', { ...excludedProperties, no_reflection: true }],
+    ['item source', { ...excludedProperties, item_source: true }],
+  ])('does not match %s', (_label, damageEventProperties) => {
+    const source: InnateAbilityMechanic = {
+      ...eligiblePeriodicDamage,
+      ...(damageEventProperties ? { damageEventProperties } : { damageEventProperties: undefined }),
+    }
+    const result = composeWithSource(
+      'batrider-sticky-napalm-owner-damage-events',
+      source,
+    )
+    expect(matchingEvents(result, 'batrider_sticky_napalm')).toEqual([])
+  })
+
+  it('preserves Liquid Frost companion-ability and Shard conditions', () => {
+    const rule = interactionRule('jakiro-liquid-frost-owner-damage-events')
+    const facts = adaptAbilityInteractionRule(rule)
+    expect(facts).toHaveLength(4)
+    expect(facts.every((fact) =>
+      fact.conditions?.some(
+        (condition) => condition.kind === 'ability' && condition.abilityName === 'jakiro_liquid_fire',
+      ),
+    )).toBe(true)
+    expect(facts.every((fact) =>
+      fact.conditions?.some(
+        (condition) => condition.kind === 'upgrade' && condition.upgrade === 'shard',
+      ),
+    )).toBe(true)
+
+    const withoutCompanion = composeWithSource(rule.id, eligiblePeriodicDamage)
+    expect(matchingEvents(withoutCompanion, 'jakiro_macropyre')).toEqual([])
+
+    const withCompanion = composeWithSource(
+      rule.id,
+      eligiblePeriodicDamage,
+      ['jakiro_liquid_fire'],
+    )
+    const matches = matchingEvents(withCompanion, 'jakiro_macropyre')
+    expect(matches).toHaveLength(1)
+    expect(matches[0].confidence).toBe('conditional')
+    expect(matches[0].conditions).toContainEqual({
+      kind: 'upgrade',
+      upgrade: 'shard',
+      state: 'required',
+    })
+    expect(matches[0].conditions).toContainEqual({
+      kind: 'status',
+      statusId: 'liquid_frost',
+      state: 'present',
+      subject: 'target',
+    })
+    expect(matches[0].conditions).toContainEqual({
+      kind: 'ability',
+      abilityName: 'jakiro_liquid_fire',
+      state: 'required',
+    })
+  })
+
+  it('rejects source damage when attribution, target side, or source mechanism is incompatible', () => {
+    const variants: InnateAbilityMechanic[] = [
+      { ...eligiblePeriodicDamage, damageAttribution: 'controlled_unit' },
+      { ...eligiblePeriodicDamage, targetTeam: 'ally' },
+      { ...eligiblePeriodicDamage, damageMechanism: 'summon' },
+    ]
+    for (const mechanic of variants) {
+      expect(
+        matchingEvents(
+          composeWithSource(
+            'batrider-sticky-napalm-owner-damage-events',
+            mechanic,
+          ),
+          'batrider_sticky_napalm',
+        ),
+      ).toEqual([])
+    }
+  })
+
+  it('does not treat an ordinary damage fact as another event listener', () => {
+    const facts = bindFacts('kunkka_torrent', [eligiblePeriodicDamage])
+    const result = composeMechanicPlans({
+      draftedFacts: facts,
+      candidateFacts: facts.map((binding) => ({
+        ...binding,
+        fact: { ...binding.fact, id: `${binding.fact.id}:candidate` },
+      })),
+      patch: '7.42a',
+    })
+    expect(result.plans.flatMap((plan) => plan.matches).filter((match) => match.kind === 'event_reaction')).toEqual([])
+  })
+})

@@ -7,6 +7,53 @@ import { adaptLegacyAbilityMechanics } from '@core/domain/legacy-mechanic-adapte
 import { validateMechanicFactDataset } from '@core/domain/mechanic-fact-validator'
 
 describe('adaptLegacyAbilityMechanics', () => {
+  it('preserves attack-counter event sources, thresholds, miss semantics and upgrade gates', () => {
+    const mechanics: InnateAbilityMechanic[] = [
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'pure',
+        damageMechanism: 'conditional',
+        damageAttribution: 'ability_owner',
+        targetTeam: 'enemy',
+        eventCounters: [
+          {
+            events: [
+              { event: 'incoming_attack_counted', includesMissedEvents: true },
+              { event: 'attack_landed', requiredUpgrade: 'scepter' },
+            ],
+            requiredCountByLevel: [7, 6, 5, 4],
+            resetsAfterTrigger: true,
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Axe — incoming attacks and Scepter attacks advance Counter Helix.',
+      },
+    ]
+
+    const [fact] = adaptLegacyAbilityMechanics('axe_counter_helix', mechanics)
+    expect(fact.trigger).toMatchObject({
+      event: 'damage_dealt',
+      damage: {
+        type: 'pure',
+        mechanism: 'conditional',
+        attribution: 'ability_owner',
+      },
+      eventCounters: [
+        {
+          events: [
+            { event: 'incoming_attack_counted', includesMissedEvents: true },
+            { event: 'attack_landed', requiredUpgrade: 'scepter' },
+          ],
+          requiredCountByLevel: [7, 6, 5, 4],
+          resetsAfterTrigger: true,
+        },
+      ],
+    })
+    expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [fact] }).valid).toBe(true)
+  })
+
   it('maps created unit classes and recipient effects without hard-coded ability pairs', () => {
     const mechanics: InnateAbilityMechanic[] = [
       {

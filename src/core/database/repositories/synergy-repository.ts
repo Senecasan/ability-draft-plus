@@ -262,7 +262,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
           partnerDisplayName: row.partnerDisplayName ?? row.partnerInternalName,
           partnerInternalName: row.partnerInternalName,
           synergyWinrate: row.synergyWinrate,
-      numPicks: row.numPicks,
+          numPicks: row.numPicks,
           synergyIncrease: row.synergyIncrease,
         })
       }
@@ -347,7 +347,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
           partnerDisplayName: row.partnerDisplayName ?? row.partnerInternalName,
           partnerInternalName: row.partnerInternalName,
           synergyWinrate: row.synergyWinrate,
-      numPicks: row.numPicks,
+          numPicks: row.numPicks,
           synergyIncrease: row.synergyIncrease,
         })
       }
@@ -388,7 +388,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
         ability1DisplayName: row.ability1DisplayName ?? row.ability1InternalName,
         ability2DisplayName: row.ability2DisplayName ?? row.ability2InternalName,
         synergyWinrate: row.synergyWinrate,
-      numPicks: row.numPicks,
+        numPicks: row.numPicks,
       }))
     },
 
@@ -420,7 +420,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
         ability2InternalName: row.ability2InternalName,
         ability2DisplayName: row.ability2DisplayName ?? row.ability2InternalName,
         synergyWinrate: row.synergyWinrate,
-      numPicks: row.numPicks,
+        numPicks: row.numPicks,
       }))
     },
 
@@ -439,7 +439,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
         heroDisplayName: row.heroDisplayName,
         abilityDisplayName: row.abilityDisplayName,
         synergyWinrate: row.synergyWinrate,
-      numPicks: row.numPicks,
+        numPicks: row.numPicks,
       }))
     },
 
@@ -473,7 +473,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
         ability2InternalName: row.ability2InternalName,
         ability2DisplayName: row.ability2DisplayName ?? row.ability2InternalName,
         synergyWinrate: row.synergyWinrate,
-      numPicks: row.numPicks,
+        numPicks: row.numPicks,
       }))
     },
 

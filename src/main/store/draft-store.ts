@@ -2,7 +2,7 @@ import { createStore } from 'zustand/vanilla'
 import type { ScanResult } from '@shared/types'
 import type { PickEvent } from '@shared/types/stream'
 import type { IdentifiedHeroModel } from '@core/domain/types'
-import type { ModelAssignment } from '@core/domain/model-picks-from-ocr'
+import type { ModelAssignment } from '@core/domain/model-pick-attribution'
 import { orderByDraftTurns } from '@core/domain/pick-attribution'
 import { buildTurnSchedule } from '@core/gsi/draft-clock'
 import type {

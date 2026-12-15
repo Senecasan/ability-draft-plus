@@ -25,7 +25,7 @@ The regression suite compares candidate identity between `evaluateAbilityInterac
 - the allowed damage mechanisms and relative target team;
 - exact required target status IDs (`sticky_napalm` / `liquid_frost`);
 - exact excluded source ability names when declared by the rule;
-- required companion draft abilities, gated against the same player's own picks; a teammate's copy of that ability does not satisfy the gate;
+- required companion draft abilities, gated against a separate list of the same player's positively identified picks; this list remains available even when a picked ability has no mechanic dossier, and a teammate's copy does not satisfy the gate;
 - upgrade requirements as explicit conditions (Liquid Frost remains Shard-conditional);
 - proc damage magnitude by level, including per-stack behavior and maximum stack count where supplied.
 
@@ -34,6 +34,8 @@ The legacy rules do not define a proc damage type. The adapter therefore stores 
 ### Fail-closed damage-event exclusions
 
 The rules explicitly exclude `hp_removal`, `no_reflection`, and `item_source` events. A source damage fact must explicitly record each excluded property as `false` before the canonical listener accepts it. Missing property data is **unknown**, not `false`, so the canonical matcher rejects that source rather than treating it as eligible. Controlled-unit damage is separately rejected by the `ability_owner` attribution requirement.
+
+Picked ability identity is tracked independently of mechanic facts. The runtime adapter retains positively identified names from the accepted pick-slot snapshot, so a known Liquid Fire pick satisfies the gate even if its mechanic lookup returns no facts. Unknown/unreadable slots are not guessed, and teammate picks are never added to the self-owned list.
 
 This is intentionally stricter than the currently curated source ability index: the existing Kunkka/Sand King and other damage records do not yet all carry reviewed values for these event flags. Until each source ability has those properties researched and populated, it will not produce a canonical match for these listeners. The old interaction engine remains active and must not be removed on the strength of the rule adapter alone.
 

@@ -191,7 +191,7 @@ describe('buildRuntimeMechanicDraftContext', () => {
     })
   })
 
-  it('binds model facts only through the user's explicit selection or an OCR seat assignment', () => {
+  it("binds model facts only through the user's explicit selection or an OCR seat assignment", () => {
     const modelFact = mechanicFact('innate-fact', 'phantomlancer_innate', {
       source: {
         kind: 'hero_innate',

@@ -1,5 +1,6 @@
 import { ABILITY_INTERACTION_RULES } from './ability-interaction-rules'
 import type { AbilityInteractionRule } from './ability-interaction-engine'
+import type { DraftPlanKind } from './draft-plan-engine'
 import { DRAFT_PLAN_KINDS } from './draft-plan-engine'
 import { INNATE_RULES } from './innate-rules'
 import type { InnateRule } from './innate-engine'
@@ -67,14 +68,12 @@ export interface AbilityInteractionRuleInventoryItem {
   reactorAbilityNames: readonly string[]
   sourceTrigger: AbilityInteractionRule['sourceTrigger']
   sourceDamageAttribution: AbilityInteractionRule['sourceDamageAttribution']
-  sourceDamageMechanisms: readonly AbilityInteractionRule['sourceDamageMechanisms'][number][]
-  sourceTargetTeams: readonly AbilityInteractionRule['sourceTargetTeams'][number][]
+  sourceDamageMechanisms: AbilityInteractionRule['sourceDamageMechanisms']
+  sourceTargetTeams: AbilityInteractionRule['sourceTargetTeams']
   targetStatusIdsRequired: readonly string[]
   requiredAbilities: readonly string[]
   requiredUpgrade: AbilityInteractionRule['requiredUpgrade'] | null
-  excludedDamageProperties: readonly NonNullable<
-    AbilityInteractionRule['excludedDamageProperties']
-  >[number][]
+  excludedDamageProperties: NonNullable<AbilityInteractionRule['excludedDamageProperties']>
   verifiedPatch: string
 }
 
@@ -109,7 +108,7 @@ export interface MechanicMigrationInventory {
     fieldsPresentByFactCount: Readonly<Record<MechanicFactField, number>>
     kindsWithoutFacts: readonly AbilityMechanicKind[]
   }
-  draftPlanKinds: readonly string[]
+  draftPlanKinds: readonly DraftPlanKind[]
 }
 
 function unique<T>(values: readonly T[]): T[] {

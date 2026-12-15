@@ -153,7 +153,6 @@ describe('legacy-to-canonical draft-plan parity', () => {
     ).toBe(true)
   })
 
-
   it("preserves Axe's Berserker's Call taunt -> Counter Helix interaction", () => {
     const callMechanics = INNATE_ABILITY_MECHANICS.axe_berserkers_call
     const helixMechanics = INNATE_ABILITY_MECHANICS.axe_counter_helix
@@ -183,8 +182,7 @@ describe('legacy-to-canonical draft-plan parity', () => {
 
     expect(
       legacy.some(
-        (match) =>
-          match.plan === 'statusFollowup' && match.abilityName === 'axe_counter_helix',
+        (match) => match.plan === 'statusFollowup' && match.abilityName === 'axe_counter_helix',
       ),
     ).toBe(true)
     expect(
@@ -193,8 +191,7 @@ describe('legacy-to-canonical draft-plan parity', () => {
           plan.steps.some((step) => step.abilityName === 'axe_counter_helix') &&
           plan.matches.some(
             (match) =>
-              match.kind === 'status_follow_up' &&
-              match.statusId === 'berserkers_call_taunt',
+              match.kind === 'status_follow_up' && match.statusId === 'berserkers_call_taunt',
           ),
       ),
     ).toBe(true)
@@ -213,10 +210,7 @@ describe('legacy-to-canonical draft-plan parity', () => {
       },
     ]
     const legacyNegative = discoverDraftPlanMatches({
-      candidates: [
-        candidates[0],
-        { ...candidates[1], mechanics: unrelatedStatusMechanics },
-      ],
+      candidates: [candidates[0], { ...candidates[1], mechanics: unrelatedStatusMechanics }],
       draftedAbilityNames: ['axe_berserkers_call'],
       modelRules: [],
     })
@@ -231,8 +225,8 @@ describe('legacy-to-canonical draft-plan parity', () => {
       ),
     ).toBe(false)
     expect(
-      canonicalNegative.plans.some(
-        (plan) => plan.matches.some((match) => match.kind === 'status_follow_up'),
+      canonicalNegative.plans.some((plan) =>
+        plan.matches.some((match) => match.kind === 'status_follow_up'),
       ),
     ).toBe(false)
   })

@@ -136,7 +136,15 @@ Preserve the current status model's important distinctions:
 - interaction with debuff immunity and status resistance;
 - conditions and upgrade gates.
 
-A generic `hard_cc` or `slow` tag must never substitute for the exact status. For example, a root is not a stun, a silence is not a mute, and forced movement is not the same as a movement slow. A follow-up that requires a named status must match that exact status ID, not merely a broad role category.
+A generic `hard_cc` or `slow` tag must never substitute for a reviewed status fact. For example, a root is not a stun, a silence is not a mute, and forced movement is not the same as a movement slow. A follow-up can declare one of three selector strengths:
+
+- **Exact modifier ID** — use when the interaction depends on a specific named modifier or application.
+- **Exact status type** — use when it accepts that semantic effect wherever it comes from (for example, any verified `stun`).
+- **Explicit status family** — use only when research confirms that the follow-up works against every member of a reviewed family such as `hard_disable` or `movement_control`.
+
+The family selector is authored on the follow-up mechanic itself; it is never inferred from role tags. Family-level matches are displayed as inferred rather than verified. This is intentionally conservative: membership in `crowd_control` does not mean every control status is interchangeable, and membership in `movement_control` does not make a root equivalent to a stun. Each family map is an explicit, testable ontology decision.
+
+Buffs and debuffs are both valid status sources. Their disposition and target side are recorded from the affected unit's point of view, so an ability can benefit from an ally's movement-speed buff as well as an enemy's movement slow — but only when the follow-up selector declares the matching polarity and target side. Unknown polarity, target, dispel class, immunity interaction, magnitude, or condition must remain unknown instead of being filled in from a broad tag.
 
 A single ability may apply several simultaneous statuses with different recipients and dispositions. Do not assume that every effect on the primary target has the same target, duration, dispel class, immunity interaction, or beneficiary.
 

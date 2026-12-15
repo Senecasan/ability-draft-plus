@@ -110,6 +110,7 @@ export type { GsiModelAssignmentInput, ModelAssignment } from './model-pick-attr
 export { buildMechanicMigrationInventory } from './mechanic-migration-inventory'
 export type {
   MechanicMigrationInventory,
+  AbilityMechanicFactInventoryItem,
   MechanicFactField,
   InnateRuleInventoryItem,
   AbilityInteractionRuleInventoryItem,

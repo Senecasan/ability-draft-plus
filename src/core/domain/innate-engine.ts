@@ -269,12 +269,7 @@ export function evaluateInnateModifiers(args: {
 
   for (const ability of candidates) {
     for (const rule of applicableRules) {
-      const ruleMatchesForAbility = ruleMatches(
-        rule,
-        ability,
-        heroName,
-        draftedAbilityNames,
-      )
+      const ruleMatchesForAbility = ruleMatches(rule, ability, heroName, draftedAbilityNames)
       for (const ruleMatch of ruleMatchesForAbility) {
         const matchId = [
           ability.abilityName,

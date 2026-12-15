@@ -21,12 +21,29 @@ describe('mechanic migration inventory', () => {
       'no_reflection',
       'item_source',
     ])
+    expect(inventory.abilityInteractions.rules[0]).toMatchObject({
+      targetDebuffRequired: true,
+      procDamagePerStackByLevel: [6, 12, 18, 24],
+      maxStacks: 10,
+    })
     expect(inventory.abilityInteractions.rules[1]).toMatchObject({
       requiredAbilities: ['jakiro_liquid_fire'],
       requiredUpgrade: 'shard',
+      procDamagePerEventByLevel: [15, 20, 25, 30],
     })
     expect(inventory.innateRules.rules).toHaveLength(18)
     expect(new Set(inventory.innateRules.rules.map((rule) => rule.id)).size).toBe(18)
+    expect(
+      inventory.innateRules.rules.find(
+        (rule) => rule.id === 'phantom-lancer-illusory-armaments-illusion-creators',
+      ),
+    ).toMatchObject({
+      effect: 'illusion_damage',
+      mechanicSelectors: [
+        { kind: 'illusion', copySources: ['caster', 'ally_heroes'] },
+        { kind: 'illusion', copySources: ['target'], conditional: true },
+      ],
+    })
   })
 
   it('reports the current ability-fact registry without treating it as complete coverage', () => {
@@ -59,6 +76,14 @@ describe('mechanic migration inventory', () => {
       'reposition',
       'projectile',
     ])
+    expect(inventory.abilityMechanics.facts).toHaveLength(104)
+    expect(new Set(inventory.abilityMechanics.facts.map((fact) => fact.factId)).size).toBe(104)
+    expect(inventory.abilityMechanics.facts.every((fact) => fact.hasEvidence)).toBe(true)
+    expect(
+      inventory.abilityMechanics.facts.find(
+        (fact) => fact.abilityName === 'ringmaster_funhouse_mirror',
+      ),
+    ).toMatchObject({ availableInAbilityDraft: false })
     expect(inventory.abilityMechanics.fieldsPresentByFactCount).toMatchObject({
       damageType: 12,
       damageMechanism: 12,

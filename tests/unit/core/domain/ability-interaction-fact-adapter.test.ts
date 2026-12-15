@@ -98,9 +98,9 @@ describe('adaptAbilityInteractionRule', () => {
     expect(facts.every((fact) => fact.trigger.damageEventFilter?.targetTeams.includes('enemy'))).toBe(
       true,
     )
-    expect(facts.every((fact) => fact.trigger.damageEventFilter?.requiredTargetStatusIds)).toEqual(
-      Array(4).fill(['sticky_napalm']),
-    )
+    expect(
+      facts.map((fact) => fact.trigger.damageEventFilter?.requiredTargetStatusIds),
+    ).toEqual(Array(4).fill(['sticky_napalm']))
     expect(facts[1].trigger.damageEventFilter?.excludedDamageProperties).toEqual([
       'hp_removal',
       'no_reflection',

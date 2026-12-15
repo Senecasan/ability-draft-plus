@@ -300,6 +300,22 @@ describe('buildRuntimeMechanicDraftContext', () => {
     expect(result.context.candidateFacts).toHaveLength(1)
   })
 
+  it('does not treat an unpopulated candidate snapshot as a known empty pool', () => {
+    const result = buildRuntimeMechanicDraftContext(
+      baseInput({
+        standard: [],
+        ultimates: [],
+        facts: { getAbilityFacts: () => [] },
+      }),
+    )
+
+    expect(result.context.candidatePool).toMatchObject({
+      state: 'unknown',
+      items: [],
+    })
+    expect(result.context.completeness.candidatePool).toBe('unknown')
+  })
+
   it('uses the curated legacy ability subset while leaving patch and hero facts unknown', () => {
     const result = buildRuntimeMechanicDraftContext(
       baseInput({

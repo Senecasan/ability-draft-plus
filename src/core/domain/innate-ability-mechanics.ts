@@ -1,3 +1,4 @@
+import type { AbilityStatusFact, AbilityTargetStatusInteraction } from './ability-effect-model'
 import type {
   AbilityDamageAttribution,
   AbilityDamageMechanism,
@@ -97,6 +98,10 @@ export interface InnateAbilityMechanic {
   affectedUnitTypes?: readonly AbilityMechanicUnitType[]
   /** Explicit combat effects supplied to affectedUnitTypes. */
   effects?: readonly AbilityMechanicEffect[]
+  /** Named positive/negative statuses this mechanic applies; one mechanic may apply several. */
+  statusEffects?: readonly AbilityStatusFact[]
+  /** Target statuses this mechanic requires or benefits from. */
+  targetStatusInteractions?: readonly AbilityTargetStatusInteraction[]
   /** Shared resource consumed, moved, or otherwise used by the ability. */
   resourceName?: 'stone_remnant' | 'essence' | 'soul' | 'charge' | 'other'
   /** Abilities whose cooldown this ability explicitly cannot reset in Ability Draft. */
@@ -578,14 +583,60 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
           'https://liquipedia.net/dota2/Warlock — Rain of Chaos summons a controllable Golem that fights for Warlock.',
       },
     ],
+    batrider_sticky_napalm: [
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'sticky_napalm',
+            type: 'movement_slow',
+            disposition: 'debuff',
+            stacking: 'additive',
+            durationSecondsByLevel: [7, 7, 7, 7],
+          },
+          {
+            id: 'sticky_napalm',
+            type: 'turn_rate_slow',
+            disposition: 'debuff',
+            stacking: 'additive',
+            durationSecondsByLevel: [7, 7, 7, 7],
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Batrider — Sticky Napalm applies movement-speed and turn-rate slows to enemy units, stacks the slow/proc values, and refreshes the stack duration.',
+      },
+    ],
     bane_nightmare: [
       {
         kind: 'debuff',
         trigger: 'cast',
         targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'nightmare_sleep',
+            type: 'sleep',
+            disposition: 'debuff',
+            durationSecondsByLevel: [3, 4, 5, 6],
+          },
+          {
+            id: 'nightmare_forced_movement',
+            type: 'forced_movement',
+            disposition: 'debuff',
+            durationSecondsByLevel: [3, 4, 5, 6],
+          },
+          {
+            id: 'nightmare_invulnerability',
+            type: 'invulnerability',
+            disposition: 'buff',
+            durationSecondsByLevel: [1, 1, 1, 1],
+          },
+        ],
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Bane — Nightmare applies the sleep effect; Ability Draft notes let the drafting hero and their illusions attack Nightmare-affected units without waking them.',
+          'https://liquipedia.net/dota2/Bane — Nightmare applies sleep, a forced-movement component (unless alt-cast disables it), and a brief invulnerability moment to the affected unit.',
       },
     ],
     tinker_rearm: [

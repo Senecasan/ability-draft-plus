@@ -109,6 +109,66 @@ describe('discoverDraftPlanMatches', () => {
     )
   })
 
+  it('composes exact status facts into follow-up suggestions without equating different disables', () => {
+    const nightmare = candidate('bane_nightmare', 'Nightmare')
+    const followup = {
+      abilityName: 'test_sleep_followup',
+      displayName: 'Sleep Follow-up',
+      tags: new Set<string>(),
+      mechanics: [
+        {
+          kind: 'damage' as const,
+          trigger: 'damage_dealt' as const,
+          targetTeam: 'enemy' as const,
+          targetStatusInteractions: [
+            { statusId: 'nightmare_sleep', relationship: 'requires' as const },
+          ],
+          verifiedPatch: 'test',
+          evidence: 'Test fixture: explicit status prerequisite.',
+        },
+      ],
+    }
+
+    const matches = discoverDraftPlanMatches({
+      candidates: [nightmare, followup],
+      draftedAbilityNames: ['bane_nightmare'],
+      modelRules: INNATE_RULES,
+    })
+
+    expect(matches).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          abilityName: 'test_sleep_followup',
+          plan: 'statusFollowup',
+          statusTypes: ['sleep'],
+          statusRelationship: 'requires',
+          sourceNames: ['Nightmare'],
+          confidence: 'verified',
+        }),
+      ]),
+    )
+
+    const differentStatus = {
+      ...followup,
+      abilityName: 'test_stun_followup',
+      displayName: 'Stun Follow-up',
+      mechanics: [
+        {
+          ...followup.mechanics[0],
+          targetStatusInteractions: [
+            { statusId: 'generic_stun', relationship: 'benefits' as const },
+          ],
+        },
+      ],
+    }
+    const noFalseMatch = discoverDraftPlanMatches({
+      candidates: [nightmare, differentStatus],
+      draftedAbilityNames: ['bane_nightmare'],
+      modelRules: INNATE_RULES,
+    })
+    expect(noFalseMatch).toEqual([])
+  })
+
   it('keeps untyped summon tags as possible leads rather than verified mechanics', () => {
     const matches = discoverDraftPlanMatches({
       candidates,

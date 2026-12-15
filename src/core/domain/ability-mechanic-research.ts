@@ -17,6 +17,9 @@ export type AbilityMechanicResearchDomain =
   | 'resource_interaction'
   | 'ability_draft_exclusion'
   | 'status_effect_and_targeting'
+  | 'status_effects'
+  | 'status_interactions'
+  | 'dispel_and_immunity'
   | 'ability_interaction_exception'
 
 export type AbilityMechanicResearchStatus = 'not_documented' | 'partial'
@@ -61,6 +64,17 @@ function domainsForMechanics(
 ): AbilityMechanicResearchDomain[] {
   const domains = new Set<AbilityMechanicResearchDomain>()
   for (const mechanic of mechanics) {
+    if (mechanic.statusEffects?.length) {
+      domains.add('status_effects')
+      if (
+        mechanic.statusEffects.some(
+          (status) => status.dispel !== undefined && status.dispel !== 'unknown',
+        )
+      ) {
+        domains.add('dispel_and_immunity')
+      }
+    }
+    if (mechanic.targetStatusInteractions?.length) domains.add('status_interactions')
     if (
       [
         'attack_modifier',

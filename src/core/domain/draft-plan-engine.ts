@@ -1,3 +1,4 @@
+import type { AbilityStatusType } from './ability-effect-model'
 import type {
   AbilityMechanicEffect,
   AbilityMechanicUnitType,
@@ -5,7 +6,7 @@ import type {
 } from './innate-ability-mechanics'
 import type { InnateAbilityCandidate, InnateRule } from './innate-engine'
 
-export type DraftPlanKind = 'controlledUnits' | 'attackCarry'
+export type DraftPlanKind = 'controlledUnits' | 'attackCarry' | 'statusFollowup'
 export type DraftPlanConfidence = 'verified' | 'possible' | 'inferred'
 
 export interface DraftPlanMatch {
@@ -15,6 +16,8 @@ export interface DraftPlanMatch {
   sourceNames: string[]
   effects: AbilityMechanicEffect[]
   confidence: DraftPlanConfidence
+  statusTypes?: AbilityStatusType[]
+  statusRelationship?: 'requires' | 'benefits'
 }
 
 interface PlanSource {
@@ -143,6 +146,75 @@ export function discoverDraftPlanMatches(args: {
     ...modelInnateSources(args.modelHeroName ?? null, args.modelDisplayName, args.modelRules),
   ]
   const output: DraftPlanMatch[] = []
+
+  // Status facts form a graph edge between a picked ability that applies a
+  // named debuff and a pool ability whose mechanic requires/benefits from it.
+  // This is status-type agnostic: stun, root, sleep, slow, silence, etc. all
+  // use the same matcher when their exact facts are documented.
+  const statusSources = [...drafted].flatMap((abilityName) => {
+    const ability = args.candidates.find((candidate) => candidate.abilityName === abilityName)
+    if (!ability) return []
+    return (ability.mechanics ?? []).flatMap((mechanic) => {
+      if (
+        !canUseMechanic(mechanic, drafted, args.modelHeroName ?? null) ||
+        mechanic.targetTeam !== 'enemy'
+      ) {
+        return []
+      }
+      return (mechanic.statusEffects ?? [])
+        .filter((status) => status.disposition === 'debuff')
+        .map((status) => ({
+          abilityName,
+          displayName: ability.displayName,
+          statusId: status.id,
+          statusType: status.type,
+        }))
+    })
+  })
+
+  for (const candidate of args.candidates) {
+    if (drafted.has(candidate.abilityName)) continue
+    const grouped = new Map<
+      string,
+      { relationship: 'requires' | 'benefits'; statusId: string; statusTypes: AbilityStatusType[]; sourceNames: string[] }
+    >()
+    for (const mechanic of candidate.mechanics ?? []) {
+      if (
+        !canUseMechanic(mechanic, drafted, args.modelHeroName ?? null) ||
+        mechanic.targetTeam !== 'enemy'
+      ) {
+        continue
+      }
+      for (const interaction of mechanic.targetStatusInteractions ?? []) {
+        const matchingSources = statusSources.filter(
+          (source) => source.statusId === interaction.statusId,
+        )
+        if (matchingSources.length === 0) continue
+        const key = `${interaction.relationship}:${interaction.statusId}`
+        const value = grouped.get(key) ?? {
+          relationship: interaction.relationship,
+          statusId: interaction.statusId,
+          statusTypes: [],
+          sourceNames: [],
+        }
+        value.statusTypes.push(...matchingSources.map((source) => source.statusType))
+        value.sourceNames.push(...matchingSources.map((source) => source.displayName))
+        grouped.set(key, value)
+      }
+    }
+    for (const [key, value] of grouped) {
+      output.push({
+        matchId: `${candidate.abilityName}:statusFollowup:${key}`,
+        abilityName: candidate.abilityName,
+        plan: 'statusFollowup',
+        sourceNames: unique(value.sourceNames),
+        effects: [],
+        statusTypes: unique(value.statusTypes),
+        statusRelationship: value.relationship,
+        confidence: 'verified',
+      })
+    }
+  }
 
   for (const candidate of args.candidates) {
     if (drafted.has(candidate.abilityName)) continue

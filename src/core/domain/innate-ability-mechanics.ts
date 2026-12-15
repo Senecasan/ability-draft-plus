@@ -93,8 +93,6 @@ export interface InnateAbilityMechanic {
   targetTeam?: IllusionTargetTeam
   /** Strength of the dispel supplied by this ability mechanic. */
   dispelStrength?: 'basic' | 'strong'
-  /** Strength of the dispel supplied by this ability mechanic. */
-  dispelStrength?: 'basic' | 'strong'
   trigger: AbilityMechanicTrigger
   /** Exact unit class affected or created by this mechanic. */
   unitType?: AbilityMechanicUnitType

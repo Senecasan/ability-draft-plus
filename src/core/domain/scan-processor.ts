@@ -410,21 +410,21 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
           .map((s) => deps.tags!.getTags(s.name!))
           .filter((t): t is ReadonlySet<AbilityTag> => t !== undefined)
       : []
+  const mySpotHeroOrder = state.mySelectedSpotHeroOrder
   const myPickNames = new Set(
-    state.mySelectedSpotHeroOrder !== null
+    mySpotHeroOrder !== null
       ? selectedAbilities
-          .filter((s) => s.hero_order === state.mySelectedSpotHeroOrder && s.name)
+          .filter((s) => s.hero_order === mySpotHeroOrder && s.name)
           .map((s) => s.name!)
       : [],
   )
   const enemyPickNames = new Set(
-    state.mySelectedSpotHeroOrder === null
+    mySpotHeroOrder === null
       ? []
       : selectedAbilities
           .filter(
             (slot) =>
-              slot.name &&
-              (slot.hero_order < 5) !== (state.mySelectedSpotHeroOrder < 5),
+              slot.name && (slot.hero_order < 5) !== (mySpotHeroOrder < 5),
           )
           .map((slot) => slot.name!),
   )

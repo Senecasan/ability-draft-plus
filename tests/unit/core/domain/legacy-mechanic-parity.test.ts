@@ -201,7 +201,7 @@ describe('legacy-to-canonical draft-plan parity', () => {
         ...helixMechanics[0],
         targetStatusInteractions: [
           {
-            statusId: 'berserkers_call_armor',
+            statusId: 'unrelated_status',
             relationship: 'benefits',
             targetTeam: 'ally',
             disposition: 'buff',

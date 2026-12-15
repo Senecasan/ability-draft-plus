@@ -1,5 +1,6 @@
 import type {
   AbilityDamageAttribution,
+  AbilityDamageEventProperty,
   AbilityDamageMechanism,
   AbilityDamageTargetTeam,
   UpgradeKind,
@@ -19,6 +20,8 @@ export interface AbilityInteractionRule {
   sourceTrigger: 'damage_dealt'
   sourceDamageAttribution: AbilityDamageAttribution
   sourceDamageMechanisms: readonly AbilityDamageMechanism[]
+  /** Event flags that must be explicitly absent on a source damage component. */
+  excludedDamageProperties?: readonly AbilityDamageEventProperty[]
   sourceTargetTeams: readonly AbilityDamageTargetTeam[]
   excludedSourceAbilityNames?: readonly string[]
   /** The target must already carry the reactor's debuff for the proc to happen. */

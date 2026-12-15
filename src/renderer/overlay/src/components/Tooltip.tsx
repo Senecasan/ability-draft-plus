@@ -215,7 +215,7 @@ function positionTooltip(el: HTMLDivElement, anchorRect: DOMRect): void {
 }
 
 export function Tooltip({ data, anchorRect }: TooltipProps): React.ReactElement | null {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const prevAnchorRef = useRef<DOMRect | null>(null)
 
   // Use callback ref to position immediately when DOM mounts/updates
@@ -255,6 +255,7 @@ function AbilityTooltipContent({
   slot: EnrichedScanSlot
   t: (key: string, opts?: Record<string, string | number>) => string
 }): React.ReactElement {
+  const { i18n } = useTranslation()
   if (slot.isUnknown) {
     return (
       <>

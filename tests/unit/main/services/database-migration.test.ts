@@ -219,6 +219,32 @@ describe('runColumnMigrations', () => {
     );
   `
 
+  it('adds num_picks to both pair tables and leaves legacy sample sizes unknown', () => {
+    const db = new SQL.Database()
+    db.run(V1_SCHEMA_SQL)
+    db.run(`CREATE TABLE HeroAbilitySynergies (
+      synergy_id INTEGER PRIMARY KEY AUTOINCREMENT,
+      hero_id INTEGER NOT NULL,
+      ability_id INTEGER NOT NULL,
+      synergy_winrate REAL NOT NULL,
+      synergy_increase REAL,
+      is_op INTEGER DEFAULT 0
+    )`)
+    db.run(`INSERT INTO Heroes (name, winrate) VALUES ('antimage', 0.52)`)
+    db.run(`INSERT INTO Abilities (name, hero_id, winrate) VALUES ('mana_break', 1, 0.55)`)
+    db.run(`INSERT INTO Abilities (name, hero_id, winrate) VALUES ('frostbite', 1, 0.50)`)
+    db.run(`INSERT INTO AbilitySynergies (base_ability_id, synergy_ability_id, synergy_winrate, is_op) VALUES (1, 2, 0.65, 0)`)
+    db.run(`INSERT INTO HeroAbilitySynergies (hero_id, ability_id, synergy_winrate, is_op) VALUES (1, 2, 0.61, 0)`)
+
+    runColumnMigrations(db)
+
+    for (const table of ['AbilitySynergies', 'HeroAbilitySynergies']) {
+      expect(getColumns(db, table)).toContain('num_picks')
+      expect(db.exec(`SELECT num_picks FROM ${table}`)[0].values[0][0]).toBeNull()
+    }
+    db.close()
+  })
+
   it('adds every missing nullable column to a 1.0.0-era database (issue #77)', () => {
     const db = new SQL.Database()
     db.run(V1_0_SCHEMA_SQL)

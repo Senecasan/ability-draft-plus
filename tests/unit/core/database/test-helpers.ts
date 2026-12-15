@@ -200,6 +200,7 @@ export function seedTestData(db: SQLJsDatabase): void {
         synergyAbilityId: 6,
         synergyWinrate: 0.65,
         synergyIncrease: 0.15,
+        numPicks: 321,
         isOp: true,
       },
       // Moderate synergy: blink + meat_hook (cross-hero)
@@ -263,6 +264,7 @@ export function seedTestData(db: SQLJsDatabase): void {
         abilityId: 8,
         synergyWinrate: 0.67,
         synergyIncrease: 0.15,
+        numPicks: 654,
         isOp: true,
       },
       // Crystal Maiden hero + Blink ability (negative/trap)

@@ -16,6 +16,51 @@ describe('SynergyRepository', () => {
     testDb.close()
   })
 
+  it('round-trips Windrun sample counts through both pair insert paths', async () => {
+    const isolated = await createTestDb()
+    try {
+      seedTestData(isolated.db)
+      const isolatedRepo = createSynergyRepository(isolated.db)
+      isolatedRepo.clearAndInsertAbilitySynergies(
+        [
+          {
+            ability1Name: 'antimage_mana_break',
+            ability2Name: 'crystal_maiden_frostbite',
+            synergyWinrate: 0.66,
+            synergyIncrease: 0.16,
+            numPicks: 987,
+            isOp: true,
+          },
+        ],
+        new Map([['antimage_mana_break', 1], ['crystal_maiden_frostbite', 6]]),
+      )
+      const abilityRow = isolatedRepo.getHighWinrateCombinations(
+        'antimage_mana_break',
+        ['antimage_mana_break', 'crystal_maiden_frostbite'],
+      )[0]
+      expect(abilityRow.numPicks).toBe(987)
+
+      isolatedRepo.clearAndInsertHeroAbilitySynergies(
+        [
+          {
+            heroName: 'antimage',
+            abilityName: 'pudge_meat_hook',
+            synergyWinrate: 0.68,
+            synergyIncrease: 0.16,
+            numPicks: 654,
+            isOp: true,
+          },
+        ],
+        new Map([['pudge_meat_hook', 8]]),
+        new Map([['antimage', 1]]),
+      )
+      const heroRow = isolatedRepo.getAllHeroSynergies(0.1)[0]
+      expect(heroRow.numPicks).toBe(654)
+    } finally {
+      isolated.close()
+    }
+  })
+
   describe('getHighWinrateCombinations', () => {
     it('finds synergies when base is on base_ability_id side', () => {
       // mana_break(1) -> frostbite(6) is stored as base=1, synergy=6
@@ -26,6 +71,7 @@ describe('SynergyRepository', () => {
       expect(frostbite).toBeDefined()
       expect(frostbite!.synergyWinrate).toBe(0.65)
       expect(frostbite!.synergyIncrease).toBe(0.15)
+      expect(frostbite!.numPicks).toBe(321)
     })
 
     it('finds synergies when base is on synergy_ability_id side (reverse)', () => {
@@ -92,6 +138,7 @@ describe('SynergyRepository', () => {
       expect(pair1).toBeDefined()
       expect(pair1!.synergyWinrate).toBe(0.65)
       expect(pair1!.synergyIncrease).toBe(0.15)
+      expect(pair1!.numPicks).toBe(321)
     })
 
     it('excludes rows where only one ability matches', () => {
@@ -160,6 +207,7 @@ describe('SynergyRepository', () => {
       // Anti-Mage + Meat Hook (0.15)
       expect(result.length).toBe(1)
       expect(result[0].heroInternalName).toBe('antimage')
+      expect(result[0].numPicks).toBe(654)
       expect(result[0].abilityInternalName).toBe('pudge_meat_hook')
     })
 

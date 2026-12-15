@@ -22,6 +22,8 @@ export interface SynergyPartner {
   partnerDisplayName: string
   partnerInternalName: string
   synergyWinrate: number
+  /** Number of Windrun games represented by this pair; null for pre-migration rows. */
+  numPicks?: number | null
   /** Win-rate lift over the baseline; null/undefined is treated as unknown, not positive. */
   synergyIncrease?: number | null
 }
@@ -32,6 +34,7 @@ export interface AbilitySynergyPair {
   ability2InternalName: string
   ability2DisplayName: string
   synergyWinrate: number
+  numPicks?: number | null
 }
 
 export interface HeroAbilitySynergyRow {
@@ -40,18 +43,21 @@ export interface HeroAbilitySynergyRow {
   abilityInternalName: string
   abilityDisplayName: string
   synergyWinrate: number
+  numPicks?: number | null
 }
 
 export interface SynergyPairDisplay {
   ability1DisplayName: string
   ability2DisplayName: string
   synergyWinrate: number
+  numPicks?: number | null
 }
 
 export interface HeroSynergyDisplay {
   heroDisplayName: string
   abilityDisplayName: string
   synergyWinrate: number
+  numPicks?: number | null
 }
 
 export interface PairSynergyAmongRow {
@@ -59,6 +65,7 @@ export interface PairSynergyAmongRow {
   ability2Name: string
   synergyWinrate: number
   synergyIncrease: number | null
+  numPicks?: number | null
 }
 
 export interface HeroPairSynergyAmongRow {
@@ -66,6 +73,7 @@ export interface HeroPairSynergyAmongRow {
   abilityName: string
   synergyWinrate: number
   synergyIncrease: number | null
+  numPicks?: number | null
 }
 
 export interface SynergyClearInsertData {
@@ -73,6 +81,7 @@ export interface SynergyClearInsertData {
   ability2Name: string
   synergyWinrate: number
   synergyIncrease: number
+  numPicks: number
   isOp: boolean
 }
 
@@ -81,6 +90,7 @@ export interface HeroSynergyClearInsertData {
   abilityName: string
   synergyWinrate: number
   synergyIncrease: number
+  numPicks: number
   isOp: boolean
 }
 
@@ -165,6 +175,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
         abilityInternalName: abilities.name,
         abilityDisplayName: abilities.displayName,
         synergyWinrate: heroAbilitySynergies.synergyWinrate,
+        numPicks: heroAbilitySynergies.numPicks,
       })
       .from(heroAbilitySynergies)
       .innerJoin(heroes, eq(heroAbilitySynergies.heroId, heroes.heroId))
@@ -178,6 +189,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
       abilityInternalName: row.abilityInternalName,
       abilityDisplayName: row.abilityDisplayName ?? row.abilityInternalName,
       synergyWinrate: row.synergyWinrate,
+      numPicks: row.numPicks,
     }))
   }
 
@@ -207,6 +219,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
       const forwardRows = db
         .select({
           synergyWinrate: abilitySynergies.synergyWinrate,
+          numPicks: abilitySynergies.numPicks,
           synergyIncrease: abilitySynergies.synergyIncrease,
           partnerDisplayName: a2.displayName,
           partnerInternalName: a2.name,
@@ -222,6 +235,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
       const reverseRows = db
         .select({
           synergyWinrate: abilitySynergies.synergyWinrate,
+          numPicks: abilitySynergies.numPicks,
           synergyIncrease: abilitySynergies.synergyIncrease,
           partnerDisplayName: a1.displayName,
           partnerInternalName: a1.name,
@@ -248,6 +262,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
           partnerDisplayName: row.partnerDisplayName ?? row.partnerInternalName,
           partnerInternalName: row.partnerInternalName,
           synergyWinrate: row.synergyWinrate,
+      numPicks: row.numPicks,
           synergyIncrease: row.synergyIncrease,
         })
       }
@@ -280,6 +295,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
         .select({
           baseName: a1.name,
           synergyWinrate: abilitySynergies.synergyWinrate,
+          numPicks: abilitySynergies.numPicks,
           synergyIncrease: abilitySynergies.synergyIncrease,
           partnerDisplayName: a2.displayName,
           partnerInternalName: a2.name,
@@ -295,6 +311,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
         .select({
           baseName: a2.name,
           synergyWinrate: abilitySynergies.synergyWinrate,
+          numPicks: abilitySynergies.numPicks,
           synergyIncrease: abilitySynergies.synergyIncrease,
           partnerDisplayName: a1.displayName,
           partnerInternalName: a1.name,
@@ -330,6 +347,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
           partnerDisplayName: row.partnerDisplayName ?? row.partnerInternalName,
           partnerInternalName: row.partnerInternalName,
           synergyWinrate: row.synergyWinrate,
+      numPicks: row.numPicks,
           synergyIncrease: row.synergyIncrease,
         })
       }
@@ -351,6 +369,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
           ability2DisplayName: a2.displayName,
           ability2InternalName: a2.name,
           synergyWinrate: abilitySynergies.synergyWinrate,
+          numPicks: abilitySynergies.numPicks,
         })
         .from(abilitySynergies)
         .innerJoin(a1, eq(abilitySynergies.baseAbilityId, a1.abilityId))
@@ -369,6 +388,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
         ability1DisplayName: row.ability1DisplayName ?? row.ability1InternalName,
         ability2DisplayName: row.ability2DisplayName ?? row.ability2InternalName,
         synergyWinrate: row.synergyWinrate,
+      numPicks: row.numPicks,
       }))
     },
 
@@ -380,6 +400,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
           ability2InternalName: a2.name,
           ability2DisplayName: a2.displayName,
           synergyWinrate: abilitySynergies.synergyWinrate,
+          numPicks: abilitySynergies.numPicks,
         })
         .from(abilitySynergies)
         .innerJoin(a1, eq(abilitySynergies.baseAbilityId, a1.abilityId))
@@ -399,6 +420,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
         ability2InternalName: row.ability2InternalName,
         ability2DisplayName: row.ability2DisplayName ?? row.ability2InternalName,
         synergyWinrate: row.synergyWinrate,
+      numPicks: row.numPicks,
       }))
     },
 
@@ -417,6 +439,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
         heroDisplayName: row.heroDisplayName,
         abilityDisplayName: row.abilityDisplayName,
         synergyWinrate: row.synergyWinrate,
+      numPicks: row.numPicks,
       }))
     },
 
@@ -430,6 +453,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
           ability2InternalName: a2.name,
           ability2DisplayName: a2.displayName,
           synergyWinrate: abilitySynergies.synergyWinrate,
+          numPicks: abilitySynergies.numPicks,
         })
         .from(abilitySynergies)
         .innerJoin(a1, eq(abilitySynergies.baseAbilityId, a1.abilityId))
@@ -449,6 +473,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
         ability2InternalName: row.ability2InternalName,
         ability2DisplayName: row.ability2DisplayName ?? row.ability2InternalName,
         synergyWinrate: row.synergyWinrate,
+      numPicks: row.numPicks,
       }))
     },
 
@@ -466,6 +491,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
           ability1Name: a1.name,
           ability2Name: a2.name,
           synergyWinrate: abilitySynergies.synergyWinrate,
+          numPicks: abilitySynergies.numPicks,
           synergyIncrease: abilitySynergies.synergyIncrease,
         })
         .from(abilitySynergies)
@@ -485,6 +511,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
           heroName: heroes.name,
           abilityName: abilities.name,
           synergyWinrate: heroAbilitySynergies.synergyWinrate,
+        numPicks: heroAbilitySynergies.numPicks,
           synergyIncrease: heroAbilitySynergies.synergyIncrease,
         })
         .from(heroAbilitySynergies)
@@ -522,6 +549,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
             baseAbilityId: baseId,
             synergyAbilityId: synId,
             synergyWinrate: pair.synergyWinrate,
+            numPicks: pair.numPicks,
             synergyIncrease: pair.synergyIncrease,
             isOp: pair.isOp,
           })
@@ -530,6 +558,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
             set: {
               synergyWinrate: sql`excluded.synergy_winrate`,
               synergyIncrease: sql`excluded.synergy_increase`,
+              numPicks: sql`excluded.num_picks`,
               isOp: sql`excluded.is_op`,
             },
           })
@@ -558,6 +587,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
             heroId,
             abilityId,
             synergyWinrate: pair.synergyWinrate,
+            numPicks: pair.numPicks,
             synergyIncrease: pair.synergyIncrease,
             isOp: pair.isOp,
           })
@@ -566,6 +596,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
             set: {
               synergyWinrate: sql`excluded.synergy_winrate`,
               synergyIncrease: sql`excluded.synergy_increase`,
+              numPicks: sql`excluded.num_picks`,
               isOp: sql`excluded.is_op`,
             },
           })

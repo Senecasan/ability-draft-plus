@@ -30,6 +30,8 @@ export interface AbilitySynergy {
   synergyAbilityId: number
   synergyWinrate: number
   synergyIncrease: number | null
+  /** Number of Windrun games for this pair; null for historical rows without sample data. */
+  numPicks?: number | null
   isOp: boolean
 }
 
@@ -39,6 +41,8 @@ export interface HeroAbilitySynergy {
   abilityId: number
   synergyWinrate: number
   synergyIncrease: number | null
+  /** Number of Windrun games for this pair; null for historical rows without sample data. */
+  numPicks?: number | null
   isOp: boolean
 }
 
@@ -352,6 +356,8 @@ export interface SynergyPairDisplay {
   ability1Name?: string
   ability2Name?: string
   synergyWinrate: number
+  /** Windrun pair sample size; absent only for legacy producers. */
+  numPicks?: number | null
   suggestedThird?: ThirdAbilitySuggestion
   inflatedSynergy?: boolean
 }
@@ -360,6 +366,8 @@ export interface HeroSynergyDisplay {
   heroDisplayName: string
   abilityDisplayName: string
   synergyWinrate: number
+  /** Windrun pair sample size; absent only for legacy producers. */
+  numPicks?: number | null
 }
 
 export interface HeroModelDisplay {

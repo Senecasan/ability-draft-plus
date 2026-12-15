@@ -214,6 +214,7 @@ describe('transformPairs', () => {
     expect(abilityPairs).toHaveLength(1)
     // synergy_increase = 0.65 - (0.55 + 0.52) / 2 = 0.65 - 0.535 = 0.115
     expect(abilityPairs[0].synergyIncrease).toBeCloseTo(0.115)
+    expect(abilityPairs[0].numPicks).toBe(500)
     expect(abilityPairs[0].isOp).toBe(false) // 0.115 < 0.13
   })
 
@@ -257,6 +258,7 @@ describe('transformPairs', () => {
     expect(heroPairs[0].abilityName).toBe('ursa_fury_swipes')
     // synergy_increase = 0.60 - (0.50 + 0.55) / 2 = 0.60 - 0.525 = 0.075
     expect(heroPairs[0].synergyIncrease).toBeCloseTo(0.075)
+    expect(heroPairs[0].numPicks).toBe(1000)
   })
 
   it('defaults to 0.5 winrate for unknown ability IDs', () => {

@@ -43,6 +43,7 @@ function toSynergyPairDisplay(baseName: string, partner: SynergyPartner): Synerg
     ability1DisplayName: baseName,
     ability2DisplayName: partner.partnerDisplayName,
     synergyWinrate: partner.synergyWinrate,
+    numPicks: partner.numPicks,
   }
 }
 
@@ -63,6 +64,7 @@ export function getHeroSynergiesForAbility(
       heroDisplayName: s.heroDisplayName,
       abilityDisplayName: s.abilityDisplayName,
       synergyWinrate: s.synergyWinrate,
+      numPicks: s.numPicks,
     }))
 
   const strong = relevant
@@ -97,6 +99,7 @@ export function getAbilitySynergiesForHero(
       heroDisplayName: s.heroDisplayName,
       abilityDisplayName: s.abilityDisplayName,
       synergyWinrate: s.synergyWinrate,
+      numPicks: s.numPicks,
     }))
 
   const strong = relevant

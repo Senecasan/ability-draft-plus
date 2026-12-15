@@ -53,6 +53,7 @@ function filterAbilityPairs(
       ability1Name: combo.ability1InternalName,
       ability2Name: combo.ability2InternalName,
       synergyWinrate: combo.synergyWinrate,
+      numPicks: combo.numPicks,
     }))
 }
 
@@ -103,5 +104,6 @@ function toHeroSynergyDisplay(row: HeroAbilitySynergyRow): HeroSynergyDisplay {
     heroDisplayName: row.heroDisplayName,
     abilityDisplayName: row.abilityDisplayName,
     synergyWinrate: row.synergyWinrate,
+    numPicks: row.numPicks,
   }
 }

@@ -84,6 +84,7 @@ export const abilitySynergies = sqliteTable(
       .references(() => abilities.abilityId, { onDelete: 'cascade' }),
     synergyWinrate: real('synergy_winrate').notNull(),
     synergyIncrease: real('synergy_increase'),
+    numPicks: integer('num_picks'),
     isOp: integer('is_op', { mode: 'boolean' }).default(false),
   },
   (table) => [
@@ -106,6 +107,7 @@ export const heroAbilitySynergies = sqliteTable(
       .references(() => abilities.abilityId, { onDelete: 'cascade' }),
     synergyWinrate: real('synergy_winrate').notNull(),
     synergyIncrease: real('synergy_increase'),
+    numPicks: integer('num_picks'),
     isOp: integer('is_op', { mode: 'boolean' }).default(false),
   },
   (table) => [
@@ -245,6 +247,7 @@ export const SCHEMA_SQL = `
     synergy_ability_id INTEGER NOT NULL REFERENCES Abilities(ability_id) ON DELETE CASCADE,
     synergy_winrate REAL NOT NULL,
     synergy_increase REAL,
+    num_picks INTEGER,
     is_op INTEGER DEFAULT 0,
     UNIQUE (base_ability_id, synergy_ability_id)
   );
@@ -257,6 +260,7 @@ export const SCHEMA_SQL = `
     ability_id INTEGER NOT NULL REFERENCES Abilities(ability_id) ON DELETE CASCADE,
     synergy_winrate REAL NOT NULL,
     synergy_increase REAL,
+    num_picks INTEGER,
     is_op INTEGER DEFAULT 0,
     UNIQUE (hero_id, ability_id)
   );

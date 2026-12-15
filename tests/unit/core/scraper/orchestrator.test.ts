@@ -12,6 +12,10 @@ function createMockApiClient(): WindrunApiClient {
           valveId: 5359, englishName: 'Fury Swipes', shortName: 'ursa_fury_swipes',
           ownerHeroId: 70, hasScepter: false, hasShard: true,
         },
+        {
+          valveId: 5100, englishName: 'Firestorm', shortName: 'doom_bringer_firestorm',
+          ownerHeroId: 69, hasScepter: false, hasShard: false,
+        },
       ],
     }),
     fetchStaticHeroes: vi.fn().mockResolvedValue({
@@ -97,7 +101,7 @@ function createMockDeps(apiClient?: WindrunApiClient): ScraperDeps {
     abilities: {
       upsertAbilities: vi.fn(),
       deleteAbilitiesNotIn: vi.fn().mockReturnValue([]),
-      getNameToIdMap: vi.fn().mockReturnValue(new Map([['ursa_fury_swipes', 100]])),
+      getNameToIdMap: vi.fn().mockReturnValue(new Map([['ursa_fury_swipes', 100], ['doom_bringer_firestorm', 200]])),
       getAllNames: vi.fn().mockReturnValue(['ursa_fury_swipes']),
       applyLiquipediaMeta: vi.fn().mockReturnValue(1),
       setSlotMetadata: vi.fn().mockReturnValue(0),
@@ -218,6 +222,33 @@ describe('performFullScrape', () => {
 
     // Phase 1 persist + Phase 2 persist + final success persist = 3
     expect(deps.persist).toHaveBeenCalledTimes(3)
+  })
+
+  it('passes pair sample sizes from Windrun through both insert paths', async () => {
+    const client = createMockApiClient()
+    ;(client.fetchAbilityPairs as ReturnType<typeof vi.fn>).mockResolvedValue({
+      data: {
+        abilityPairs: [
+          { abilityIdOne: 5359, abilityIdTwo: 5100, numPicks: 321, winrate: 0.66 },
+          { abilityIdOne: -70, abilityIdTwo: 5359, numPicks: 654, winrate: 0.61 },
+        ],
+        abilityStats: [],
+      },
+    })
+    deps = createMockDeps(client)
+    const result = await performFullScrape(deps, onProgress)
+    expect(result.success).toBe(true)
+
+    const abilityPairs = (
+      deps.synergies.clearAndInsertAbilitySynergies as ReturnType<typeof vi.fn>
+    ).mock.calls[0][0] as Array<{ numPicks: number }>
+    const heroPairs = (
+      deps.synergies.clearAndInsertHeroAbilitySynergies as ReturnType<typeof vi.fn>
+    ).mock.calls[0][0] as Array<{ numPicks: number }>
+    expect(abilityPairs).toHaveLength(1)
+    expect(abilityPairs[0].numPicks).toBe(321)
+    expect(heroPairs).toHaveLength(1)
+    expect(heroPairs[0].numPicks).toBe(654)
   })
 
   it('calls clearAndInsert for pairs and triplets in phase 2', async () => {

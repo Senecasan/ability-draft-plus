@@ -947,7 +947,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         requiredAbilities: ['axe_battle_hunger'],
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Ability_Draft — Axe Berserker\'s Call requires Battle Hunger to apply its dependent component in Ability Draft.',
+          "https://liquipedia.net/dota2/Ability_Draft — Axe Berserker's Call requires Battle Hunger to apply its dependent component in Ability Draft.",
       },
       {
         kind: 'debuff',
@@ -978,7 +978,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         ],
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Axe — Berserker\'s Call taunts nearby enemy units and grants bonus armor to Axe for the same duration.',
+          "https://liquipedia.net/dota2/Axe — Berserker's Call taunts nearby enemy units and grants bonus armor to Axe for the same duration.",
       },
     ],
     bristleback_bristleback: [

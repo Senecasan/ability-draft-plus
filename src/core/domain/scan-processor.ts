@@ -422,10 +422,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     mySpotHeroOrder === null
       ? []
       : selectedAbilities
-          .filter(
-            (slot) =>
-              slot.name && (slot.hero_order < 5) !== (mySpotHeroOrder < 5),
-          )
+          .filter((slot) => slot.name && slot.hero_order < 5 !== mySpotHeroOrder < 5)
           .map((slot) => slot.name!),
   )
   // Ability Draft companion components are shown as soft hints. Unlike hard

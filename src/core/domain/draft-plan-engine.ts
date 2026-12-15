@@ -249,8 +249,8 @@ export function discoverDraftPlanMatches(args: {
         }))
         .filter(
           ({ status, targetTeam }) =>
-            (targetTeam === 'enemy' && status.disposition === 'debuff' ||
-              targetTeam === 'ally' && status.disposition === 'buff') &&
+            ((targetTeam === 'enemy' && status.disposition === 'debuff') ||
+              (targetTeam === 'ally' && status.disposition === 'buff')) &&
             (status.dispel === 'basic' || status.dispel === 'strong'),
         )
         .map(({ status, targetTeam }) => ({
@@ -307,10 +307,7 @@ export function discoverDraftPlanMatches(args: {
           statusType: source.statusType,
           counterKind: source.counterKind,
           dispelStrength: mechanic.dispelStrength,
-          conditionNotes: unique([
-            ...(previous?.conditionNotes ?? []),
-            ...source.conditionNotes,
-          ]),
+          conditionNotes: unique([...(previous?.conditionNotes ?? []), ...source.conditionNotes]),
         })
       }
     }
@@ -331,10 +328,7 @@ export function discoverDraftPlanMatches(args: {
   }
 
   for (const candidate of args.candidates) {
-    if (
-      drafted.has(candidate.abilityName) ||
-      enemyDrafted.has(candidate.abilityName)
-    ) {
+    if (drafted.has(candidate.abilityName) || enemyDrafted.has(candidate.abilityName)) {
       continue
     }
 

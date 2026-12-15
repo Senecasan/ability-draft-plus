@@ -23,10 +23,7 @@ interface TooltipProps {
 const MARGIN = 10
 const MAX_SYNERGIES = 5
 
-const STATUS_RELATIONSHIP_LABELS: Record<
-  string,
-  { requires: string; benefits: string }
-> = {
+const STATUS_RELATIONSHIP_LABELS: Record<string, { requires: string; benefits: string }> = {
   en: {
     requires: 'Requires target status',
     benefits: 'Benefits against target status',
@@ -61,10 +58,7 @@ const STATUS_RELATIONSHIP_LABELS: Record<
   },
 }
 
-function statusRelationshipLabel(
-  language: string,
-  relationship: 'requires' | 'benefits',
-): string {
+function statusRelationshipLabel(language: string, relationship: 'requires' | 'benefits'): string {
   const languageKey = language.toLowerCase().split('-')[0]
   return (
     STATUS_RELATIONSHIP_LABELS[language]?.[relationship] ??
@@ -82,9 +76,7 @@ function formatStatusFollowup(
   },
 ): string {
   const relationship = statusRelationshipLabel(language, match.statusRelationship ?? 'requires')
-  const statuses = (match.statusTypes ?? [])
-    .map((status) => status.replace(/_/g, ' '))
-    .join(', ')
+  const statuses = (match.statusTypes ?? []).map((status) => status.replace(/_/g, ' ')).join(', ')
   return `${relationship}: ${statuses} — ${match.sourceNames.join(', ')}`
 }
 
@@ -347,11 +339,9 @@ function AbilityTooltipContent({
       <PairingStatLine scoreDelta={slot.pairingScoreDelta} t={t} />
       {slot.draftPlanMatches?.map((match) => (
         <div key={match.matchId} className="tooltip-stat tooltip-aghs">
-          {match.plan === 'statusFollowup' ? (
-            formatStatusFollowup(i18n.language, match)
-          ) : (
-            t(`tooltip.draftPlans.${match.plan}`, { sources: match.sourceNames.join(', ') })
-          )}
+          {match.plan === 'statusFollowup'
+            ? formatStatusFollowup(i18n.language, match)
+            : t(`tooltip.draftPlans.${match.plan}`, { sources: match.sourceNames.join(', ') })}
           {match.effects.length > 0 && (
             <span>
               {' · '}
@@ -406,9 +396,7 @@ function AbilityTooltipContent({
           {match.targetStatusIdsRequired && match.targetStatusIdsRequired.length > 0 && (
             <span>
               {' · '}
-              {match.targetStatusIdsRequired
-                .map((status) => status.replace(/_/g, ' '))
-                .join(', ')}
+              {match.targetStatusIdsRequired.map((status) => status.replace(/_/g, ' ')).join(', ')}
             </span>
           )}
           {match.requiredAbilities && match.requiredAbilities.length > 0 && (

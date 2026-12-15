@@ -141,6 +141,8 @@ describe('buildRuntimeMechanicDraftContext', () => {
     })
     const factsByAbility: Record<string, MechanicalFact[]> = {
       picked_self: [sourceFact],
+      picked_teammate: [mechanicFact('teammate-picked', 'picked_teammate')],
+      picked_opponent: [mechanicFact('opponent-picked', 'picked_opponent')],
       candidate_follow_up: [followUpFact],
     }
     const facts: MechanicFactsLookup = {
@@ -258,7 +260,12 @@ describe('buildRuntimeMechanicDraftContext', () => {
         identifiedHeroModels: [model()],
         mySelectedModelDbHeroId: 42,
         mySelectedModelHeroOrder: 2,
-        facts: { getAbilityFacts: () => [], getHeroModelFacts: () => [mechanicFact(
+        facts: {
+          getAbilityFacts: (name) =>
+            name === 'candidate_follow_up'
+              ? [mechanicFact('candidate-fact', 'candidate_follow_up')]
+              : [],
+          getHeroModelFacts: () => [mechanicFact(
           'model-fact',
           'phantomlancer_innate',
           {
@@ -268,7 +275,8 @@ describe('buildRuntimeMechanicDraftContext', () => {
               heroName: 'phantomlancer',
             },
           },
-        )] },
+        )],
+        },
       }),
     )
 

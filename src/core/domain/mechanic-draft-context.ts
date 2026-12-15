@@ -17,6 +17,8 @@ export interface DraftContextActor {
   heroName: DraftContextValue<string | null>
   /** Known null means no model is selected; unknown means detection is incomplete. */
   modelName: DraftContextValue<string | null>
+  /** Positively identified picked abilities, independent of mechanic-fact coverage. */
+  pickedAbilityNames?: readonly string[]
   /** Only facts active for this actor should be supplied. */
   facts: readonly MechanicalFact[]
   /** Whether this actor's picked-ability scan is complete. */
@@ -73,6 +75,16 @@ function validateActor(actor: DraftContextActor, role: string): void {
   }
   if (actor.modelName.state === 'known' && actor.modelName.value !== null) {
     assertNonEmpty(actor.modelName.value, `${role}.modelName`)
+  }
+  if (actor.pickedAbilityNames !== undefined) {
+    const pickedNames = new Set<string>()
+    for (const abilityName of actor.pickedAbilityNames) {
+      assertNonEmpty(abilityName, `${role}.pickedAbilityNames entry`)
+      if (pickedNames.has(abilityName)) {
+        throw new TypeError(`Duplicate picked ability "${abilityName}" for ${role}.`)
+      }
+      pickedNames.add(abilityName)
+    }
   }
 }
 
@@ -190,6 +202,8 @@ export function composeMechanicPlansFromContext(
   const result = composeMechanicPlans({
     draftedFacts: context.draftedFacts,
     candidateFacts: context.candidateFacts,
+    draftedAbilityNames:
+      context.self.state === 'known' ? context.self.value.pickedAbilityNames : undefined,
     patch: context.patch.state === 'known' ? context.patch.value : undefined,
     ...options,
   })

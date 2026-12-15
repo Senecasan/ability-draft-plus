@@ -289,9 +289,7 @@ function validateDamageEventFilter(
     return
   }
   if (
-    !['ability_owner', 'controlled_unit', 'environment'].includes(
-      String(value.sourceAttribution),
-    )
+    !['ability_owner', 'controlled_unit', 'environment'].includes(String(value.sourceAttribution))
   ) {
     addError(
       issues,

@@ -25,7 +25,7 @@ The regression suite compares candidate identity between `evaluateAbilityInterac
 - the allowed damage mechanisms and relative target team;
 - exact required target status IDs (`sticky_napalm` / `liquid_frost`);
 - exact excluded source ability names when declared by the rule;
-- required companion draft abilities, gated against the same player's own picks;
+- required companion draft abilities, gated against the same player's own picks; a teammate's copy of that ability does not satisfy the gate;
 - upgrade requirements as explicit conditions (Liquid Frost remains Shard-conditional);
 - proc damage magnitude by level, including per-stack behavior and maximum stack count where supplied.
 

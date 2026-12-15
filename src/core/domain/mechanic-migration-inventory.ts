@@ -1,6 +1,6 @@
 import { ABILITY_INTERACTION_RULES } from './ability-interaction-rules'
 import type { AbilityInteractionRule } from './ability-interaction-engine'
-import { DRAFT_PLAN_KINDS } from './draft-plan-inventory'
+import { DRAFT_PLAN_KINDS } from './draft-plan-engine'
 import { INNATE_RULES } from './innate-rules'
 import type { InnateRule } from './innate-engine'
 import {
@@ -84,11 +84,7 @@ export interface InnateRuleInventoryItem {
   innateName: string
   scope: InnateRuleScope
   selectionKinds: readonly ('exact_ability' | 'ability_tags' | 'mechanic_selector' | 'rule_level_only')[]
-  mechanicSelectorKinds: readonly InnateRule['mechanicSelectors'] extends readonly (infer T)[]
-    ? T extends { kind: infer K }
-      ? K
-      : never
-    : never[]
+  mechanicSelectorKinds: readonly string[]
   grantedByAbilityNames: readonly string[]
   verifiedPatch: string
   hasEvidence: boolean

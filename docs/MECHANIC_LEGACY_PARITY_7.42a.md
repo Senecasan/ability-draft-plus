@@ -96,7 +96,7 @@ The first production-data status relationship now connects Axe's `Berserker's Ca
 - `Berserker's Call` produces the exact enemy debuff `berserkers_call_taunt`.
 - `Counter Helix` has an explicit `benefits` relationship to that exact status, with the expected enemy/debuff polarity.
 - Its damage output remains a separate `damage_dealt` event (pure damage, conditional proc).
-- A typed `eventCounters` structure records the level thresholds (7/6/5/4), incoming attack attempts, the 7.42 rule that specified missed incoming attacks still count, and the Scepter-gated owner attack source that contributes to the same counter.
+- A typed `eventCounters` structure records the level thresholds (7/6/5/4), the incoming attack source attributed to the taunted target, the exact 7.42 miss causes that still count (evasion, blind, uphill disadvantage), and the Scepter-gated `ability_owner` attack source that contributes to the same counter.
 
 The legacy and canonical parity test now uses the real curated facts from `INNATE_ABILITY_MECHANICS`; it verifies both engines identify Counter Helix from a drafted Berserker's Call and reject an unrelated status ID. The adapter test checks event-counter source mapping, thresholds, miss semantics, upgrade gating and dataset validation.
 

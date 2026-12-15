@@ -138,7 +138,7 @@ describe('evaluateAbilityInteractions', () => {
     expect(matches).toEqual([])
   })
 
-  it('marks Liquid Frost's Macropyre unlock as conditional on Aghanim's Shard', () => {
+  it("marks Liquid Frost's Macropyre unlock as conditional on Aghanim's Shard", () => {
     const matches = evaluateAbilityInteractions({
       candidates: interactionCandidates,
       rules: ABILITY_INTERACTION_RULES,

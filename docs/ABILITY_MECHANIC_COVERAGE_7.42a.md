@@ -359,3 +359,10 @@ witch_doctor_maledict, witch_doctor_paralyzing_cask, witch_doctor_voodoo_restora
 The reviewed damage-event source set now includes Batrider's Firefly and Flamebreak, Jakiro's Dual Breath, Liquid Fire and Macropyre, Kunkka's Torrent, Sand King's Sand Storm, and Zeus's four direct magical damage spells. The source-attribution field is intentionally required by the interaction engine; generic DOT tags alone do not activate a rule.
 
 The first pair rules are Sticky Napalm (eligible damage events from the ability owner against a Napalm-debuffed enemy) and Liquid Frost (eligible owner-sourced damage events against a Frost-debuffed enemy, with its Ability Draft unlock marked conditional). This is still a partial index, not an exhaustive audit of every periodic spell.
+
+
+## Cross-ability interaction rules (7.42a)
+
+- `batrider_sticky_napalm` reacts to verified source-attributed damage events from another ability; the target must already carry Sticky Napalm.
+- `jakiro_macropyre` supplies the Ability Draft unlock for Liquid Frost; `jakiro_liquid_fire` must be among the drafter's own picks and Aghanim's Shard is a conditional requirement.
+- These rules produce tooltip recommendations only. They are not a full live combat simulation and do not yet alter statistical ranking scores.

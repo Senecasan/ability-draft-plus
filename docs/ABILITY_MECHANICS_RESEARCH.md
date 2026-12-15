@@ -89,6 +89,15 @@ Snapshot: `feature/innate-hero-synergy`, audited against the repository's shippe
 | Full ability dossiers | 0 | A partial mechanic fact must not be called a complete ability review. |
 | Cross-model team interaction graph | Not implemented | Current evaluation is selected-model-centric and does not compute the full allied/enemy model cross-product. |
 
+## Cross-ability event interactions
+
+The first pair-level rules are separate from hero-model innates and from win-rate pair statistics. They read explicit source-attributed damage events and provide an explanatory recommendation when one side of the interaction is already among the drafter's own picks.
+
+- **Batrider — Sticky Napalm:** eligible direct, periodic, attack-modifier or conditional damage events credited to the ability owner can trigger its additional damage against an enemy already carrying Sticky Napalm. The rule stores the 7.42 values (6/12/18/24 bonus damage per stack, maximum 10 stacks). Damage from controlled units and special excluded event sources are not treated as equivalent to owner-sourced spell damage. References: https://liquipedia.net/dota2/Batrider and https://liquipedia.net/dota2/Damage_Instance.
+- **Jakiro — Liquid Frost:** eligible damage events credited to Jakiro can trigger its bonus damage against a target already affected by Liquid Frost. In Ability Draft the interaction is bound to Macropyre, requires Liquid Fire to be drafted, and requires Aghanim's Shard; the scanner gates on the Liquid Fire pick and displays Shard as a conditional unlock. References: https://liquipedia.net/dota2/Jakiro, https://liquipedia.net/dota2/Ability_Draft, and https://dota2.fandom.com/wiki/Jakiro.
+
+These matches are explanatory only in this increment. They do not yet change the numerical recommendation score, and the scan does not simulate per-tick combat logs, event flags, or live item inventory. Unknown attribution remains unknown; a generic "damage-over-time" label alone cannot activate a rule.
+
 The curated index now includes illusion and target-copy variants, controlled summons and creeps, shared-resource interactions, model/ability gates, upgrade variants, Ability Draft dependencies and exceptions, status-effect facts, cooldown interactions, four direct magical damage facts for Zeus's lightning spells, and repeat-damage cadence facts for Kunkka's Torrent and Sand King's Sand Storm. The exhaustive in-pool key list and the remaining research queue are maintained in `ABILITY_MECHANIC_COVERAGE_7.42a.md`.
 
 Ability Draft-specific examples include:

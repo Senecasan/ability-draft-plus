@@ -29,4 +29,4 @@ jobs:
       - name: Fetch and summarize Windrun pair data
         run: npm run data:synergy-sample-audit
         env:
-          WINDRUN_CLIENT_TAG: ${{ vars.WINDRUN_CLIENT_TAG }}
+          WINDRUN_CLIENT_TAG: ${{ secrets.CLIENT_TAG }}

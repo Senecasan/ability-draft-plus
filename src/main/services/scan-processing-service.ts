@@ -144,7 +144,10 @@ export function createScanProcessingService(
         // Writing them back on every rescan could clobber a pick applied
         // while this scan was being processed.
         ...(isInitialScan
-          ? { pickedModelHeroOrders: output.updatedState.pickedModelHeroOrders }
+          ? {
+              pickedModelHeroOrders: output.updatedState.pickedModelHeroOrders,
+              modelAssignments: [],
+            }
           : {}),
       })
 

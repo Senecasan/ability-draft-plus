@@ -418,6 +418,8 @@ export interface MechanicEffect {
 
 export interface MechanicCounterEvent {
   event: MechanicEventType
+  /** Relative actor of the event that advances the counter. */
+  sourceAttribution?: MechanicSourceAttribution
   includesMissedEvents?: boolean
   requiredUpgrade?: UpgradeKind
 }

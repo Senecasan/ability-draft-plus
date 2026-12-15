@@ -305,9 +305,15 @@ function AbilityTooltipContent({
       <PairingStatLine scoreDelta={slot.pairingScoreDelta} t={t} />
       {slot.draftPlanMatches?.map((match) => (
         <div key={match.matchId} className="tooltip-stat tooltip-aghs">
-          {match.plan === 'statusFollowup'
-            ? `${statusRelationshipLabel(i18n.language, match.statusRelationship ?? 'requires')}: ${(match.statusTypes ?? []).map((status) => status.replace(/_/g, ' ')).join(', ')} — ${match.sourceNames.join(', ')}`
-            : t(`tooltip.draftPlans.${match.plan}`, { sources: match.sourceNames.join(', ') })}
+          {match.plan === 'statusFollowup' ? (
+            `${statusRelationshipLabel(i18n.language, match.statusRelationship ?? 'requires')}: ${(
+              match.statusTypes ?? []
+            )
+              .map((status) => status.replace(/_/g, ' '))
+              .join(', ')} — ${match.sourceNames.join(', ')}`
+          ) : (
+            t(`tooltip.draftPlans.${match.plan}`, { sources: match.sourceNames.join(', ') })
+          )}
           {match.effects.length > 0 && (
             <span>
               {' · '}

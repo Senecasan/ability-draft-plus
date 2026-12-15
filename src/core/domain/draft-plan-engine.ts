@@ -176,7 +176,12 @@ export function discoverDraftPlanMatches(args: {
     if (drafted.has(candidate.abilityName)) continue
     const grouped = new Map<
       string,
-      { relationship: 'requires' | 'benefits'; statusId: string; statusTypes: AbilityStatusType[]; sourceNames: string[] }
+      {
+        relationship: 'requires' | 'benefits'
+        statusId: string
+        statusTypes: AbilityStatusType[]
+        sourceNames: string[]
+      }
     >()
     for (const mechanic of candidate.mechanics ?? []) {
       if (

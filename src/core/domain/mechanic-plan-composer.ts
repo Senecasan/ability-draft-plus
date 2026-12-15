@@ -130,7 +130,10 @@ function buildForwardPlan(
     existingAbilityNames: [matches[0].sourceAbilityName],
     steps,
     reason: matches
-      .map((match) => `${match.sourceAbilityName} enables ${match.candidateAbilityName}: ${match.reason}`)
+      .map(
+        (match) =>
+          `${match.sourceAbilityName} enables ${match.candidateAbilityName}: ${match.reason}`,
+      )
       .join(' '),
     ...buildCommonPlanFields(matches, bindingsByFactId),
   }
@@ -230,7 +233,9 @@ export function composeMechanicPlans(
       binding.ownerSide !== 'enemy' && !draftedAbilityNames.has(binding.fact.source.name),
   )
   const candidatesByAbility = groupByAbility(candidateFacts)
-  const friendlyDraftedFacts = input.draftedFacts.filter((binding) => binding.ownerSide === 'friendly')
+  const friendlyDraftedFacts = input.draftedFacts.filter(
+    (binding) => binding.ownerSide === 'friendly',
+  )
   const draftedFactsByAbility = groupByAbility(friendlyDraftedFacts)
   const bindingsByFactId = new Map<string, MechanicFactBinding>()
   for (const binding of [...input.draftedFacts, ...candidateFacts]) {
@@ -251,7 +256,10 @@ export function composeMechanicPlans(
     return true
   }
 
-  const visitForward = (matches: readonly MechanicFactMatch[], pathAbilityNames: readonly string[]) => {
+  const visitForward = (
+    matches: readonly MechanicFactMatch[],
+    pathAbilityNames: readonly string[],
+  ) => {
     if (!addPlan(buildForwardPlan(matches, bindingsByFactId))) return
     if (matches.length >= maxDepth) return
 
@@ -322,8 +330,8 @@ export function composeMechanicPlans(
         if (pathAbilityNames.length >= maxDepth) return
 
         const sourceFacts = useDraftFacts
-          ? draftedFactsByAbility.get(currentAbilityName) ?? []
-          : candidatesByAbility.get(currentAbilityName) ?? []
+          ? (draftedFactsByAbility.get(currentAbilityName) ?? [])
+          : (candidatesByAbility.get(currentAbilityName) ?? [])
         if (sourceFacts.length === 0) return
 
         const pathNames = new Set(pathAbilityNames)

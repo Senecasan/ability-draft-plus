@@ -1,11 +1,5 @@
-import {
-  composeMechanicPlans,
-  type MechanicPlanCompositionResult,
-} from './mechanic-plan-composer'
-import type {
-  MechanicFactBinding,
-  MechanicFactOwnerRole,
-} from './mechanic-fact-matcher'
+import { composeMechanicPlans, type MechanicPlanCompositionResult } from './mechanic-plan-composer'
+import type { MechanicFactBinding, MechanicFactOwnerRole } from './mechanic-fact-matcher'
 import type { MechanicalFact } from './mechanic-fact-model'
 
 export type DraftContextValue<T> =
@@ -49,8 +43,7 @@ export interface DraftContextCompleteness {
   candidatePool: 'known' | 'partial' | 'unknown'
 }
 
-export interface NormalizedMechanicDraftContext
-  extends NormalizeMechanicDraftContextInput {
+export interface NormalizedMechanicDraftContext extends NormalizeMechanicDraftContextInput {
   draftedFacts: readonly MechanicFactBinding[]
   candidateFacts: readonly MechanicFactBinding[]
   completeness: DraftContextCompleteness

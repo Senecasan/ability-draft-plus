@@ -1074,7 +1074,7 @@ describe('mechanic research coverage audit', () => {
     const report = auditAbilityMechanicResearchCoverage(abilityNames)
 
     expect(report.totalAbilities).toBe(abilityNames.length)
-    expect(report.partiallyDocumentedAbilities).toBe(80)
+    expect(report.partiallyDocumentedAbilities).toBe(81)
     expect(report.undocumentedAbilities).toBe(433)
     expect(report.completeDossiers).toBe(0)
 

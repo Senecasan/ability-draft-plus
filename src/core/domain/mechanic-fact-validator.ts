@@ -293,7 +293,11 @@ function validateDamageEventFilter(
       String(value.sourceAttribution),
     )
   ) {
-    addError(issues, `${path}.sourceAttribution`, 'Damage event filter requires a known attribution.')
+    addError(
+      issues,
+      `${path}.sourceAttribution`,
+      'Damage event filter requires a known attribution.',
+    )
   }
   if (
     !Array.isArray(value.damageMechanisms) ||
@@ -304,7 +308,11 @@ function validateDamageEventFilter(
       ),
     )
   ) {
-    addError(issues, `${path}.damageMechanisms`, 'At least one supported damage mechanism is required.')
+    addError(
+      issues,
+      `${path}.damageMechanisms`,
+      'At least one supported damage mechanism is required.',
+    )
   }
   if (
     !Array.isArray(value.targetTeams) ||
@@ -319,10 +327,7 @@ function validateDamageEventFilter(
     'excludedSourceAbilityNames',
   ] as const) {
     const field = value[key]
-    if (
-      field !== undefined &&
-      (!Array.isArray(field) || !field.every(isNonEmptyString))
-    ) {
+    if (field !== undefined && (!Array.isArray(field) || !field.every(isNonEmptyString))) {
       addError(issues, `${path}.${key}`, `${key} must contain non-empty strings.`)
     }
   }

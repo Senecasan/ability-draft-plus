@@ -576,9 +576,7 @@ function matchesDamageEventFilter(
   // Exclusions are fail-closed: a missing property is unknown, not evidence that
   // the source is eligible for the reaction.
   if (
-    filter.excludedDamageProperties?.some(
-      (property) => damage.properties?.[property] !== false,
-    )
+    filter.excludedDamageProperties?.some((property) => damage.properties?.[property] !== false)
   ) {
     return false
   }

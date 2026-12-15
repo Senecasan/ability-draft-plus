@@ -354,7 +354,7 @@ export function composeMechanicPlans(
           sourceFacts,
           candidateFacts: nextCandidateFacts,
           patch: input.patch,
-      draftedAbilityNames: friendlyDraftedAbilityNames,
+          draftedAbilityNames: friendlyDraftedAbilityNames,
         })
 
         for (const match of nextMatches) {

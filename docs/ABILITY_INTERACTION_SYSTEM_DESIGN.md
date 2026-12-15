@@ -707,4 +707,6 @@ The new `ability-interaction-fact-adapter.ts` converts each legacy `AbilityInter
 
 Tests compare the legacy and canonical candidate for eligible Sticky Napalm and Liquid Frost scenarios, preserve the target status and Shard requirements, reject missing companion picks and teammate-owned companion picks, and reject unknown or excluded source-event properties.
 
+The runtime draft context now carries positively identified `pickedAbilityNames` separately from mechanic facts. Required companion picks are evaluated from the self actor's known pick list, not inferred from whether a fact dossier exists. This prevents a false negative when a player has drafted the required ability but its mechanic record is still undocumented; teammate-owned picks remain excluded. Unreadable/unknown picks are not inferred.
+
 **Scope boundary:** this adapter does not replace the legacy interaction engine and does not change score, ranking, or overlay output. Most existing source ability facts still lack reviewed values for all three event flags. Those abilities will intentionally produce no canonical match until the flags are added from evidence. The production scan path also still needs a validated canonical fact dataset and current-patch provider before the new matcher can be used as a live recommendation source.

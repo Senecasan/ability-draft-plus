@@ -52,9 +52,10 @@ export function createSlotMappingService(
   const lastHeroBySlot = new Map<number, string | null>()
   let lastMatchId: string | null = null
   /**
-   * Spectate model picks awaiting a draft row. GSI tells us a slot drafted a
-   * model the moment it happens, but a timeline marker needs the ROW, which the
-   * mapping may only resolve later — so they queue here and flush on mapping.
+   * Spectate model picks awaiting a draft row and/or pool identity. GSI reports
+   * the model immediately, but the timeline needs the correlated scan row and
+   * modelAssignments needs an identified pool tile; unresolved entries retry on
+   * later snapshots/scans.
    */
   const pendingModelMarkers = new Map<number, string>()
   /** Slots whose marker is already in the timeline (never emit twice). */

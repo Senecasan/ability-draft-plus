@@ -102,8 +102,14 @@ describe('normalizeMechanicDraftContext', () => {
   it('creates owner-aware bindings and preserves incomplete team/pool context', () => {
     const normalized = normalizeMechanicDraftContext({
       patch: { state: 'known', value: '7.42a' },
-      self: { state: 'known', value: actor('self') },
-      teammates: { state: 'partial', items: [actor('ally')] },
+      self: {
+        state: 'known',
+        value: actor('self', [fact('self-fact', 'self_ability')]),
+      },
+      teammates: {
+        state: 'partial',
+        items: [actor('ally', [fact('ally-fact', 'ally_ability')])],
+      },
       opponents: { state: 'unknown', items: [] },
       candidatePool: { state: 'partial', items: [] },
     })

@@ -58,6 +58,10 @@ import { discoverDraftPlanMatches } from './draft-plan-engine'
 import { evaluateAbilityInteractions } from './ability-interaction-engine'
 import { ABILITY_INTERACTION_RULES } from './ability-interaction-rules'
 import {
+  buildRuntimeMechanicDraftContext,
+  type RuntimeMechanicDraftContext,
+} from './mechanic-draft-context-provider'
+import {
   RESCAN_GUARD_MAX_CONSECUTIVE_REJECTIONS,
   PERSONAL_SCORE_DELTA_EPSILON,
   NEED_SCARCITY_REF,
@@ -139,6 +143,8 @@ export interface ScanProcessorInput {
 export interface ScanProcessorOutput {
   overlayPayload: OverlayDataPayload
   updatedState: DraftSessionState
+  /** Internal normalized mechanic context; deliberately not part of the overlay payload. */
+  mechanicDraftContext: RuntimeMechanicDraftContext
   /**
    * True when a rescan was discarded by the contamination guard (a previously
    * confident pick slot read as unknown — an in-game hover tooltip covered the
@@ -327,6 +333,19 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     ultimates = state.initialPoolAbilitiesCache.ultimates
     standard = state.initialPoolAbilitiesCache.standard
   }
+
+  // Build a mechanic-context snapshot from the same accepted picks/pool used by
+  // the legacy scan pipeline. This is diagnostic/domain output only: it does
+  // not feed scoring, ranking, or the overlay until parity is established.
+  const mechanicDraftContext = buildRuntimeMechanicDraftContext({
+    selectedAbilities,
+    candidatePool: { standard, ultimates },
+    identifiedHeroModels: state.identifiedHeroModelsCache,
+    mySelectedSpotHeroOrder: state.mySelectedSpotHeroOrder,
+    mySelectedModelDbHeroId: state.mySelectedModelDbHeroId,
+    mySelectedModelHeroOrder: state.mySelectedModelHeroOrder,
+    facts: deps.mechanicFacts,
+  })
 
   // --- Phase 2: Collect ability names ---
   const uniquePoolNames = new Set<string>()
@@ -1109,6 +1128,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   return {
     overlayPayload,
     updatedState: state,
+    mechanicDraftContext,
     rescanRejected,
     rescanRebaselined,
     rescanHasty,

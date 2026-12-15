@@ -207,6 +207,8 @@ function ruleMatches(
         mechanic.copySource ?? '',
         mechanic.trigger,
         mechanic.unitType ?? '',
+        [...(mechanic.affectedUnitTypes ?? [])].sort().join(','),
+        [...(mechanic.effects ?? [])].sort().join(','),
         mechanic.damageType ?? '',
         mechanic.damageMechanism ?? '',
         mechanic.resourceName ?? '',

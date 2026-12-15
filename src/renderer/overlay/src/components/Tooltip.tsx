@@ -278,6 +278,20 @@ function AbilityTooltipContent({
       <RoleStatLine scoreDelta={slot.roleScoreDelta} position={slot.roleBestPosition} t={t} />
       <RoleReasonChips reasons={slot.roleReasons} t={t} />
       <PairingStatLine scoreDelta={slot.pairingScoreDelta} t={t} />
+      {slot.draftPlanMatches?.map((match) => (
+        <div key={match.matchId} className="tooltip-stat tooltip-aghs">
+          {t(`tooltip.draftPlans.${match.plan}`, { sources: match.sourceNames.join(', ') })}
+          {match.effects.length > 0 && (
+            <span>
+              {' · '}
+              {match.effects.map((effect) => t(`tooltip.draftPlanEffects.${effect}`)).join(', ')}
+            </span>
+          )}
+          {match.confidence !== 'verified' && (
+            <span> · {t(`tooltip.draftPlans.${match.confidence}`)}</span>
+          )}
+        </div>
+      ))}
       {slot.innateMatches?.map((match) => (
         <div key={match.matchId} className="tooltip-stat tooltip-aghs">
           {t('tooltip.innateMatch', {

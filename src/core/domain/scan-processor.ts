@@ -54,6 +54,7 @@ import {
 } from './innate-engine'
 import { INNATE_RULES } from './innate-rules'
 import { getInnateAbilityMechanics } from './innate-ability-mechanics'
+import { discoverDraftPlanMatches } from './draft-plan-engine'
 import { evaluateAbilityInteractions } from './ability-interaction-engine'
 import { ABILITY_INTERACTION_RULES } from './ability-interaction-rules'
 import {
@@ -628,6 +629,25 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     abilityInteractionMatchesByAbility.set(match.abilityName, existing)
   }
 
+  // Compose contextual draft plans from recipient/effect mechanics. These are
+  // not named pair rules: any eligible summon can match a picked controlled-unit
+  // buff, and model innates contribute their own effect sources.
+  const draftPlanMatchesByAbility = new Map<
+    string,
+    ReturnType<typeof discoverDraftPlanMatches>[number][]
+  >()
+  for (const match of discoverDraftPlanMatches({
+    candidates: innateCandidates,
+    draftedAbilityNames: [...myPickNames],
+    modelHeroName: myModel?.heroName ?? null,
+    modelDisplayName: myModel?.heroDisplayName,
+    modelRules: INNATE_RULES,
+  })) {
+    const existing = draftPlanMatchesByAbility.get(match.abilityName) ?? []
+    existing.push(match)
+    draftPlanMatchesByAbility.set(match.abilityName, existing)
+  }
+
   // Dependency gate (requires): an ability with requirements is only ever
   // SUGGESTED once one is satisfied — a listed ability among MY drafted picks,
   // my picked model matching a 'model:<hero>' entry (its innate provides the
@@ -859,6 +879,13 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       .filter(([, matches]) => matches.some((match) => match.draftReady))
       .map(([abilityName]) => abilityName),
   )
+  // Only mechanics with exact typed recipients enter the priority lane.
+  // Tag-only/heuristic plan leads stay visible in tooltips without score boosts.
+  for (const [abilityName, matches] of draftPlanMatchesByAbility) {
+    if (matches.some((match) => match.confidence === 'verified')) {
+      synergisticPartnersInPool.add(abilityName)
+    }
+  }
   if (state.mySelectedSpotHeroOrder !== null || state.mySelectedSpotDbId !== null) {
     for (const slot of selectedAbilities) {
       if (!slot.name) continue
@@ -997,6 +1024,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     innateMatchesByAbility,
     mechanicDependenciesByAbility,
     abilityInteractionMatchesByAbility,
+    draftPlanMatchesByAbility,
   )
 
   const enrichedStandard = enrichSlots(
@@ -1009,6 +1037,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     innateMatchesByAbility,
     mechanicDependenciesByAbility,
     abilityInteractionMatchesByAbility,
+    draftPlanMatchesByAbility,
   )
 
   const enrichedSelected = enrichSlots(
@@ -1021,6 +1050,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     innateMatchesByAbility,
     mechanicDependenciesByAbility,
     abilityInteractionMatchesByAbility,
+    draftPlanMatchesByAbility,
   )
 
   const enrichedHeroModels = enrichHeroModels(
@@ -1793,6 +1823,10 @@ function enrichSlots(
     string,
     ReturnType<typeof evaluateAbilityInteractions>
   > = new Map(),
+  draftPlanMatchesByAbility: Map<
+    string,
+    ReturnType<typeof discoverDraftPlanMatches>[number][]
+  > = new Map(),
 ): EnrichedScanSlot[] {
   const scoredAbilityLookup = new Map(
     allScoredEntities.filter((e) => e.entityType === 'ability').map((e) => [e.internalName, e]),
@@ -1830,6 +1864,13 @@ function enrichSlots(
           requiredUpgrade: match.requiredUpgrade,
           requiredAbilities: match.requiredAbilities,
         })),
+      draftPlanMatches: draftPlanMatchesByAbility.get(slot.name)?.map((match) => ({
+        matchId: match.matchId,
+        plan: match.plan,
+        sourceNames: match.sourceNames,
+        effects: match.effects,
+        confidence: match.confidence,
+      })),
       innateMatches: innateMatchesByAbility.get(slot.name)?.map((match) => ({
         ruleId: match.ruleId,
         matchId: match.matchId,

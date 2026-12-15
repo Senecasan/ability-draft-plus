@@ -56,6 +56,18 @@ export type AbilityMechanicUnitType =
   | 'projectile'
   | 'other'
 
+export type AbilityMechanicEffect =
+  | 'movement_speed'
+  | 'attack_speed'
+  | 'critical_strike'
+  | 'attack_damage'
+  | 'attack_range'
+  | 'lifesteal'
+  | 'spell_amplification'
+  | 'damage_amplification'
+  | 'survivability'
+  | 'cooldown_reduction'
+
 export type AbilityMechanicTrigger =
   | 'cast'
   | 'attack'
@@ -81,6 +93,10 @@ export interface InnateAbilityMechanic {
   trigger: AbilityMechanicTrigger
   /** Exact unit class affected or created by this mechanic. */
   unitType?: AbilityMechanicUnitType
+  /** Unit classes receiving a buff/aura; absence means the recipient is unknown. */
+  affectedUnitTypes?: readonly AbilityMechanicUnitType[]
+  /** Explicit combat effects supplied to affectedUnitTypes. */
+  effects?: readonly AbilityMechanicEffect[]
   /** Shared resource consumed, moved, or otherwise used by the ability. */
   resourceName?: 'stone_remnant' | 'essence' | 'soul' | 'charge' | 'other'
   /** Abilities whose cooldown this ability explicitly cannot reset in Ability Draft. */
@@ -492,6 +508,24 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         verifiedPatch: '7.42a',
         evidence:
           'https://liquipedia.net/dota2/Invoker — Forge Spirits are player-controlled summoned units.',
+      },
+    ],
+    lycan_shapeshift: [
+      {
+        kind: 'buff',
+        trigger: 'cast',
+        affectedUnitTypes: [
+          'hero',
+          'hero_illusion',
+          'hero_clone',
+          'controlled_summon',
+          'controlled_creep',
+          'familiar',
+        ],
+        effects: ['movement_speed', 'critical_strike'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://www.dota2.com/hero/lycan — Shapeshift grants Lycan and all player-controlled units movement-speed and critical-strike bonuses. The separate slow-immunity wording is not generalized to every controlled unit.',
       },
     ],
     lycan_summon_wolves: [

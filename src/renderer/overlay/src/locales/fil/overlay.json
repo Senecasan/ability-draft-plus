@@ -178,5 +178,23 @@
     "appliesNextScan": "Mag-a-apply sa susunod na scan",
     "needData": "Mag-run ng data update para ma-enable",
     "waitingSpot": "Hinihintay ang automatic na spot detection…"
+  },
+  "draftPlans": {
+    "controlledUnits": "Controlled-unit build: {sources} empower the units created by this ability",
+    "attackCarry": "Right-click build: {sources} provide critical strikes to build around",
+    "possible": "Possible link — the summoned unit's exact control type is not verified",
+    "inferred": "Inferred from ability tags; not a verified direct interaction"
+  },
+  "draftPlanEffects": {
+    "movement_speed": "movement speed",
+    "attack_speed": "attack speed",
+    "critical_strike": "critical strikes",
+    "attack_damage": "attack damage",
+    "attack_range": "attack range",
+    "lifesteal": "lifesteal",
+    "spell_amplification": "spell amplification",
+    "damage_amplification": "damage amplification",
+    "survivability": "survivability",
+    "cooldown_reduction": "cooldown reduction"
   }
 }

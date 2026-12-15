@@ -254,6 +254,14 @@ export interface EnrichedScanSlot extends ScanResult {
     requiredUpgrade?: 'shard' | 'scepter'
     requiredAbilities?: readonly string[]
   }[]
+  /** Contextual build-plan matches composed from typed mechanics, model innates and broad tags. */
+  draftPlanMatches?: {
+    matchId: string
+    plan: 'controlledUnits' | 'attackCarry'
+    sourceNames: string[]
+    effects: string[]
+    confidence: 'verified' | 'possible' | 'inferred'
+  }[]
   /** Verified model-innate interactions relevant to this ability. Explanatory only. */
   innateMatches?: {
     ruleId: string

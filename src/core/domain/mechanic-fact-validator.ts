@@ -258,6 +258,83 @@ function validateDamageDescriptor(
       !['ally', 'enemy', 'ally_or_enemy'].includes(String(value.targetTeam)))
   ) {
     addError(issues, path, 'Damage descriptor is incomplete or invalid.')
+    return
+  }
+  if (value.properties !== undefined) {
+    if (!isRecord(value.properties)) {
+      addError(issues, `${path}.properties`, 'Damage event properties must be an object.')
+    } else {
+      for (const [key, propertyValue] of Object.entries(value.properties)) {
+        if (!['hp_removal', 'no_reflection', 'item_source'].includes(key)) {
+          addError(issues, `${path}.properties.${key}`, 'Unknown damage event property.')
+        } else if (typeof propertyValue !== 'boolean') {
+          addError(
+            issues,
+            `${path}.properties.${key}`,
+            'Damage event property values must be boolean.',
+          )
+        }
+      }
+    }
+  }
+}
+
+function validateDamageEventFilter(
+  value: unknown,
+  path: string,
+  issues: MechanicFactValidationIssue[],
+): void {
+  if (!isRecord(value)) {
+    addError(issues, path, 'Damage event filter must be an object.')
+    return
+  }
+  if (
+    !['ability_owner', 'controlled_unit', 'target', 'environment'].includes(
+      String(value.sourceAttribution),
+    )
+  ) {
+    addError(issues, `${path}.sourceAttribution`, 'Damage event filter requires a known attribution.')
+  }
+  if (
+    !Array.isArray(value.damageMechanisms) ||
+    value.damageMechanisms.length === 0 ||
+    !value.damageMechanisms.every((mechanism) =>
+      ['direct', 'periodic', 'summon', 'attack_modifier', 'conditional'].includes(
+        String(mechanism),
+      ),
+    )
+  ) {
+    addError(issues, `${path}.damageMechanisms`, 'At least one supported damage mechanism is required.')
+  }
+  if (
+    !Array.isArray(value.targetTeams) ||
+    value.targetTeams.length === 0 ||
+    !value.targetTeams.every((team) => ['ally', 'enemy', 'ally_or_enemy'].includes(String(team)))
+  ) {
+    addError(issues, `${path}.targetTeams`, 'At least one supported target team is required.')
+  }
+  for (const key of [
+    'requiredTargetStatusIds',
+    'requiredDraftedAbilityNames',
+    'excludedSourceAbilityNames',
+  ] as const) {
+    const field = value[key]
+    if (
+      field !== undefined &&
+      (!Array.isArray(field) || !field.every(isNonEmptyString))
+    ) {
+      addError(issues, `${path}.${key}`, `${key} must contain non-empty strings.`)
+    }
+  }
+  if (value.excludedDamageProperties !== undefined) {
+    if (
+      !Array.isArray(value.excludedDamageProperties) ||
+      !value.excludedDamageProperties.every((property) =>
+        ['hp_removal', 'no_reflection', 'item_source'].includes(String(property)),
+      )
+    ) {
+      addError(issues, `${path}.excludedDamageProperties`, 'Unknown damage event exclusion.')
+    }
   }
 }
 
@@ -318,6 +395,13 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
   if (isRecord(value.trigger)) {
     if (value.trigger.damage !== undefined) {
       validateDamageDescriptor(value.trigger.damage, `${path}.trigger.damage`, issues)
+    }
+    if (value.trigger.damageEventFilter !== undefined) {
+      validateDamageEventFilter(
+        value.trigger.damageEventFilter,
+        `${path}.trigger.damageEventFilter`,
+        issues,
+      )
     }
     for (const key of ['damageTickIntervalSeconds', 'damageTickFirstIntervalSeconds'] as const) {
       const field = value.trigger[key]

@@ -30,7 +30,7 @@ If the player drafted Lycan's Shapeshift, a pool ability that creates controlled
 
 Shapeshift's slow-immunity wording is kept separate from the movement/critical-strike effects applied to controlled units; the engine does not assume that every rider on Lycan himself is inherited by summons.
 
-The first implementation covers this compositional path and a lower-confidence right-click carry hint from critical-strike sources plus non-spell steroid candidates. It is a foundation, not complete coverage of the ability pool.
+The first implementation covers this compositional path and a lower-confidence right-click carry hint from hero attack effects plus broad steroid-tag candidates. It is a foundation, not complete coverage of the ability pool.
 
 ## Community research pipeline
 

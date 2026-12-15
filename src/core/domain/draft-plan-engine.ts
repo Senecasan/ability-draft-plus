@@ -103,11 +103,13 @@ function modelInnateSources(
     if (effects.length === 0) continue
 
     for (const selector of rule.mechanicSelectors ?? []) {
-      const recipientTypes =
+      const baseRecipientTypes: readonly AbilityMechanicUnitType[] =
         selector.unitTypes ??
-        (selector.kind === 'illusion'
-          ? (['hero_illusion', 'strong_illusion'] as const)
-          : [])
+        (selector.kind === 'illusion' ? ['hero_illusion', 'strong_illusion'] : [])
+      const recipientTypes =
+        rule.effect === 'summon_attack_speed' && selector.kind === 'summon'
+          ? unique([...baseRecipientTypes, 'hero'])
+          : baseRecipientTypes
       if (recipientTypes.length === 0) continue
       sources.push({
         id: `model:${modelName}:${rule.id}:${selector.kind}`,
@@ -164,7 +166,11 @@ export function discoverDraftPlanMatches(args: {
     if (exactSources.length > 0 || possibleSources.length > 0) {
       const matchedSources = exactSources.length > 0 ? exactSources : possibleSources
       output.push({
-        matchId: `${candidate.abilityName}:controlledUnits:${matchedSources.map((source) => source.id).sort().join('|')}`,
+        matchId: [
+          candidate.abilityName,
+          'controlledUnits',
+          matchedSources.map((source) => source.id).sort().join('|'),
+        ].join(':'),
         abilityName: candidate.abilityName,
         plan: 'controlledUnits',
         sourceNames: unique(matchedSources.map((source) => source.name)),
@@ -173,26 +179,30 @@ export function discoverDraftPlanMatches(args: {
       })
     }
 
-    const criticalStrikeSources = sources.filter(
+    const rightClickSources = sources.filter(
       (source) =>
-        source.affectedUnitTypes.includes('hero') && source.effects.includes('critical_strike'),
+        source.affectedUnitTypes.includes('hero') &&
+        source.effects.some((effect) =>
+          ['critical_strike', 'attack_speed', 'attack_damage', 'lifesteal'].includes(effect),
+        ),
     )
-    const hasAttackSteroid =
-      candidate.tags?.has('steroid') === true && candidate.tags?.has('spell_steroid') !== true
+    // A broad steroid tag can describe mixed spell + attack effects (e.g. Bloodrage).
+    // Only the spell_steroid tag by itself is insufficient for a right-click hint.
+    const hasAttackSteroid = candidate.tags?.has('steroid') === true
     const hasAttackModifier = candidate.mechanics?.some(
       (mechanic) =>
         mechanic.kind === 'attack_modifier' &&
         canUseMechanic(mechanic, drafted, args.modelHeroName ?? null),
     ) === true
 
-    if (criticalStrikeSources.length > 0 && (hasAttackSteroid || hasAttackModifier)) {
-      const sourceNames = unique(criticalStrikeSources.map((source) => source.name))
+    if (rightClickSources.length > 0 && (hasAttackSteroid || hasAttackModifier)) {
+      const sourceNames = unique(rightClickSources.map((source) => source.name))
       output.push({
         matchId: `${candidate.abilityName}:attackCarry:${sourceNames.join('|')}`,
         abilityName: candidate.abilityName,
         plan: 'attackCarry',
         sourceNames,
-        effects: ['critical_strike'],
+        effects: unique(rightClickSources.flatMap((source) => source.effects)),
         confidence: 'inferred',
       })
     }

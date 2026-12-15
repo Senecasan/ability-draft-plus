@@ -17,7 +17,7 @@ describe('discoverDraftPlanMatches', () => {
     candidate('lycan_shapeshift', 'Shapeshift', ['mobility', 'steroid']),
     candidate('furion_force_of_nature', 'Force of Nature', ['farm_tool', 'summon']),
     candidate('lycan_summon_wolves', 'Summon Wolves', ['summon']),
-    candidate('bloodseeker_bloodrage', 'Bloodrage', ['steroid']),
+    candidate('bloodseeker_bloodrage', 'Bloodrage', ['steroid', 'spell_steroid']),
     candidate('queenofpain_scream_of_pain', 'Scream of Pain', ['spell_steroid']),
     candidate('shadow_shaman_mass_serpent_ward', 'Mass Serpent Ward', ['summon']),
   ]
@@ -85,6 +85,28 @@ describe('discoverDraftPlanMatches', () => {
       ]),
     )
     expect(matches.some((match) => match.abilityName === 'queenofpain_scream_of_pain')).toBe(false)
+  })
+
+  it('uses the Beastmaster model innate as an attack-speed source for the hero itself', () => {
+    const matches = discoverDraftPlanMatches({
+      candidates,
+      draftedAbilityNames: [],
+      modelHeroName: 'beastmaster',
+      modelDisplayName: 'Beastmaster',
+      modelRules: INNATE_RULES,
+    })
+
+    expect(matches).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          abilityName: 'bloodseeker_bloodrage',
+          plan: 'attackCarry',
+          sourceNames: ['Inner Beast (Beastmaster)'],
+          effects: ['attack_speed'],
+          confidence: 'inferred',
+        }),
+      ]),
+    )
   })
 
   it('keeps untyped summon tags as possible leads rather than verified mechanics', () => {

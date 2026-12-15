@@ -68,27 +68,53 @@ export type InnateRuleScope = NonNullable<InnateRule['scope']> | 'hero_model'
 export interface AbilityInteractionRuleInventoryItem {
   id: string
   reactorAbilityNames: readonly string[]
+  interactionNameKey: string
   sourceTrigger: AbilityInteractionRule['sourceTrigger']
   sourceDamageAttribution: AbilityInteractionRule['sourceDamageAttribution']
   sourceDamageMechanisms: AbilityInteractionRule['sourceDamageMechanisms']
   sourceTargetTeams: AbilityInteractionRule['sourceTargetTeams']
+  targetDebuffRequired: boolean | null
   targetStatusIdsRequired: readonly string[]
   requiredAbilities: readonly string[]
   requiredUpgrade: AbilityInteractionRule['requiredUpgrade'] | null
   excludedDamageProperties: NonNullable<AbilityInteractionRule['excludedDamageProperties']>
+  excludedSourceAbilityNames: readonly string[]
+  procDamagePerEventByLevel: readonly number[] | null
+  procDamagePerStackByLevel: readonly number[] | null
+  maxStacks: number | null
   verifiedPatch: string
+  evidence: string
 }
 
 export interface InnateRuleInventoryItem {
   id: string
   heroName: string
   innateName: string
+  effect: InnateRule['effect']
   scope: InnateRuleScope
   selectionKinds: readonly ('exact_ability' | 'ability_tags' | 'mechanic_selector' | 'rule_level_only')[]
+  abilityNames: readonly string[]
+  allTags: readonly string[]
+  anyTags: readonly string[]
+  excludedAbilityNames: readonly string[]
   mechanicSelectorKinds: readonly AbilityMechanicKind[]
+  mechanicSelectors: NonNullable<InnateRule['mechanicSelectors']>
   grantedByAbilityNames: readonly string[]
   verifiedPatch: string
   hasEvidence: boolean
+}
+
+export interface AbilityMechanicFactInventoryItem {
+  abilityName: string
+  factIndex: number
+  factId: string
+  kind: AbilityMechanicKind
+  trigger: InnateAbilityMechanic['trigger']
+  verifiedPatch: string
+  availableInAbilityDraft: boolean | null
+  populatedFields: readonly MechanicFactField[]
+  hasEvidence: boolean
+  evidence: string
 }
 
 export interface MechanicMigrationInventory {
@@ -108,6 +134,7 @@ export interface MechanicMigrationInventory {
     factCount: number
     countsByKind: Readonly<Record<string, number>>
     fieldsPresentByFactCount: Readonly<Record<MechanicFactField, number>>
+    facts: readonly AbilityMechanicFactInventoryItem[]
     kindsWithoutFacts: readonly AbilityMechanicKind[]
   }
   draftPlanKinds: readonly DraftPlanKind[]
@@ -134,15 +161,22 @@ function inventoryAbilityInteractionRule(
   return {
     id: rule.id,
     reactorAbilityNames: [...rule.reactorAbilityNames],
+    interactionNameKey: rule.interactionNameKey,
     sourceTrigger: rule.sourceTrigger,
     sourceDamageAttribution: rule.sourceDamageAttribution,
     sourceDamageMechanisms: [...rule.sourceDamageMechanisms],
     sourceTargetTeams: [...rule.sourceTargetTeams],
+    targetDebuffRequired: rule.targetDebuffRequired ?? null,
     targetStatusIdsRequired: [...(rule.targetStatusIdsRequired ?? [])],
     requiredAbilities: [...(rule.requiredAbilities ?? [])],
     requiredUpgrade: rule.requiredUpgrade ?? null,
     excludedDamageProperties: [...(rule.excludedDamageProperties ?? [])],
+    excludedSourceAbilityNames: [...(rule.excludedSourceAbilityNames ?? [])],
+    procDamagePerEventByLevel: rule.procDamagePerEventByLevel ?? null,
+    procDamagePerStackByLevel: rule.procDamagePerStackByLevel ?? null,
+    maxStacks: rule.maxStacks ?? null,
     verifiedPatch: rule.verifiedPatch,
+    evidence: rule.evidence,
   }
 }
 
@@ -151,9 +185,15 @@ function inventoryInnateRule(rule: InnateRule): InnateRuleInventoryItem {
     id: rule.id,
     heroName: rule.heroName,
     innateName: rule.innateName,
+    effect: rule.effect,
     scope: rule.scope ?? 'hero_model',
     selectionKinds: selectionKindsForRule(rule),
+    abilityNames: [...(rule.abilityNames ?? [])],
+    allTags: [...(rule.allTags ?? [])],
+    anyTags: [...(rule.anyTags ?? [])],
+    excludedAbilityNames: [...(rule.excludedAbilityNames ?? [])],
     mechanicSelectorKinds: unique((rule.mechanicSelectors ?? []).map(({ kind }) => kind)),
+    mechanicSelectors: [...(rule.mechanicSelectors ?? [])],
     grantedByAbilityNames: [...(rule.grantedByAbilityNames ?? [])],
     verifiedPatch: rule.verifiedPatch,
     hasEvidence: rule.evidence.trim().length > 0,
@@ -177,6 +217,21 @@ export function buildMechanicMigrationInventory(): MechanicMigrationInventory {
   for (const mechanic of mechanics) {
     countsByKind[mechanic.kind] = (countsByKind[mechanic.kind] ?? 0) + 1
   }
+
+  const facts = Object.entries(INNATE_ABILITY_MECHANICS).flatMap(([abilityName, entries]) =>
+    entries.map((mechanic, factIndex) => ({
+      abilityName,
+      factIndex,
+      factId: `${abilityName}:${factIndex}:${mechanic.kind}`,
+      kind: mechanic.kind,
+      trigger: mechanic.trigger,
+      verifiedPatch: mechanic.verifiedPatch,
+      availableInAbilityDraft: mechanic.availableInAbilityDraft ?? null,
+      populatedFields: FACT_FIELDS.filter((field) => mechanic[field] !== undefined),
+      hasEvidence: mechanic.evidence.trim().length > 0,
+      evidence: mechanic.evidence,
+    })),
+  )
 
   const fieldsPresentByFactCount = Object.fromEntries(
     FACT_FIELDS.map((field) => [
@@ -212,6 +267,7 @@ export function buildMechanicMigrationInventory(): MechanicMigrationInventory {
       factCount: mechanics.length,
       countsByKind,
       fieldsPresentByFactCount,
+      facts,
       kindsWithoutFacts: MECHANIC_KINDS.filter((kind) => countsByKind[kind] === undefined),
     },
     draftPlanKinds: [...DRAFT_PLAN_KINDS],

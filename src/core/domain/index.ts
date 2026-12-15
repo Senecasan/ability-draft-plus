@@ -56,6 +56,7 @@ export type {
 } from './mechanic-fact-model'
 export { validateMechanicFactDataset, isMechanicFactDataset } from './mechanic-fact-validator'
 export { adaptLegacyAbilityMechanics } from './legacy-mechanic-adapter'
+export { adaptAbilityInteractionRule } from './ability-interaction-fact-adapter'
 
 export { matchMechanicFactInteractions, matchMechanicFactDataset } from './mechanic-fact-matcher'
 export type {

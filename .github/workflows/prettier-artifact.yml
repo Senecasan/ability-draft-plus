@@ -1,0 +1,37 @@
+name: Temporary Prettier output
+
+on:
+  push:
+    branches:
+      - feature/innate-hero-synergy
+    paths:
+      - .github/workflows/prettier-artifact.yml
+
+jobs:
+  format:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Format domain files
+        run: >
+          npx prettier --write
+          src/core/domain/index.ts
+          src/core/domain/legacy-mechanic-adapter.ts
+          src/core/domain/mechanic-fact-matcher.ts
+          src/core/domain/mechanic-fact-model.ts
+          src/core/domain/mechanic-fact-validator.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prettier-formatted-domain
+          path: |
+            src/core/domain/index.ts
+            src/core/domain/legacy-mechanic-adapter.ts
+            src/core/domain/mechanic-fact-matcher.ts
+            src/core/domain/mechanic-fact-model.ts
+            src/core/domain/mechanic-fact-validator.ts
+          retention-days: 1

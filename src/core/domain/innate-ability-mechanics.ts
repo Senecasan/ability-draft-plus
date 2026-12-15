@@ -123,8 +123,8 @@ export interface AbilityMechanicCounterEvent {
   event: AbilityMechanicTrigger
   /** Relative event actor; target means the unit targeted by this ability. */
   sourceAttribution?: AbilityMechanicEventAttribution
-  /** True when the counted incoming attack may miss and still advance the counter. */
-  includesMissedEvents?: boolean
+  /** Exact miss causes that still advance an incoming-attack counter. */
+  countedMissReasons?: readonly ('evasion' | 'blind' | 'uphill_disadvantage')[]
   /** Upgrade that adds this event source to the shared counter. */
   requiredUpgrade?: UpgradeKind
 }
@@ -1419,7 +1419,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
               {
                 event: 'incoming_attack_counted',
                 sourceAttribution: 'target',
-                includesMissedEvents: true,
+                countedMissReasons: ['evasion', 'blind', 'uphill_disadvantage'],
               },
               {
                 event: 'attack_landed',

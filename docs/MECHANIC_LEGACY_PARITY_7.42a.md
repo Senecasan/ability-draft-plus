@@ -12,6 +12,7 @@ This is a **partial parity gate**, not a claim that all legacy recommendation be
 | Exact status follow-up (`statusFollowup`) | Status effect + typed `requires` / `benefits_from` relationship | Covered for exact status IDs |
 | Enemy status counter (`statusCounter`) | Enemy-owned status fact + compatible ally cleanse/purge fact | Covered for explicit dispel class and target team |
 | Controlled-unit plan (`controlledUnits`) | Created unit class + compatible recipient effect | Covered when legacy unit type explicitly establishes ownership |
+| Axe Berserker's Call → Counter Helix | Exact `berserkers_call_taunt` status + `benefits_from` relationship; incoming-attack counter and Scepter event source retained | Covered for exact status, counter threshold, missed incoming attacks and a negative wrong-status fixture |
 | Sticky Napalm reactive damage | Typed `damage_dealt` listener with owner attribution, mechanism, target team, target status, and fail-closed event exclusions | Covered by a positive fixture and source-exclusion negatives |
 | Liquid Frost / Macropyre reactive damage | Typed listener plus same-player Liquid Fire requirement, target status, and Shard condition | Covered for the eligible source case, missing companion pick, and teammate-owned companion negative |
 
@@ -86,3 +87,17 @@ npm test -- tests/unit/core/domain/legacy-mechanic-parity.test.ts tests/unit/cor
 Sticky Napalm and Liquid Frost remain representative fixtures in the reactive-damage family, not the boundary of the migration. The broader inventory now covers every current `ABILITY_INTERACTION_RULES` entry, every `INNATE_RULES` entry, all current `INNATE_ABILITY_MECHANICS` fact records, and the four legacy `DraftPlanKind` families.
 
 See [Mechanic migration inventory](MECHANIC_MIGRATION_INVENTORY_7.42a.md) for the current registry snapshot, missing fact families, missing source-event fields, and prioritized migration order. See [Canonical mechanics migration strategy](CANONICAL_MECHANICS_MIGRATION_STRATEGY_7.42a.md) for the coverage dimensions and family-level exit criteria.
+
+
+## Phase 3.6 — real status relationship and event-counter semantics
+
+The first production-data status relationship now connects Axe's `Berserker's Call` to `Counter Helix`:
+
+- `Berserker's Call` produces the exact enemy debuff `berserkers_call_taunt`.
+- `Counter Helix` has an explicit `benefits` relationship to that exact status, with the expected enemy/debuff polarity.
+- Its damage output remains a separate `damage_dealt` event (pure damage, conditional proc).
+- A typed `eventCounters` structure records the level thresholds (7/6/5/4), incoming attack attempts, the 7.42 rule that specified missed incoming attacks still count, and the Scepter-gated owner attack source that contributes to the same counter.
+
+The legacy and canonical parity test now uses the real curated facts from `INNATE_ABILITY_MECHANICS`; it verifies both engines identify Counter Helix from a drafted Berserker's Call and reject an unrelated status ID. The adapter test checks event-counter source mapping, thresholds, miss semantics, upgrade gating and dataset validation.
+
+**Scope boundary:** this is one researched status-driven relationship, not complete status-family coverage. It does not activate canonical ranking or overlay recommendations. The legacy engines remain the live behavior until wider family coverage and parity checks pass.

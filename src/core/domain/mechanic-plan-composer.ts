@@ -87,9 +87,7 @@ function buildPlan(
 
   let confidence = matches.reduce<MechanicMatchConfidence>(
     (current, match) =>
-      CONFIDENCE_RANK[match.confidence] > CONFIDENCE_RANK[current]
-        ? match.confidence
-        : current,
+      CONFIDENCE_RANK[match.confidence] > CONFIDENCE_RANK[current] ? match.confidence : current,
     'verified',
   )
   const usedFactIds = unique(
@@ -145,9 +143,7 @@ export function composeMechanicPlans(
     throw new RangeError(`maxPlans must be an integer between 1 and ${MAX_ALLOWED_PLANS}.`)
   }
 
-  const draftedAbilityNames = new Set(
-    input.draftedFacts.map((binding) => binding.fact.source.name),
-  )
+  const draftedAbilityNames = new Set(input.draftedFacts.map((binding) => binding.fact.source.name))
   const candidateFacts = input.candidateFacts.filter(
     (binding) =>
       binding.ownerSide !== 'enemy' && !draftedAbilityNames.has(binding.fact.source.name),

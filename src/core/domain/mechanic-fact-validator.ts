@@ -289,7 +289,7 @@ function validateDamageEventFilter(
     return
   }
   if (
-    !['ability_owner', 'controlled_unit', 'target', 'environment'].includes(
+    !['ability_owner', 'controlled_unit', 'environment'].includes(
       String(value.sourceAttribution),
     )
   ) {

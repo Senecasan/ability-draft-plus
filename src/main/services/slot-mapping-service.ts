@@ -72,7 +72,9 @@ export function createSlotMappingService(
     const state = draftStore.getState()
     if (pendingModelMarkers.size === 0 && lastHeroBySlot.size === 0) return
 
-    const rowBySlot = new Map(state.slotRowMappings.map((mapping) => [mapping.gsiSlot, mapping.scanRow]))
+    const rowBySlot = new Map(
+      state.slotRowMappings.map((mapping) => [mapping.gsiSlot, mapping.scanRow]),
+    )
     const players = [...lastHeroBySlot.entries()].flatMap(([slot, heroName]) => {
       const playerIndex = rowBySlot.get(slot)
       return heroName !== null && playerIndex !== undefined ? [{ playerIndex, heroName }] : []
@@ -81,7 +83,9 @@ export function createSlotMappingService(
       poolModels: state.identifiedHeroModelsCache,
       players,
     })
-    const assignmentByRow = new Map(assignments.map((assignment) => [assignment.playerIndex, assignment]))
+    const assignmentByRow = new Map(
+      assignments.map((assignment) => [assignment.playerIndex, assignment]),
+    )
     const events: PickEvent[] = []
     let timeline = state.draftTimeline
     let timelineChanged = false
@@ -131,7 +135,8 @@ export function createSlotMappingService(
       })
     }
 
-    const assignmentsChanged = JSON.stringify(assignments) !== JSON.stringify(state.modelAssignments)
+    const assignmentsChanged =
+      JSON.stringify(assignments) !== JSON.stringify(state.modelAssignments)
     if (assignmentsChanged) {
       draftStore.setState({
         modelAssignments: assignments,

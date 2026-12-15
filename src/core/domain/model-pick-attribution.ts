@@ -31,26 +31,16 @@ export interface GsiModelAssignmentInput {
  * and pool tile must resolve one-to-one; conflicting or duplicate observations
  * are dropped rather than arbitrarily assigned.
  */
-export function resolveGsiModelAssignments(
-  input: GsiModelAssignmentInput,
-): ModelAssignment[] {
+export function resolveGsiModelAssignments(input: GsiModelAssignmentInput): ModelAssignment[] {
   const modelsByToken = new Map<string, number[]>()
   const orderCounts = new Map<number, number>()
 
   for (const model of input.poolModels) {
-    if (
-      !Number.isInteger(model.heroOrder) ||
-      model.heroOrder < 0 ||
-      model.heroOrder > 11
-    ) {
+    if (!Number.isInteger(model.heroOrder) || model.heroOrder < 0 || model.heroOrder > 11) {
       continue
     }
     orderCounts.set(model.heroOrder, (orderCounts.get(model.heroOrder) ?? 0) + 1)
-    if (
-      model.dbHeroId === null ||
-      model.heroName === null ||
-      isUnidentifiedModel(model.heroName)
-    ) {
+    if (model.dbHeroId === null || model.heroName === null || isUnidentifiedModel(model.heroName)) {
       continue
     }
     const token = heroNameToken(model.heroName)
@@ -62,11 +52,7 @@ export function resolveGsiModelAssignments(
 
   const candidates: ModelAssignment[] = []
   for (const player of input.players) {
-    if (
-      !Number.isInteger(player.playerIndex) ||
-      player.playerIndex < 0 ||
-      player.playerIndex > 9
-    ) {
+    if (!Number.isInteger(player.playerIndex) || player.playerIndex < 0 || player.playerIndex > 9) {
       continue
     }
     const token = heroNameToken(player.heroName)

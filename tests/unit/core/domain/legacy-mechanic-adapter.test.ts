@@ -76,9 +76,7 @@ describe('adaptLegacyAbilityMechanics', () => {
 
     const [fact] = adaptLegacyAbilityMechanics('test_control', mechanics)
     expect(
-      fact.effects
-        .filter((effect) => effect.kind === 'status')
-        .map((effect) => effect.status?.id),
+      fact.effects.filter((effect) => effect.kind === 'status').map((effect) => effect.status?.id),
     ).toEqual(['test_root', 'test_silence'])
   })
 
@@ -147,9 +145,7 @@ describe('adaptLegacyAbilityMechanics', () => {
       ]),
     )
     expect(fact.relationships).toEqual(
-      expect.arrayContaining([
-        { kind: 'requires', targetAbilityName: 'grimstroke_soul_chain' },
-      ]),
+      expect.arrayContaining([{ kind: 'requires', targetAbilityName: 'grimstroke_soul_chain' }]),
     )
     expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [fact] }).valid).toBe(true)
   })

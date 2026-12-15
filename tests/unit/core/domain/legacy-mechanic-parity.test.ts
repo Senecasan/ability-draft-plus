@@ -118,7 +118,11 @@ describe('legacy-to-canonical draft-plan parity', () => {
       },
     ]
     const candidates = [
-      { abilityName: 'parity_enemy_silence', displayName: 'Enemy Silence', mechanics: enemyMechanics },
+      {
+        abilityName: 'parity_enemy_silence',
+        displayName: 'Enemy Silence',
+        mechanics: enemyMechanics,
+      },
       { abilityName: 'parity_cleanse', displayName: 'Cleanse', mechanics: cleanseMechanics },
     ]
 

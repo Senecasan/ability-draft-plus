@@ -511,7 +511,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
           heroName: heroes.name,
           abilityName: abilities.name,
           synergyWinrate: heroAbilitySynergies.synergyWinrate,
-        numPicks: heroAbilitySynergies.numPicks,
+          numPicks: heroAbilitySynergies.numPicks,
           synergyIncrease: heroAbilitySynergies.synergyIncrease,
         })
         .from(heroAbilitySynergies)

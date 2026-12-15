@@ -12,7 +12,7 @@ import {
 } from './mechanic-draft-context'
 import { adaptLegacyAbilityMechanics } from './legacy-mechanic-adapter'
 import type { MechanicalFact } from './mechanic-fact-model'
-import type { ModelAssignment } from './model-picks-from-ocr'
+import type { ModelAssignment } from './model-pick-attribution'
 import { getInnateAbilityMechanics } from './innate-ability-mechanics'
 
 const DRAFT_SEAT_COUNT = 10

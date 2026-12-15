@@ -231,7 +231,11 @@ export function composeMechanicPlans(
   const friendlyDraftedAbilityNames = [
     ...new Set(
       input.draftedFacts
-        .filter((binding) => binding.ownerSide === 'friendly')
+        .filter(
+      (binding) =>
+        binding.ownerSide === 'friendly' &&
+        (binding.ownerRole === undefined || binding.ownerRole === 'self'),
+    )
         .map((binding) => binding.fact.source.name),
     ),
   ]

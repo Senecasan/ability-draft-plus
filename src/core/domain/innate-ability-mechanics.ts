@@ -2,6 +2,7 @@ import type { AbilityStatusFact, AbilityTargetStatusInteraction } from './abilit
 import type {
   AbilityDamageAttribution,
   AbilityDamageMechanism,
+  AbilityDamageEventProperties,
   AbilityDamageTargetTeam,
   AbilityDamageType,
   UpgradeKind,
@@ -143,6 +144,8 @@ export interface InnateAbilityMechanic {
   damageMechanism?: AbilityDamageMechanism
   /** Explicit event owner; absence means damage attribution is unknown. */
   damageAttribution?: AbilityDamageAttribution
+  /** Explicit flags for event exclusions; omitted values remain unknown. */
+  damageEventProperties?: AbilityDamageEventProperties
   /** Interval between repeated damage events, when the source explicitly documents it. */
   damageTickIntervalSeconds?: number
   /** Delay to the first repeated event when it differs from the regular interval. */

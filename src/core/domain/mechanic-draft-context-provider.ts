@@ -315,9 +315,11 @@ export function buildRuntimeMechanicDraftContext(
     }))
 
   const candidateCoverage: CollectionCoverage =
-    unreadableCandidates === 0
-      ? { state: 'known' }
-      : { state: 'partial', unknownCount: unreadableCandidates }
+    poolSlots.length === 0
+      ? { state: 'unknown', unknownCount: 1 }
+      : unreadableCandidates === 0
+        ? { state: 'known' }
+        : { state: 'partial', unknownCount: unreadableCandidates }
 
   const selfOrder = input.mySelectedSpotHeroOrder
   const self =

@@ -106,7 +106,8 @@ function baseInput(overrides: {
       ultimates: overrides.ultimates ?? [],
     },
     identifiedHeroModels: overrides.identifiedHeroModels ?? [],
-    mySelectedSpotHeroOrder: overrides.mySelectedSpotHeroOrder ?? 0,
+    mySelectedSpotHeroOrder:
+      overrides.mySelectedSpotHeroOrder === undefined ? 0 : overrides.mySelectedSpotHeroOrder,
     mySelectedModelDbHeroId: overrides.mySelectedModelDbHeroId ?? null,
     mySelectedModelHeroOrder: overrides.mySelectedModelHeroOrder ?? null,
     facts: overrides.facts,

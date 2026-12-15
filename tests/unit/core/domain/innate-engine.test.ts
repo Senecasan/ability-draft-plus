@@ -1100,7 +1100,7 @@ describe('mechanic research coverage audit', () => {
     })
     expect(getAbilityMechanicResearchRecord('bane_nightmare')).toMatchObject({
       status: 'partial',
-      documentedDomains: ['status_effect_and_targeting'],
+      documentedDomains: expect.arrayContaining(['status_effect_and_targeting', 'status_effects']),
     })
     expect(getAbilityMechanicResearchRecord('naga_siren_mirror_image')).toMatchObject({
       status: 'partial',

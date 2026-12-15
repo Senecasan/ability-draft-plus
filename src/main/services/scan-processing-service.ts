@@ -48,6 +48,7 @@ export function createScanProcessingService(
   >,
   slotMapping?: Pick<import('./slot-mapping-service').SlotMappingService, 'onCardTiles'>,
   abilityTags?: import('@core/domain/ability-tags').AbilityTagsLookup,
+  mechanicFacts?: import('@core/domain/types').MechanicFactsLookup,
 ): ScanProcessingService {
   // Enrichment failures must reach the visible overlay: without this broadcast the
   // renderer's scanState stays pinned at 'scanning' with every button disabled.
@@ -111,6 +112,7 @@ export function createScanProcessingService(
           settings: dbService.metadata,
           playerStats: dbService.playerStats,
           tags: abilityTags,
+          mechanicFacts,
         },
         modelCoords: coords.models_coords ?? [],
         heroesCoords: coords.heroes_coords ?? [],

@@ -3,6 +3,8 @@ import type { ScanResult } from '@shared/types'
 import type { IdentifiedHeroModel, MechanicFactsLookup } from '@core/domain/types'
 import type { MechanicalFact } from '@core/domain/mechanic-fact-model'
 import { buildRuntimeMechanicDraftContext } from '@core/domain/mechanic-draft-context-provider'
+import { adaptAbilityInteractionRule } from '@core/domain/ability-interaction-fact-adapter'
+import { ABILITY_INTERACTION_RULES } from '@core/domain/ability-interaction-rules'
 
 function scanSlot(
   heroOrder: number,
@@ -189,6 +191,127 @@ describe('buildRuntimeMechanicDraftContext', () => {
       opponents: 'known',
       candidatePool: 'known',
     })
+  })
+
+  it('keeps positively identified picked ability names when no mechanic facts are documented', () => {
+    const selectedAbilities = seatScan({
+      0: { 0: 'jakiro_macropyre', 1: 'jakiro_liquid_fire' },
+    })
+    const listenerFacts = adaptAbilityInteractionRule(
+      ABILITY_INTERACTION_RULES.find((rule) => rule.id === 'jakiro-liquid-frost-owner-damage-events')!,
+    )
+    const sourceDamage = mechanicFact('torrent-damage', 'kunkka_torrent', {
+      trigger: { event: 'damage_dealt' },
+      effects: [
+        {
+          kind: 'damage',
+          damage: {
+            type: 'magical',
+            mechanism: 'periodic',
+            attribution: 'ability_owner',
+            targetTeam: 'enemy',
+            properties: {
+              hp_removal: false,
+              no_reflection: false,
+              item_source: false,
+            },
+          },
+        },
+      ],
+    })
+    const facts: MechanicFactsLookup = {
+      getAbilityFacts: (name) =>
+        name === 'jakiro_macropyre'
+          ? listenerFacts
+          : name === 'kunkka_torrent'
+            ? [sourceDamage]
+            : [],
+      getCurrentPatch: () => '7.42a',
+    }
+
+    const result = buildRuntimeMechanicDraftContext(
+      baseInput({
+        selectedAbilities,
+        standard: [scanSlot(0, 0, 'kunkka_torrent')],
+        facts,
+      }),
+    )
+
+    expect(result.context.self.state).toBe('known')
+    if (result.context.self.state !== 'known') throw new Error('Expected self context.')
+    expect(result.context.self.value.pickedAbilityNames).toEqual([
+      'jakiro_macropyre',
+      'jakiro_liquid_fire',
+    ])
+    expect(result.context.self.value.facts.map((fact) => fact.source.name)).toEqual([
+      'jakiro_macropyre',
+    ])
+    expect(
+      result.composition.plans.some((plan) =>
+        plan.matches.some(
+          (match) =>
+            match.kind === 'event_reaction' &&
+            match.sourceAbilityName === 'kunkka_torrent' &&
+            match.candidateAbilityName === 'jakiro_macropyre',
+        ),
+      ),
+    ).toBe(true)
+  })
+
+  it('does not let a teammate pick satisfy a required companion ability without facts', () => {
+    const selectedAbilities = seatScan({
+      0: { 0: 'jakiro_macropyre' },
+      1: { 0: 'jakiro_liquid_fire' },
+    })
+    const listenerFacts = adaptAbilityInteractionRule(
+      ABILITY_INTERACTION_RULES.find((rule) => rule.id === 'jakiro-liquid-frost-owner-damage-events')!,
+    )
+    const sourceDamage = mechanicFact('torrent-damage', 'kunkka_torrent', {
+      effects: [
+        {
+          kind: 'damage',
+          damage: {
+            type: 'magical',
+            mechanism: 'periodic',
+            attribution: 'ability_owner',
+            targetTeam: 'enemy',
+            properties: {
+              hp_removal: false,
+              no_reflection: false,
+              item_source: false,
+            },
+          },
+        },
+      ],
+    })
+    const facts: MechanicFactsLookup = {
+      getAbilityFacts: (name) =>
+        name === 'jakiro_macropyre'
+          ? listenerFacts
+          : name === 'kunkka_torrent'
+            ? [sourceDamage]
+            : [],
+      getCurrentPatch: () => '7.42a',
+    }
+
+    const result = buildRuntimeMechanicDraftContext(
+      baseInput({
+        selectedAbilities,
+        standard: [scanSlot(0, 0, 'kunkka_torrent')],
+        facts,
+      }),
+    )
+
+    expect(result.context.self.state).toBe('known')
+    if (result.context.self.state !== 'known') throw new Error('Expected self context.')
+    expect(result.context.self.value.pickedAbilityNames).toEqual(['jakiro_macropyre'])
+    expect(
+      result.composition.plans.flatMap((plan) => plan.matches).filter(
+        (match) =>
+          match.kind === 'event_reaction' &&
+          match.candidateAbilityName === 'jakiro_macropyre',
+      ),
+    ).toEqual([])
   })
 
   it("binds model facts only through the user's explicit selection or an OCR seat assignment", () => {

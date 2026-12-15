@@ -225,6 +225,7 @@ function buildActor(
       reason: 'A separate actor hero identity is not present in the scan snapshot.',
     },
     modelName,
+    pickedAbilityNames: [...pickedNames],
     facts,
     factsState: getRowCoverage(input.selectedAbilities, heroOrder).state,
   }

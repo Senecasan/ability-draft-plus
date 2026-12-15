@@ -350,6 +350,7 @@ export function discoverDraftPlanMatches(args: {
         const key = [
           candidate.abilityName,
           source.statusId,
+          source.statusType,
           source.counterKind,
           mechanic.dispelStrength,
         ].join(':')

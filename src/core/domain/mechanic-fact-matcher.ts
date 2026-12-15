@@ -603,7 +603,10 @@ function matchEventReactions(
     }
   } else if (
     !candidate.fact.trigger.sourceAttribution ||
-    candidate.fact.trigger.sourceAttribution === 'unknown'
+    candidate.fact.trigger.sourceAttribution === 'unknown' ||
+    // Legacy ability damage facts describe events they emit; they are not also
+    // event listeners merely because their trigger carries a damage descriptor.
+    candidate.fact.effects.some((effect) => effect.kind === 'damage')
   ) {
     return []
   }

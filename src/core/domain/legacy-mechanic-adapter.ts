@@ -7,6 +7,7 @@ import type {
   MechanicFactSource,
   MechanicRelationship,
   MechanicSourceKind,
+  MechanicUnitOwnership,
   MechanicUnitType,
   MechanicalFact,
 } from './mechanic-fact-model'
@@ -107,6 +108,26 @@ function effectKind(kind: AbilityMechanicKind): MechanicEffectKind | null {
   }
 }
 
+/**
+ * Preserve ownership only when the legacy unit class states it explicitly.
+ * Generic illusions and other ambiguous units remain unknown.
+ */
+function ownershipForUnitType(unitType: MechanicUnitType): MechanicUnitOwnership | undefined {
+  switch (unitType) {
+    case 'hero_illusion':
+    case 'strong_illusion':
+    case 'hero_clone':
+    case 'controlled_summon':
+    case 'controlled_creep':
+    case 'familiar':
+      return 'caster_controlled'
+    case 'neutral_creep':
+      return 'neutral'
+    default:
+      return undefined
+  }
+}
+
 function statusTarget(status: AbilityStatusFact) {
   return {
     ...(status.targetTeam ? { team: status.targetTeam } : {}),
@@ -177,18 +198,6 @@ export function adaptLegacyAbilityMechanics(
         ...(interaction.statusFamily ? { targetStatusFamily: interaction.statusFamily } : {}),
         ...(interaction.disposition ? { targetStatusDisposition: interaction.disposition } : {}),
         ...(interaction.targetTeam ? { targetStatusTeam: interaction.targetTeam } : {}),
-        ...(interaction.statusId
-          ? {
-              conditions: [
-                {
-                  kind: 'status' as const,
-                  statusId: interaction.statusId,
-                  state: 'present' as const,
-                  subject: 'target' as const,
-                },
-              ],
-            }
-          : {}),
       })),
     ]
 
@@ -234,6 +243,9 @@ export function adaptLegacyAbilityMechanics(
           kind: 'unit_creation',
           unitCreation: {
             unitType,
+            ...(ownershipForUnitType(unitType)
+              ? { ownership: ownershipForUnitType(unitType) }
+              : {}),
             ...(mechanic.copySource ? { copySource: mechanic.copySource } : {}),
             ...(mechanic.strong !== undefined ? { strong: mechanic.strong } : {}),
           },

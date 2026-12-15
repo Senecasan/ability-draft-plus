@@ -14,6 +14,8 @@ export interface ComposeMechanicPlansInput {
   /** Facts from abilities that can still be selected by the friendly team. */
   candidateFacts: readonly MechanicFactBinding[]
   patch?: string
+  /** Known picked ability names for this player, even when their facts are undocumented. */
+  draftedAbilityNames?: readonly string[]
   /** Number of missing abilities in a path. Defaults to three. */
   maxDepth?: number
   /** Maximum number of plans returned. Defaults to fifty. */
@@ -229,15 +231,17 @@ export function composeMechanicPlans(
 
   const draftedAbilityNames = new Set(input.draftedFacts.map((binding) => binding.fact.source.name))
   const friendlyDraftedAbilityNames = [
-    ...new Set(
-      input.draftedFacts
+    ...new Set([
+      ...(input.draftedAbilityNames ?? []),
+      ...input.draftedFacts
         .filter(
           (binding) =>
             binding.ownerSide === 'friendly' &&
-            (binding.ownerRole === undefined || binding.ownerRole === 'self'),
+            (binding.ownerRole === undefined || binding.ownerRole === 'self') &&
+            binding.fact.source.kind === 'ability',
         )
         .map((binding) => binding.fact.source.name),
-    ),
+    ]),
   ]
   const candidateFacts = input.candidateFacts.filter(
     (binding) =>

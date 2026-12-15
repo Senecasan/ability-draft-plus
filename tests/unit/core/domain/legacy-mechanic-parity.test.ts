@@ -4,6 +4,7 @@ import { adaptLegacyAbilityMechanics } from '@core/domain/legacy-mechanic-adapte
 import { composeMechanicPlans } from '@core/domain/mechanic-plan-composer'
 import { discoverDraftPlanMatches } from '@core/domain/draft-plan-engine'
 import type { MechanicFactBinding } from '@core/domain/mechanic-fact-matcher'
+import { INNATE_ABILITY_MECHANICS } from '@core/domain/innate-ability-mechanics'
 
 const evidenceMechanic = 'https://liquipedia.net/dota2/Test — reviewed Ability Draft fixture.'
 
@@ -150,6 +151,90 @@ describe('legacy-to-canonical draft-plan parity', () => {
           plan.matches.some((match) => match.kind === 'dispel_counter'),
       ),
     ).toBe(true)
+  })
+
+
+  it("preserves Axe's Berserker's Call taunt -> Counter Helix interaction", () => {
+    const callMechanics = INNATE_ABILITY_MECHANICS.axe_berserkers_call
+    const helixMechanics = INNATE_ABILITY_MECHANICS.axe_counter_helix
+    const candidates = [
+      {
+        abilityName: 'axe_berserkers_call',
+        displayName: "Berserker's Call",
+        mechanics: callMechanics,
+      },
+      {
+        abilityName: 'axe_counter_helix',
+        displayName: 'Counter Helix',
+        mechanics: helixMechanics,
+      },
+    ]
+
+    const legacy = discoverDraftPlanMatches({
+      candidates,
+      draftedAbilityNames: ['axe_berserkers_call'],
+      modelRules: [],
+    })
+    const canonical = composeMechanicPlans({
+      draftedFacts: bindings('axe_berserkers_call', callMechanics),
+      candidateFacts: bindings('axe_counter_helix', helixMechanics),
+      patch: '7.42a',
+    })
+
+    expect(
+      legacy.some(
+        (match) =>
+          match.plan === 'statusFollowup' && match.abilityName === 'axe_counter_helix',
+      ),
+    ).toBe(true)
+    expect(
+      canonical.plans.some(
+        (plan) =>
+          plan.steps.some((step) => step.abilityName === 'axe_counter_helix') &&
+          plan.matches.some(
+            (match) =>
+              match.kind === 'status_follow_up' &&
+              match.statusId === 'berserkers_call_taunt',
+          ),
+      ),
+    ).toBe(true)
+
+    const unrelatedStatusMechanics: InnateAbilityMechanic[] = [
+      {
+        ...helixMechanics[0],
+        targetStatusInteractions: [
+          {
+            statusId: 'berserkers_call_armor',
+            relationship: 'benefits',
+            targetTeam: 'ally',
+            disposition: 'buff',
+          },
+        ],
+      },
+    ]
+    const legacyNegative = discoverDraftPlanMatches({
+      candidates: [
+        candidates[0],
+        { ...candidates[1], mechanics: unrelatedStatusMechanics },
+      ],
+      draftedAbilityNames: ['axe_berserkers_call'],
+      modelRules: [],
+    })
+    const canonicalNegative = composeMechanicPlans({
+      draftedFacts: bindings('axe_berserkers_call', callMechanics),
+      candidateFacts: bindings('axe_counter_helix', unrelatedStatusMechanics),
+      patch: '7.42a',
+    })
+    expect(
+      legacyNegative.some(
+        (match) => match.plan === 'statusFollowup' && match.abilityName === 'axe_counter_helix',
+      ),
+    ).toBe(false)
+    expect(
+      canonicalNegative.plans.some(
+        (plan) => plan.matches.some((match) => match.kind === 'status_follow_up'),
+      ),
+    ).toBe(false)
   })
 
   it('preserves controlled-summon recipient plans when ownership is explicit', () => {

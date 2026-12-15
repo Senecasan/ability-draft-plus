@@ -67,17 +67,153 @@ function statusRelationshipLabel(language: string, relationship: 'requires' | 'b
   )
 }
 
+const STATUS_FAMILY_LABELS: Record<string, Record<string, string>> = {
+  en: {
+    crowd_control: 'crowd control',
+    hard_disable: 'hard disable',
+    movement_control: 'movement control',
+    attack_control: 'attack control',
+    cast_control: 'cast control',
+    passive_suppression: 'passive suppression',
+    damage_amplification: 'damage amplification',
+    defensive_buff: 'defensive buff',
+    offensive_buff: 'offensive buff',
+    mobility_buff: 'mobility buff',
+    sustain: 'sustain',
+    vision: 'vision',
+    resource_control: 'resource control',
+  },
+  ru: {
+    crowd_control: 'контроль',
+    hard_disable: 'жёсткий контроль',
+    movement_control: 'контроль передвижения',
+    attack_control: 'контроль атак',
+    cast_control: 'контроль применения',
+    passive_suppression: 'отключение пассивок',
+    damage_amplification: 'усиление входящего урона',
+    defensive_buff: 'защитный бафф',
+    offensive_buff: 'усиление атаки',
+    mobility_buff: 'усиление мобильности',
+    sustain: 'восстановление и поддержка',
+    vision: 'обзор и обнаружение',
+    resource_control: 'контроль ресурсов',
+  },
+  es: {
+    crowd_control: 'control de masas',
+    hard_disable: 'control fuerte',
+    movement_control: 'control de movimiento',
+    attack_control: 'control de ataques',
+    cast_control: 'control de lanzamiento',
+    passive_suppression: 'supresión de pasivas',
+    damage_amplification: 'amplificación de daño',
+    defensive_buff: 'mejora defensiva',
+    offensive_buff: 'mejora ofensiva',
+    mobility_buff: 'movilidad',
+    sustain: 'sostenimiento',
+    vision: 'visión',
+    resource_control: 'control de recursos',
+  },
+  fi: {
+    crowd_control: 'joukkokontrolli',
+    hard_disable: 'vahva käytöstäpoisto',
+    movement_control: 'liikkeenhallinta',
+    attack_control: 'hyökkäysten hallinta',
+    cast_control: 'loitsujen hallinta',
+    passive_suppression: 'passiivien esto',
+    damage_amplification: 'vahingon vahvistus',
+    defensive_buff: 'puolustava vahvistus',
+    offensive_buff: 'hyökkäysvahvistus',
+    mobility_buff: 'liikkuvuus',
+    sustain: 'ylläpito',
+    vision: 'näkyvyys',
+    resource_control: 'resurssien hallinta',
+  },
+  fil: {
+    crowd_control: 'crowd control',
+    hard_disable: 'malakas na disable',
+    movement_control: 'kontrol sa galaw',
+    attack_control: 'kontrol sa atake',
+    cast_control: 'kontrol sa cast',
+    passive_suppression: 'pagpigil sa passive',
+    damage_amplification: 'pagpapalakas ng damage',
+    defensive_buff: 'defensive buff',
+    offensive_buff: 'offensive buff',
+    mobility_buff: 'mobility buff',
+    sustain: 'sustain',
+    vision: 'vision',
+    resource_control: 'kontrol sa resource',
+  },
+  'pt-BR': {
+    crowd_control: 'controle de grupo',
+    hard_disable: 'controle pesado',
+    movement_control: 'controle de movimento',
+    attack_control: 'controle de ataques',
+    cast_control: 'controle de conjuração',
+    passive_suppression: 'supressão de passivas',
+    damage_amplification: 'amplificação de dano',
+    defensive_buff: 'bônus defensivo',
+    offensive_buff: 'bônus ofensivo',
+    mobility_buff: 'mobilidade',
+    sustain: 'sustentação',
+    vision: 'visão',
+    resource_control: 'controle de recursos',
+  },
+  uk: {
+    crowd_control: 'контроль',
+    hard_disable: 'жорсткий контроль',
+    movement_control: 'контроль пересування',
+    attack_control: 'контроль атак',
+    cast_control: 'контроль застосування',
+    passive_suppression: 'вимкнення пасивок',
+    damage_amplification: 'підсилення вхідної шкоди',
+    defensive_buff: 'захисний баф',
+    offensive_buff: 'підсилення атаки',
+    mobility_buff: 'мобільність',
+    sustain: 'відновлення та підтримка',
+    vision: 'огляд і виявлення',
+    resource_control: 'контроль ресурсів',
+  },
+  'zh-CN': {
+    crowd_control: '群体控制',
+    hard_disable: '强控制',
+    movement_control: '移动控制',
+    attack_control: '攻击控制',
+    cast_control: '施法控制',
+    passive_suppression: '被动压制',
+    damage_amplification: '伤害增幅',
+    defensive_buff: '防御增益',
+    offensive_buff: '攻击增益',
+    mobility_buff: '机动增益',
+    sustain: '续航',
+    vision: '视野',
+    resource_control: '资源控制',
+  },
+}
+
+function statusFamilyLabel(language: string, family: string): string {
+  const languageKey = language.toLowerCase().split('-')[0]
+  return (
+    STATUS_FAMILY_LABELS[language]?.[family] ??
+    STATUS_FAMILY_LABELS[languageKey]?.[family] ??
+    STATUS_FAMILY_LABELS.en[family] ??
+    family.replace(/_/g, ' ')
+  )
+}
+
 function formatStatusFollowup(
   language: string,
   match: {
     statusRelationship?: 'requires' | 'benefits'
     statusTypes?: readonly string[]
+    statusFamily?: string
+    statusMatchKind?: 'exact' | 'type' | 'family'
     sourceNames: readonly string[]
   },
 ): string {
   const relationship = statusRelationshipLabel(language, match.statusRelationship ?? 'requires')
+  const family = match.statusFamily ? ` (${statusFamilyLabel(language, match.statusFamily)})` : ''
   const statuses = (match.statusTypes ?? []).map((status) => status.replace(/_/g, ' ')).join(', ')
-  return `${relationship}: ${statuses} — ${match.sourceNames.join(', ')}`
+  return `${relationship}${family}: ${statuses} — ${match.sourceNames.join(', ')}`
 }
 
 // Coerced defensively — v1-era databases can hold text-typed numerics (#77)

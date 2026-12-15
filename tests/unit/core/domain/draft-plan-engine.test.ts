@@ -169,6 +169,149 @@ describe('discoverDraftPlanMatches', () => {
     expect(noFalseMatch).toEqual([])
   })
 
+  it('matches explicit status families across different concrete control statuses', () => {
+    const followup = {
+      abilityName: 'test_movement_control_followup',
+      displayName: 'Movement Control Follow-up',
+      tags: new Set<string>(),
+      mechanics: [
+        {
+          kind: 'damage' as const,
+          trigger: 'damage_dealt' as const,
+          targetTeam: 'enemy' as const,
+          targetStatusInteractions: [
+            {
+              statusFamily: 'movement_control' as const,
+              disposition: 'debuff' as const,
+              relationship: 'benefits' as const,
+            },
+          ],
+          verifiedPatch: 'test',
+          evidence: 'Test fixture: explicit family-level relationship.',
+        },
+      ],
+    }
+    const matches = discoverDraftPlanMatches({
+      candidates: [
+        candidate('crystal_maiden_crystal_nova', 'Crystal Nova'),
+        candidate('crystal_maiden_frostbite', 'Frostbite'),
+        candidate('lion_impale', 'Earth Spike'),
+        followup,
+      ],
+      draftedAbilityNames: ['crystal_maiden_crystal_nova', 'crystal_maiden_frostbite', 'lion_impale'],
+      modelRules: INNATE_RULES,
+    })
+    const movementMatch = matches.find(
+      (match) => match.abilityName === 'test_movement_control_followup',
+    )
+
+    expect(movementMatch).toMatchObject({
+      plan: 'statusFollowup',
+      statusFamily: 'movement_control',
+      statusMatchKind: 'family',
+      statusRelationship: 'benefits',
+      statusTypes: ['movement_slow', 'root'],
+      sourceNames: ['Crystal Nova', 'Frostbite'],
+      confidence: 'inferred',
+    })
+    expect(movementMatch?.statusTypes).not.toContain('stun')
+    expect(movementMatch?.statusTypes).not.toContain('attack_speed_slow')
+  })
+
+  it('matches a precise status type and keeps positive buffs separate from enemy debuffs', () => {
+    const allySpeedFollowup = {
+      abilityName: 'test_ally_speed_followup',
+      displayName: 'Ally Speed Follow-up',
+      tags: new Set<string>(),
+      mechanics: [
+        {
+          kind: 'buff' as const,
+          trigger: 'cast' as const,
+          targetTeam: 'ally' as const,
+          targetStatusInteractions: [
+            {
+              statusType: 'movement_speed_bonus' as const,
+              disposition: 'buff' as const,
+              targetTeam: 'ally' as const,
+              relationship: 'benefits' as const,
+            },
+          ],
+          verifiedPatch: 'test',
+          evidence: 'Test fixture: explicit positive-status relationship.',
+        },
+      ],
+    }
+    const matches = discoverDraftPlanMatches({
+      candidates: [candidate('lion_mana_drain', 'Mana Drain'), allySpeedFollowup],
+      draftedAbilityNames: ['lion_mana_drain'],
+      modelRules: INNATE_RULES,
+    })
+
+    expect(matches).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          abilityName: 'test_ally_speed_followup',
+          plan: 'statusFollowup',
+          statusMatchKind: 'type',
+          statusTypes: ['movement_speed_bonus'],
+          sourceNames: ['Mana Drain'],
+          statusRelationship: 'benefits',
+          confidence: 'verified',
+        }),
+      ]),
+    )
+  })
+
+  it('can match a family that intentionally spans stun, hex and shackle without matching roots', () => {
+    const hardDisableFollowup = {
+      abilityName: 'test_hard_disable_followup',
+      displayName: 'Hard Disable Follow-up',
+      tags: new Set<string>(),
+      mechanics: [
+        {
+          kind: 'damage' as const,
+          trigger: 'damage_dealt' as const,
+          targetTeam: 'enemy' as const,
+          targetStatusInteractions: [
+            {
+              statusFamily: 'hard_disable' as const,
+              disposition: 'debuff' as const,
+              relationship: 'requires' as const,
+            },
+          ],
+          verifiedPatch: 'test',
+          evidence: 'Test fixture: explicitly requires a hard disable.',
+        },
+      ],
+    }
+    const matches = discoverDraftPlanMatches({
+      candidates: [
+        candidate('lion_impale', 'Earth Spike'),
+        candidate('lion_voodoo', 'Hex'),
+        candidate('shadow_shaman_shackles', 'Shackles'),
+        candidate('crystal_maiden_frostbite', 'Frostbite'),
+        hardDisableFollowup,
+      ],
+      draftedAbilityNames: [
+        'lion_impale',
+        'lion_voodoo',
+        'shadow_shaman_shackles',
+        'crystal_maiden_frostbite',
+      ],
+      modelRules: INNATE_RULES,
+    })
+    const hardDisable = matches.find((match) => match.abilityName === 'test_hard_disable_followup')
+
+    expect(hardDisable).toMatchObject({
+      plan: 'statusFollowup',
+      statusFamily: 'hard_disable',
+      statusMatchKind: 'family',
+      statusTypes: ['stun', 'hex', 'shackle'],
+      confidence: 'inferred',
+    })
+    expect(hardDisable?.statusTypes).not.toContain('root')
+  })
+
   it('keeps composite control components and numerical magnitudes distinct', () => {
     const napalm = getInnateAbilityMechanics('batrider_sticky_napalm').flatMap(
       (mechanic) => mechanic.statusEffects ?? [],

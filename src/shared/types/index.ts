@@ -264,6 +264,8 @@ export interface EnrichedScanSlot extends ScanResult {
     confidence: 'verified' | 'possible' | 'inferred'
     statusTypes?: string[]
     statusRelationship?: 'requires' | 'benefits'
+    statusFamily?: string
+    statusMatchKind?: 'exact' | 'type' | 'family'
     statusCounterKind?: 'cleanse' | 'purge'
     statusDispelStrength?: 'basic' | 'strong'
     conditionNotes?: string[]

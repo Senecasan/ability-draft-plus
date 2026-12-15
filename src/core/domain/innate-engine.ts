@@ -219,6 +219,8 @@ function ruleMatches(
         [...(mechanic.requiredAbilities ?? [])].sort().join(','),
         mechanic.damageTickIntervalSeconds ?? '',
         [...(mechanic.damageTickCountByLevel ?? [])].join(','),
+        JSON.stringify(mechanic.statusEffects ?? []),
+        JSON.stringify(mechanic.targetStatusInteractions ?? []),
       ].join(':')
       if (seenMechanics.has(mechanicKey)) continue
       seenMechanics.add(mechanicKey)

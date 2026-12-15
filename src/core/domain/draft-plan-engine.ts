@@ -1,4 +1,5 @@
-import type { AbilityStatusType } from './ability-effect-model'
+import { getAbilityStatusFamilies } from './ability-effect-model'
+import type { AbilityStatusFamily, AbilityStatusType } from './ability-effect-model'
 import type {
   AbilityMechanicEffect,
   AbilityMechanicUnitType,
@@ -18,6 +19,8 @@ export interface DraftPlanMatch {
   confidence: DraftPlanConfidence
   statusTypes?: AbilityStatusType[]
   statusRelationship?: 'requires' | 'benefits'
+  statusFamily?: AbilityStatusFamily
+  statusMatchKind?: 'exact' | 'type' | 'family'
   statusCounterKind?: 'cleanse' | 'purge'
   statusDispelStrength?: 'basic' | 'strong'
   conditionNotes?: string[]
@@ -135,6 +138,43 @@ function effectiveTargetTeam(
   return statusTargetTeam ?? mechanicTargetTeam
 }
 
+function statusSelectorKey(
+  interaction: NonNullable<InnateAbilityMechanic['targetStatusInteractions']>[number],
+): { key: string; kind: 'exact' | 'type' | 'family' } {
+  if (interaction.statusId !== undefined) return { key: interaction.statusId, kind: 'exact' }
+  if (interaction.statusType !== undefined) return { key: interaction.statusType, kind: 'type' }
+  if (interaction.statusFamily !== undefined) return { key: interaction.statusFamily, kind: 'family' }
+  throw new Error('A target-status interaction must define exactly one selector.')
+}
+
+function statusInteractionMatches(
+  interaction: NonNullable<InnateAbilityMechanic['targetStatusInteractions']>[number],
+  mechanicTargetTeam: 'ally' | 'enemy' | 'ally_or_enemy' | undefined,
+  source: {
+    statusId: string
+    statusType: AbilityStatusType
+    disposition: 'buff' | 'debuff' | 'neutral'
+    targetTeam: 'ally' | 'enemy' | 'ally_or_enemy'
+  },
+): boolean {
+  const expectedTargetTeam = interaction.targetTeam ?? mechanicTargetTeam
+  if (
+    expectedTargetTeam !== undefined &&
+    expectedTargetTeam !== 'ally_or_enemy' &&
+    source.targetTeam !== 'ally_or_enemy' &&
+    expectedTargetTeam !== source.targetTeam
+  ) {
+    return false
+  }
+  if (interaction.disposition && interaction.disposition !== source.disposition) return false
+  if (interaction.statusId !== undefined) return interaction.statusId === source.statusId
+  if (interaction.statusType !== undefined) return interaction.statusType === source.statusType
+  return (
+    interaction.statusFamily !== undefined &&
+    getAbilityStatusFamilies(source.statusType).includes(interaction.statusFamily)
+  )
+}
+
 /**
  * Compose draft plans from reusable ability facts. The engine does not store
  * named ability pairs: a buff that targets a unit class can match any eligible
@@ -160,22 +200,25 @@ export function discoverDraftPlanMatches(args: {
   ]
   const output: DraftPlanMatch[] = []
 
-  // Own debuff facts can connect to pool mechanics that require/benefit from an exact status.
+  // Own status facts can connect to follow-up abilities. Buffs and debuffs are
+  // both retained; target side and polarity are explicit, not inferred from tags.
   const statusSources = [...drafted].flatMap((abilityName) => {
     const ability = args.candidates.find((candidate) => candidate.abilityName === abilityName)
     if (!ability) return []
     return (ability.mechanics ?? []).flatMap((mechanic) => {
       if (!canUseMechanic(mechanic, drafted, args.modelHeroName ?? null)) return []
       return (mechanic.statusEffects ?? [])
-        .filter(
-          (status) =>
-            status.disposition === 'debuff' &&
-            effectiveTargetTeam(status.targetTeam, mechanic.targetTeam) === 'enemy',
-        )
         .map((status) => ({
+          status,
+          targetTeam: effectiveTargetTeam(status.targetTeam, mechanic.targetTeam),
+        }))
+        .filter(({ status, targetTeam }) => status.disposition !== 'neutral' && targetTeam !== undefined)
+        .map(({ status, targetTeam }) => ({
           displayName: ability.displayName,
           statusId: status.id,
           statusType: status.type,
+          disposition: status.disposition,
+          targetTeam: targetTeam as 'ally' | 'enemy' | 'ally_or_enemy',
           conditionNotes: (status.conditions ?? []).map((condition) => condition.descriptionKey),
         }))
     })
@@ -188,26 +231,26 @@ export function discoverDraftPlanMatches(args: {
       {
         relationship: 'requires' | 'benefits'
         statusTypes: AbilityStatusType[]
+        statusFamily?: AbilityStatusFamily
+        statusMatchKind: 'exact' | 'type' | 'family'
         sourceNames: string[]
         conditionNotes: string[]
       }
     >()
     for (const mechanic of candidate.mechanics ?? []) {
-      if (
-        !canUseMechanic(mechanic, drafted, args.modelHeroName ?? null) ||
-        mechanic.targetTeam !== 'enemy'
-      ) {
-        continue
-      }
+      if (!canUseMechanic(mechanic, drafted, args.modelHeroName ?? null)) continue
       for (const interaction of mechanic.targetStatusInteractions ?? []) {
-        const matchingSources = statusSources.filter(
-          (source) => source.statusId === interaction.statusId,
+        const selector = statusSelectorKey(interaction)
+        const matchingSources = statusSources.filter((source) =>
+          statusInteractionMatches(interaction, mechanic.targetTeam, source),
         )
         if (matchingSources.length === 0) continue
-        const key = `${interaction.relationship}:${interaction.statusId}`
+        const key = `${interaction.relationship}:${selector.kind}:${selector.key}`
         const value = grouped.get(key) ?? {
           relationship: interaction.relationship,
           statusTypes: [],
+          ...(selector.kind === 'family' ? { statusFamily: interaction.statusFamily } : {}),
+          statusMatchKind: selector.kind,
           sourceNames: [],
           conditionNotes: [],
         }
@@ -227,7 +270,14 @@ export function discoverDraftPlanMatches(args: {
         effects: [],
         statusTypes: unique(value.statusTypes),
         statusRelationship: value.relationship,
-        confidence: conditionNotes.length > 0 ? 'possible' : 'verified',
+        ...(value.statusFamily ? { statusFamily: value.statusFamily } : {}),
+        statusMatchKind: value.statusMatchKind,
+        confidence:
+          conditionNotes.length > 0
+            ? 'possible'
+            : value.statusMatchKind === 'family'
+              ? 'inferred'
+              : 'verified',
         ...(conditionNotes.length > 0 ? { conditionNotes } : {}),
       })
     }

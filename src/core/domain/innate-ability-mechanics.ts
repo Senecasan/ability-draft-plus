@@ -68,6 +68,22 @@ export type AbilityMechanicEffect =
   | 'damage_amplification'
   | 'survivability'
   | 'cooldown_reduction'
+  | 'damage'
+  | 'heal'
+  | 'barrier'
+  | 'cleanse'
+  | 'purge'
+  | 'immunity'
+  | 'displacement'
+  | 'disable'
+  | 'silence'
+  | 'root'
+  | 'stun'
+  | 'slow'
+  | 'resource_gain'
+  | 'resource_drain'
+  | 'ability_unlock'
+  | 'vision'
 
 export type AbilityMechanicTrigger =
   | 'cast'
@@ -76,6 +92,18 @@ export type AbilityMechanicTrigger =
   | 'on_death'
   | 'damage_taken'
   | 'damage_dealt'
+  | 'status_applied'
+  | 'status_removed'
+  | 'status_expired'
+  | 'unit_created'
+  | 'unit_killed'
+  | 'attack_landed'
+  | 'attack_missed'
+  | 'cast_interrupted'
+  | 'channel_interrupted'
+  | 'resource_gained'
+  | 'resource_spent'
+  | 'cooldown_reset'
   | 'aura_tick'
   | 'channel_tick'
   | 'channel_complete'
@@ -105,7 +133,7 @@ export interface InnateAbilityMechanic {
   /** Target statuses this mechanic requires or benefits from. */
   targetStatusInteractions?: readonly AbilityTargetStatusInteraction[]
   /** Shared resource consumed, moved, or otherwise used by the ability. */
-  resourceName?: 'stone_remnant' | 'essence' | 'soul' | 'charge' | 'other'
+  resourceName?: 'stone_remnant' | 'essence' | 'soul' | 'charge' | 'mana' | 'health' | 'other'
   /** Abilities whose cooldown this ability explicitly cannot reset in Ability Draft. */
   cooldownResetExclusions?: readonly string[]
   /** Whether this ability source triggers effects that listen for on-cast events. */
@@ -583,6 +611,287 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         verifiedPatch: '7.42a',
         evidence:
           'https://liquipedia.net/dota2/Warlock — Rain of Chaos summons a controllable Golem that fights for Warlock.',
+      },
+    ],
+    crystal_maiden_crystal_nova: [
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'crystal_maiden_crystal_nova',
+            type: 'movement_slow',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'enemies_in_area',
+            stacking: 'refresh',
+            durationSecondsByLevel: [4, 4, 4, 4],
+            magnitude: { valuesByLevel: [20, 30, 40, 50], unit: 'percent', operation: 'add' },
+          },
+          {
+            id: 'crystal_maiden_crystal_nova',
+            type: 'attack_speed_slow',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'enemies_in_area',
+            stacking: 'refresh',
+            durationSecondsByLevel: [4, 4, 4, 4],
+            magnitude: { valuesByLevel: [30, 45, 60, 75], unit: 'flat', operation: 'add' },
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Crystal_Maiden — Crystal Nova applies separate movement-speed and attack-speed slow modifiers for 4 seconds; values are 20/30/40/50% and 30/45/60/75 respectively.',
+      },
+    ],
+    crystal_maiden_frostbite: [
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'crystal_maiden_frostbite',
+            type: 'root',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'unknown',
+            debuffImmunity: 'blocked',
+            durationSecondsByLevel: [1.5, 2, 2.5, 3],
+          },
+          {
+            id: 'crystal_maiden_frostbite',
+            type: 'disarm',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'unknown',
+            debuffImmunity: 'blocked',
+            durationSecondsByLevel: [1.5, 2, 2.5, 3],
+          },
+          {
+            id: 'crystal_maiden_frostbite',
+            type: 'true_sight',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'unknown',
+            debuffImmunity: 'pierces',
+            durationSecondsByLevel: [1.5, 2, 2.5, 3],
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Crystal_Maiden — Frostbite applies Root and Disarm to the target and grants True Sight over it; the True Sight component affects debuff-immune units. The source labels it dispellable but does not state the exact dispel class, so that remains unknown.',
+      },
+    ],
+    lion_impale: [
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'lion_impale',
+            type: 'stun',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'units_in_path',
+            dispel: 'strong',
+            debuffImmunity: 'blocked',
+            durationSecondsByLevel: [1.3, 1.6, 1.9, 2.2],
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Lion — Earth Spike (Ability Draft ability name: Lion Impale) stuns enemy units hit by the spike for 1.3/1.6/1.9/2.2 seconds.',
+      },
+    ],
+    lion_voodoo: [
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'lion_voodoo',
+            type: 'hex',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'strong',
+            debuffImmunity: 'blocked',
+            durationSecondsByLevel: [2, 2.4, 2.8, 3.2],
+          },
+          {
+            id: 'lion_voodoo',
+            type: 'silence',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'strong',
+            debuffImmunity: 'blocked',
+            durationSecondsByLevel: [2, 2.4, 2.8, 3.2],
+          },
+          {
+            id: 'lion_voodoo',
+            type: 'mute',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'strong',
+            debuffImmunity: 'blocked',
+            durationSecondsByLevel: [2, 2.4, 2.8, 3.2],
+          },
+          {
+            id: 'lion_voodoo',
+            type: 'disarm',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'strong',
+            debuffImmunity: 'blocked',
+            durationSecondsByLevel: [2, 2.4, 2.8, 3.2],
+          },
+          {
+            id: 'lion_voodoo',
+            type: 'movement_speed_set',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'strong',
+            debuffImmunity: 'blocked',
+            durationSecondsByLevel: [2, 2.4, 2.8, 3.2],
+            magnitude: { valuesByLevel: [120, 120, 120, 120], unit: 'units', operation: 'set_base' },
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Lion — Hex applies Hex, Silence, Mute and Disarm, sets base movement speed to 120, and is a strong-dispellable debuff.',
+      },
+    ],
+    lion_mana_drain: [
+      {
+        kind: 'debuff',
+        trigger: 'channel_tick',
+        targetTeam: 'enemy',
+        resourceName: 'mana',
+        statusEffects: [
+          {
+            id: 'lion_mana_drain_enemy',
+            type: 'movement_slow',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'unknown',
+            durationSecondsByLevel: [5, 5, 5, 5],
+            magnitude: { valuesByLevel: [15, 20, 25, 30], unit: 'percent', operation: 'add' },
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Lion — Mana Drain slows enemy targets by 15/20/25/30% while channeling; slow increases by 15% when the target has no mana. Exact dispel class is not stated in the source.',
+      },
+      {
+        kind: 'buff',
+        trigger: 'channel_tick',
+        targetTeam: 'ally',
+        resourceName: 'mana',
+        statusEffects: [
+          {
+            id: 'lion_mana_drain_ally',
+            type: 'movement_speed_bonus',
+            disposition: 'buff',
+            targetTeam: 'ally',
+            targetScope: 'primary_target',
+            durationSecondsByLevel: [5, 5, 5, 5],
+            magnitude: { valuesByLevel: [7.5, 10, 12.5, 15], unit: 'percent', operation: 'add' },
+          },
+          {
+            id: 'lion_mana_drain_ally',
+            type: 'mana_restoration',
+            disposition: 'buff',
+            targetTeam: 'ally',
+            targetScope: 'primary_target',
+            durationSecondsByLevel: [5, 5, 5, 5],
+            magnitude: { valuesByLevel: [10, 20, 30, 60], unit: 'mana_per_second', operation: 'add' },
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Lion — Mana Drain can target an allied unit, restoring mana and granting movement-speed bonus at half of the enemy-target values.',
+      },
+    ],
+    shadow_shaman_voodoo: [
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'shadow_shaman_voodoo',
+            type: 'hex',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'strong',
+            debuffImmunity: 'blocked',
+            durationSecondsByLevel: [2, 2.3, 2.6, 2.9],
+            magnitude: { valuesByLevel: [100, 100, 100, 100], unit: 'units', operation: 'set_base' },
+          },
+          {
+            id: 'shadow_shaman_voodoo',
+            type: 'silence',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'strong',
+            debuffImmunity: 'blocked',
+            durationSecondsByLevel: [2, 2.3, 2.6, 2.9],
+          },
+          {
+            id: 'shadow_shaman_voodoo',
+            type: 'mute',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'strong',
+            debuffImmunity: 'blocked',
+            durationSecondsByLevel: [2, 2.3, 2.6, 2.9],
+          },
+          {
+            id: 'shadow_shaman_voodoo',
+            type: 'disarm',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'strong',
+            debuffImmunity: 'blocked',
+            durationSecondsByLevel: [2, 2.3, 2.6, 2.9],
+          },
+          {
+            id: 'shadow_shaman_voodoo',
+            type: 'break',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'strong',
+            debuffImmunity: 'blocked',
+            durationSecondsByLevel: [2, 2.3, 2.6, 2.9],
+            conditions: [
+              {
+                kind: 'talent',
+                talentName: 'Hex Breaks',
+                descriptionKey: 'tooltip.innateConditional',
+              },
+            ],
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Shadow_Shaman — Hex applies Silence, Mute, Disarm and a base movement-speed set of 100; it is strong-dispellable. The Break component is conditional on the level-15 Hex Breaks talent.',
       },
     ],
     batrider_sticky_napalm: [
@@ -1069,6 +1378,26 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         verifiedPatch: '7.42a',
         evidence:
           'https://liquipedia.net/dota2/Ability_Draft — shadow shaman shackles requires shadow shaman mass serpent ward to apply its dependent component in Ability Draft.',
+      },
+      {
+        kind: 'channel',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'shadow_shaman_shackles',
+            type: 'shackle',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'unknown',
+            debuffImmunity: 'blocked',
+            durationSecondsByLevel: [2.4, 3, 3.6, 4.2],
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://dotapractice.com/abilities/shadow-shaman-shackles — Shackles is a channeled bind that prevents the enemy target from moving or attacking for 2.4/3/3.6/4.2 seconds. Exact dispel class is not stated.',
       },
     ],
     spirit_breaker_charge_of_darkness: [

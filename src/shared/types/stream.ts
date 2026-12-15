@@ -185,10 +185,9 @@ export interface PickEvent {
   kind: 'ability' | 'modelSelectionMarker'
   clockTime: number | null
   /**
-   * Markers only: the pool hero (0-11) this model pick stands for. Lets a later
-   * card read re-label or move exactly this marker instead of appending a
-   * duplicate (see core/domain/model-picks-from-ocr.ts). Absent on spectate
-   * markers, which come from GSI and are never corrected.
+   * Markers only: the pool hero model tile this pick stands for. Playing-mode
+   * card OCR and spectate/replay GSI can both supply it when the pool identity
+   * and player row resolve uniquely. Omitted while the model tile is unidentified.
    */
   poolHeroOrder?: number
   /**

@@ -3,7 +3,12 @@ import { processScanResults } from '@core/domain/scan-processor'
 import type { ScanProcessorInput } from '@core/domain/scan-processor'
 import type { ScanResult, AbilityDetail, SlotCoordinate } from '@shared/types'
 import type { InitialScanResults } from '@shared/types/ml'
-import type { DraftSessionState, ScanProcessorDeps } from '@core/domain/types'
+import type {
+  DraftSessionState,
+  ScanProcessorDeps,
+  MechanicFactsLookup,
+} from '@core/domain/types'
+import type { MechanicalFact } from '@core/domain/mechanic-fact-model'
 import {
   AGHS_STACK_BOOST,
   POINT_SINK_DAMP,
@@ -305,6 +310,62 @@ describe('processScanResults', () => {
         patch: 'unknown',
       })
       expect(overlayPayload).not.toHaveProperty('mechanicDraftContext')
+    })
+
+    it('uses OCR model assignments when building the scan runtime context', () => {
+      const input = makeInitialScanInput()
+      input.isInitialScan = false
+      input.rawResults = [makeScanResult('fireball', 1, 0, false)]
+      input.state.mySelectedSpotHeroOrder = 0
+      input.state.identifiedHeroModelsCache = [
+        {
+          heroOrder: 3,
+          heroName: 'lina',
+          heroDisplayName: 'Lina',
+          dbHeroId: 1,
+          winrate: 0.52,
+          highSkillWinrate: 0.54,
+          pickRate: 15,
+          hsPickRate: 12,
+          identificationConfidence: 0.99,
+        },
+      ]
+      input.modelAssignments = [{ poolHeroOrder: 3, playerIndex: 1 }]
+
+      const modelFact: MechanicalFact = {
+        id: 'lina-innate-fact',
+        source: { kind: 'hero_innate', name: 'lina_innate', heroName: 'lina' },
+        patch: { verifiedFrom: '7.42a' },
+        abilityDraftAvailability: 'available',
+        trigger: { event: 'ability_cast' },
+        effects: [],
+        evidence: {
+          state: 'verified',
+          confidence: 'high',
+          sources: [{ sourceType: 'official_game_data', url: 'https://www.dota2.com/' }],
+        },
+      }
+      const mechanicFacts: MechanicFactsLookup = {
+        getAbilityFacts: () => [],
+        getHeroModelFacts: (heroName) => (heroName === 'lina' ? [modelFact] : []),
+        getCurrentPatch: () => '7.42a',
+      }
+      input.deps = { ...input.deps, mechanicFacts }
+
+      const { mechanicDraftContext } = processScanResults(input)
+      const teammate = mechanicDraftContext.context.teammates.items.find(
+        (actor) => actor.id === 'seat:1',
+      )
+
+      expect(teammate?.modelName).toEqual({ state: 'known', value: 'lina' })
+      expect(mechanicDraftContext.context.draftedFacts).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            fact: expect.objectContaining({ id: 'seat:1:lina-innate-fact' }),
+            ownerRole: 'teammate',
+          }),
+        ]),
+      )
     })
 
     it('returns a valid OverlayDataPayload', () => {

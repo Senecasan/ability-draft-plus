@@ -91,7 +91,12 @@ export interface InnateRuleInventoryItem {
   innateName: string
   effect: InnateRule['effect']
   scope: InnateRuleScope
-  selectionKinds: readonly ('exact_ability' | 'ability_tags' | 'mechanic_selector' | 'rule_level_only')[]
+  selectionKinds: readonly (
+    | 'exact_ability'
+    | 'ability_tags'
+    | 'mechanic_selector'
+    | 'rule_level_only'
+  )[]
   abilityNames: readonly string[]
   allTags: readonly string[]
   anyTags: readonly string[]
@@ -143,9 +148,7 @@ function unique<T>(values: readonly T[]): T[] {
   return [...new Set(values)]
 }
 
-function selectionKindsForRule(
-  rule: InnateRule,
-): InnateRuleInventoryItem['selectionKinds'] {
+function selectionKindsForRule(rule: InnateRule): InnateRuleInventoryItem['selectionKinds'] {
   const kinds: InnateRuleInventoryItem['selectionKinds'][number][] = []
   if (rule.abilityNames?.length) kinds.push('exact_ability')
   if (rule.allTags?.length || rule.anyTags?.length) kinds.push('ability_tags')

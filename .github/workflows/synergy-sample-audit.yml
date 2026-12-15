@@ -26,6 +26,11 @@ jobs:
         with:
           node-version: 22
 
+      - name: Verify formatter output for the new calibration helper
+        run: |
+          npx --yes prettier@3.8.1 --write src/core/domain/synergy-calibration.ts
+          git diff -- src/core/domain/synergy-calibration.ts
+
       - name: Fetch and summarize Windrun pair data
         run: npm run data:synergy-sample-audit
         env:

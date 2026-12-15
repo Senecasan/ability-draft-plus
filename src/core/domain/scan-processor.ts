@@ -832,7 +832,13 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   }
 
   // --- Phase 9: My Spot synergistic partners ---
-  const synergisticPartnersInPool = new Set<string>()
+  // Verified, non-conditional ability interactions share the priority-suggestion
+  // lane with positive empirical synergies; they do not alter the numeric score.
+  const synergisticPartnersInPool = new Set<string>(
+    [...abilityInteractionMatchesByAbility.entries()]
+      .filter(([, matches]) => matches.some((match) => !match.conditional))
+      .map(([abilityName]) => abilityName),
+  )
   if (state.mySelectedSpotHeroOrder !== null || state.mySelectedSpotDbId !== null) {
     for (const slot of selectedAbilities) {
       if (!slot.name) continue

@@ -265,10 +265,7 @@ describe('processScanResults', () => {
     it('surfaces verified ability interactions for candidates that complete my own picks', () => {
       const input = makeInitialScanInput()
       const raw = input.rawResults as InitialScanResults
-      raw.standard = [
-        makeScanResult('batrider_firefly', 0, 0, false),
-        makeScanResult('batrider_sticky_napalm', 0, 1, false),
-      ]
+      raw.standard = [makeScanResult('batrider_firefly', 0, 0, false)]
       raw.selectedAbilities = [makeScanResult('batrider_sticky_napalm', 0, 0, false)]
       const firstPass = processScanResults(input)
       firstPass.updatedState.mySelectedSpotHeroOrder = 0
@@ -283,6 +280,7 @@ describe('processScanResults', () => {
         (ability) => ability.name === 'batrider_firefly',
       )
 
+      expect(firefly?.isSynergySuggestionForMySpot).toBe(true)
       expect(firefly?.abilityInteractionMatches).toEqual(
         expect.arrayContaining([
           expect.objectContaining({

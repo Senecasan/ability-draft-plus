@@ -243,9 +243,10 @@ describe('buildRuntimeMechanicDraftContext', () => {
       'jakiro_macropyre',
       'jakiro_liquid_fire',
     ])
-    expect(result.context.self.value.facts.map((fact) => fact.source.name)).toEqual([
-      'jakiro_macropyre',
-    ])
+    expect(
+      [...new Set(result.context.self.value.facts.map((fact) => fact.source.name))],
+    ).toEqual(['jakiro_macropyre'])
+    expect(result.context.self.value.facts).toHaveLength(4)
     expect(
       result.composition.plans.some((plan) =>
         plan.matches.some(

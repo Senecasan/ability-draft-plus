@@ -613,7 +613,7 @@ Phase 2 now has a pure TypeScript vertical-slice matcher in `mechanic-fact-match
 
 The matcher requires caller-supplied owner-side context, filters unavailable/stale/rejected facts and out-of-range patches, and returns deterministic explanations, evidence URLs, conditions, and confidence. Its tests are independent of specific hero pair names.
 
-Phase 3 now includes a pure, bounded graph-composer vertical slice in `mechanic-plan-composer.ts`. It starts from explicit drafted facts, traverses matcher edges through friendly candidate abilities, allows distinct facts on one ability to participate in adjacent edges, prevents an ability from repeating within a path, aggregates evidence/conditions/confidence, and reports when its plan or search-safety cap is reached. Enemy-owned drafted facts can seed only typed dispel-counter edges. This is not yet a normalized draft-context provider or live scan integration. Legacy parity fixtures, broader relationship families, and realistic pool benchmarks remain prerequisites for runtime adoption.
+Phase 3 now includes a pure, bounded graph-composer vertical slice in `mechanic-plan-composer.ts`. It starts from explicit drafted facts, traverses matcher edges through friendly candidate abilities, allows distinct facts on one ability to participate in adjacent edges, prevents an ability from repeating within a path, aggregates evidence/conditions/confidence, and reports when its plan or search-safety cap is reached. Enemy-owned drafted facts can seed only typed dispel-counter edges. The normalized context and runtime integration are described in Phases 3.2–3.3 below. Legacy parity fixtures, broader relationship families, and realistic pool benchmarks remain prerequisites before mechanical plans can affect ranking or player-facing recommendations.
 
 The intended end state is a mechanic graph that can discover new plans when either side is newly researched. Adding a newly discovered ability should mean adding its reviewed facts and tests—not writing another bespoke combination rule.
 
@@ -627,7 +627,7 @@ The intended end state is a mechanic graph that can discover new plans when eith
 - [x] Existing scan engines remain unchanged pending Phase 2 parity.
 - [x] Generic relationship matcher vertical slice for status, dispel, unit recipients, and damage events.
 - [x] Bounded generic plan-graph composer vertical slice with multi-edge paths, cycle prevention, friendly-candidate filtering, confidence/evidence aggregation, and deterministic limits.
-- [ ] Full legacy-engine parity, normalized draft context, complete ally/enemy/team composition, and runtime scan integration (Phase 2/3).
+- [x] Normalized draft context, bidirectional composition, and an internal runtime snapshot exposed by the scan processor (Phase 3.2–3.3; no ranking/overlay effects).\n- [ ] Full legacy-engine parity, complete ally/enemy model attribution, comprehensive current-patch facts, broader relationship families, and measured runtime benchmarks.
 - [ ] Bulk runtime dataset migration and legacy schema removal (after parity).
 
 ## Phase 3 graph-composer vertical slice — 2026-12-15
@@ -643,7 +643,7 @@ The new pure domain module `src/core/domain/mechanic-plan-composer.ts` composes 
 
 Tests cover a three-edge status chain, depth limits, cycle prevention, already-drafted filtering, enemy candidate exclusion and enemy-counter direction, unknown-owner confidence downgrade, and invalid limits.
 
-**Scope boundary:** this composer is not wired into `scan-processor.ts`, does not build the normalized team/draft context, and does not yet support every Phase 3 relationship family or reverse-direction plans. It is an independently testable graph layer. Runtime use remains blocked on legacy-engine parity, current-patch dataset coverage, context normalization, and measured pool-size performance.
+**Scope boundary:** the composer remains a pure domain graph layer. Phase 3.2 supplies normalized ownership and bidirectional context; Phase 3.3 supplies it from accepted scan state. It still does not cover every relationship family, and its output is not allowed to alter ranking or overlay behavior pending parity and performance validation.
 
 ## Phase 3.2 — normalized draft context and bidirectional composition
 
@@ -659,4 +659,20 @@ The plan composer now supports both orientations. `draft_to_pool` means an exist
 
 Status-team selectors are compared after resolving each relative team against the owner side of the fact that declares it. This prevents an enemy-owned `enemy` target from being equated with a friendly-owned `enemy` target merely because the relative labels are the same.
 
-This is still a pure domain/context layer. It does not infer a player's hero/model, discover the actual candidate pool, populate facts from the live scan, or change overlay output. The scan processor must supply these inputs from authoritative draft state before runtime integration.
+This context contract is populated from the accepted draft state by the Phase 3.3 scan adapter below. It still does not infer a player's hero identity from a model tile, and it does not change overlay output.
+
+
+## Phase 3.3 — runtime draft-context provider and scan integration
+
+`mechanic-draft-context-provider.ts` now builds the normalized context from the scan processor's accepted snapshot:
+
+- Drafted abilities are read from `selectedAbilities` after the rescan contamination guard and slot merge. Candidate abilities are read from the remaining cached standard/ultimate pool. The provider does not read raw, rejected rescan input.
+- Seat ownership is derived only after `mySelectedSpotHeroOrder` is known. Rows 0–4 and 5–9 form the two sides. Known picked abilities are retained with their actor IDs and roles; unobserved, incomplete, and unreadable rows are represented through `factsState` / collection completeness rather than treated as empty.
+- Pool candidates with unreadable slots produce a partial candidate collection. A null pick slot with a positive confidence or a rejected template match is treated as unresolved; a null slot with no rejection/confidence signal is treated as an observed empty pick slot.
+- The model cache represents the ten model tiles in the draft pool, not a mapping from each player seat to the model that player selected. The scan state has an explicit DB identity for the user's own selected model, so only that model is bound to the self actor. `pickedModelHeroOrders` is a pool-tile-taken signal and is deliberately not treated as teammate/enemy model attribution.
+- `MechanicFactsLookup` is an optional dependency-injection seam for canonical per-ability facts, per-model facts, and the current patch. When no canonical ability facts are supplied for an ability, the provider uses the loss-aware adapter over the current curated `INNATE_ABILITY_MECHANICS` subset. That subset is not a complete mechanic dataset. Hero-model facts and patch context remain unavailable/unknown unless supplied by the lookup.
+- The scan processor returns `mechanicDraftContext` alongside `overlayPayload`. It is an internal domain result and is deliberately absent from the overlay payload. It does not feed legacy ranking, top-tier selection, or UI state.
+
+Provider tests cover ownership binding, both-side split, context completeness, unreadable pool/seat slots, self-only model attribution, model-fact injection, patch uncertainty, and the legacy fallback. A scan-processor integration test verifies that the context is returned without being copied into the overlay payload.
+
+**Remaining gates:** there is not yet a production canonical `MechanicFactsLookup` backed by a complete validated fact dataset. Current patch can therefore remain unknown, and the built-in ability fact fallback covers only the curated legacy subset. Teammate/enemy model-seat attribution is not available in the existing scan state. Before plans influence ranking or the overlay, add authoritative data coverage, legacy parity fixtures, representative ten-seat pool benchmarks, and a measured p50/p95 scan-time budget.

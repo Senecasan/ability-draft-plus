@@ -10,6 +10,8 @@ import {
   type InnateAbilityMechanic,
 } from './innate-ability-mechanics'
 
+// Keep this closed list aligned with AbilityMechanicKind. Missing fact kinds
+// are research gaps, not assertions that the game has no such mechanics.
 const MECHANIC_KINDS: readonly AbilityMechanicKind[] = [
   'illusion',
   'summon',

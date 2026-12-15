@@ -81,7 +81,9 @@ function buildProcEffects(rule: AbilityInteractionRule): MechanicEffect[] {
  */
 export function adaptAbilityInteractionRule(rule: AbilityInteractionRule): MechanicalFact[] {
   if (rule.sourceDamageMechanisms.length === 0 || rule.sourceTargetTeams.length === 0) {
-    throw new RangeError(`Interaction rule "${rule.id}" requires damage mechanisms and target teams.`)
+    throw new RangeError(
+      `Interaction rule "${rule.id}" requires damage mechanisms and target teams.`,
+    )
   }
   if (rule.targetDebuffRequired && (rule.targetStatusIdsRequired?.length ?? 0) === 0) {
     throw new RangeError(
@@ -146,10 +148,7 @@ export function adaptAbilityInteractionRule(rule: AbilityInteractionRule): Mecha
         },
         effects: buildProcEffects(rule),
         ...(conditions.length > 0 ? { conditions } : {}),
-        notes: [
-          `Adapted from legacy interaction rule "${rule.id}".`,
-          rule.reason,
-        ].join(' '),
+        notes: [`Adapted from legacy interaction rule "${rule.id}".`, rule.reason].join(' '),
         evidence: {
           state: evidenceState,
           confidence: evidenceState === 'verified' ? 'high' : 'unknown',

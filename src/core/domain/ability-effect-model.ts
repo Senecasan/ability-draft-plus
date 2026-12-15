@@ -77,11 +77,17 @@ export interface AbilityStatusMagnitude {
   maximumStacks?: number
 }
 
-export type AbilityStatusCondition = {
-  kind: 'alt_cast'
-  state: 'enabled' | 'disabled'
-  descriptionKey: string
-}
+export type AbilityStatusCondition =
+  | {
+      kind: 'alt_cast'
+      state: 'enabled' | 'disabled'
+      descriptionKey: string
+    }
+  | {
+      kind: 'talent'
+      talentName: string
+      descriptionKey: string
+    }
 export type AbilityDispelClass = 'basic' | 'strong' | 'death_only' | 'undispellable' | 'unknown'
 export type AbilityDebuffImmunityInteraction =
   | 'blocked'

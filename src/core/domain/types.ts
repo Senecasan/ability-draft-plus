@@ -10,6 +10,7 @@ import type {
   AbilitySynergyPair,
   HeroAbilitySynergyRow,
 } from '@core/database/repositories/synergy-repository'
+import type { MechanicalFact } from './mechanic-fact-model'
 
 // @DEV-GUIDE: Domain types for the scan processing pipeline. Defines:
 // - ScoredEntity / TopTierEntity: Abilities/heroes with consolidated scores and top-tier flags
@@ -228,6 +229,15 @@ export interface PersonalStatsLookup {
   getHeroStatsByName(): Map<string, PersonalHeroStats>
 }
 
+export interface MechanicFactsLookup {
+  /** Canonical facts override the legacy subset for this ability when supplied. */
+  getAbilityFacts?(abilityName: string): readonly MechanicalFact[] | undefined
+  /** Canonical facts owned by a selected hero model. */
+  getHeroModelFacts?(heroName: string): readonly MechanicalFact[] | undefined
+  /** Current Dota patch; omitted until supplied by an authoritative runtime source. */
+  getCurrentPatch?(): string | null | undefined
+}
+
 export interface ScanProcessorDeps {
   heroes: HeroLookup
   abilities: AbilityLookup & AbilityIdLookup & AbilityShiftsLookup
@@ -237,4 +247,6 @@ export interface ScanProcessorDeps {
   playerStats?: PersonalStatsLookup
   /** Ability function tags + hero meta (resources/data). Absent = tags feature off. */
   tags?: import('./ability-tags').AbilityTagsLookup
+  /** Canonical mechanical facts and current patch for the normalized draft-context provider. */
+  mechanicFacts?: MechanicFactsLookup
 }

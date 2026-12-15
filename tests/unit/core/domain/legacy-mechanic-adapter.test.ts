@@ -31,7 +31,10 @@ describe('adaptLegacyAbilityMechanics', () => {
     expect(facts).toHaveLength(2)
     expect(facts[0].effects[0]).toMatchObject({
       kind: 'unit_creation',
-      unitCreation: { unitType: 'controlled_summon' },
+      unitCreation: {
+        unitType: 'controlled_summon',
+        ownership: 'caster_controlled',
+      },
     })
     expect(facts[1].effects.map((effect) => effect.kind)).toEqual([
       'other',
@@ -196,14 +199,6 @@ describe('adaptLegacyAbilityMechanics', () => {
       {
         kind: 'benefits_from',
         targetStatusId: 'sticky_napalm',
-        conditions: [
-          {
-            kind: 'status',
-            statusId: 'sticky_napalm',
-            state: 'present',
-            subject: 'target',
-          },
-        ],
       },
     ])
     expect(facts[1].relationships?.[0]).toMatchObject({

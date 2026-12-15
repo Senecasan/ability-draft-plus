@@ -251,7 +251,7 @@ export interface EnrichedScanSlot extends ScanResult {
     verifiedPatch: string
     conditional?: boolean
     targetDebuffRequired?: boolean
-    targetStatusIdsRequired?: string[]
+    targetStatusIdsRequired?: readonly string[]
     requiredUpgrade?: 'shard' | 'scepter'
     requiredAbilities?: readonly string[]
   }[]

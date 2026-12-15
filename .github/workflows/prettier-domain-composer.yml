@@ -1,0 +1,33 @@
+name: Format mechanic plan composer
+
+on:
+  push:
+    paths:
+      - ".github/workflows/prettier-domain-composer.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: feature/innate-hero-synergy
+          persist-credentials: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prettier --write src/core/domain/mechanic-plan-composer.ts
+      - name: Commit formatted source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/core/domain/mechanic-plan-composer.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "style(domain): format mechanic plan composer"
+            git push origin HEAD:feature/innate-hero-synergy
+          fi

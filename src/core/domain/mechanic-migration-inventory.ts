@@ -49,6 +49,7 @@ const FACT_FIELDS = [
   'damageMechanism',
   'damageAttribution',
   'damageEventProperties',
+  'eventCounters',
   'damageTickIntervalSeconds',
   'damageTickFirstIntervalSeconds',
   'damageTickCountByLevel',

@@ -106,7 +106,7 @@ function modelInnateSources(
       const baseRecipientTypes: readonly AbilityMechanicUnitType[] =
         selector.unitTypes ??
         (selector.kind === 'illusion' ? ['hero_illusion', 'strong_illusion'] : [])
-      const recipientTypes =
+      const recipientTypes: readonly AbilityMechanicUnitType[] =
         rule.effect === 'summon_attack_speed' && selector.kind === 'summon'
           ? unique([...baseRecipientTypes, 'hero'])
           : baseRecipientTypes

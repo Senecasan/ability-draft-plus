@@ -74,6 +74,7 @@ function domainsForMechanics(
         domains.add('dispel_and_immunity')
       }
     }
+    if (mechanic.dispelStrength !== undefined) domains.add('dispel_and_immunity')
     if (mechanic.targetStatusInteractions?.length) domains.add('status_interactions')
     if (
       [

@@ -91,6 +91,8 @@ export interface InnateAbilityMechanic {
   copySource?: IllusionCopySource
   /** Team of the target for copy or damage mechanics. */
   targetTeam?: IllusionTargetTeam
+  /** Strength of the dispel supplied by this ability mechanic. */
+  dispelStrength?: 'basic' | 'strong'
   trigger: AbilityMechanicTrigger
   /** Exact unit class affected or created by this mechanic. */
   unitType?: AbilityMechanicUnitType
@@ -593,20 +595,34 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
             id: 'sticky_napalm',
             type: 'movement_slow',
             disposition: 'debuff',
+            targetScope: 'enemies_in_area',
             stacking: 'additive',
             durationSecondsByLevel: [7, 7, 7, 7],
+            magnitude: {
+              valuesByLevel: [2, 4, 6, 8],
+              unit: 'percent',
+              operation: 'add',
+              perStack: true,
+              maximumStacks: 10,
+            },
           },
           {
             id: 'sticky_napalm',
             type: 'turn_rate_slow',
             disposition: 'debuff',
-            stacking: 'additive',
+            targetScope: 'enemies_in_area',
+            stacking: 'refresh',
             durationSecondsByLevel: [7, 7, 7, 7],
+            magnitude: {
+              valuesByLevel: [10, 25, 40, 55],
+              unit: 'percent',
+              operation: 'add',
+            },
           },
         ],
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Batrider — Sticky Napalm applies movement-speed and turn-rate slows to enemy units, stacks the slow/proc values, and refreshes the stack duration.',
+          'https://www.dota2.com/patches/7.42 and https://www.dota2.com/hero/batrider — 7.42 sets Sticky Napalm to a 7-second duration and 10 maximum stacks; movement slow is 2/4/6/8% per stack and turn-rate slow is a separate 10/25/40/55% component. The official hero page says only Dispellable: Yes, so the exact dispel class is left unknown.',
       },
     ],
     bane_nightmare: [
@@ -624,6 +640,19 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
           {
             id: 'nightmare_forced_movement',
             type: 'forced_movement',
+            disposition: 'debuff',
+            durationSecondsByLevel: [3, 4, 5, 6],
+            conditions: [
+              {
+                kind: 'alt_cast',
+                state: 'disabled',
+                descriptionKey: 'tooltip.statusConditions.nightmareAltCast',
+              },
+            ],
+          },
+          {
+            id: 'nightmare_vision',
+            type: 'vision_reduction',
             disposition: 'debuff',
             durationSecondsByLevel: [3, 4, 5, 6],
           },
@@ -918,7 +947,38 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         requiredAbilities: ['axe_battle_hunger'],
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Ability_Draft — axe berserkers call requires axe battle hunger to apply its dependent component in Ability Draft.',
+          'https://liquipedia.net/dota2/Ability_Draft — Axe Berserker\'s Call requires Battle Hunger to apply its dependent component in Ability Draft.',
+      },
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'berserkers_call_taunt',
+            type: 'taunt',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'enemies_in_area',
+            durationSecondsByLevel: [2.1, 2.4, 2.7, 3],
+          },
+          {
+            id: 'berserkers_call_armor',
+            type: 'armor_bonus',
+            disposition: 'buff',
+            targetTeam: 'ally',
+            targetScope: 'self',
+            durationSecondsByLevel: [2.1, 2.4, 2.7, 3],
+            magnitude: {
+              valuesByLevel: [12, 13, 14, 15],
+              unit: 'flat',
+              operation: 'add',
+            },
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Axe — Berserker\'s Call taunts nearby enemy units and grants bonus armor to Axe for the same duration.',
       },
     ],
     bristleback_bristleback: [

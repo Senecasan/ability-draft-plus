@@ -16,6 +16,7 @@ export const ABILITY_STATUS_TYPES = [
   'disarm',
   'blind',
   'movement_slow',
+  'movement_speed_set',
   'attack_speed_slow',
   'turn_rate_slow',
   'taunt',
@@ -26,6 +27,7 @@ export const ABILITY_STATUS_TYPES = [
   'ethereal',
   'trap',
   'shackle',
+  'armor_bonus',
   'armor_reduction',
   'magic_resistance_reduction',
   'status_resistance_reduction',
@@ -36,6 +38,7 @@ export const ABILITY_STATUS_TYPES = [
   'attack_range_reduction',
   'cast_range_reduction',
   'vision_reduction',
+  'true_sight',
   'miss_chance',
   'invisibility',
   'invulnerability',
@@ -45,6 +48,40 @@ export const ABILITY_STATUS_TYPES = [
 
 export type AbilityStatusType = (typeof ABILITY_STATUS_TYPES)[number]
 export type AbilityStatusDisposition = 'buff' | 'debuff' | 'neutral'
+export type AbilityStatusTargetTeam = 'ally' | 'enemy' | 'ally_or_enemy'
+export type AbilityStatusTargetScope =
+  | 'self'
+  | 'primary_target'
+  | 'allies_in_area'
+  | 'enemies_in_area'
+  | 'units_in_area'
+  | 'controlled_units'
+  | 'created_units'
+  | 'units_in_path'
+  | 'buildings'
+
+export type AbilityStatusMagnitudeUnit =
+  | 'percent'
+  | 'flat'
+  | 'seconds'
+  | 'units'
+  | 'units_per_second'
+  | 'damage_per_second'
+export type AbilityStatusMagnitudeOperation = 'add' | 'multiply' | 'set_base' | 'set_absolute'
+
+export interface AbilityStatusMagnitude {
+  valuesByLevel?: readonly number[]
+  unit: AbilityStatusMagnitudeUnit
+  operation: AbilityStatusMagnitudeOperation
+  perStack?: boolean
+  maximumStacks?: number
+}
+
+export type AbilityStatusCondition = {
+  kind: 'alt_cast'
+  state: 'enabled' | 'disabled'
+  descriptionKey: string
+}
 export type AbilityDispelClass = 'basic' | 'strong' | 'death_only' | 'undispellable' | 'unknown'
 export type AbilityDebuffImmunityInteraction =
   | 'blocked'
@@ -71,11 +108,16 @@ export interface AbilityStatusFact {
   type: AbilityStatusType
   /** Polarity is from the affected unit's point of view, not the caster's. */
   disposition: AbilityStatusDisposition
+  /** Team affected, relative to the ability owner; override for mixed-target spells. */
+  targetTeam?: AbilityStatusTargetTeam
+  targetScope?: AbilityStatusTargetScope
   dispel?: AbilityDispelClass
   debuffImmunity?: AbilityDebuffImmunityInteraction
   statusResistanceAffectsDuration?: boolean
   stacking?: AbilityStatusStacking
   durationSecondsByLevel?: readonly number[]
+  magnitude?: AbilityStatusMagnitude
+  conditions?: readonly AbilityStatusCondition[]
 }
 
 /** A target-state dependency or bonus that can be composed with a drafted status source. */

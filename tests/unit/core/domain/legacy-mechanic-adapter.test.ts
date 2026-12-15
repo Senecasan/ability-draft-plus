@@ -81,6 +81,23 @@ describe('adaptLegacyAbilityMechanics', () => {
     expect(
       invalid.issues.some((issue) => issue.path.includes('eventCounters[0].events[0].event')),
     ).toBe(true)
+
+    const invalidMissReasons = JSON.parse(JSON.stringify(fact)) as {
+      trigger: {
+        eventCounters: { events: { countedMissReasons?: string[] }[] }[]
+      }
+    }
+    invalidMissReasons.trigger.eventCounters[0].events[0].countedMissReasons = ['all_misses']
+    const invalidMissReasonDataset = validateMechanicFactDataset({
+      schemaVersion: 1,
+      facts: [invalidMissReasons],
+    })
+    expect(invalidMissReasonDataset.valid).toBe(false)
+    expect(
+      invalidMissReasonDataset.issues.some((issue) =>
+        issue.path.includes('eventCounters[0].events[0].countedMissReasons'),
+      ),
+    ).toBe(true)
   })
 
   it('maps created unit classes and recipient effects without hard-coded ability pairs', () => {

@@ -2,6 +2,8 @@ import { getAbilityStatusFamilies, type AbilityStatusFact } from './ability-effe
 import type {
   MechanicCondition,
   MechanicDamageDescriptor,
+  MechanicDamageEventFilter,
+  MechanicDamageEventProperty,
   MechanicEffect,
   MechanicFactDataset,
   MechanicTargetSelector,
@@ -56,6 +58,8 @@ export interface MechanicFactMatch {
   event?: 'damage_dealt'
   damageType?: string
   damageMechanism?: string
+  requiredTargetStatusIds?: readonly string[]
+  excludedDamageProperties?: readonly MechanicDamageEventProperty[]
 }
 
 export interface MatchMechanicFactInteractionsInput {
@@ -65,6 +69,8 @@ export interface MatchMechanicFactInteractionsInput {
   candidateFacts: readonly MechanicFactBinding[]
   /** Optional Dota patch. Unknown patch formats are kept as possible, not rejected. */
   patch?: string
+  /** Known picks for the player whose plan is being composed. */
+  draftedAbilityNames?: readonly string[]
 }
 
 type ResolvedTeam = 'friendly' | 'enemy' | 'neutral' | 'either' | null
@@ -554,13 +560,48 @@ function sameDamageDescriptor(
   return true
 }
 
+function matchesDamageEventFilter(
+  damage: MechanicDamageDescriptor,
+  source: MechanicFactBinding,
+  listener: MechanicFactBinding,
+  filter: MechanicDamageEventFilter,
+): boolean {
+  if (damage.attribution !== filter.sourceAttribution) return false
+  if (!filter.damageMechanisms.includes(damage.mechanism)) return false
+  if (!damage.targetTeam) return false
+  const sourceTeam = resolveTeam(damage.targetTeam, source.ownerSide)
+  const allowedTeams = filter.targetTeams.map((team) => resolveTeam(team, listener.ownerSide))
+  if (!allowedTeams.some((team) => teamsOverlap(sourceTeam, team))) return false
+  if (filter.excludedSourceAbilityNames?.includes(source.fact.source.name)) return false
+  // Exclusions are fail-closed: a missing property is unknown, not evidence that
+  // the source is eligible for the reaction.
+  if (
+    filter.excludedDamageProperties?.some(
+      (property) => damage.properties?.[property] !== false,
+    )
+  ) {
+    return false
+  }
+  return sameDamageDescriptor(damage, undefined, source.ownerSide, listener.ownerSide)
+}
+
 function matchEventReactions(
   source: MechanicFactBinding,
   candidate: MechanicFactBinding,
   patchUnknown: boolean,
+  draftedAbilityNames?: ReadonlySet<string>,
 ): MechanicFactMatch[] {
   if (candidate.fact.trigger.event !== 'damage_dealt') return []
-  if (
+  const filter = candidate.fact.trigger.damageEventFilter
+  if (filter) {
+    if (
+      filter.requiredDraftedAbilityNames?.length &&
+      (!draftedAbilityNames ||
+        filter.requiredDraftedAbilityNames.some((name) => !draftedAbilityNames.has(name)))
+    ) {
+      return []
+    }
+  } else if (
     !candidate.fact.trigger.sourceAttribution ||
     candidate.fact.trigger.sourceAttribution === 'unknown'
   ) {
@@ -576,19 +617,30 @@ function matchEventReactions(
 
   const matches: MechanicFactMatch[] = []
   for (const damage of sourceDamageDescriptors) {
-    if (damage.attribution !== candidate.fact.trigger.sourceAttribution) continue
-    if (
-      !sameDamageDescriptor(
-        damage,
-        candidate.fact.trigger.damage,
-        source.ownerSide,
-        candidate.ownerSide,
-      )
-    ) {
-      continue
+    if (filter) {
+      if (!matchesDamageEventFilter(damage, source, candidate, filter)) continue
+    } else {
+      if (damage.attribution !== candidate.fact.trigger.sourceAttribution) continue
+      if (
+        !sameDamageDescriptor(
+          damage,
+          candidate.fact.trigger.damage,
+          source.ownerSide,
+          candidate.ownerSide,
+        )
+      ) {
+        continue
+      }
     }
 
-    const conditions = collectConditions([source, candidate])
+    const requiredTargetStatusIds = filter?.requiredTargetStatusIds ?? []
+    const statusConditions: MechanicCondition[] = requiredTargetStatusIds.map((statusId) => ({
+      kind: 'status',
+      statusId,
+      state: 'present',
+      subject: 'target',
+    }))
+    const conditions = collectConditions([source, candidate], statusConditions)
     matches.push({
       id: `event_reaction:${source.fact.id}:${candidate.fact.id}:${damage.type}:${damage.mechanism}`,
       kind: 'event_reaction',
@@ -598,12 +650,18 @@ function matchEventReactions(
       candidateAbilityName: candidate.fact.source.name,
       ...ownerMetadata(source, candidate),
       confidence: confidenceFor([source, candidate], conditions, patchUnknown),
-      reason: `Candidate listens for damage_dealt events with matching ${damage.attribution} attribution and ${damage.mechanism} delivery.`,
+      reason: filter
+        ? `Candidate reacts to ${damage.attribution}-attributed ${damage.mechanism} damage on the required target state.`
+        : `Candidate listens for damage_dealt events with matching ${damage.attribution} attribution and ${damage.mechanism} delivery.`,
       evidenceUrls: evidenceUrls([source, candidate]),
       conditions,
       event: 'damage_dealt',
       damageType: damage.type,
       damageMechanism: damage.mechanism,
+      ...(requiredTargetStatusIds.length > 0 ? { requiredTargetStatusIds } : {}),
+      ...(filter?.excludedDamageProperties
+        ? { excludedDamageProperties: filter.excludedDamageProperties }
+        : {}),
     })
   }
   return matches
@@ -619,6 +677,9 @@ function matchEventReactions(
 export function matchMechanicFactInteractions(
   input: MatchMechanicFactInteractionsInput,
 ): MechanicFactMatch[] {
+  const draftedAbilityNames = input.draftedAbilityNames
+    ? new Set(input.draftedAbilityNames)
+    : undefined
   const sourceFacts = input.sourceFacts.filter(
     (binding) => isFactUsable(binding) && isFactInPatch(binding, input.patch),
   )
@@ -636,7 +697,7 @@ export function matchMechanicFactInteractions(
         ...matchStatusFollowUps(source, candidate, patchUnknown),
         ...matchDispelCounters(source, candidate, patchUnknown),
         ...matchUnitRecipients(source, candidate, patchUnknown),
-        ...matchEventReactions(source, candidate, patchUnknown),
+        ...matchEventReactions(source, candidate, patchUnknown, draftedAbilityNames),
       )
     }
   }

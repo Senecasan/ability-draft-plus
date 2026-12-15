@@ -32,6 +32,14 @@ export interface InnateRule {
   scope?: 'hero_model' | 'ability_granted' | 'hero_model_adaptation'
   /** Ability Draft abilities that activate a separate ability-granted adaptation for the current drafter. */
   grantedByAbilityNames?: readonly string[]
+  /** Every listed facet must be selected on the current hero model. */
+  requiredFacetNames?: readonly string[]
+  /** At least one listed facet must be selected when this selector is supplied. */
+  anyFacetNames?: readonly string[]
+  /** Facets that explicitly disable or replace this interaction. */
+  excludedFacetNames?: readonly string[]
+  /** Explicitly false means the mechanic is unavailable in Ability Draft. */
+  availableInAbilityDraft?: boolean
   /** Stable identifier, unique within a hero's rule set. */
   id: string
   innateName: string
@@ -119,8 +127,15 @@ function ruleMatches(
   ability: InnateAbilityCandidate,
   heroName: string | null,
   draftedAbilityNames: ReadonlySet<string>,
+  facetNames: ReadonlySet<string>,
 ): InnateRuleMatch[] {
+  if (rule.availableInAbilityDraft === false) return []
   if (rule.excludedAbilityNames?.includes(ability.abilityName)) return []
+  if (rule.requiredFacetNames?.some((name) => !facetNames.has(name))) return []
+  if (rule.anyFacetNames?.length && !rule.anyFacetNames.some((name) => facetNames.has(name))) {
+    return []
+  }
+  if (rule.excludedFacetNames?.some((name) => facetNames.has(name))) return []
 
   const abilityNames = rule.abilityNames ?? []
   const allTags = rule.allTags ?? []
@@ -248,9 +263,12 @@ export function evaluateInnateModifiers(args: {
   candidates: readonly InnateAbilityCandidate[]
   rules: readonly InnateRule[]
   draftedAbilityNames?: readonly string[]
+  /** Selected facet names for the current model. Unknown facets stay empty. */
+  facetNames?: readonly string[]
 }): InnateMatch[] {
   const { heroName, candidates, rules } = args
   const draftedAbilityNames = new Set(args.draftedAbilityNames ?? [])
+  const facetNames = new Set(args.facetNames ?? [])
   const applicableRules = rules.filter((rule) =>
     rule.scope === 'ability_granted'
       ? rule.grantedByAbilityNames?.some((name) => draftedAbilityNames.has(name)) === true
@@ -266,7 +284,7 @@ export function evaluateInnateModifiers(args: {
 
   for (const ability of candidates) {
     for (const rule of applicableRules) {
-      const ruleMatchesForAbility = ruleMatches(rule, ability, heroName, draftedAbilityNames)
+      const ruleMatchesForAbility = ruleMatches(rule, ability, heroName, draftedAbilityNames, facetNames)
       for (const ruleMatch of ruleMatchesForAbility) {
         const matchId = [
           ability.abilityName,
@@ -306,4 +324,57 @@ export function evaluateInnateModifiers(args: {
   }
 
   return matches
+}
+
+/** One concrete hero-model/facet configuration for cross-model evaluation. */
+export interface InnateModelContext {
+  heroName: string
+  /** Selected facet names on this model. */
+  facetNames?: readonly string[]
+}
+
+export interface InnateModelMatrixMatch extends InnateMatch {
+  /** Stable model + facet key; useful when a pool is evaluated for many models. */
+  modelContextId: string
+  facetNames: readonly string[]
+}
+
+/**
+ * Evaluate one in-pool ability set against every supplied model/facet context.
+ * This is the cross-product primitive for model × innate × facet × ability
+ * research. Ability-granted adaptations are intentionally excluded: they are
+ * draft-pick unlocks and remain available through evaluateInnateModifiers.
+ *
+ * The caller supplies contexts from the current hero/facet catalogue. This
+ * function never invents missing models, facets, or mechanics.
+ */
+export function evaluateInnateModelMatrix(args: {
+  modelContexts: readonly InnateModelContext[]
+  candidates: readonly InnateAbilityCandidate[]
+  rules: readonly InnateRule[]
+  draftedAbilityNames?: readonly string[]
+}): InnateModelMatrixMatch[] {
+  const modelRules = args.rules.filter((rule) => rule.scope !== 'ability_granted')
+  const seenContexts = new Set<string>()
+  const results: InnateModelMatrixMatch[] = []
+
+  for (const context of args.modelContexts) {
+    const facetNames = [...new Set(context.facetNames ?? [])].sort()
+    const modelContextId = `${context.heroName}::${facetNames.join('+')}`
+    if (seenContexts.has(modelContextId)) continue
+    seenContexts.add(modelContextId)
+
+    const matches = evaluateInnateModifiers({
+      heroName: context.heroName,
+      facetNames,
+      candidates: args.candidates,
+      rules: modelRules,
+      draftedAbilityNames: args.draftedAbilityNames,
+    })
+    for (const match of matches) {
+      results.push({ ...match, modelContextId, facetNames })
+    }
+  }
+
+  return results
 }

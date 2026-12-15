@@ -288,6 +288,7 @@ describe('processScanResults', () => {
             partnerAbilityName: 'batrider_sticky_napalm',
             interactionNameKey: 'tooltip.abilityInteractions.names.stickyNapalm',
             targetDebuffRequired: true,
+            conditional: true,
           }),
         ]),
       )

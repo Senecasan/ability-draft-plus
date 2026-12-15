@@ -52,7 +52,10 @@ export interface AbilityInteractionMatch {
   interactionNameKey: string
   reason: string
   verifiedPatch: string
-  conditional?: boolean
+  /** A combat-state or upgrade condition must still be satisfied in the match. */
+  conditional: boolean
+  /** All draft-pick gates are met; upgrade gates are false until inventory is known. */
+  draftReady: boolean
   targetDebuffRequired?: boolean
   requiredUpgrade?: UpgradeKind
   requiredAbilities?: readonly string[]
@@ -139,7 +142,8 @@ export function evaluateAbilityInteractions(args: {
             interactionNameKey: rule.interactionNameKey,
             reason: rule.reason,
             verifiedPatch: rule.verifiedPatch,
-            conditional: rule.requiredUpgrade !== undefined,
+            conditional: rule.requiredUpgrade !== undefined || rule.targetDebuffRequired === true,
+            draftReady: rule.requiredUpgrade === undefined,
             targetDebuffRequired: rule.targetDebuffRequired,
             requiredUpgrade: rule.requiredUpgrade,
             requiredAbilities: rule.requiredAbilities,

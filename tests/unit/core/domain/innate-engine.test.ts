@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { evaluateInnateModifiers, type InnateRule } from '@core/domain/innate-engine'
+import {
+  evaluateInnateModelMatrix,
+  evaluateInnateModifiers,
+  type InnateRule,
+} from '@core/domain/innate-engine'
 import { INNATE_RULES } from '@core/domain/innate-rules'
+import { ABILITY_DRAFT_COMMUNITY_EVIDENCE } from '@core/domain/ability-draft-community-evidence'
 import {
   INNATE_HERO_CATALOG,
   PENDING_INNATE_HERO_PROFILES,
@@ -1277,5 +1282,134 @@ describe('mechanic research coverage audit', () => {
         }),
       ]),
     )
+  })
+})
+
+
+describe('evaluateInnateModelMatrix', () => {
+  const facetBoundRule: InnateRule = {
+    heroName: 'test_hero',
+    id: 'test-facet-bound-innate',
+    innateName: 'Test Innate',
+    effect: 'custom',
+    abilityNames: ['foreign_spell'],
+    requiredFacetNames: ['test_facet'],
+    reason: 'This interaction only exists with the selected facet.',
+    verifiedPatch: 'test-fixture',
+    evidence: 'Test fixture only',
+  }
+
+  it('evaluates the same in-pool abilities across model and facet contexts', () => {
+    const results = evaluateInnateModelMatrix({
+      modelContexts: [
+        { heroName: 'test_hero' },
+        { heroName: 'test_hero', facetNames: ['test_facet'] },
+        { heroName: 'other_hero', facetNames: ['test_facet'] },
+        { heroName: 'test_hero', facetNames: ['test_facet', 'test_facet'] },
+      ],
+      candidates: [{ abilityName: 'foreign_spell', displayName: 'Foreign Spell' }],
+      rules: [facetBoundRule, exactMatchRule],
+    })
+
+    expect(results).toHaveLength(3)
+    expect(results).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          heroName: 'test_hero',
+          abilityName: 'foreign_spell',
+          ruleId: 'test-exact',
+          modelContextId: 'test_hero::',
+          facetNames: [],
+        }),
+        expect.objectContaining({
+          heroName: 'test_hero',
+          abilityName: 'foreign_spell',
+          ruleId: 'test-facet-bound-innate',
+          modelContextId: 'test_hero::test_facet',
+          facetNames: ['test_facet'],
+        }),
+        expect.objectContaining({
+          heroName: 'test_hero',
+          abilityName: 'foreign_spell',
+          ruleId: 'test-exact',
+          modelContextId: 'test_hero::test_facet',
+        }),
+      ]),
+    )
+  })
+
+  it('keeps facet-gated mechanics dormant when the selected facet is unknown or absent', () => {
+    expect(
+      evaluateInnateModifiers({
+        heroName: 'test_hero',
+        candidates: [{ abilityName: 'foreign_spell', displayName: 'Foreign Spell' }],
+        rules: [facetBoundRule],
+      }),
+    ).toEqual([])
+    expect(
+      evaluateInnateModifiers({
+        heroName: 'test_hero',
+        facetNames: ['other_facet'],
+        candidates: [{ abilityName: 'foreign_spell', displayName: 'Foreign Spell' }],
+        rules: [facetBoundRule],
+      }),
+    ).toEqual([])
+  })
+
+  it('does not mix ability-granted adaptations into a hero-model matrix', () => {
+    const grantedRule: InnateRule = {
+      heroName: 'bane',
+      scope: 'ability_granted',
+      grantedByAbilityNames: ['bane_nightmare'],
+      id: 'test-ability-granted',
+      innateName: 'Nightmare',
+      effect: 'utility',
+      abilityNames: ['bane_nightmare'],
+      reason: 'Granted by drafting Nightmare.',
+      verifiedPatch: 'test-fixture',
+      evidence: 'Test fixture only',
+    }
+    const results = evaluateInnateModelMatrix({
+      modelContexts: [{ heroName: 'bane' }, { heroName: 'other_hero' }],
+      candidates: [{ abilityName: 'bane_nightmare', displayName: 'Nightmare' }],
+      rules: [grantedRule],
+      draftedAbilityNames: ['bane_nightmare'],
+    })
+
+    expect(results).toEqual([])
+    expect(
+      evaluateInnateModifiers({
+        heroName: 'other_hero',
+        candidates: [{ abilityName: 'bane_nightmare', displayName: 'Nightmare' }],
+        rules: [grantedRule],
+        draftedAbilityNames: ['bane_nightmare'],
+      }),
+    ).toHaveLength(1)
+  })
+})
+
+describe('ABILITY_DRAFT_COMMUNITY_EVIDENCE', () => {
+  it('keeps findings uniquely identified, dated, sourced, and explicit about how to reproduce', () => {
+    const ids = ABILITY_DRAFT_COMMUNITY_EVIDENCE.map((finding) => finding.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const finding of ABILITY_DRAFT_COMMUNITY_EVIDENCE) {
+      expect(finding.sourceUrl).toMatch(/^https:\/\/www\.reddit\.com\//)
+      expect(finding.publishedAt).toMatch(/^20\d{2}-\d{2}-\d{2}$/)
+      expect(finding.summary.trim()).not.toBe('')
+      expect(finding.validationTask.trim()).not.toBe('')
+      expect(finding.mode).toBeTruthy()
+      expect(finding.confidence).toBeTruthy()
+      expect(finding.status).toBeTruthy()
+    }
+  })
+
+  it('does not promote single player reports into active innate rules', () => {
+    const activeRuleIds = new Set(INNATE_RULES.map((rule) => rule.id))
+    for (const finding of ABILITY_DRAFT_COMMUNITY_EVIDENCE) {
+      expect(activeRuleIds.has(finding.id)).toBe(false)
+      if (finding.confidence === 'single_report') {
+        expect(finding.status).not.toBe('reproduced')
+      }
+    }
   })
 })

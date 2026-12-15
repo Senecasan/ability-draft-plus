@@ -832,11 +832,13 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   }
 
   // --- Phase 9: My Spot synergistic partners ---
-  // Verified, non-conditional ability interactions share the priority-suggestion
-  // lane with positive empirical synergies; they do not alter the numeric score.
+  // Draft-ready ability interactions share the priority-suggestion lane with
+  // positive empirical synergies. Ordinary combat setup (for example, applying
+  // Sticky Napalm's target debuff) is separate from an upgrade gate (Liquid Frost's
+  // Shard requirement). Neither changes the numeric score.
   const synergisticPartnersInPool = new Set<string>(
     [...abilityInteractionMatchesByAbility.entries()]
-      .filter(([, matches]) => matches.some((match) => !match.conditional))
+      .filter(([, matches]) => matches.some((match) => match.draftReady))
       .map(([abilityName]) => abilityName),
   )
   if (state.mySelectedSpotHeroOrder !== null || state.mySelectedSpotDbId !== null) {

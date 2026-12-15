@@ -156,3 +156,20 @@ Recheck a record when a patch changes either the innate, the ability, the releva
 5. Incorporate community leads with evidence grades and reproduction states.
 6. Validate high-impact rules in Ability Draft and add regression tests for both matches and non-matches.
 7. Only then allow a confirmed mechanical interaction to affect recommendation scoring. Until then, show explanations as mechanical evidence and keep them separate from observational synergy scores.
+
+
+## Cross-model and facet matrix foundation
+
+The domain layer now exposes `evaluateInnateModelMatrix`. It evaluates one shared set of in-pool ability candidates against an explicit list of hero-model/facet contexts and returns matches keyed by `modelContextId`. This is the cross-product primitive for model × innate × facet × ability research. The caller must provide the current complete pool and the model/facet context catalogue; the evaluator does not invent missing mechanics or hero data.
+
+`InnateRule` supports `requiredFacetNames`, `anyFacetNames`, and `excludedFacetNames`, plus an explicit Ability Draft availability switch. Ability-granted adaptations are excluded from the model matrix and continue to be evaluated against the actual drafted picks. The current live scan remains selected-model-centric: this API is a foundation, not a claim that every permutation is already scanned in the shipped app.
+
+## Player reports as a separate evidence layer
+
+`src/core/domain/ability-draft-community-evidence.ts` stores dated Reddit discoveries with mode, confidence, status, model/innate/facet/ability references, and a reproduction task. Initial entries cover the reported Ancient Apparition/Phoenix native-spell restrictions, Undying's Tombstone dependency, Warlock's Upheaval enabler, Pudge/Slardar ultimate scaling, Lone Druid facet scaling, several model/facet pairings, and demo-versus-Ability-Draft differences.
+
+These findings are not imported by the active rule registries and cannot affect recommendation ranking. A community report must be reproduced in Ability Draft with patch/build, exact model and facet, ability levels, upgrade/talent state, target class and preferably Match ID before promotion. Preserve negative results and bug fixes as first-class evidence.
+
+## Draft readiness versus runtime conditionality
+
+Pair matches now separate `draftReady` (pick requirements are satisfied and no unverified Shard/Scepter gate remains) from `conditional` (the interaction still needs a combat state such as a target debuff, or a required upgrade). This keeps Sticky Napalm eligible for a draft suggestion while explaining its target-debuff condition; Liquid Frost remains gated from the priority lane until its Shard requirement is known. Neither property changes statistical score.

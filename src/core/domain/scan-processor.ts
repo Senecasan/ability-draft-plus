@@ -7,6 +7,7 @@ import type {
   SlotCoordinate,
 } from '@shared/types'
 import type { InitialScanResults } from '@shared/types/ml'
+import type { ModelAssignment } from './model-picks-from-ocr'
 import type {
   ScoredEntity,
   DraftSessionState,
@@ -130,6 +131,8 @@ export interface ScanProcessorInput {
   isInitialScan: boolean
   state: DraftSessionState
   deps: ScanProcessorDeps
+  /** OCR-derived pool model to player-seat assignments, when available. */
+  modelAssignments?: readonly ModelAssignment[]
   modelCoords: SlotCoordinate[]
   heroesCoords: SlotCoordinate[]
   heroesParams: { width: number; height: number }
@@ -344,6 +347,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     mySelectedSpotHeroOrder: state.mySelectedSpotHeroOrder,
     mySelectedModelDbHeroId: state.mySelectedModelDbHeroId,
     mySelectedModelHeroOrder: state.mySelectedModelHeroOrder,
+    modelAssignments: input.modelAssignments,
     facts: deps.mechanicFacts,
   })
 

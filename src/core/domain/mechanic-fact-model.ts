@@ -1,4 +1,8 @@
-import type { AbilityStatusFact } from './ability-effect-model'
+import type {
+  AbilityStatusFact,
+  AbilityStatusFamily,
+  AbilityStatusType,
+} from './ability-effect-model'
 import type {
   AbilityDamageAttribution,
   AbilityDamageMechanism,
@@ -24,6 +28,7 @@ export const MECHANIC_EVENT_TYPES = [
   'ability_cast_interrupted',
   'attack_started',
   'attack_landed',
+  'attack_missed',
   'attack_modifier_applied',
   'critical_strike',
   'on_hit_proc',
@@ -429,6 +434,10 @@ export interface MechanicRelationship {
   targetFactId?: string
   targetAbilityName?: string
   targetStatusId?: string
+  targetStatusType?: AbilityStatusType
+  targetStatusFamily?: AbilityStatusFamily
+  targetStatusDisposition?: 'buff' | 'debuff' | 'neutral'
+  targetStatusTeam?: 'ally' | 'enemy' | 'ally_or_enemy'
   conditions?: readonly MechanicCondition[]
   evidenceSourceUrls?: readonly string[]
 }

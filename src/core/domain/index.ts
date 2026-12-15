@@ -58,3 +58,16 @@ export {
   isMechanicFactDataset,
 } from './mechanic-fact-validator'
 export { adaptLegacyAbilityMechanics } from './legacy-mechanic-adapter'
+
+export {
+  matchMechanicFactInteractions,
+  matchMechanicFactDataset,
+} from './mechanic-fact-matcher'
+export type {
+  MechanicFactBinding,
+  MechanicFactOwnerSide,
+  MechanicFactMatch,
+  MechanicInteractionKind,
+  MechanicMatchConfidence,
+  MatchMechanicFactInteractionsInput,
+} from './mechanic-fact-matcher'

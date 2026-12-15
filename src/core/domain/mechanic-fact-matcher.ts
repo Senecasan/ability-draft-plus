@@ -1,0 +1,623 @@
+import {
+  getAbilityStatusFamilies,
+  type AbilityStatusFact,
+} from './ability-effect-model'
+import type {
+  MechanicCondition,
+  MechanicDamageDescriptor,
+  MechanicEffect,
+  MechanicFactDataset,
+  MechanicTargetSelector,
+  MechanicUnitOwnership,
+  MechanicUnitType,
+  MechanicTargetTeam,
+  MechanicalFact,
+} from './mechanic-fact-model'
+
+export type MechanicFactOwnerSide = 'friendly' | 'enemy' | 'unknown'
+
+export interface MechanicFactBinding {
+  fact: MechanicalFact
+  /** Team that owns the ability/model which produced this fact. */
+  ownerSide: MechanicFactOwnerSide
+}
+
+export type MechanicInteractionKind =
+  | 'status_follow_up'
+  | 'dispel_counter'
+  | 'unit_recipient'
+  | 'event_reaction'
+
+export type MechanicMatchConfidence = 'verified' | 'conditional' | 'possible'
+
+export interface MechanicFactMatch {
+  id: string
+  kind: MechanicInteractionKind
+  sourceFactId: string
+  candidateFactId: string
+  sourceAbilityName: string
+  candidateAbilityName: string
+  confidence: MechanicMatchConfidence
+  reason: string
+  evidenceUrls: readonly string[]
+  conditions: readonly MechanicCondition[]
+  statusId?: string
+  statusType?: string
+  dispelStrength?: 'basic' | 'strong'
+  unitType?: MechanicUnitType
+  recipientEffect?: string
+  event?: 'damage_dealt'
+  damageType?: string
+  damageMechanism?: string
+}
+
+export interface MatchMechanicFactInteractionsInput {
+  /** Facts already present in the draft/context (friendly picks or enemy picks). */
+  sourceFacts: readonly MechanicFactBinding[]
+  /** Facts supplied by abilities being considered as missing draft picks. */
+  candidateFacts: readonly MechanicFactBinding[]
+  /** Optional Dota patch. Unknown patch formats are kept as possible, not rejected. */
+  patch?: string
+}
+
+type ResolvedTeam = 'friendly' | 'enemy' | 'neutral' | 'either' | null
+
+const RECIPIENT_EFFECTS = new Set([
+  'attack_speed',
+  'attack_damage',
+  'attack_range',
+  'armor',
+  'magic_resistance',
+  'status_resistance',
+  'evasion',
+  'spell_amplification',
+  'damage_amplification',
+  'damage_reduction',
+  'survivability',
+  'lifesteal',
+  'spell_lifesteal',
+  'regeneration',
+  'movement_speed',
+  'critical_strike',
+  'heal',
+  'shield',
+  'aura',
+  'attack_modifier',
+  'true_sight',
+  'vision',
+])
+
+function resolveTeam(team: MechanicTargetTeam | undefined, ownerSide: MechanicFactOwnerSide): ResolvedTeam {
+  if (!team || team === 'unknown') return null
+  if (team === 'neutral') return 'neutral'
+  if (team === 'ally' || team === 'self') {
+    return ownerSide === 'unknown' ? null : ownerSide
+  }
+  if (team === 'enemy') {
+    if (ownerSide === 'unknown') return null
+    return ownerSide === 'friendly' ? 'enemy' : 'friendly'
+  }
+  return 'either'
+}
+
+function teamsOverlap(left: ResolvedTeam, right: ResolvedTeam): boolean {
+  if (left === null || right === null) return false
+  if (left === 'either' || right === 'either') return true
+  return left === right
+}
+
+function relativeTeamsOverlap(
+  left: MechanicTargetTeam | undefined,
+  right: MechanicTargetTeam | undefined,
+): boolean {
+  if (!left || left === 'unknown' || !right || right === 'unknown') return false
+  if (left === 'ally_or_enemy' || right === 'ally_or_enemy') return true
+  return left === right
+}
+
+function getEffectTarget(
+  effect: MechanicEffect,
+  fact: MechanicalFact,
+): MechanicTargetSelector | undefined {
+  return effect.target ?? fact.target
+}
+
+function getStatusTargetTeam(
+  status: AbilityStatusFact,
+  effect: MechanicEffect,
+  fact: MechanicalFact,
+): MechanicTargetTeam | undefined {
+  return status.targetTeam ?? getEffectTarget(effect, fact)?.team
+}
+
+function isFactUsable(binding: MechanicFactBinding): boolean {
+  return (
+    binding.fact.evidence.state !== 'stale' &&
+    binding.fact.evidence.state !== 'rejected' &&
+    binding.fact.abilityDraftAvailability !== 'unavailable'
+  )
+}
+
+function comparePatch(left: string, right: string): number | null {
+  const parse = (patch: string): [number, number, string] | null => {
+    const match = patch.trim().match(/^(\d+)\.(\d+)([a-z]*)$/i)
+    if (!match) return null
+    return [Number(match[1]), Number(match[2]), match[3].toLowerCase()]
+  }
+  const a = parse(left)
+  const b = parse(right)
+  if (!a || !b) return null
+  if (a[0] !== b[0]) return a[0] < b[0] ? -1 : 1
+  if (a[1] !== b[1]) return a[1] < b[1] ? -1 : 1
+  if (a[2] === b[2]) return 0
+  if (!a[2]) return -1
+  if (!b[2]) return 1
+  return a[2] < b[2] ? -1 : 1
+}
+
+function isFactInPatch(binding: MechanicFactBinding, patch?: string): boolean {
+  if (!patch) return true
+  const lower = comparePatch(binding.fact.patch.verifiedFrom, patch)
+  if (lower !== null && lower > 0) return false
+  if (binding.fact.patch.verifiedThrough) {
+    const upper = comparePatch(binding.fact.patch.verifiedThrough, patch)
+    if (upper !== null && upper < 0) return false
+  }
+  return true
+}
+
+function hasUnknownPatchBound(binding: MechanicFactBinding, patch?: string): boolean {
+  if (!patch) return false
+  return (
+    comparePatch(binding.fact.patch.verifiedFrom, patch) === null ||
+    (binding.fact.patch.verifiedThrough !== undefined &&
+      comparePatch(binding.fact.patch.verifiedThrough, patch) === null)
+  )
+}
+
+function confidenceFor(
+  bindings: readonly MechanicFactBinding[],
+  conditions: readonly MechanicCondition[],
+  patchUnknown: boolean,
+): MechanicMatchConfidence {
+  if (
+    patchUnknown ||
+    bindings.some(
+      ({ fact }) =>
+        fact.evidence.state !== 'verified' ||
+        fact.evidence.confidence !== 'high' ||
+        fact.abilityDraftAvailability === 'unknown',
+    )
+  ) {
+    return 'possible'
+  }
+  if (
+    bindings.some(
+      ({ fact }) =>
+        fact.abilityDraftAvailability === 'conditional' ||
+        (fact.conditions?.length ?? 0) > 0,
+    ) ||
+    conditions.length > 0
+  ) {
+    return 'conditional'
+  }
+  return 'verified'
+}
+
+function evidenceUrls(bindings: readonly MechanicFactBinding[]): string[] {
+  return [
+    ...new Set(
+      bindings.flatMap(({ fact }) =>
+        fact.evidence.sources.flatMap((source) => (source.url ? [source.url] : [])),
+      ),
+    ),
+  ]
+}
+
+function collectConditions(
+  bindings: readonly MechanicFactBinding[],
+  extra: readonly MechanicCondition[] = [],
+): MechanicCondition[] {
+  return [
+    ...bindings.flatMap(({ fact }) => [...(fact.conditions ?? [])]),
+    ...extra,
+  ]
+}
+
+function statusMatchesRelationship(
+  status: AbilityStatusFact,
+  relationship: NonNullable<MechanicalFact['relationships']>[number],
+  effect: MechanicEffect,
+  sourceFact: MechanicalFact,
+): boolean {
+  if (relationship.targetStatusId && relationship.targetStatusId !== status.id) return false
+  if (relationship.targetStatusType && relationship.targetStatusType !== status.type) return false
+  if (
+    relationship.targetStatusFamily &&
+    !getAbilityStatusFamilies(status.type).includes(relationship.targetStatusFamily)
+  ) {
+    return false
+  }
+  if (
+    relationship.targetStatusDisposition &&
+    relationship.targetStatusDisposition !== status.disposition
+  ) {
+    return false
+  }
+  if (
+    relationship.targetStatusTeam &&
+    !relativeTeamsOverlap(
+      relationship.targetStatusTeam,
+      getStatusTargetTeam(status, effect, sourceFact),
+    )
+  ) {
+    return false
+  }
+
+  const statusConditions =
+    relationship.conditions?.filter(
+      (condition): condition is Extract<MechanicCondition, { kind: 'status' }> =>
+        condition.kind === 'status',
+    ) ?? []
+  if (
+    statusConditions.length > 0 &&
+    !statusConditions.every(
+      (condition) => condition.statusId === status.id && condition.state === 'present',
+    )
+  ) {
+    return false
+  }
+
+  return Boolean(
+    relationship.targetStatusId ||
+      relationship.targetStatusType ||
+      relationship.targetStatusFamily ||
+      statusConditions.length > 0,
+  )
+}
+
+function matchStatusFollowUps(
+  source: MechanicFactBinding,
+  candidate: MechanicFactBinding,
+  patchUnknown: boolean,
+): MechanicFactMatch[] {
+  const matches: MechanicFactMatch[] = []
+  const sourceStatuses = source.fact.effects.flatMap((effect) =>
+    effect.kind === 'status' && effect.status ? [{ effect, status: effect.status }] : [],
+  )
+  const relationships = (candidate.fact.relationships ?? []).filter(
+    (relationship) => relationship.kind === 'requires' || relationship.kind === 'benefits_from',
+  )
+
+  for (const { effect, status } of sourceStatuses) {
+    for (const relationship of relationships) {
+      if (!statusMatchesRelationship(status, relationship, effect, source.fact)) continue
+      const conditions = collectConditions([source, candidate], relationship.conditions)
+      matches.push({
+        id: `status_follow_up:${source.fact.id}:${candidate.fact.id}:${status.id}`,
+        kind: 'status_follow_up',
+        sourceFactId: source.fact.id,
+        candidateFactId: candidate.fact.id,
+        sourceAbilityName: source.fact.source.name,
+        candidateAbilityName: candidate.fact.source.name,
+        confidence: confidenceFor(
+          [source, candidate],
+          conditions,
+          patchUnknown,
+        ),
+        reason:
+          relationship.kind === 'requires'
+            ? `Candidate requires the exact target status "${status.id}".`
+            : `Candidate benefits from the exact target status "${status.id}".`,
+        evidenceUrls: evidenceUrls([source, candidate]),
+        conditions,
+        statusId: status.id,
+        statusType: status.type,
+      })
+    }
+  }
+  return matches
+}
+
+function dispelCoversStatus(
+  statusDispel: AbilityStatusFact['dispel'],
+  dispelStrength: 'basic' | 'strong' | 'unknown',
+): statusDispel is 'basic' | 'strong' {
+  if (statusDispel !== 'basic' && statusDispel !== 'strong') return false
+  if (dispelStrength === 'strong') return true
+  return dispelStrength === 'basic' && statusDispel === 'basic'
+}
+
+function matchDispelCounters(
+  source: MechanicFactBinding,
+  candidate: MechanicFactBinding,
+  patchUnknown: boolean,
+): MechanicFactMatch[] {
+  const matches: MechanicFactMatch[] = []
+  const statuses = source.fact.effects.flatMap((effect) =>
+    effect.kind === 'status' && effect.status ? [{ effect, status: effect.status }] : [],
+  )
+  const dispels = candidate.fact.effects.flatMap((effect) =>
+    effect.kind === 'dispel' && effect.dispel ? [effect] : [],
+  )
+
+  for (const { effect: statusEffect, status } of statuses) {
+    if (!dispelCoversStatus(status.dispel, 'strong') && status.dispel !== 'basic') continue
+    for (const dispel of dispels) {
+      const strength = dispel.dispel?.strength ?? 'unknown'
+      if (!dispelCoversStatus(status.dispel, strength)) continue
+
+      const statusTeam = getStatusTargetTeam(status, statusEffect, source.fact)
+      const dispelTarget = getEffectTarget(dispel, candidate.fact)?.team
+      const absoluteStatusTeam = resolveTeam(statusTeam, source.ownerSide)
+      const absoluteDispelTeam = resolveTeam(dispelTarget, candidate.ownerSide)
+      if (!teamsOverlap(absoluteStatusTeam, absoluteDispelTeam)) continue
+
+      const intent =
+        status.disposition === 'debuff' && absoluteStatusTeam === 'friendly'
+          ? 'cleanse'
+          : status.disposition === 'buff' && absoluteStatusTeam === 'enemy'
+            ? 'purge'
+            : null
+      if (!intent) continue
+
+      const conditions = collectConditions([source, candidate])
+      matches.push({
+        id: `dispel_counter:${source.fact.id}:${candidate.fact.id}:${status.id}`,
+        kind: 'dispel_counter',
+        sourceFactId: source.fact.id,
+        candidateFactId: candidate.fact.id,
+        sourceAbilityName: source.fact.source.name,
+        candidateAbilityName: candidate.fact.source.name,
+        confidence: confidenceFor(
+          [source, candidate],
+          conditions,
+          patchUnknown,
+        ),
+        reason:
+          intent === 'cleanse'
+            ? `Candidate provides a ${strength} dispel for a friendly ${status.dispel}-dispellable debuff.`
+            : `Candidate can purge an enemy buff with a ${strength} dispel.`,
+        evidenceUrls: evidenceUrls([source, candidate]),
+        conditions,
+        statusId: status.id,
+        statusType: status.type,
+        dispelStrength: strength,
+      })
+    }
+  }
+
+  return matches
+}
+
+function ownershipMatches(
+  required: MechanicUnitOwnership,
+  actual: MechanicUnitOwnership | undefined,
+): boolean {
+  if (!actual || actual === 'unknown') return false
+  return required === actual
+}
+
+function selectorAcceptsUnit(
+  selector: MechanicTargetSelector,
+  unitType: MechanicUnitType,
+  ownership: MechanicUnitOwnership | undefined,
+): boolean {
+  const hasExplicitUnitTypes = (selector.unitTypes?.length ?? 0) > 0
+  let matchesUnit = hasExplicitUnitTypes
+    ? selector.unitTypes!.includes(unitType)
+    : false
+
+  if (!hasExplicitUnitTypes && selector.scope === 'controlled_units') {
+    matchesUnit = ownership === 'caster_controlled' || ownership === 'target_controlled'
+  }
+  if (!hasExplicitUnitTypes && selector.scope === 'created_units') {
+    matchesUnit = ownership === 'caster_created' || ownership === 'caster'
+  }
+  if (!matchesUnit) return false
+
+  if (selector.ownership && !ownershipMatches(selector.ownership, ownership)) return false
+  return true
+}
+
+function matchUnitRecipients(
+  source: MechanicFactBinding,
+  candidate: MechanicFactBinding,
+  patchUnknown: boolean,
+): MechanicFactMatch[] {
+  const matches: MechanicFactMatch[] = []
+  const createdUnits = source.fact.effects.flatMap((effect) =>
+    effect.kind === 'unit_creation' && effect.unitCreation
+      ? [{ effect, created: effect.unitCreation }]
+      : [],
+  )
+  const recipientEffects = candidate.fact.effects.filter((effect) =>
+    RECIPIENT_EFFECTS.has(effect.kind),
+  )
+
+  for (const { created } of createdUnits) {
+    for (const effect of recipientEffects) {
+      const selector = getEffectTarget(effect, candidate.fact)
+      if (!selector || !selectorAcceptsUnit(selector, created.unitType, created.ownership)) {
+        continue
+      }
+
+      if (selector.team) {
+        const recipientTeam = resolveTeam(selector.team, candidate.ownerSide)
+        const unitTeam =
+          created.ownership === 'neutral'
+            ? 'neutral'
+            : created.ownership === 'caster' ||
+                created.ownership === 'caster_created' ||
+                created.ownership === 'caster_controlled'
+              ? source.ownerSide === 'unknown'
+                ? null
+                : source.ownerSide
+              : created.ownership === 'target' || created.ownership === 'target_controlled'
+                ? null
+                : null
+        if (!teamsOverlap(recipientTeam, unitTeam)) continue
+      }
+
+      const conditions = collectConditions([source, candidate])
+      matches.push({
+        id: `unit_recipient:${source.fact.id}:${candidate.fact.id}:${created.unitType}:${effect.kind}`,
+        kind: 'unit_recipient',
+        sourceFactId: source.fact.id,
+        candidateFactId: candidate.fact.id,
+        sourceAbilityName: source.fact.source.name,
+        candidateAbilityName: candidate.fact.source.name,
+        confidence: confidenceFor([source, candidate], conditions, patchUnknown),
+        reason: `Candidate ${effect.kind} explicitly targets ${created.unitType} units created by the source ability.`,
+        evidenceUrls: evidenceUrls([source, candidate]),
+        conditions,
+        unitType: created.unitType,
+        recipientEffect: effect.kind,
+      })
+    }
+  }
+  return matches
+}
+
+function sameDamageDescriptor(
+  sourceDamage: MechanicDamageDescriptor,
+  listenerDamage: MechanicDamageDescriptor | undefined,
+  sourceOwnerSide: MechanicFactOwnerSide,
+  listenerOwnerSide: MechanicFactOwnerSide,
+): boolean {
+  if (sourceDamage.attribution === 'unknown') return false
+  if (sourceDamage.attribution !== 'ability_owner' && sourceDamage.attribution !== 'controlled_unit' &&
+      sourceDamage.attribution !== 'environment') return false
+
+  if (sourceDamage.attribution !== 'environment') {
+    if (
+      sourceOwnerSide === 'unknown' ||
+      listenerOwnerSide === 'unknown' ||
+      sourceOwnerSide !== listenerOwnerSide
+    ) {
+      return false
+    }
+  }
+
+  if (!listenerDamage) return true
+  if (
+    sourceDamage.type !== listenerDamage.type ||
+    sourceDamage.mechanism !== listenerDamage.mechanism ||
+    sourceDamage.attribution !== listenerDamage.attribution
+  ) {
+    return false
+  }
+
+  if (listenerDamage.targetTeam) {
+    const sourceTeam = resolveTeam(sourceDamage.targetTeam, sourceOwnerSide)
+    const listenerTeam = resolveTeam(listenerDamage.targetTeam, listenerOwnerSide)
+    if (!teamsOverlap(sourceTeam, listenerTeam)) return false
+  }
+  return true
+}
+
+function matchEventReactions(
+  source: MechanicFactBinding,
+  candidate: MechanicFactBinding,
+  patchUnknown: boolean,
+): MechanicFactMatch[] {
+  if (candidate.fact.trigger.event !== 'damage_dealt') return []
+  if (
+    !candidate.fact.trigger.sourceAttribution ||
+    candidate.fact.trigger.sourceAttribution === 'unknown'
+  ) {
+    return []
+  }
+
+  const sourceDamageDescriptors = source.fact.effects.flatMap((effect) =>
+    effect.kind === 'damage' && effect.damage ? [effect.damage] : [],
+  )
+  if (sourceDamageDescriptors.length === 0 && source.fact.trigger.damage) {
+    sourceDamageDescriptors.push(source.fact.trigger.damage)
+  }
+
+  const matches: MechanicFactMatch[] = []
+  for (const damage of sourceDamageDescriptors) {
+    if (damage.attribution !== candidate.fact.trigger.sourceAttribution) continue
+    if (
+      !sameDamageDescriptor(
+        damage,
+        candidate.fact.trigger.damage,
+        source.ownerSide,
+        candidate.ownerSide,
+      )
+    ) {
+      continue
+    }
+
+    const conditions = collectConditions([source, candidate])
+    matches.push({
+      id: `event_reaction:${source.fact.id}:${candidate.fact.id}:${damage.type}:${damage.mechanism}`,
+      kind: 'event_reaction',
+      sourceFactId: source.fact.id,
+      candidateFactId: candidate.fact.id,
+      sourceAbilityName: source.fact.source.name,
+      candidateAbilityName: candidate.fact.source.name,
+      confidence: confidenceFor([source, candidate], conditions, patchUnknown),
+      reason: `Candidate listens for damage_dealt events with matching ${damage.attribution} attribution and ${damage.mechanism} delivery.`,
+      evidenceUrls: evidenceUrls([source, candidate]),
+      conditions,
+      event: 'damage_dealt',
+      damageType: damage.type,
+      damageMechanism: damage.mechanism,
+    })
+  }
+  return matches
+}
+
+/**
+ * Matches reusable mechanical facts without ability-pair allowlists.
+ *
+ * The function is pure and deterministic. It only emits a match when the
+ * relationship is backed by typed facts; missing attribution, status identity,
+ * dispel behavior, or recipient selectors never become wildcard matches.
+ */
+export function matchMechanicFactInteractions(
+  input: MatchMechanicFactInteractionsInput,
+): MechanicFactMatch[] {
+  const sourceFacts = input.sourceFacts.filter(
+    (binding) => isFactUsable(binding) && isFactInPatch(binding, input.patch),
+  )
+  const candidateFacts = input.candidateFacts.filter(
+    (binding) => isFactUsable(binding) && isFactInPatch(binding, input.patch),
+  )
+  const output: MechanicFactMatch[] = []
+
+  for (const source of sourceFacts) {
+    for (const candidate of candidateFacts) {
+      if (source.fact.id === candidate.fact.id) continue
+      const patchUnknown =
+        hasUnknownPatchBound(source, input.patch) ||
+        hasUnknownPatchBound(candidate, input.patch)
+      output.push(
+        ...matchStatusFollowUps(source, candidate, patchUnknown),
+        ...matchDispelCounters(source, candidate, patchUnknown),
+        ...matchUnitRecipients(source, candidate, patchUnknown),
+        ...matchEventReactions(source, candidate, patchUnknown),
+      )
+    }
+  }
+
+  const unique = new Map<string, MechanicFactMatch>()
+  for (const match of output) unique.set(match.id, match)
+  return [...unique.values()]
+}
+
+/** Convenience adapter for a fully canonical dataset without caller-side metadata. */
+export function matchMechanicFactDataset(
+  sourceDataset: MechanicFactDataset,
+  candidateDataset: MechanicFactDataset,
+  ownerSide: MechanicFactOwnerSide = 'friendly',
+  patch?: string,
+): MechanicFactMatch[] {
+  return matchMechanicFactInteractions({
+    sourceFacts: sourceDataset.facts.map((fact) => ({ fact, ownerSide })),
+    candidateFacts: candidateDataset.facts.map((fact) => ({ fact, ownerSide })),
+    patch,
+  })
+}

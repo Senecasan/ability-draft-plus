@@ -248,6 +248,40 @@ describe('adaptLegacyAbilityMechanics', () => {
     expect(validateMechanicFactDataset({ schemaVersion: 1, facts }).valid).toBe(true)
   })
 
+  it('preserves status type/family dependencies and affected-side qualifiers', () => {
+    const mechanics: InnateAbilityMechanic[] = [
+      {
+        kind: 'attack_modifier',
+        trigger: 'on_hit',
+        targetStatusInteractions: [
+          { statusType: 'root', relationship: 'requires', targetTeam: 'enemy' },
+          {
+            statusFamily: 'crowd_control',
+            disposition: 'debuff',
+            relationship: 'benefits',
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence: 'https://liquipedia.net/dota2/Test — consumes reviewed status selectors.',
+      },
+    ]
+
+    const [adapted] = adaptLegacyAbilityMechanics('test_status_family', mechanics)
+    expect(adapted.relationships).toEqual([
+      {
+        kind: 'requires',
+        targetStatusType: 'root',
+        targetStatusTeam: 'enemy',
+      },
+      {
+        kind: 'benefits_from',
+        targetStatusFamily: 'crowd_control',
+        targetStatusDisposition: 'debuff',
+      },
+    ])
+    expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [adapted] }).valid).toBe(true)
+  })
+
   it('adapts the shipped legacy mechanic registry into a valid version-1 dataset', () => {
     const facts = Object.entries(INNATE_ABILITY_MECHANICS).flatMap(([abilityName, mechanics]) =>
       adaptLegacyAbilityMechanics(abilityName, mechanics),

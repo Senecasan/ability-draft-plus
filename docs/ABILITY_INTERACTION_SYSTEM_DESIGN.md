@@ -604,14 +604,16 @@ Do not use raw count of registered tags or rules as the primary quality metric.
 
 **Phase 0 and Phase 1 are implemented** in the branch. See [the mechanic schema migration map](MECHANIC_FACT_SCHEMA_MIGRATION.md) for the field-by-field inventory, compatibility decisions, validator coverage, and intentionally deferred runtime migration.
 
-The next coding milestone is Phase 2: build a generic matcher over the canonical fact contract. Start with four independent relationship families:
+Phase 2 now has a pure TypeScript vertical-slice matcher in `mechanic-fact-matcher.ts`. It matches four reusable relationship families from typed facts rather than pair-name rules:
 
-1. exact status -> status follow-up;
-2. status/debuff -> dispel or counter;
-3. unit creation -> recipient-compatible buff/aura;
-4. source event -> reactive ability.
+1. exact status/type/reviewed-family -> status follow-up;
+2. dispellable status -> side- and strength-compatible cleanse/purge;
+3. created unit class -> explicitly compatible recipient effect;
+4. typed damage event -> listener with matching source attribution and delivery.
 
-Use existing facts and tests first. The matcher must demonstrate parity with the current engines before any live scan pipeline is switched over.
+The matcher requires caller-supplied owner-side context, filters unavailable/stale/rejected facts and out-of-range patches, and returns deterministic explanations, evidence URLs, conditions, and confidence. Its tests are independent of specific hero pair names.
+
+This is a Phase 2 vertical slice, not a completed graph composer. Before runtime integration, the remaining work is to add parity fixtures for every legacy behavior, connect the matcher to a normalized draft-context provider, and benchmark candidate joins.
 
 The intended end state is a mechanic graph that can discover new plans when either side is newly researched. Adding a newly discovered ability should mean adding its reviewed facts and tests—not writing another bespoke combination rule.
 
@@ -623,5 +625,6 @@ The intended end state is a mechanic graph that can discover new plans when eith
 - [x] Loss-aware adapter from the current curated ability mechanic index.
 - [x] Regression tests for status identity, recipient classes, typed status links, dispel strength, conditions, unknown values, and evidence handling.
 - [x] Existing scan engines remain unchanged pending Phase 2 parity.
-- [ ] Generic relationship matcher and graph composition (Phase 2+).
+- [x] Generic relationship matcher vertical slice for status, dispel, unit recipients, and damage events.
+- [ ] Full legacy-engine parity, generic plan graph composition, and runtime scan integration (Phase 2/3).
 - [ ] Bulk runtime dataset migration and legacy schema removal (after parity).

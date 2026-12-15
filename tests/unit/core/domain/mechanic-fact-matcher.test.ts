@@ -1,0 +1,379 @@
+import { describe, expect, it } from 'vitest'
+import type { AbilityStatusFact } from '@core/domain/ability-effect-model'
+import type {
+  MechanicDamageDescriptor,
+  MechanicalFact,
+} from '@core/domain/mechanic-fact-model'
+import {
+  matchMechanicFactInteractions,
+  type MechanicFactBinding,
+} from '@core/domain/mechanic-fact-matcher'
+
+const evidence = {
+  state: 'verified' as const,
+  confidence: 'high' as const,
+  sources: [
+    {
+      sourceType: 'secondary_reference' as const,
+      url: 'https://liquipedia.net/dota2/Test',
+    },
+  ],
+}
+
+function fact(
+  id: string,
+  name: string,
+  overrides: Partial<MechanicalFact> = {},
+): MechanicalFact {
+  return {
+    id,
+    source: { kind: 'ability', name },
+    patch: { verifiedFrom: '7.42a' },
+    abilityDraftAvailability: 'available',
+    trigger: { event: 'ability_cast' },
+    effects: [],
+    evidence,
+    ...overrides,
+  }
+}
+
+function binding(
+  mechanicalFact: MechanicalFact,
+  ownerSide: MechanicFactBinding['ownerSide'] = 'friendly',
+): MechanicFactBinding {
+  return { fact: mechanicalFact, ownerSide }
+}
+
+const rootStatus: AbilityStatusFact = {
+  id: 'named_root',
+  type: 'root',
+  disposition: 'debuff',
+  targetTeam: 'enemy',
+  dispel: 'basic',
+}
+
+const damage: MechanicDamageDescriptor = {
+  type: 'magical',
+  mechanism: 'periodic',
+  attribution: 'ability_owner',
+  targetTeam: 'enemy',
+}
+
+describe('matchMechanicFactInteractions', () => {
+  it('matches exact status IDs and does not substitute a different status', () => {
+    const source = fact('root-source', 'test_root', {
+      effects: [{ kind: 'status', status: rootStatus }],
+    })
+    const exactCandidate = fact('followup-exact', 'test_followup_exact', {
+      relationships: [{ kind: 'requires', targetStatusId: 'named_root' }],
+    })
+    const wrongCandidate = fact('followup-wrong', 'test_followup_wrong', {
+      relationships: [{ kind: 'requires', targetStatusId: 'named_stun' }],
+    })
+
+    const matches = matchMechanicFactInteractions({
+      sourceFacts: [binding(source)],
+      candidateFacts: [binding(exactCandidate), binding(wrongCandidate)],
+    })
+
+    expect(matches).toHaveLength(1)
+    expect(matches[0]).toMatchObject({
+      kind: 'status_follow_up',
+      sourceFactId: 'root-source',
+      candidateFactId: 'followup-exact',
+      statusId: 'named_root',
+      confidence: 'verified',
+    })
+  })
+
+  it('matches reviewed status type/family selectors without inventing exact IDs', () => {
+    const source = fact('root-source', 'test_root', {
+      effects: [{ kind: 'status', status: rootStatus }],
+    })
+    const typeCandidate = fact('type-followup', 'test_type_followup', {
+      relationships: [{ kind: 'benefits_from', targetStatusType: 'root' }],
+    })
+    const familyCandidate = fact('family-followup', 'test_family_followup', {
+      relationships: [{ kind: 'benefits_from', targetStatusFamily: 'crowd_control' }],
+    })
+    const incompatibleCandidate = fact('damage-amp-followup', 'test_damage_amp', {
+      relationships: [{ kind: 'benefits_from', targetStatusFamily: 'damage_amplification' }],
+    })
+
+    const matches = matchMechanicFactInteractions({
+      sourceFacts: [binding(source)],
+      candidateFacts: [
+        binding(typeCandidate),
+        binding(familyCandidate),
+        binding(incompatibleCandidate),
+      ],
+    })
+
+    expect(matches.map((match) => match.candidateFactId).sort()).toEqual([
+      'family-followup',
+      'type-followup',
+    ])
+  })
+
+  it('matches cleanse and purge only when target side and dispel strength are compatible', () => {
+    const friendlyDebuffFromEnemy = fact('enemy-debuff', 'enemy_silence', {
+      effects: [
+        {
+          kind: 'status',
+          status: {
+            id: 'enemy_silence',
+            type: 'silence',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            dispel: 'strong',
+          },
+        },
+      ],
+    })
+    const strongAllyDispel = fact('strong-ally-dispel', 'ally_strong_dispel', {
+      effects: [{ kind: 'dispel', dispel: { strength: 'strong' }, target: { team: 'ally' } }],
+    })
+    const basicAllyDispel = fact('basic-ally-dispel', 'ally_basic_dispel', {
+      effects: [{ kind: 'dispel', dispel: { strength: 'basic' }, target: { team: 'ally' } }],
+    })
+    const strongEnemyPurge = fact('enemy-buff', 'enemy_buff', {
+      effects: [
+        {
+          kind: 'status',
+          status: {
+            id: 'enemy_barrier',
+            type: 'barrier',
+            disposition: 'buff',
+            targetTeam: 'enemy',
+            dispel: 'basic',
+          },
+        },
+      ],
+    })
+    const purge = fact('purge', 'ally_purge', {
+      effects: [{ kind: 'dispel', dispel: { strength: 'basic' }, target: { team: 'enemy' } }],
+    })
+
+    const cleanseMatches = matchMechanicFactInteractions({
+      sourceFacts: [binding(friendlyDebuffFromEnemy, 'enemy')],
+      candidateFacts: [binding(strongAllyDispel), binding(basicAllyDispel)],
+    })
+    expect(cleanseMatches.map((match) => match.candidateFactId)).toEqual(['strong-ally-dispel'])
+    expect(cleanseMatches[0]).toMatchObject({
+      kind: 'dispel_counter',
+      statusId: 'enemy_silence',
+      dispelStrength: 'strong',
+    })
+
+    const purgeMatches = matchMechanicFactInteractions({
+      sourceFacts: [binding(strongEnemyPurge, 'friendly')],
+      candidateFacts: [binding(purge, 'friendly')],
+    })
+    expect(purgeMatches).toHaveLength(1)
+    expect(purgeMatches[0].reason).toContain('purge')
+  })
+
+  it('does not auto-suggest dispels for unknown, death-only, or undispellable statuses', () => {
+    const invalidDispelClasses: AbilityStatusFact['dispel'][] = [
+      'unknown',
+      'death_only',
+      'undispellable',
+    ]
+    const candidate = fact('strong-dispel', 'strong_dispersal', {
+      effects: [{ kind: 'dispel', dispel: { strength: 'strong' }, target: { team: 'ally' } }],
+    })
+    const matches = invalidDispelClasses.flatMap((dispel, index) => {
+      const source = fact(`status-${index}`, `status_${index}`, {
+        effects: [
+          {
+            kind: 'status',
+            status: {
+              id: `status_${index}`,
+              type: 'silence',
+              disposition: 'debuff',
+              targetTeam: 'enemy',
+              dispel,
+            },
+          },
+        ],
+      })
+      return matchMechanicFactInteractions({
+        sourceFacts: [binding(source, 'enemy')],
+        candidateFacts: [binding(candidate)],
+      })
+    })
+    expect(matches).toEqual([])
+  })
+
+  it('matches recipient-compatible buffs for the exact created unit class', () => {
+    const summon = fact('summon', 'test_summon', {
+      effects: [
+        {
+          kind: 'unit_creation',
+          unitCreation: {
+            unitType: 'controlled_summon',
+            ownership: 'caster_controlled',
+          },
+        },
+      ],
+    })
+    const matchingAura = fact('aura', 'test_aura', {
+      effects: [
+        {
+          kind: 'attack_speed',
+          target: {
+            team: 'ally',
+            scope: 'controlled_units',
+            unitTypes: ['controlled_summon'],
+          },
+        },
+      ],
+    })
+    const illusionOnlyAura = fact('illusion-aura', 'test_illusion_aura', {
+      effects: [
+        {
+          kind: 'attack_speed',
+          target: { team: 'ally', unitTypes: ['hero_illusion'] },
+        },
+      ],
+    })
+
+    const matches = matchMechanicFactInteractions({
+      sourceFacts: [binding(summon)],
+      candidateFacts: [binding(matchingAura), binding(illusionOnlyAura)],
+    })
+    expect(matches).toHaveLength(1)
+    expect(matches[0]).toMatchObject({
+      kind: 'unit_recipient',
+      candidateFactId: 'aura',
+      unitType: 'controlled_summon',
+      recipientEffect: 'attack_speed',
+    })
+  })
+
+  it('matches source damage events only with exact attribution and compatible delivery', () => {
+    const source = fact('periodic-damage', 'test_periodic_damage', {
+      effects: [{ kind: 'damage', damage }],
+    })
+    const matchingListener = fact('reactive-listener', 'test_reactive_listener', {
+      trigger: {
+        event: 'damage_dealt',
+        sourceAttribution: 'ability_owner',
+        damage,
+      },
+    })
+    const wrongAttribution = fact('wrong-attribution-listener', 'test_wrong_listener', {
+      trigger: {
+        event: 'damage_dealt',
+        sourceAttribution: 'controlled_unit',
+      },
+    })
+    const wrongDamageType = fact('wrong-type-listener', 'test_wrong_type', {
+      trigger: {
+        event: 'damage_dealt',
+        sourceAttribution: 'ability_owner',
+        damage: { ...damage, type: 'physical' },
+      },
+    })
+
+    const matches = matchMechanicFactInteractions({
+      sourceFacts: [binding(source)],
+      candidateFacts: [
+        binding(matchingListener),
+        binding(wrongAttribution),
+        binding(wrongDamageType),
+      ],
+    })
+    expect(matches).toHaveLength(1)
+    expect(matches[0]).toMatchObject({
+      kind: 'event_reaction',
+      candidateFactId: 'reactive-listener',
+      event: 'damage_dealt',
+      damageType: 'magical',
+      damageMechanism: 'periodic',
+    })
+  })
+
+  it('does not infer an event source when damage attribution is unknown', () => {
+    const source = fact('unknown-damage', 'unknown_damage', {
+      effects: [
+        {
+          kind: 'damage',
+          damage: { ...damage, attribution: 'unknown' },
+        },
+      ],
+    })
+    const listener = fact('listener', 'reactive_listener', {
+      trigger: { event: 'damage_dealt', sourceAttribution: 'ability_owner' },
+    })
+
+    expect(
+      matchMechanicFactInteractions({
+        sourceFacts: [binding(source)],
+        candidateFacts: [binding(listener)],
+      }),
+    ).toEqual([])
+  })
+
+  it('keeps unknown Ability Draft availability as a possible match, not a verified match', () => {
+    const source = fact('source', 'source', {
+      abilityDraftAvailability: 'unknown',
+      effects: [{ kind: 'status', status: rootStatus }],
+    })
+    const candidate = fact('candidate', 'candidate', {
+      relationships: [{ kind: 'requires', targetStatusId: 'named_root' }],
+    })
+
+    const [match] = matchMechanicFactInteractions({
+      sourceFacts: [binding(source)],
+      candidateFacts: [binding(candidate)],
+    })
+    expect(match.confidence).toBe('possible')
+  })
+
+  it('skips rejected/stale facts and explicitly unavailable variants', () => {
+    const source = fact('source', 'source', {
+      effects: [{ kind: 'status', status: rootStatus }],
+    })
+    const candidates = [
+      fact('stale', 'stale', {
+        evidence: { ...evidence, state: 'stale' },
+        relationships: [{ kind: 'requires', targetStatusId: 'named_root' }],
+      }),
+      fact('rejected', 'rejected', {
+        evidence: { ...evidence, state: 'rejected' },
+        relationships: [{ kind: 'requires', targetStatusId: 'named_root' }],
+      }),
+      fact('unavailable', 'unavailable', {
+        abilityDraftAvailability: 'unavailable',
+        relationships: [{ kind: 'requires', targetStatusId: 'named_root' }],
+      }),
+    ]
+
+    expect(
+      matchMechanicFactInteractions({
+        sourceFacts: [binding(source)],
+        candidateFacts: candidates.map((candidate) => binding(candidate)),
+      }),
+    ).toEqual([])
+  })
+
+  it('filters facts outside the requested patch interval', () => {
+    const source = fact('source', 'source', {
+      patch: { verifiedFrom: '7.42a', verifiedThrough: '7.42b' },
+      effects: [{ kind: 'status', status: rootStatus }],
+    })
+    const candidate = fact('candidate', 'candidate', {
+      patch: { verifiedFrom: '7.42a' },
+      relationships: [{ kind: 'requires', targetStatusId: 'named_root' }],
+    })
+
+    expect(
+      matchMechanicFactInteractions({
+        sourceFacts: [binding(source)],
+        candidateFacts: [binding(candidate)],
+        patch: '7.42c',
+      }),
+    ).toEqual([])
+  })
+})

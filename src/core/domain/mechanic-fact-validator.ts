@@ -737,12 +737,14 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
       if (
         !isNonEmptyString(relationship.targetFactId) &&
         !isNonEmptyString(relationship.targetAbilityName) &&
-        !isNonEmptyString(relationship.targetStatusId)
+        !isNonEmptyString(relationship.targetStatusId) &&
+        !isNonEmptyString(relationship.targetStatusType) &&
+        !isNonEmptyString(relationship.targetStatusFamily)
       ) {
         addError(
           issues,
           relationshipPath,
-          'Relationship must identify a target fact, ability, or status.',
+          'Relationship must identify a target fact, ability, status ID, type, or family.',
         )
       }
       if (
@@ -753,6 +755,60 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
           issues,
           `${relationshipPath}.targetStatusId`,
           'Target status ID must be non-empty.',
+        )
+      }
+      if (
+        relationship.targetStatusType !== undefined &&
+        !includes(enumSets.statusTypes, relationship.targetStatusType)
+      ) {
+        addError(
+          issues,
+          `${relationshipPath}.targetStatusType`,
+          'Unknown target status type.',
+        )
+      }
+      if (
+        relationship.targetStatusFamily !== undefined &&
+        ![
+          'crowd_control',
+          'hard_disable',
+          'movement_control',
+          'attack_control',
+          'cast_control',
+          'passive_suppression',
+          'damage_amplification',
+          'defensive_buff',
+          'offensive_buff',
+          'mobility_buff',
+          'sustain',
+          'vision',
+          'resource_control',
+        ].includes(String(relationship.targetStatusFamily))
+      ) {
+        addError(
+          issues,
+          `${relationshipPath}.targetStatusFamily`,
+          'Unknown target status family.',
+        )
+      }
+      if (
+        relationship.targetStatusDisposition !== undefined &&
+        !['buff', 'debuff', 'neutral'].includes(String(relationship.targetStatusDisposition))
+      ) {
+        addError(
+          issues,
+          `${relationshipPath}.targetStatusDisposition`,
+          'Invalid target status disposition.',
+        )
+      }
+      if (
+        relationship.targetStatusTeam !== undefined &&
+        !['ally', 'enemy', 'ally_or_enemy'].includes(String(relationship.targetStatusTeam))
+      ) {
+        addError(
+          issues,
+          `${relationshipPath}.targetStatusTeam`,
+          'Invalid target status team.',
         )
       }
       if (relationship.evidenceSourceUrls !== undefined) {

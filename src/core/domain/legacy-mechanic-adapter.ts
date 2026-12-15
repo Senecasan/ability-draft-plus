@@ -24,13 +24,25 @@ const TRIGGER_MAP: Record<AbilityMechanicTrigger, MechanicEventType> = {
   on_death: 'unit_died',
   damage_taken: 'damage_received',
   damage_dealt: 'damage_dealt',
+  status_applied: 'status_applied',
+  status_removed: 'status_removed',
+  status_expired: 'status_expired',
+  unit_created: 'unit_created',
+  unit_killed: 'unit_died',
+  attack_landed: 'attack_landed',
+  attack_missed: 'attack_missed',
+  cast_interrupted: 'ability_cast_interrupted',
+  channel_interrupted: 'channel_interrupted',
+  resource_gained: 'resource_gained',
+  resource_spent: 'resource_spent',
+  cooldown_reset: 'cooldown_reset',
   aura_tick: 'aura_tick',
   channel_tick: 'channel_tick',
   channel_complete: 'channel_completed',
   crossing_wall: 'unit_crossed_terrain',
 }
 
-const EFFECT_MAP: Record<AbilityMechanicEffect, MechanicEffectKind> = {
+const EFFECT_MAP: Partial<Record<AbilityMechanicEffect, MechanicEffectKind>> = {
   movement_speed: 'movement_speed',
   attack_speed: 'attack_speed',
   critical_strike: 'critical_strike',
@@ -41,6 +53,12 @@ const EFFECT_MAP: Record<AbilityMechanicEffect, MechanicEffectKind> = {
   damage_amplification: 'damage_amplification',
   survivability: 'survivability',
   cooldown_reduction: 'cooldown_interaction',
+  heal: 'heal',
+  barrier: 'shield',
+  displacement: 'forced_movement',
+  resource_gain: 'resource_change',
+  resource_drain: 'resource_change',
+  vision: 'vision',
 }
 
 function sourceKind(kind: AbilityMechanicKind): MechanicSourceKind {
@@ -154,15 +172,25 @@ export function adaptLegacyAbilityMechanics(
           interaction.relationship === 'requires'
             ? ('requires' as const)
             : ('benefits_from' as const),
-        targetStatusId: interaction.statusId,
-        conditions: [
-          {
-            kind: 'status' as const,
-            statusId: interaction.statusId,
-            state: 'present' as const,
-            subject: 'target' as const,
-          },
-        ],
+        ...(interaction.statusId ? { targetStatusId: interaction.statusId } : {}),
+        ...(interaction.statusType ? { targetStatusType: interaction.statusType } : {}),
+        ...(interaction.statusFamily ? { targetStatusFamily: interaction.statusFamily } : {}),
+        ...(interaction.disposition
+          ? { targetStatusDisposition: interaction.disposition }
+          : {}),
+        ...(interaction.targetTeam ? { targetStatusTeam: interaction.targetTeam } : {}),
+        ...(interaction.statusId
+          ? {
+              conditions: [
+                {
+                  kind: 'status' as const,
+                  statusId: interaction.statusId,
+                  state: 'present' as const,
+                  subject: 'target' as const,
+                },
+              ],
+            }
+          : {}),
       })),
     ]
 
@@ -233,8 +261,21 @@ export function adaptLegacyAbilityMechanics(
     }
 
     for (const effect of mechanic.effects ?? []) {
+      if (effect === 'cleanse' || effect === 'purge') {
+        effects.push({
+          kind: 'dispel',
+          dispel: { strength: 'unknown' },
+          notes: `Legacy ${effect} effect does not specify dispel strength.`,
+          ...(hasLegacyTarget ? { target: legacyTarget } : {}),
+        })
+        continue
+      }
+      const mappedEffect = EFFECT_MAP[effect]
       effects.push({
-        kind: EFFECT_MAP[effect],
+        kind: mappedEffect ?? 'other',
+        ...(!mappedEffect
+          ? { notes: `Legacy effect label: ${effect}; not promoted to a specific mechanic.` }
+          : {}),
         ...(hasLegacyTarget ? { target: legacyTarget } : {}),
       })
     }

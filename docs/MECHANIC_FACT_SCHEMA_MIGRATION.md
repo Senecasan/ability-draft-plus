@@ -101,3 +101,29 @@ The adapter is intentionally not wired into the live scan or used to replace the
 - [x] Add a loss-aware legacy adapter and regression tests.
 - [x] Keep existing scan engines and output behavior unchanged.
 - [ ] Convert all runtime mechanic datasets and switch the scan pipeline to the canonical format (after Phase 2 parity).
+
+## Phase 2 vertical slice — generic mechanic matcher
+
+The first matcher implementation lives in `src/core/domain/mechanic-fact-matcher.ts` and is exported through the domain barrel.
+
+It accepts bindings with explicit owner-side context:
+
+- `sourceFacts`: mechanics already present in the draft/context;
+- `candidateFacts`: mechanics belonging to abilities being considered;
+- `ownerSide`: friendly, enemy, or unknown for each fact;
+- optional current patch for patch-range filtering.
+
+The matcher emits four reusable relationship families without ability-name allowlists:
+
+1. **Status follow-up:** exact status ID, status type, or a reviewed status family connected by `requires` / `benefits_from`.
+2. **Dispel counter:** status dispel class plus dispel strength and absolute target side; basic/strong/unknown, death-only, and undispellable are not interchangeable.
+3. **Unit recipient:** created unit class (or explicitly typed ownership/scope) must be accepted by the recipient selector of a beneficial effect.
+4. **Event reaction:** a damage producer must have an explicit damage descriptor and attribution matching a listener for `damage_dealt`; missing attribution is not a wildcard.
+
+Each result contains source/candidate fact IDs, evidence URLs, conditions, a deterministic reason, and a confidence grade. Unknown Ability Draft availability or non-verified evidence may still produce a `possible` lead; explicitly unavailable, stale, and rejected facts are excluded.
+
+The matcher is a pure domain utility. It is not connected to the active scan pipeline yet. Team context must be supplied by the caller, which prevents an enemy-owned debuff targeting its enemies from being confused with a friendly ability targeting its allies.
+
+Tests cover exact and family status matching, wrong-status rejection, strong-vs-basic dispel, cleanse/purge direction, unknown/undispellable status exclusions, exact summon recipient classes, event attribution/damage filters, availability confidence, and patch expiry.
+
+**Not yet complete:** multi-edge plan composition, full compatibility parity with every legacy engine branch, and runtime scan integration. Those remain follow-up Phase 2/3 work.

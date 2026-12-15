@@ -342,9 +342,10 @@ function matchDispelCounters(
   )
 
   for (const { effect: statusEffect, status } of statuses) {
-    if (!dispelCoversStatus(status.dispel, 'strong') && status.dispel !== 'basic') continue
+    if (status.dispel !== 'basic' && status.dispel !== 'strong') continue
     for (const dispel of dispels) {
       const strength = dispel.dispel?.strength ?? 'unknown'
+      if (strength !== 'basic' && strength !== 'strong') continue
       if (!dispelCoversStatus(status.dispel, strength)) continue
 
       const statusTeam = getStatusTargetTeam(status, statusEffect, source.fact)

@@ -19,6 +19,8 @@ export interface DraftContextActor {
   modelName: DraftContextValue<string | null>
   /** Only facts active for this actor should be supplied. */
   facts: readonly MechanicalFact[]
+  /** Whether this actor's picked-ability scan is complete. */
+  factsState?: 'known' | 'partial' | 'unknown'
 }
 
 export interface DraftContextCandidate {
@@ -37,7 +39,7 @@ export interface NormalizeMechanicDraftContextInput {
 
 export interface DraftContextCompleteness {
   patch: 'known' | 'unknown'
-  self: 'known' | 'unknown'
+  self: 'known' | 'partial' | 'unknown'
   teammates: 'known' | 'partial' | 'unknown'
   opponents: 'known' | 'partial' | 'unknown'
   candidatePool: 'known' | 'partial' | 'unknown'
@@ -173,7 +175,8 @@ export function normalizeMechanicDraftContext(
     candidateFacts,
     completeness: {
       patch: input.patch.state,
-      self: input.self.state,
+      self:
+        input.self.state === 'known' ? (input.self.value.factsState ?? 'known') : 'unknown',
       teammates: input.teammates.state,
       opponents: input.opponents.state,
       candidatePool: input.candidatePool.state,

@@ -16,6 +16,15 @@ describe('mechanic migration inventory', () => {
       'batrider-sticky-napalm-owner-damage-events',
       'jakiro-liquid-frost-owner-damage-events',
     ])
+    expect(inventory.abilityInteractions.rules[0].excludedDamageProperties).toEqual([
+      'hp_removal',
+      'no_reflection',
+      'item_source',
+    ])
+    expect(inventory.abilityInteractions.rules[1]).toMatchObject({
+      requiredAbilities: ['jakiro_liquid_fire'],
+      requiredUpgrade: 'shard',
+    })
     expect(inventory.innateRules.rules).toHaveLength(18)
     expect(new Set(inventory.innateRules.rules.map((rule) => rule.id)).size).toBe(18)
   })
@@ -27,6 +36,22 @@ describe('mechanic migration inventory', () => {
       unavailableAbilityNames: ['morphling_morph', 'ringmaster_funhouse_mirror'],
       factCount: 104,
     })
+    expect(inventory.abilityMechanics.countsByKind).toEqual({
+      ability_dependency: 29,
+      illusion: 21,
+      summon: 14,
+      damage: 12,
+      debuff: 11,
+      resource_interaction: 4,
+      ability_grant: 3,
+      buff: 2,
+      dispel: 2,
+      transformation: 2,
+      attack_modifier: 1,
+      channel: 1,
+      cooldown_interaction: 1,
+      shield: 1,
+    })
     expect(inventory.abilityMechanics.kindsWithoutFacts).toEqual([
       'clone',
       'aura',
@@ -34,8 +59,17 @@ describe('mechanic migration inventory', () => {
       'reposition',
       'projectile',
     ])
-    expect(inventory.abilityMechanics.fieldsPresentByFactCount.targetStatusInteractions).toBe(0)
-    expect(inventory.abilityMechanics.fieldsPresentByFactCount.damageEventProperties).toBe(0)
+    expect(inventory.abilityMechanics.fieldsPresentByFactCount).toMatchObject({
+      damageType: 12,
+      damageMechanism: 12,
+      damageAttribution: 12,
+      damageEventProperties: 0,
+      statusEffects: 13,
+      targetStatusInteractions: 0,
+      requiredAbilities: 30,
+      resourceName: 6,
+      cooldownResetExclusions: 1,
+    })
   })
 
   it('keeps every legacy draft-plan family represented in the audit', () => {

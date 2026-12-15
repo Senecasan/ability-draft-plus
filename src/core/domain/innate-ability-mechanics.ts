@@ -906,6 +906,70 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
           'https://liquipedia.net/dota2/Shadow_Shaman — Hex applies Silence, Mute, Disarm and a base movement-speed set of 100; it is strong-dispellable. The Break component is conditional on the level-15 Hex Breaks talent.',
       },
     ],
+    abaddon_aphotic_shield: [
+      {
+        kind: 'dispel',
+        trigger: 'cast',
+        targetTeam: 'ally',
+        dispelStrength: 'strong',
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Abaddon — Aphotic Shield applies a strong dispel to its allied target before placing the damage barrier.',
+      },
+      {
+        kind: 'shield',
+        trigger: 'cast',
+        targetTeam: 'ally',
+        statusEffects: [
+          {
+            id: 'abaddon_aphotic_shield',
+            type: 'barrier',
+            disposition: 'buff',
+            targetTeam: 'ally',
+            targetScope: 'primary_target',
+            durationSecondsByLevel: [12, 12, 12, 12],
+            magnitude: {
+              valuesByLevel: [120, 150, 180, 210],
+              unit: 'damage_absorbed',
+              operation: 'add',
+            },
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Abaddon — Aphotic Shield places an allied damage barrier absorbing 120/150/180/210 damage for 12 seconds.',
+      },
+    ],
+    oracle_fortunes_end: [
+      {
+        kind: 'dispel',
+        trigger: 'cast',
+        targetTeam: 'ally_or_enemy',
+        dispelStrength: 'basic',
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Oracle — Fortune’s End applies a basic dispel to the allied target and a basic purge to the enemy target.',
+      },
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'oracle_fortunes_end',
+            type: 'root',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'unknown',
+            durationSecondsByLevel: [0.5, 1, 1.5, 2],
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Oracle — Fortune’s End roots enemy units in its area for 0.5/1/1.5/2 seconds; this is separate from the dispel applied by the ability.',
+      },
+    ],
     batrider_sticky_napalm: [
       {
         kind: 'debuff',

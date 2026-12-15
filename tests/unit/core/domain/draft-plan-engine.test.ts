@@ -359,7 +359,7 @@ describe('discoverDraftPlanMatches', () => {
       (mechanic) => mechanic.statusEffects ?? [],
     )
     expect(shadowHex.find((status) => status.type === 'break')?.conditions).toEqual([
-      expect.objectContaining({ kind: 'talent', talentName: 'Hex applies Break' }),
+      expect.objectContaining({ kind: 'talent', talentName: 'Hex Breaks' }),
     ])
 
     const nightmareMovement = getInnateAbilityMechanics('bane_nightmare')

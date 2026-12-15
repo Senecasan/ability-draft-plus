@@ -1074,8 +1074,8 @@ describe('mechanic research coverage audit', () => {
     const report = auditAbilityMechanicResearchCoverage(abilityNames)
 
     expect(report.totalAbilities).toBe(abilityNames.length)
-    expect(report.partiallyDocumentedAbilities).toBe(88)
-    expect(report.undocumentedAbilities).toBe(425)
+    expect(report.partiallyDocumentedAbilities).toBe(90)
+    expect(report.undocumentedAbilities).toBe(423)
     expect(report.completeDossiers).toBe(0)
 
     expect(getAbilityMechanicResearchRecord('doom_bringer_devour')).toMatchObject({

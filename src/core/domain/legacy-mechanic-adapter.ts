@@ -218,6 +218,9 @@ export function adaptLegacyAbilityMechanics(
             mechanism: mechanic.damageMechanism,
             attribution: mechanic.damageAttribution ?? 'unknown',
             ...(mechanic.targetTeam ? { targetTeam: mechanic.targetTeam } : {}),
+            ...(mechanic.damageEventProperties
+              ? { properties: mechanic.damageEventProperties }
+              : {}),
           },
           ...(hasLegacyTarget ? { target: legacyTarget } : {}),
         })
@@ -355,6 +358,9 @@ export function adaptLegacyAbilityMechanics(
                 mechanism: mechanic.damageMechanism,
                 attribution: mechanic.damageAttribution ?? 'unknown',
                 ...(mechanic.targetTeam ? { targetTeam: mechanic.targetTeam } : {}),
+                ...(mechanic.damageEventProperties
+                  ? { properties: mechanic.damageEventProperties }
+                  : {}),
               },
             }
           : {}),

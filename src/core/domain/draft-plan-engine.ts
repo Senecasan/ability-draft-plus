@@ -7,7 +7,14 @@ import type {
 } from './innate-ability-mechanics'
 import type { InnateAbilityCandidate, InnateRule } from './innate-engine'
 
-export type DraftPlanKind = 'controlledUnits' | 'attackCarry' | 'statusFollowup' | 'statusCounter'
+export const DRAFT_PLAN_KINDS = [
+  'controlledUnits',
+  'attackCarry',
+  'statusFollowup',
+  'statusCounter',
+] as const
+
+export type DraftPlanKind = (typeof DRAFT_PLAN_KINDS)[number]
 export type DraftPlanConfidence = 'verified' | 'possible' | 'inferred'
 
 export interface DraftPlanMatch {

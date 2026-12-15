@@ -11,6 +11,7 @@ import {
 } from '@core/domain/slot-row-correlation'
 import type { PlayerCardCapture, GsiHeroEvent } from '@core/domain/slot-row-correlation'
 import type { PickEvent } from '@shared/types/stream'
+import { resolveGsiModelAssignments } from '@core/domain/model-pick-attribution'
 
 // @DEV-GUIDE: Electron-side orchestrator for the GSI slot <-> scan row correlation
 // (spectate/replay player-name placement; the pure logic and the WHY live in
@@ -67,33 +68,78 @@ export function createSlotMappingService(
    * markers instead. The two paths never both run for one draft.
    */
   function flushModelMarkers(): void {
-    if (pendingModelMarkers.size === 0) return
     const state = draftStore.getState()
-    const rowBySlot = new Map(state.slotRowMappings.map((m) => [m.gsiSlot, m.scanRow]))
+    if (pendingModelMarkers.size === 0 && lastHeroBySlot.size === 0) return
+
+    const rowBySlot = new Map(state.slotRowMappings.map((mapping) => [mapping.gsiSlot, mapping.scanRow]))
+    const players = [...lastHeroBySlot.entries()].flatMap(([slot, heroName]) => {
+      const playerIndex = rowBySlot.get(slot)
+      return heroName !== null && playerIndex !== undefined ? [{ playerIndex, heroName }] : []
+    })
+    const assignments = resolveGsiModelAssignments({
+      poolModels: state.identifiedHeroModelsCache,
+      players,
+    })
+    const assignmentByRow = new Map(assignments.map((assignment) => [assignment.playerIndex, assignment]))
     const events: PickEvent[] = []
+    let timeline = state.draftTimeline
+    let timelineChanged = false
+
     for (const [slot, npcName] of [...pendingModelMarkers]) {
       const row = rowBySlot.get(slot)
       if (row === undefined) continue
-      pendingModelMarkers.delete(slot)
-      if (markerEmittedSlots.has(slot)) continue
-      markerEmittedSlots.add(slot)
-      events.push({
-        seq: state.draftTimeline.length + events.length,
-        playerIndex: row,
-        abilityName: null,
-        kind: 'modelSelectionMarker',
-        clockTime: null,
-      })
+      const assignment = assignmentByRow.get(row)
+
+      if (!markerEmittedSlots.has(slot)) {
+        markerEmittedSlots.add(slot)
+        events.push({
+          seq: state.draftTimeline.length + events.length,
+          playerIndex: row,
+          abilityName: null,
+          kind: 'modelSelectionMarker',
+          clockTime: null,
+          ...(assignment ? { poolHeroOrder: assignment.poolHeroOrder } : {}),
+        })
+      } else {
+        const markerIndex = timeline.findIndex(
+          (event) => event.kind === 'modelSelectionMarker' && event.playerIndex === row,
+        )
+        if (markerIndex >= 0) {
+          const marker = timeline[markerIndex]
+          const nextPoolHeroOrder = assignment?.poolHeroOrder
+          if (marker.poolHeroOrder !== nextPoolHeroOrder) {
+            timeline = [...timeline]
+            if (nextPoolHeroOrder === undefined) {
+              const { poolHeroOrder: _poolHeroOrder, ...withoutPoolOrder } = marker
+              timeline[markerIndex] = withoutPoolOrder
+            } else {
+              timeline[markerIndex] = { ...marker, poolHeroOrder: nextPoolHeroOrder }
+            }
+            timelineChanged = true
+          }
+        }
+      }
+
+      if (assignment) pendingModelMarkers.delete(slot)
       logger.info('Model pick marked from GSI (spectate)', {
         slot,
         row,
         hero: npcName,
+        poolHeroOrder: assignment?.poolHeroOrder ?? null,
       })
     }
-    if (events.length > 0) {
-      draftStore.getState().appendPickEvents(events)
-      streamService.refresh()
+
+    const assignmentsChanged = JSON.stringify(assignments) !== JSON.stringify(state.modelAssignments)
+    if (assignmentsChanged) {
+      draftStore.setState({
+        modelAssignments: assignments,
+        pickedModelHeroOrders: assignments.map((assignment) => assignment.poolHeroOrder),
+      })
     }
+    if (timelineChanged) draftStore.getState().setDraftTimeline(timeline)
+    if (events.length > 0) draftStore.getState().appendPickEvents(events)
+
+    if (assignmentsChanged || timelineChanged || events.length > 0) streamService.refresh()
   }
 
   /**
@@ -199,6 +245,8 @@ export function createSlotMappingService(
           playerCardRows: [],
           gsiHeroEvents: [],
           slotRowMappings: [],
+          modelAssignments: [],
+          pickedModelHeroOrders: [],
         })
         logger.info('New match — slot mapping state cleared', {
           matchId: snapshot.matchId,
@@ -218,8 +266,12 @@ export function createSlotMappingService(
           lastHeroBySlot.set(player.slotIndex, player.heroNpcName)
           // Timeline markers are queued for EVERY gained hero — unlike the
           // pixel correlation below they do not need card baselines, only a row.
-          if (player.heroNpcName !== null && !markerEmittedSlots.has(player.slotIndex)) {
+          if (player.heroNpcName !== null) {
             pendingModelMarkers.set(player.slotIndex, player.heroNpcName)
+          } else {
+            // A replay rewind clears the current assignment; a later re-pick can
+            // update the existing timeline marker in place.
+            pendingModelMarkers.delete(player.slotIndex)
           }
           // Only a gained hero is an event; a hero going null is a replay
           // rewind — the next re-pick fires a fresh event.
@@ -253,15 +305,18 @@ export function createSlotMappingService(
           .map((p) => ({ slot: p.slotIndex, npcName: p.name })),
         snapshot.players.map((p) => p.slotIndex),
       )
-      flushModelMarkers()
     }
 
     runCorrelation(nowMs)
+    if (snapshot.players.length > 0) flushModelMarkers()
   })
 
   return {
     onCardTiles(tiles, isInitialScan): void {
-      if (!tiles || tiles.length === 0) return
+      if (!tiles || tiles.length === 0) {
+        flushModelMarkers()
+        return
+      }
       const nowMs = Date.now()
 
       if (isInitialScan) {
@@ -273,6 +328,7 @@ export function createSlotMappingService(
           playerCardRows: initialCardRows(tiles.map((t) => t.row)),
         })
         logger.info('Player-card baselines captured', { rows: tiles.length })
+        flushModelMarkers()
         return
       }
 
@@ -293,6 +349,7 @@ export function createSlotMappingService(
       }
 
       runCorrelation(nowMs)
+      flushModelMarkers()
     },
 
     onSessionReset(): void {
@@ -300,6 +357,7 @@ export function createSlotMappingService(
       pendingModelMarkers.clear()
       markerEmittedSlots.clear()
       lastMatchId = null
+      draftStore.setState({ modelAssignments: [], pickedModelHeroOrders: [] })
     },
   }
 }

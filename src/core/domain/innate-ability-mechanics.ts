@@ -112,8 +112,17 @@ export type AbilityMechanicTrigger =
   | 'crossing_wall'
 
 /** One event source that can advance a shared mechanic counter. */
+export type AbilityMechanicEventAttribution =
+  | 'ability_owner'
+  | 'controlled_unit'
+  | 'target'
+  | 'environment'
+  | 'unknown'
+
 export interface AbilityMechanicCounterEvent {
   event: AbilityMechanicTrigger
+  /** Relative event actor; target means the unit targeted by this ability. */
+  sourceAttribution?: AbilityMechanicEventAttribution
   /** True when the counted incoming attack may miss and still advance the counter. */
   includesMissedEvents?: boolean
   /** Upgrade that adds this event source to the shared counter. */
@@ -1407,8 +1416,16 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         eventCounters: [
           {
             events: [
-              { event: 'incoming_attack_counted', includesMissedEvents: true },
-              { event: 'attack_landed', requiredUpgrade: 'scepter' },
+              {
+                event: 'incoming_attack_counted',
+                sourceAttribution: 'target',
+                includesMissedEvents: true,
+              },
+              {
+                event: 'attack_landed',
+                sourceAttribution: 'ability_owner',
+                requiredUpgrade: 'scepter',
+              },
             ],
             requiredCountByLevel: [7, 6, 5, 4],
             resetsAfterTrigger: true,

@@ -675,4 +675,18 @@ This context contract is populated from the accepted draft state by the Phase 3.
 
 Provider tests cover ownership binding, both-side split, context completeness, unreadable pool/seat slots, OCR-derived teammate model attribution, explicit self-model attribution, model-fact injection, patch uncertainty, and the legacy fallback. A scan-processor integration test verifies that the context is returned without being copied into the overlay payload.
 
-**Remaining gates:** there is not yet a production canonical `MechanicFactsLookup` backed by a complete validated fact dataset. Current patch can therefore remain unknown, and the built-in ability fact fallback covers only the curated legacy subset. Playing-mode OCR assignments can attribute model tiles to player rows, but complete all-mode attribution is not wired yet: the spectate/replay GSI marker path is not adapted to the same context input. Missing or conflicting rows remain unknown. Before plans influence ranking or the overlay, add authoritative data coverage, legacy parity fixtures, representative ten-seat pool benchmarks, and a measured p50/p95 scan-time budget.
+**Remaining gates:** there is not yet a production canonical `MechanicFactsLookup` backed by a complete validated fact dataset. Current patch can therefore remain unknown, and the built-in ability fact fallback covers only the curated legacy subset. Playing-mode OCR and spectate/replay GSI now feed the same model-assignment contract. GSI attribution still depends on a committed slot-to-scan-row mapping and an identified pool tile; missing or conflicting rows/tiles remain unknown. Patch identification and canonical fact dataset coverage are still not supplied by the production scan path. Before plans influence ranking or the overlay, add authoritative data coverage, legacy parity fixtures, representative ten-seat pool benchmarks, and a measured p50/p95 scan-time budget.
+
+
+## Phase 3.4 — unified model-pick attribution
+
+Playing-mode card OCR and spectate/replay GSI now produce the same `ModelAssignment` contract (`poolHeroOrder`, `playerIndex`):
+
+- `resolveGsiModelAssignments` maps GSI hero short names to the identified model pool using the same normalized name token (including existing DB/GSI aliases). It requires exactly one identified pool tile with a non-null DB identity.
+- GSI player ownership is resolved only after `slotRowMappings` maps a GSI slot to the visual scan row. No turn timing, team-slot ordering, tile-state diff, or unmatched-name elimination is used for model attribution.
+- Both the player row and the pool tile must be unique. Duplicate claims, duplicate pool identities, unknown model tiles, invalid indices, and off-pool names are rejected rather than guessed.
+- Spectate/replay `modelSelectionMarker` events now include `poolHeroOrder` whenever the model tile is known. If the timeline marker is created before the initial model scan identifies the tile, a later GSI snapshot or scan callback enriches that marker in place once the identity becomes available.
+- `DraftStore.modelAssignments` and `pickedModelHeroOrders` are synchronized from the current GSI model observations in spectate/replay. Replay rewinds clear current assignments when GSI reports a player without a model; the timeline remains a history of emitted model-pick markers.
+- New-match and session-reset paths clear model assignments alongside slot mappings. Playing-mode OCR remains the only writer during playing sessions; the GSI path runs only when spectator player snapshots are present.
+
+Tests cover exact name matching, GSI/DB aliases, unidentified pool tiles, duplicate pool identities, duplicate player/pool claims, and invalid seat/tile indices. Runtime plans still remain isolated from score/ranking/overlay output.

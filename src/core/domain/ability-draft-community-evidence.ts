@@ -65,7 +65,8 @@ export const ABILITY_DRAFT_COMMUNITY_EVIDENCE: readonly AbilityDraftCommunityEvi
     publishedAt: '2025-06-22',
     sourceUrl: REDDIT_DEPENDENCIES,
     summary: 'A player reports that Rotting Mitts does not work without Tombstone being drafted.',
-    validationTask: 'Test Undying model with and without Tombstone; record target/unit class and patch.',
+    validationTask:
+      'Test Undying model with and without Tombstone; record target/unit class and patch.',
   },
   {
     id: 'ancient-apparition-ice-rind-native-spells',
@@ -78,8 +79,10 @@ export const ABILITY_DRAFT_COMMUNITY_EVIDENCE: readonly AbilityDraftCommunityEvi
     confidence: 'single_report',
     publishedAt: '2025-06-22',
     sourceUrl: REDDIT_DEPENDENCIES,
-    summary: 'A player reports Ice Rind works with Ancient Apparition spells but not arbitrary drafted spells.',
-    validationTask: 'Compare native spells with at least two non-native drafted spells on the AA model.',
+    summary:
+      'A player reports Ice Rind works with Ancient Apparition spells but not arbitrary drafted spells.',
+    validationTask:
+      'Compare native spells with at least two non-native drafted spells on the AA model.',
   },
   {
     id: 'phoenix-innate-native-spells',
@@ -91,7 +94,8 @@ export const ABILITY_DRAFT_COMMUNITY_EVIDENCE: readonly AbilityDraftCommunityEvi
     confidence: 'single_report',
     publishedAt: '2025-06-22',
     sourceUrl: REDDIT_DEPENDENCIES,
-    summary: 'A player reports Phoenix miss-chance innate behavior only with Phoenix abilities; exact innate not named.',
+    summary:
+      'A player reports Phoenix miss-chance innate behavior only with Phoenix abilities; exact innate not named.',
     validationTask: 'Resolve current innate and compare native versus non-native spell triggers.',
   },
   {
@@ -106,8 +110,10 @@ export const ABILITY_DRAFT_COMMUNITY_EVIDENCE: readonly AbilityDraftCommunityEvi
     confidence: 'single_report',
     publishedAt: '2025-06-22',
     sourceUrl: REDDIT_DEPENDENCIES,
-    summary: 'A player reports non-Warlock spells can create imps on Warlock model when Upheaval is drafted.',
-    validationTask: 'Test native/non-native spells with and without Upheaval; record exact trigger.',
+    summary:
+      'A player reports non-Warlock spells can create imps on Warlock model when Upheaval is drafted.',
+    validationTask:
+      'Test native/non-native spells with and without Upheaval; record exact trigger.',
   },
   {
     id: 'pudge-innate-scales-with-drafted-ultimate',
@@ -119,8 +125,10 @@ export const ABILITY_DRAFT_COMMUNITY_EVIDENCE: readonly AbilityDraftCommunityEvi
     confidence: 'single_report',
     publishedAt: '2025-06-23',
     sourceUrl: REDDIT_DEPENDENCIES,
-    summary: 'A player reports Pudge innate scales with a drafted ultimate even when it is not Dismember.',
-    validationTask: 'Compare different drafted ultimates and levels; resolve the exact scaling input.',
+    summary:
+      'A player reports Pudge innate scales with a drafted ultimate even when it is not Dismember.',
+    validationTask:
+      'Compare different drafted ultimates and levels; resolve the exact scaling input.',
   },
   {
     id: 'slardar-innate-selective-ultimate-scaling',
@@ -133,7 +141,8 @@ export const ABILITY_DRAFT_COMMUNITY_EVIDENCE: readonly AbilityDraftCommunityEvi
     publishedAt: '2025-06-23',
     sourceUrl: REDDIT_DEPENDENCIES,
     summary: 'A player reports Slardar innate scales with some drafted ultimates but not others.',
-    validationTask: 'Build positive and negative ultimates matrix; do not infer a generic ultimate tag.',
+    validationTask:
+      'Build positive and negative ultimates matrix; do not infer a generic ultimate tag.',
   },
   {
     id: 'lone-druid-item-facet-true-form-gate',
@@ -159,7 +168,8 @@ export const ABILITY_DRAFT_COMMUNITY_EVIDENCE: readonly AbilityDraftCommunityEvi
     confidence: 'single_report',
     publishedAt: '2025-12-29',
     sourceUrl: REDDIT_MODEL_FACET,
-    summary: 'A player lists Phoenix or Ember Spirit models with Lucky Shot as a deliberate model/ability pairing.',
+    summary:
+      'A player lists Phoenix or Ember Spirit models with Lucky Shot as a deliberate model/ability pairing.',
     validationTask: 'Identify the exact model effect and whether it is innate- or facet-gated.',
   },
   {
@@ -173,7 +183,8 @@ export const ABILITY_DRAFT_COMMUNITY_EVIDENCE: readonly AbilityDraftCommunityEvi
     confidence: 'single_report',
     publishedAt: '2025-12-29',
     sourceUrl: REDDIT_MODEL_FACET,
-    summary: 'A player reports a Batrider Firefly-related Scorched facet paired with Zeus ultimate for magic damage.',
+    summary:
+      'A player reports a Batrider Firefly-related Scorched facet paired with Zeus ultimate for magic damage.',
     validationTask: 'Resolve facet id and test with/without Thundergod’s Wrath on Batrider model.',
   },
   {
@@ -186,8 +197,10 @@ export const ABILITY_DRAFT_COMMUNITY_EVIDENCE: readonly AbilityDraftCommunityEvi
     confidence: 'single_report',
     publishedAt: '2025-12-29',
     sourceUrl: REDDIT_MODEL_FACET,
-    summary: 'A player reports a Primal Beast ultimate-related facet changes Broodmother web range globally.',
-    validationTask: 'Resolve facet/trigger and test web range before and after the ultimate on same model.',
+    summary:
+      'A player reports a Primal Beast ultimate-related facet changes Broodmother web range globally.',
+    validationTask:
+      'Resolve facet/trigger and test web range before and after the ultimate on same model.',
   },
   {
     id: 'huskar-ball-lightning-demo-mode-mismatch',
@@ -199,7 +212,9 @@ export const ABILITY_DRAFT_COMMUNITY_EVIDENCE: readonly AbilityDraftCommunityEvi
     confidence: 'single_report',
     publishedAt: '2026-04-01',
     sourceUrl: REDDIT_DEMO_TESTING,
-    summary: 'A player reports Ball Lightning on Huskar behaves differently in demo than in Ability Draft.',
-    validationTask: 'Repeat the same setup in demo and actual Ability Draft and store both results separately.',
+    summary:
+      'A player reports Ball Lightning on Huskar behaves differently in demo than in Ability Draft.',
+    validationTask:
+      'Repeat the same setup in demo and actual Ability Draft and store both results separately.',
   },
 ]

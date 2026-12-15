@@ -79,3 +79,10 @@ Sticky Napalm and Liquid Frost now have a typed canonical adapter and focused pa
 ```bash
 npm test -- tests/unit/core/domain/legacy-mechanic-parity.test.ts tests/unit/core/domain/ability-interaction-fact-adapter.test.ts tests/unit/core/domain/legacy-mechanic-adapter.damage-properties.test.ts
 ```
+
+
+## Expanded migration scope
+
+Sticky Napalm and Liquid Frost remain representative fixtures in the reactive-damage family, not the boundary of the migration. The broader inventory now covers every current `ABILITY_INTERACTION_RULES` entry, every `INNATE_RULES` entry, all current `INNATE_ABILITY_MECHANICS` fact records, and the four legacy `DraftPlanKind` families.
+
+See [Mechanic migration inventory](MECHANIC_MIGRATION_INVENTORY_7.42a.md) for the current registry snapshot, missing fact families, missing source-event fields, and prioritized migration order. See [Canonical mechanics migration strategy](CANONICAL_MECHANICS_MIGRATION_STRATEGY_7.42a.md) for the coverage dimensions and family-level exit criteria.

@@ -82,7 +82,7 @@ The declared mechanic vocabulary also includes `clone`, `aura`, `heal`, `reposit
 
 `axe_berserkers_call` applies the exact `berserkers_call_taunt` debuff to enemy units. `axe_counter_helix` carries a `benefits` relationship to that exact status. The ability's output is pure area damage; its shared event counter requires 7/6/5/4 events by level. Incoming attack attempts count even when the attack misses due to evasion, blind, or uphill disadvantage in patch 7.42. Aghanim's Scepter adds Axe's own landed attacks to the same counter. The target status therefore has a direct causal relationship to the counter's event source: taunted enemies are forced to attack the Axe holding Counter Helix.
 
-The data stores the counter separately from the damage event: `damage_dealt` is the output event, while `eventCounters` retains the incoming-attack counter, threshold, missed-attack semantics and Scepter-gated extra event source. Evidence: [Axe changelog](https://liquipedia.net/dota2/Axe/Changelogs), [Axe mechanics](https://liquipedia.net/dota2/Axe), [Taunt mechanics](https://liquipedia.net/dota2/Taunt), and [Counter Helix snapshot](https://dotapractice.com/abilities/axe-counter-helix).
+The data stores the counter separately from the damage event: `damage_dealt` is the output event, while `eventCounters` retains the incoming-attack counter, threshold, exact counted miss causes (evasion, blind and uphill disadvantage), event-source attribution (`target` vs `ability_owner`) and Scepter-gated extra event source. Evidence: [Axe changelog](https://liquipedia.net/dota2/Axe/Changelogs), [Axe mechanics](https://liquipedia.net/dota2/Axe), [Taunt mechanics](https://liquipedia.net/dota2/Taunt), and [Counter Helix snapshot](https://dotapractice.com/abilities/axe-counter-helix).
 
 This is a demonstrated mechanic link, not a claim that the pair is always the best pick or that the Scepter is owned. The legacy and canonical engines are compared on the exact status ID, and a negative fixture rejects a different status.
 
@@ -97,6 +97,7 @@ This is a demonstrated mechanic link, not a claim that the pair is always the be
 | Damage event exclusion flags | 0 | No source facts currently declare the full exclusion properties needed by the two reactive listeners |
 | Status effects | 13 | Partial status coverage |
 | Target-status interactions | 1 | Counter Helix benefits from the exact `berserkers_call_taunt` status |
+| Event-counter gates | 1 | Counter Helix keeps the shared incoming-attack counter, exact counted miss causes and Scepter-gated owner attacks |
 | Required ability dependencies | 30 | Substantial but still partial |
 | Upgrade gates | 12 | Some Shard/Scepter variants are represented |
 | Required hero model | 7 | Model gates appear in a small set of facts |

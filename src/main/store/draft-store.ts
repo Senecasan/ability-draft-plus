@@ -41,11 +41,10 @@ export interface DraftSessionSlice {
   lastRescanRejected: boolean
   /** True when the most recent rescan was a hasty no-op (contaminated, no new info). */
   lastRescanHasty: boolean
-  /** Pool hero orders whose model has been drafted — mirrors modelAssignments
-   * (playing mode) for the scan processor's picked tiles and suggestions. */
+  /** Pool hero orders whose model has been drafted; mirrors modelAssignments
+   * across playing, spectate, and replay for scan filtering/suggestions. */
   pickedModelHeroOrders: number[]
-  /** Model -> player attribution, derived from card OCR in playing mode
-   * (core/domain/model-picks-from-ocr.ts). */
+  /** Model -> player attribution: card OCR while playing, GSI in spectate/replay. */
   modelAssignments: ModelAssignment[]
   /** Attributed pick events (experimental auto-rescan); empty otherwise. */
   draftTimeline: PickEvent[]

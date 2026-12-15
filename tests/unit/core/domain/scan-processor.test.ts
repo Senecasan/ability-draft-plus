@@ -294,6 +294,19 @@ describe('processScanResults', () => {
       )
     })
 
+    it('exposes normalized mechanic context separately from the overlay payload', () => {
+      const { mechanicDraftContext, overlayPayload } = processScanResults(makeInitialScanInput())
+
+      expect(mechanicDraftContext.context.completeness.self).toBe('unknown')
+      expect(mechanicDraftContext.context.completeness.patch).toBe('unknown')
+      expect(mechanicDraftContext.coverage).toEqual({
+        abilityFacts: 'legacy_curated_subset',
+        heroModelFacts: 'unavailable',
+        patch: 'unknown',
+      })
+      expect(overlayPayload).not.toHaveProperty('mechanicDraftContext')
+    })
+
     it('returns a valid OverlayDataPayload', () => {
       const { overlayPayload } = processScanResults(makeInitialScanInput())
       expect(overlayPayload).toBeDefined()

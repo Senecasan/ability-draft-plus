@@ -629,7 +629,7 @@ The intended end state is a mechanic graph that can discover new plans when eith
 - [x] Bounded generic plan-graph composer vertical slice with multi-edge paths, cycle prevention, friendly-candidate filtering, confidence/evidence aggregation, and deterministic limits.
 - [x] Normalized draft context, bidirectional composition, and an internal runtime snapshot exposed by the scan processor (Phase 3.2–3.3; no ranking/overlay effects).
 - [x] Shared one-to-one model-pick attribution for playing OCR and spectate/replay GSI when a pool tile and player row are identified (Phase 3.4).
-- [x] Partial legacy parity fixtures for exact status follow-up, explicit dispel counters, and controlled-unit recipients; unsupported legacy families are inventoried in `MECHANIC_LEGACY_PARITY_7.42a.md`.
+- [x] Partial legacy parity fixtures for exact status follow-up, explicit dispel counters, controlled-unit recipients, and typed Sticky Napalm / Liquid Frost damage listeners; source-flag coverage and unsupported legacy families are inventoried in `MECHANIC_LEGACY_PARITY_7.42a.md`.
 - [ ] Full legacy-engine parity, authoritative current-patch/canonical fact coverage, broader relationship families, and measured runtime benchmarks.
 - [ ] Bulk runtime dataset migration and legacy schema removal (after parity).
 
@@ -693,3 +693,18 @@ Playing-mode card OCR and spectate/replay GSI now produce the same `ModelAssignm
 - New-match and session-reset paths clear model assignments alongside slot mappings. Playing-mode OCR remains the only writer during playing sessions; the GSI path runs only when spectator player snapshots are present.
 
 Tests cover exact name matching, GSI/DB aliases, unidentified pool tiles, duplicate pool identities, duplicate player/pool claims, and invalid seat/tile indices. Runtime plans still remain isolated from score/ranking/overlay output.
+
+
+## Phase 3.5 — reactive damage-event rules and legacy parity
+
+The new `ability-interaction-fact-adapter.ts` converts each legacy `AbilityInteractionRule` into canonical event-listener facts, one for each accepted source damage mechanism. The current vertical slice covers Sticky Napalm and Liquid Frost:
+
+- The listener filter checks source attribution, damage mechanism, target team, exact target status, and any declared source-name exclusions.
+- `requiredAbilities` is checked against the same player's drafted picks; a teammate's pick cannot satisfy a personal Ability Draft dependency. A required upgrade such as Aghanim's Shard is retained as a conditional fact rather than assumed owned.
+- Numeric proc values are stored as untyped damage magnitudes because the legacy rules do not specify a damage type. No physical/magical/pure type is inferred.
+- The legacy prose exclusions for HP removal, no-reflection events, and item sources are now explicit event properties. The matcher requires each excluded property to be explicitly false. Missing data remains unknown and prevents a canonical match; controlled-unit damage is separately excluded by the required `ability_owner` attribution.
+- Ordinary damage-source facts are not also interpreted as event listeners merely because they carry a `damage_dealt` trigger.
+
+Tests compare the legacy and canonical candidate for eligible Sticky Napalm and Liquid Frost scenarios, preserve the target status and Shard requirements, reject missing companion picks and teammate-owned companion picks, and reject unknown or excluded source-event properties.
+
+**Scope boundary:** this adapter does not replace the legacy interaction engine and does not change score, ranking, or overlay output. Most existing source ability facts still lack reviewed values for all three event flags. Those abilities will intentionally produce no canonical match until the flags are added from evidence. The production scan path also still needs a validated canonical fact dataset and current-patch provider before the new matcher can be used as a live recommendation source.

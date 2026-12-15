@@ -382,6 +382,9 @@ export function adaptLegacyAbilityMechanics(
               eventCounters: mechanic.eventCounters.map((counter) => ({
                 events: counter.events.map((event) => ({
                   event: TRIGGER_MAP[event.event],
+                  ...(event.sourceAttribution
+                    ? { sourceAttribution: event.sourceAttribution }
+                    : {}),
                   ...(event.includesMissedEvents !== undefined
                     ? { includesMissedEvents: event.includesMissedEvents }
                     : {}),

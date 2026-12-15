@@ -83,7 +83,7 @@ export interface InnateRuleInventoryItem {
   innateName: string
   scope: InnateRuleScope
   selectionKinds: readonly ('exact_ability' | 'ability_tags' | 'mechanic_selector' | 'rule_level_only')[]
-  mechanicSelectorKinds: readonly string[]
+  mechanicSelectorKinds: readonly AbilityMechanicKind[]
   grantedByAbilityNames: readonly string[]
   verifiedPatch: string
   hasEvidence: boolean

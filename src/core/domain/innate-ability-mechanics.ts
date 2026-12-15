@@ -100,6 +100,7 @@ export type AbilityMechanicTrigger =
   | 'unit_killed'
   | 'attack_landed'
   | 'attack_missed'
+  | 'incoming_attack_counted'
   | 'cast_interrupted'
   | 'channel_interrupted'
   | 'resource_gained'
@@ -109,6 +110,22 @@ export type AbilityMechanicTrigger =
   | 'channel_tick'
   | 'channel_complete'
   | 'crossing_wall'
+
+/** One event source that can advance a shared mechanic counter. */
+export interface AbilityMechanicCounterEvent {
+  event: AbilityMechanicTrigger
+  /** True when the counted incoming attack may miss and still advance the counter. */
+  includesMissedEvents?: boolean
+  /** Upgrade that adds this event source to the shared counter. */
+  requiredUpgrade?: UpgradeKind
+}
+
+/** A threshold counter that gates when an ability's mechanic actually resolves. */
+export interface AbilityMechanicEventCounter {
+  events: readonly AbilityMechanicCounterEvent[]
+  requiredCountByLevel?: readonly number[]
+  resetsAfterTrigger?: boolean
+}
 
 /**
  * A researched mechanical fact about a draftable ability or one of its variants.
@@ -152,6 +169,8 @@ export interface InnateAbilityMechanic {
   damageTickFirstIntervalSeconds?: number
   /** Tick-event count by ability level (level 1 at index 0); omitted when unknown. */
   damageTickCountByLevel?: readonly number[]
+  /** Event sources and thresholds that gate a proc; sources may be upgrade-gated. */
+  eventCounters?: readonly AbilityMechanicEventCounter[]
   strong?: boolean
   /** Item upgrade that unlocks this variant. */
   upgrade?: UpgradeKind
@@ -1367,6 +1386,37 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         verifiedPatch: '7.42a',
         evidence:
           "https://liquipedia.net/dota2/Axe — Berserker's Call taunts nearby enemy units and grants bonus armor to Axe for the same duration.",
+      },
+    ],
+    axe_counter_helix: [
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'pure',
+        damageMechanism: 'conditional',
+        damageAttribution: 'ability_owner',
+        targetTeam: 'enemy',
+        targetStatusInteractions: [
+          {
+            statusId: 'berserkers_call_taunt',
+            relationship: 'benefits',
+            targetTeam: 'enemy',
+            disposition: 'debuff',
+          },
+        ],
+        eventCounters: [
+          {
+            events: [
+              { event: 'incoming_attack_counted', includesMissedEvents: true },
+              { event: 'attack_landed', requiredUpgrade: 'scepter' },
+            ],
+            requiredCountByLevel: [7, 6, 5, 4],
+            resetsAfterTrigger: true,
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Axe — Counter Helix deals pure area damage after a level-dependent count of incoming attacks; the Aghanim Scepter attack counter advances simultaneously with incoming attacks. The 7.42 changelog states that incoming attacks which miss Axe due to evasion, blind, or uphill disadvantage still count. https://liquipedia.net/dota2/Taunt — taunted units are forced to attack the taunt source. Therefore the exact Berserker’s Call taunt status is a same-owner enabler for Counter Helix. https://dotapractice.com/abilities/axe-counter-helix — pure damage description and ability values.',
       },
     ],
     bristleback_bristleback: [

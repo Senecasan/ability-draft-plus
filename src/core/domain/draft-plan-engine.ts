@@ -6,7 +6,7 @@ import type {
 } from './innate-ability-mechanics'
 import type { InnateAbilityCandidate, InnateRule } from './innate-engine'
 
-export type DraftPlanKind = 'controlledUnits' | 'attackCarry' | 'statusFollowup'
+export type DraftPlanKind = 'controlledUnits' | 'attackCarry' | 'statusFollowup' | 'statusCounter'
 export type DraftPlanConfidence = 'verified' | 'possible' | 'inferred'
 
 export interface DraftPlanMatch {
@@ -18,6 +18,9 @@ export interface DraftPlanMatch {
   confidence: DraftPlanConfidence
   statusTypes?: AbilityStatusType[]
   statusRelationship?: 'requires' | 'benefits'
+  statusCounterKind?: 'cleanse' | 'purge'
+  statusDispelStrength?: 'basic' | 'strong'
+  conditionNotes?: string[]
 }
 
 interface PlanSource {
@@ -125,6 +128,13 @@ function modelInnateSources(
   return sources
 }
 
+function effectiveTargetTeam(
+  statusTargetTeam: 'ally' | 'enemy' | 'ally_or_enemy' | undefined,
+  mechanicTargetTeam: 'ally' | 'enemy' | 'ally_or_enemy' | undefined,
+): 'ally' | 'enemy' | 'ally_or_enemy' | undefined {
+  return statusTargetTeam ?? mechanicTargetTeam
+}
+
 /**
  * Compose draft plans from reusable ability facts. The engine does not store
  * named ability pairs: a buff that targets a unit class can match any eligible
@@ -134,12 +144,15 @@ function modelInnateSources(
 export function discoverDraftPlanMatches(args: {
   candidates: readonly InnateAbilityCandidate[]
   draftedAbilityNames: readonly string[]
+  /** Opponent-held abilities are read only as sources for counter recommendations. */
+  enemyAbilityNames?: readonly string[]
   modelHeroName?: string | null
   modelDisplayName?: string
   modelRules: readonly InnateRule[]
 }): DraftPlanMatch[] {
   const drafted = new Set(args.draftedAbilityNames)
-  if (drafted.size === 0 && !args.modelHeroName) return []
+  const enemyDrafted = new Set(args.enemyAbilityNames ?? [])
+  if (drafted.size === 0 && !args.modelHeroName && enemyDrafted.size === 0) return []
 
   const sources = [
     ...abilitySources(args.candidates, drafted, args.modelHeroName ?? null),
@@ -147,40 +160,36 @@ export function discoverDraftPlanMatches(args: {
   ]
   const output: DraftPlanMatch[] = []
 
-  // Status facts form a graph edge between a picked ability that applies a
-  // named debuff and a pool ability whose mechanic requires/benefits from it.
-  // This is status-type agnostic: stun, root, sleep, slow, silence, etc. all
-  // use the same matcher when their exact facts are documented.
+  // Own debuff facts can connect to pool mechanics that require/benefit from an exact status.
   const statusSources = [...drafted].flatMap((abilityName) => {
     const ability = args.candidates.find((candidate) => candidate.abilityName === abilityName)
     if (!ability) return []
     return (ability.mechanics ?? []).flatMap((mechanic) => {
-      if (
-        !canUseMechanic(mechanic, drafted, args.modelHeroName ?? null) ||
-        mechanic.targetTeam !== 'enemy'
-      ) {
-        return []
-      }
+      if (!canUseMechanic(mechanic, drafted, args.modelHeroName ?? null)) return []
       return (mechanic.statusEffects ?? [])
-        .filter((status) => status.disposition === 'debuff')
+        .filter(
+          (status) =>
+            status.disposition === 'debuff' &&
+            effectiveTargetTeam(status.targetTeam, mechanic.targetTeam) === 'enemy',
+        )
         .map((status) => ({
-          abilityName,
           displayName: ability.displayName,
           statusId: status.id,
           statusType: status.type,
+          conditionNotes: (status.conditions ?? []).map((condition) => condition.descriptionKey),
         }))
     })
   })
 
   for (const candidate of args.candidates) {
-    if (drafted.has(candidate.abilityName)) continue
+    if (drafted.has(candidate.abilityName) || enemyDrafted.has(candidate.abilityName)) continue
     const grouped = new Map<
       string,
       {
         relationship: 'requires' | 'benefits'
-        statusId: string
         statusTypes: AbilityStatusType[]
         sourceNames: string[]
+        conditionNotes: string[]
       }
     >()
     for (const mechanic of candidate.mechanics ?? []) {
@@ -198,16 +207,18 @@ export function discoverDraftPlanMatches(args: {
         const key = `${interaction.relationship}:${interaction.statusId}`
         const value = grouped.get(key) ?? {
           relationship: interaction.relationship,
-          statusId: interaction.statusId,
           statusTypes: [],
           sourceNames: [],
+          conditionNotes: [],
         }
         value.statusTypes.push(...matchingSources.map((source) => source.statusType))
         value.sourceNames.push(...matchingSources.map((source) => source.displayName))
+        value.conditionNotes.push(...matchingSources.flatMap((source) => source.conditionNotes))
         grouped.set(key, value)
       }
     }
     for (const [key, value] of grouped) {
+      const conditionNotes = unique(value.conditionNotes)
       output.push({
         matchId: `${candidate.abilityName}:statusFollowup:${key}`,
         abilityName: candidate.abilityName,
@@ -216,13 +227,116 @@ export function discoverDraftPlanMatches(args: {
         effects: [],
         statusTypes: unique(value.statusTypes),
         statusRelationship: value.relationship,
-        confidence: 'verified',
+        confidence: conditionNotes.length > 0 ? 'possible' : 'verified',
+        ...(conditionNotes.length > 0 ? { conditionNotes } : {}),
       })
     }
   }
 
+  // Counterplay uses only explicit dispel facts. Unknown/death-only/
+  // undispellable statuses never produce an automatic recommendation.
+  const enemyStatusSources = [...enemyDrafted].flatMap((abilityName) => {
+    const ability = args.candidates.find((candidate) => candidate.abilityName === abilityName)
+    if (!ability) return []
+    return (ability.mechanics ?? []).flatMap((mechanic) => {
+      // The opponent's model is not reliably known here. Model-gated enemy facts
+      // remain unknown, and companion dependencies are checked against enemy picks.
+      if (!canUseMechanic(mechanic, enemyDrafted, null)) return []
+      return (mechanic.statusEffects ?? [])
+        .map((status) => ({
+          status,
+          targetTeam: effectiveTargetTeam(status.targetTeam, mechanic.targetTeam),
+        }))
+        .filter(
+          ({ status, targetTeam }) =>
+            (targetTeam === 'enemy' && status.disposition === 'debuff' ||
+              targetTeam === 'ally' && status.disposition === 'buff') &&
+            (status.dispel === 'basic' || status.dispel === 'strong'),
+        )
+        .map(({ status, targetTeam }) => ({
+          displayName: ability.displayName,
+          statusId: status.id,
+          statusType: status.type,
+          dispel: status.dispel as 'basic' | 'strong',
+          counterKind: targetTeam === 'enemy' ? ('cleanse' as const) : ('purge' as const),
+          conditionNotes: (status.conditions ?? []).map((condition) => condition.descriptionKey),
+        }))
+    })
+  })
+
+  const counters = new Map<
+    string,
+    {
+      abilityName: string
+      sourceName: string
+      statusType: AbilityStatusType
+      counterKind: 'cleanse' | 'purge'
+      dispelStrength: 'basic' | 'strong'
+      conditionNotes: string[]
+    }
+  >()
   for (const candidate of args.candidates) {
-    if (drafted.has(candidate.abilityName)) continue
+    if (drafted.has(candidate.abilityName) || enemyDrafted.has(candidate.abilityName)) continue
+    for (const mechanic of candidate.mechanics ?? []) {
+      if (
+        mechanic.kind !== 'dispel' ||
+        !mechanic.dispelStrength ||
+        !canUseMechanic(mechanic, drafted, args.modelHeroName ?? null)
+      ) {
+        continue
+      }
+      for (const source of enemyStatusSources) {
+        const canTargetTeam =
+          source.counterKind === 'cleanse'
+            ? mechanic.targetTeam === 'ally' || mechanic.targetTeam === 'ally_or_enemy'
+            : mechanic.targetTeam === 'enemy' || mechanic.targetTeam === 'ally_or_enemy'
+        const removesStatus =
+          mechanic.dispelStrength === 'strong' ||
+          (mechanic.dispelStrength === 'basic' && source.dispel === 'basic')
+        if (!canTargetTeam || !removesStatus) continue
+        const key = [
+          candidate.abilityName,
+          source.statusId,
+          source.counterKind,
+          mechanic.dispelStrength,
+        ].join(':')
+        const previous = counters.get(key)
+        counters.set(key, {
+          abilityName: candidate.abilityName,
+          sourceName: source.displayName,
+          statusType: source.statusType,
+          counterKind: source.counterKind,
+          dispelStrength: mechanic.dispelStrength,
+          conditionNotes: unique([
+            ...(previous?.conditionNotes ?? []),
+            ...source.conditionNotes,
+          ]),
+        })
+      }
+    }
+  }
+  for (const [key, value] of counters) {
+    output.push({
+      matchId: `${key}:statusCounter`,
+      abilityName: value.abilityName,
+      plan: 'statusCounter',
+      sourceNames: [value.sourceName],
+      effects: [],
+      statusTypes: [value.statusType],
+      statusCounterKind: value.counterKind,
+      statusDispelStrength: value.dispelStrength,
+      confidence: value.conditionNotes.length > 0 ? 'possible' : 'verified',
+      ...(value.conditionNotes.length > 0 ? { conditionNotes: value.conditionNotes } : {}),
+    })
+  }
+
+  for (const candidate of args.candidates) {
+    if (
+      drafted.has(candidate.abilityName) ||
+      enemyDrafted.has(candidate.abilityName)
+    ) {
+      continue
+    }
 
     const unitMechanics = (candidate.mechanics ?? []).filter(
       (mechanic) =>

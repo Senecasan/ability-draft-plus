@@ -258,12 +258,15 @@ export interface EnrichedScanSlot extends ScanResult {
   /** Contextual build-plan matches composed from typed mechanics, model innates and broad tags. */
   draftPlanMatches?: {
     matchId: string
-    plan: 'controlledUnits' | 'attackCarry' | 'statusFollowup'
+    plan: 'controlledUnits' | 'attackCarry' | 'statusFollowup' | 'statusCounter'
     sourceNames: string[]
     effects: string[]
     confidence: 'verified' | 'possible' | 'inferred'
     statusTypes?: string[]
     statusRelationship?: 'requires' | 'benefits'
+    statusCounterKind?: 'cleanse' | 'purge'
+    statusDispelStrength?: 'basic' | 'strong'
+    conditionNotes?: string[]
   }[]
   /** Verified model-innate interactions relevant to this ability. Explanatory only. */
   innateMatches?: {

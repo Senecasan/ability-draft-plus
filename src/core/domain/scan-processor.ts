@@ -417,6 +417,17 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
           .map((s) => s.name!)
       : [],
   )
+  const enemyPickNames = new Set(
+    state.mySelectedSpotHeroOrder === null
+      ? []
+      : selectedAbilities
+          .filter(
+            (slot) =>
+              slot.name &&
+              (slot.hero_order < 5) !== (state.mySelectedSpotHeroOrder < 5),
+          )
+          .map((slot) => slot.name!),
+  )
   // Ability Draft companion components are shown as soft hints. Unlike hard
   // requires gates, they never suppress the base spell from recommendations.
   const mechanicDependenciesByAbility = new Map<
@@ -572,7 +583,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     existing.push(match)
     innateMatchesByAbility.set(match.abilityName, existing)
   }
-  const innateCandidates = [...uniquePoolNames, ...myPickNames].map((name) => {
+  const innateCandidates = [...uniquePoolNames, ...myPickNames, ...enemyPickNames].map((name) => {
     const damageProfile = deps.tags?.getDamageProfile?.(name)
     const damageMechanics =
       damageProfile?.components.map((component) => ({
@@ -639,6 +650,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   for (const match of discoverDraftPlanMatches({
     candidates: innateCandidates,
     draftedAbilityNames: [...myPickNames],
+    enemyAbilityNames: [...enemyPickNames],
     modelHeroName: myModel?.heroName ?? null,
     modelDisplayName: myModel?.heroDisplayName,
     modelRules: INNATE_RULES,
@@ -1873,6 +1885,9 @@ function enrichSlots(
         confidence: match.confidence,
         statusTypes: match.statusTypes,
         statusRelationship: match.statusRelationship,
+        statusCounterKind: match.statusCounterKind,
+        statusDispelStrength: match.statusDispelStrength,
+        conditionNotes: match.conditionNotes,
       })),
       innateMatches: innateMatchesByAbility.get(slot.name)?.map((match) => ({
         ruleId: match.ruleId,

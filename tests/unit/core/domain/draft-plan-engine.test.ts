@@ -169,6 +169,221 @@ describe('discoverDraftPlanMatches', () => {
     expect(noFalseMatch).toEqual([])
   })
 
+  it('keeps composite control components and numerical magnitudes distinct', () => {
+    const napalm = getInnateAbilityMechanics('batrider_sticky_napalm').flatMap(
+      (mechanic) => mechanic.statusEffects ?? [],
+    )
+    expect(napalm).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          type: 'movement_slow',
+          magnitude: {
+            valuesByLevel: [2, 4, 6, 8],
+            unit: 'percent',
+            operation: 'add',
+            perStack: true,
+            maximumStacks: 10,
+          },
+        }),
+        expect.objectContaining({
+          type: 'turn_rate_slow',
+          magnitude: {
+            valuesByLevel: [10, 25, 40, 55],
+            unit: 'percent',
+            operation: 'add',
+          },
+        }),
+      ]),
+    )
+
+    const frostbite = getInnateAbilityMechanics('crystal_maiden_frostbite').flatMap(
+      (mechanic) => mechanic.statusEffects ?? [],
+    )
+    expect(frostbite.map((status) => status.type)).toEqual(
+      expect.arrayContaining(['root', 'disarm', 'true_sight']),
+    )
+
+    const lionHex = getInnateAbilityMechanics('lion_voodoo').flatMap(
+      (mechanic) => mechanic.statusEffects ?? [],
+    )
+    expect(lionHex.map((status) => status.type)).toEqual(
+      expect.arrayContaining(['hex', 'silence', 'mute', 'disarm', 'movement_speed_set']),
+    )
+
+    const shadowHex = getInnateAbilityMechanics('shadow_shaman_voodoo').flatMap(
+      (mechanic) => mechanic.statusEffects ?? [],
+    )
+    expect(shadowHex.find((status) => status.type === 'break')?.conditions).toEqual([
+      expect.objectContaining({ kind: 'talent', talentName: 'Hex applies Break' }),
+    ])
+
+    const nightmareMovement = getInnateAbilityMechanics('bane_nightmare')
+      .flatMap((mechanic) => mechanic.statusEffects ?? [])
+      .find((status) => status.type === 'forced_movement')
+    expect(nightmareMovement?.conditions).toEqual([
+      expect.objectContaining({ kind: 'alt_cast', state: 'disabled' }),
+    ])
+  })
+
+  it('suggests only dispels strong enough for enemy-held statuses', () => {
+    const candidates = [
+      candidate('lion_voodoo', 'Lion Hex'),
+      candidate('shadow_shaman_voodoo', 'Shadow Shaman Hex'),
+      candidate('abaddon_aphotic_shield', 'Aphotic Shield'),
+      candidate('oracle_fortunes_end', "Fortune's End"),
+      {
+        abilityName: 'test_basic_silence',
+        displayName: 'Test Basic Silence',
+        tags: new Set<string>(),
+        mechanics: [
+          {
+            kind: 'debuff' as const,
+            trigger: 'cast' as const,
+            targetTeam: 'enemy' as const,
+            statusEffects: [
+              {
+                id: 'test_basic_silence',
+                type: 'silence' as const,
+                disposition: 'debuff' as const,
+                targetTeam: 'enemy' as const,
+                dispel: 'basic' as const,
+              },
+            ],
+            verifiedPatch: 'test',
+            evidence: 'Test fixture: explicit basic-dispellable silence.',
+          },
+        ],
+      },
+      {
+        abilityName: 'test_enemy_buff',
+        displayName: 'Enemy Buff',
+        tags: new Set<string>(),
+        mechanics: [
+          {
+            kind: 'buff' as const,
+            trigger: 'cast' as const,
+            targetTeam: 'ally' as const,
+            statusEffects: [
+              {
+                id: 'test_enemy_buff',
+                type: 'armor_bonus' as const,
+                disposition: 'buff' as const,
+                targetTeam: 'ally' as const,
+                dispel: 'basic' as const,
+              },
+            ],
+            verifiedPatch: 'test',
+            evidence: 'Test fixture: explicit basic-dispellable enemy buff.',
+          },
+        ],
+      },
+    ]
+
+    const strongHexCounters = discoverDraftPlanMatches({
+      candidates,
+      draftedAbilityNames: [],
+      enemyAbilityNames: ['lion_voodoo'],
+      modelRules: INNATE_RULES,
+    })
+    expect(strongHexCounters).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          abilityName: 'abaddon_aphotic_shield',
+          plan: 'statusCounter',
+          statusCounterKind: 'cleanse',
+          statusDispelStrength: 'strong',
+          statusTypes: ['hex'],
+          confidence: 'verified',
+        }),
+      ]),
+    )
+    expect(
+      strongHexCounters.some(
+        (match) => match.abilityName === 'oracle_fortunes_end' && match.statusTypes?.includes('hex'),
+      ),
+    ).toBe(false)
+
+    const basicCounters = discoverDraftPlanMatches({
+      candidates,
+      draftedAbilityNames: [],
+      enemyAbilityNames: ['test_basic_silence'],
+      modelRules: INNATE_RULES,
+    })
+    expect(basicCounters).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          abilityName: 'abaddon_aphotic_shield',
+          plan: 'statusCounter',
+          statusCounterKind: 'cleanse',
+          statusDispelStrength: 'strong',
+          statusTypes: ['silence'],
+        }),
+        expect.objectContaining({
+          abilityName: 'oracle_fortunes_end',
+          plan: 'statusCounter',
+          statusCounterKind: 'cleanse',
+          statusDispelStrength: 'basic',
+          statusTypes: ['silence'],
+        }),
+      ]),
+    )
+
+    const enemyBuffCounters = discoverDraftPlanMatches({
+      candidates,
+      draftedAbilityNames: [],
+      enemyAbilityNames: ['test_enemy_buff'],
+      modelRules: INNATE_RULES,
+    })
+    expect(enemyBuffCounters).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          abilityName: 'oracle_fortunes_end',
+          plan: 'statusCounter',
+          statusCounterKind: 'purge',
+          statusTypes: ['armor_bonus'],
+        }),
+      ]),
+    )
+    expect(
+      enemyBuffCounters.some((match) => match.abilityName === 'abaddon_aphotic_shield'),
+    ).toBe(false)
+  })
+
+  it('does not auto-suggest a dispel for statuses with unknown dispel class', () => {
+    const unknownEnemyStatus = {
+      abilityName: 'test_unknown_slow',
+      displayName: 'Unknown Slow',
+      tags: new Set<string>(),
+      mechanics: [
+        {
+          kind: 'debuff' as const,
+          trigger: 'cast' as const,
+          targetTeam: 'enemy' as const,
+          statusEffects: [
+            {
+              id: 'test_unknown_slow',
+              type: 'movement_slow' as const,
+              disposition: 'debuff' as const,
+            },
+          ],
+          verifiedPatch: 'test',
+          evidence: 'Test fixture: dispel class deliberately unknown.',
+        },
+      ],
+    }
+    const matches = discoverDraftPlanMatches({
+      candidates: [
+        unknownEnemyStatus,
+        candidate('abaddon_aphotic_shield', 'Aphotic Shield'),
+        candidate('oracle_fortunes_end', "Fortune's End"),
+      ],
+      draftedAbilityNames: [],
+      enemyAbilityNames: ['test_unknown_slow'],
+      modelRules: INNATE_RULES,
+    })
+    expect(matches.filter((match) => match.plan === 'statusCounter')).toEqual([])
+  })
+
   it('keeps untyped summon tags as possible leads rather than verified mechanics', () => {
     const matches = discoverDraftPlanMatches({
       candidates,

@@ -75,11 +75,7 @@ const enumSets = {
   ]),
 }
 
-function addError(
-  issues: MechanicFactValidationIssue[],
-  path: string,
-  message: string,
-): void {
+function addError(issues: MechanicFactValidationIssue[], path: string, message: string): void {
   issues.push({ path, severity: 'error', message })
 }
 
@@ -601,11 +597,7 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
             effect.unitCreation.strong !== undefined &&
             typeof effect.unitCreation.strong !== 'boolean'
           ) {
-            addError(
-              issues,
-              `${effectPath}.unitCreation.strong`,
-              'strong must be boolean.',
-            )
+            addError(issues, `${effectPath}.unitCreation.strong`, 'strong must be boolean.')
           }
         }
       }
@@ -658,11 +650,7 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
             isFiniteNumber(effect.magnitude.maximum) &&
             effect.magnitude.minimum > effect.magnitude.maximum
           ) {
-            addError(
-              issues,
-              `${effectPath}.magnitude`,
-              'Magnitude minimum cannot exceed maximum.',
-            )
+            addError(issues, `${effectPath}.magnitude`, 'Magnitude minimum cannot exceed maximum.')
           }
           if (
             effect.magnitude.perStack !== undefined &&
@@ -761,11 +749,7 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
         relationship.targetStatusType !== undefined &&
         !includes(enumSets.statusTypes, relationship.targetStatusType)
       ) {
-        addError(
-          issues,
-          `${relationshipPath}.targetStatusType`,
-          'Unknown target status type.',
-        )
+        addError(issues, `${relationshipPath}.targetStatusType`, 'Unknown target status type.')
       }
       if (
         relationship.targetStatusFamily !== undefined &&
@@ -785,11 +769,7 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
           'resource_control',
         ].includes(String(relationship.targetStatusFamily))
       ) {
-        addError(
-          issues,
-          `${relationshipPath}.targetStatusFamily`,
-          'Unknown target status family.',
-        )
+        addError(issues, `${relationshipPath}.targetStatusFamily`, 'Unknown target status family.')
       }
       if (
         relationship.targetStatusDisposition !== undefined &&
@@ -805,11 +785,7 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
         relationship.targetStatusTeam !== undefined &&
         !['ally', 'enemy', 'ally_or_enemy'].includes(String(relationship.targetStatusTeam))
       ) {
-        addError(
-          issues,
-          `${relationshipPath}.targetStatusTeam`,
-          'Invalid target status team.',
-        )
+        addError(issues, `${relationshipPath}.targetStatusTeam`, 'Invalid target status team.')
       }
       if (relationship.evidenceSourceUrls !== undefined) {
         if (
@@ -852,11 +828,7 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
     conditionCount === 0 &&
     !isNonEmptyString(value.notes)
   ) {
-    addError(
-      issues,
-      path,
-      'A fact must describe at least one effect, relationship, or condition.',
-    )
+    addError(issues, path, 'A fact must describe at least one effect, relationship, or condition.')
   }
 
   const evidence = value.evidence
@@ -879,10 +851,7 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
     } else {
       evidence.sources.forEach((source, sourceIndex) => {
         const sourcePath = `${path}.evidence.sources[${sourceIndex}]`
-        if (
-          !isRecord(source) ||
-          !includes(enumSets.evidenceSources, source.sourceType)
-        ) {
+        if (!isRecord(source) || !includes(enumSets.evidenceSources, source.sourceType)) {
           addError(issues, sourcePath, 'Evidence source type is required and must be supported.')
           return
         }

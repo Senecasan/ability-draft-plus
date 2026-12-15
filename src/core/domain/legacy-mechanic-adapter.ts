@@ -175,9 +175,7 @@ export function adaptLegacyAbilityMechanics(
         ...(interaction.statusId ? { targetStatusId: interaction.statusId } : {}),
         ...(interaction.statusType ? { targetStatusType: interaction.statusType } : {}),
         ...(interaction.statusFamily ? { targetStatusFamily: interaction.statusFamily } : {}),
-        ...(interaction.disposition
-          ? { targetStatusDisposition: interaction.disposition }
-          : {}),
+        ...(interaction.disposition ? { targetStatusDisposition: interaction.disposition } : {}),
         ...(interaction.targetTeam ? { targetStatusTeam: interaction.targetTeam } : {}),
         ...(interaction.statusId
           ? {

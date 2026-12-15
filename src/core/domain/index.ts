@@ -53,16 +53,10 @@ export type {
   MechanicFactValidationIssue,
   MechanicFactValidationResult,
 } from './mechanic-fact-model'
-export {
-  validateMechanicFactDataset,
-  isMechanicFactDataset,
-} from './mechanic-fact-validator'
+export { validateMechanicFactDataset, isMechanicFactDataset } from './mechanic-fact-validator'
 export { adaptLegacyAbilityMechanics } from './legacy-mechanic-adapter'
 
-export {
-  matchMechanicFactInteractions,
-  matchMechanicFactDataset,
-} from './mechanic-fact-matcher'
+export { matchMechanicFactInteractions, matchMechanicFactDataset } from './mechanic-fact-matcher'
 export type {
   MechanicFactBinding,
   MechanicFactOwnerSide,

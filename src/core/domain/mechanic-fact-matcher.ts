@@ -1,7 +1,4 @@
-import {
-  getAbilityStatusFamilies,
-  type AbilityStatusFact,
-} from './ability-effect-model'
+import { getAbilityStatusFamilies, type AbilityStatusFact } from './ability-effect-model'
 import type {
   MechanicCondition,
   MechanicDamageDescriptor,
@@ -87,7 +84,10 @@ const RECIPIENT_EFFECTS = new Set([
   'vision',
 ])
 
-function resolveTeam(team: MechanicTargetTeam | undefined, ownerSide: MechanicFactOwnerSide): ResolvedTeam {
+function resolveTeam(
+  team: MechanicTargetTeam | undefined,
+  ownerSide: MechanicFactOwnerSide,
+): ResolvedTeam {
   if (!team || team === 'unknown') return null
   if (team === 'neutral') return 'neutral'
   if (team === 'ally' || team === 'self') {
@@ -194,8 +194,7 @@ function confidenceFor(
   if (
     bindings.some(
       ({ fact }) =>
-        fact.abilityDraftAvailability === 'conditional' ||
-        (fact.conditions?.length ?? 0) > 0,
+        fact.abilityDraftAvailability === 'conditional' || (fact.conditions?.length ?? 0) > 0,
     ) ||
     conditions.length > 0
   ) {
@@ -218,10 +217,7 @@ function collectConditions(
   bindings: readonly MechanicFactBinding[],
   extra: readonly MechanicCondition[] = [],
 ): MechanicCondition[] {
-  return [
-    ...bindings.flatMap(({ fact }) => [...(fact.conditions ?? [])]),
-    ...extra,
-  ]
+  return [...bindings.flatMap(({ fact }) => [...(fact.conditions ?? [])]), ...extra]
 }
 
 function statusMatchesRelationship(
@@ -270,9 +266,9 @@ function statusMatchesRelationship(
 
   return Boolean(
     relationship.targetStatusId ||
-      relationship.targetStatusType ||
-      relationship.targetStatusFamily ||
-      statusConditions.length > 0,
+    relationship.targetStatusType ||
+    relationship.targetStatusFamily ||
+    statusConditions.length > 0,
   )
 }
 
@@ -300,11 +296,7 @@ function matchStatusFollowUps(
         candidateFactId: candidate.fact.id,
         sourceAbilityName: source.fact.source.name,
         candidateAbilityName: candidate.fact.source.name,
-        confidence: confidenceFor(
-          [source, candidate],
-          conditions,
-          patchUnknown,
-        ),
+        confidence: confidenceFor([source, candidate], conditions, patchUnknown),
         reason:
           relationship.kind === 'requires'
             ? `Candidate requires the exact target status "${status.id}".`
@@ -370,11 +362,7 @@ function matchDispelCounters(
         candidateFactId: candidate.fact.id,
         sourceAbilityName: source.fact.source.name,
         candidateAbilityName: candidate.fact.source.name,
-        confidence: confidenceFor(
-          [source, candidate],
-          conditions,
-          patchUnknown,
-        ),
+        confidence: confidenceFor([source, candidate], conditions, patchUnknown),
         reason:
           intent === 'cleanse'
             ? `Candidate provides a ${strength} dispel for a friendly ${status.dispel}-dispellable debuff.`
@@ -405,9 +393,7 @@ function selectorAcceptsUnit(
   ownership: MechanicUnitOwnership | undefined,
 ): boolean {
   const hasExplicitUnitTypes = (selector.unitTypes?.length ?? 0) > 0
-  let matchesUnit = hasExplicitUnitTypes
-    ? selector.unitTypes!.includes(unitType)
-    : false
+  let matchesUnit = hasExplicitUnitTypes ? selector.unitTypes!.includes(unitType) : false
 
   if (!hasExplicitUnitTypes && selector.scope === 'controlled_units') {
     matchesUnit = ownership === 'caster_controlled' || ownership === 'target_controlled'
@@ -487,8 +473,12 @@ function sameDamageDescriptor(
   listenerOwnerSide: MechanicFactOwnerSide,
 ): boolean {
   if (sourceDamage.attribution === 'unknown') return false
-  if (sourceDamage.attribution !== 'ability_owner' && sourceDamage.attribution !== 'controlled_unit' &&
-      sourceDamage.attribution !== 'environment') return false
+  if (
+    sourceDamage.attribution !== 'ability_owner' &&
+    sourceDamage.attribution !== 'controlled_unit' &&
+    sourceDamage.attribution !== 'environment'
+  )
+    return false
 
   if (sourceDamage.attribution !== 'environment') {
     if (
@@ -593,8 +583,7 @@ export function matchMechanicFactInteractions(
     for (const candidate of candidateFacts) {
       if (source.fact.id === candidate.fact.id) continue
       const patchUnknown =
-        hasUnknownPatchBound(source, input.patch) ||
-        hasUnknownPatchBound(candidate, input.patch)
+        hasUnknownPatchBound(source, input.patch) || hasUnknownPatchBound(candidate, input.patch)
       output.push(
         ...matchStatusFollowUps(source, candidate, patchUnknown),
         ...matchDispelCounters(source, candidate, patchUnknown),

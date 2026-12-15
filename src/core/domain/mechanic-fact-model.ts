@@ -281,13 +281,7 @@ export type MechanicMagnitudeUnit =
   | 'stacks'
   | 'none'
 
-export type MechanicMagnitudeOperation =
-  | 'add'
-  | 'multiply'
-  | 'set'
-  | 'cap'
-  | 'refresh'
-  | 'reset'
+export type MechanicMagnitudeOperation = 'add' | 'multiply' | 'set' | 'cap' | 'refresh' | 'reset'
 
 export interface MechanicPatchRange {
   /** First patch for which the fact has been reviewed as valid. */

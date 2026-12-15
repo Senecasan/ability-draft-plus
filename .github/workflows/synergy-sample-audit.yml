@@ -1,0 +1,32 @@
+name: Windrun synergy sample audit
+
+on:
+  push:
+    branches:
+      - feature/innate-hero-synergy
+    paths:
+      - '.github/workflows/synergy-sample-audit.yml'
+      - 'scripts/audit-windrun-pair-samples.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit live pair sample sizes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Fetch and summarize Windrun pair data
+        run: npm run data:synergy-sample-audit
+        env:
+          WINDRUN_CLIENT_TAG: ${{ vars.WINDRUN_CLIENT_TAG }}

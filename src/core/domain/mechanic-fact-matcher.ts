@@ -1,9 +1,9 @@
 import { getAbilityStatusFamilies, type AbilityStatusFact } from './ability-effect-model'
+import type { AbilityDamageEventProperty } from './ability-tags'
 import type {
   MechanicCondition,
   MechanicDamageDescriptor,
   MechanicDamageEventFilter,
-  MechanicDamageEventProperty,
   MechanicEffect,
   MechanicFactDataset,
   MechanicTargetSelector,
@@ -59,7 +59,7 @@ export interface MechanicFactMatch {
   damageType?: string
   damageMechanism?: string
   requiredTargetStatusIds?: readonly string[]
-  excludedDamageProperties?: readonly MechanicDamageEventProperty[]
+  excludedDamageProperties?: readonly AbilityDamageEventProperty[]
 }
 
 export interface MatchMechanicFactInteractionsInput {

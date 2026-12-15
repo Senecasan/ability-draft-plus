@@ -710,3 +710,13 @@ Tests compare the legacy and canonical candidate for eligible Sticky Napalm and 
 The runtime draft context now carries positively identified `pickedAbilityNames` separately from mechanic facts. Required companion picks are evaluated from the self actor's known pick list, not inferred from whether a fact dossier exists. This prevents a false negative when a player has drafted the required ability but its mechanic record is still undocumented; teammate-owned picks remain excluded. Unreadable/unknown picks are not inferred.
 
 **Scope boundary:** this adapter does not replace the legacy interaction engine and does not change score, ranking, or overlay output. Most existing source ability facts still lack reviewed values for all three event flags. Those abilities will intentionally produce no canonical match until the flags are added from evidence. The production scan path also still needs a validated canonical fact dataset and current-patch provider before the new matcher can be used as a live recommendation source.
+
+
+## Migration scope and inventory
+
+The migration scope is all gameplay-relevant mechanic families and all existing legacy rule families, not only Sticky Napalm and Liquid Frost. The current source-backed baseline and rule-by-rule registry inventory are maintained in:
+
+- [Canonical mechanics migration strategy](CANONICAL_MECHANICS_MIGRATION_STRATEGY_7.42a.md)
+- [Mechanic migration inventory](MECHANIC_MIGRATION_INVENTORY_7.42a.md)
+
+The inventory is generated from the current source registries by `buildMechanicMigrationInventory()`. Its output describes encoded data, not exhaustive game research. Keep these states distinct: a schema kind exists, a curated fact exists, and a behavior is verified for the current patch and Ability Draft mode.

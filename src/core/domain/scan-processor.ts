@@ -7,7 +7,7 @@ import type {
   SlotCoordinate,
 } from '@shared/types'
 import type { InitialScanResults } from '@shared/types/ml'
-import type { ModelAssignment } from './model-picks-from-ocr'
+import type { ModelAssignment } from './model-pick-attribution'
 import type {
   ScoredEntity,
   DraftSessionState,

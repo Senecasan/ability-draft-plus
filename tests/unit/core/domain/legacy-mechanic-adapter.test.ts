@@ -62,9 +62,9 @@ describe('adaptLegacyAbilityMechanics', () => {
       facts: [invalidFact],
     })
     expect(invalid.valid).toBe(false)
-    expect(invalid.issues.some((issue) => issue.path.includes('eventCounters[0].events[0].event'))).toBe(
-      true,
-    )
+    expect(
+      invalid.issues.some((issue) => issue.path.includes('eventCounters[0].events[0].event')),
+    ).toBe(true)
   })
 
   it('maps created unit classes and recipient effects without hard-coded ability pairs', () => {

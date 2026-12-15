@@ -279,7 +279,11 @@ function validateDamageDescriptor(
   }
 }
 
-function validateEventCounters(value: unknown, path: string, issues: MechanicFactValidationIssue[]): void {
+function validateEventCounters(
+  value: unknown,
+  path: string,
+  issues: MechanicFactValidationIssue[],
+): void {
   if (!Array.isArray(value)) {
     addError(issues, path, 'eventCounters must be an array.')
     return
@@ -303,13 +307,21 @@ function validateEventCounters(value: unknown, path: string, issues: MechanicFac
           event.includesMissedEvents !== undefined &&
           typeof event.includesMissedEvents !== 'boolean'
         ) {
-          addError(issues, `${eventPath}.includesMissedEvents`, 'includesMissedEvents must be boolean.')
+          addError(
+            issues,
+            `${eventPath}.includesMissedEvents`,
+            'includesMissedEvents must be boolean.',
+          )
         }
         if (
           event.requiredUpgrade !== undefined &&
           !['shard', 'scepter'].includes(String(event.requiredUpgrade))
         ) {
-          addError(issues, `${eventPath}.requiredUpgrade`, 'requiredUpgrade must be shard or scepter.')
+          addError(
+            issues,
+            `${eventPath}.requiredUpgrade`,
+            'requiredUpgrade must be shard or scepter.',
+          )
         }
       })
     }
@@ -330,11 +342,7 @@ function validateEventCounters(value: unknown, path: string, issues: MechanicFac
       counter.resetsAfterTrigger !== undefined &&
       typeof counter.resetsAfterTrigger !== 'boolean'
     ) {
-      addError(
-        issues,
-        `${counterPath}.resetsAfterTrigger`,
-        'resetsAfterTrigger must be boolean.',
-      )
+      addError(issues, `${counterPath}.resetsAfterTrigger`, 'resetsAfterTrigger must be boolean.')
     }
   })
 }
@@ -467,11 +475,7 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
       )
     }
     if (value.trigger.eventCounters !== undefined) {
-      validateEventCounters(
-        value.trigger.eventCounters,
-        `${path}.trigger.eventCounters`,
-        issues,
-      )
+      validateEventCounters(value.trigger.eventCounters, `${path}.trigger.eventCounters`, issues)
     }
     for (const key of ['damageTickIntervalSeconds', 'damageTickFirstIntervalSeconds'] as const) {
       const field = value.trigger[key]

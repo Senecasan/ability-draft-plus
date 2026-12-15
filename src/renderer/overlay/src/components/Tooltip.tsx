@@ -80,7 +80,6 @@ function formatStatusFollowup(
   return `${relationship}: ${statuses} — ${match.sourceNames.join(', ')}`
 }
 
-
 // Coerced defensively — v1-era databases can hold text-typed numerics (#77)
 function formatWinrate(value: number | null): string {
   const n = typeof value === 'number' ? value : Number(value)

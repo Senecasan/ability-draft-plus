@@ -175,8 +175,7 @@ export function normalizeMechanicDraftContext(
     candidateFacts,
     completeness: {
       patch: input.patch.state,
-      self:
-        input.self.state === 'known' ? (input.self.value.factsState ?? 'known') : 'unknown',
+      self: input.self.state === 'known' ? (input.self.value.factsState ?? 'known') : 'unknown',
       teammates: input.teammates.state,
       opponents: input.opponents.state,
       candidatePool: input.candidatePool.state,

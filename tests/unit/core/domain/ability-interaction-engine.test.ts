@@ -142,7 +142,7 @@ describe('evaluateAbilityInteractions', () => {
     const matches = evaluateAbilityInteractions({
       candidates: interactionCandidates,
       rules: ABILITY_INTERACTION_RULES,
-      draftedAbilityNames: ['jakiro_macropyre'],
+      draftedAbilityNames: ['jakiro_macropyre', 'jakiro_liquid_fire'],
     })
 
     expect(matches).toEqual(

@@ -31,6 +31,7 @@ export const ABILITY_INTERACTION_RULES: readonly AbilityInteractionRule[] = [
     sourceDamageMechanisms: ['direct', 'periodic', 'attack_modifier', 'conditional'],
     sourceTargetTeams: ['enemy'],
     targetDebuffRequired: true,
+    requiredAbilities: ['jakiro_liquid_fire'],
     requiredUpgrade: 'shard',
     procDamagePerEventByLevel: [15, 20, 25, 30],
     verifiedPatch: '7.42a',

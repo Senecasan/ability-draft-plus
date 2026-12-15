@@ -7,8 +7,8 @@ Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-he
 - **Innate catalogue:** 127 hero models.
 - **Innates with matching registered interaction rules:** 13; **catalogue-only:** 114. Catalogue-only means no curated rule is registered yet, not that no interaction exists.
 - **Ability tag dataset:** 513 abilities.
-- **Abilities with partial mechanic facts:** 81/513 (15.8%). These facts are focused records, not complete ability dossiers.
-- **Abilities without a curated mechanic fact:** 432/513. They are pending research, not verified non-synergies.
+- **Abilities with partial mechanic facts:** 80/513 (15.6%). These facts are focused records, not complete ability dossiers.
+- **Abilities without a curated mechanic fact:** 433/513. They are pending research, not verified non-synergies.
 - **Complete ability dossiers:** 0.
 - **Generated per-ability damage profiles:** 0. Four manually reviewed Zeus spell facts plus Kunkka Torrent and Sand King Sand Storm cadence records are maintained separately in the curated mechanic index.
 - **Bex & Bogg:** absent from the generated hero/ability datasets; a pending model profile and Mouth of Madness rule are registered, but cannot activate until the generated roster/model-identification pipeline is refreshed.

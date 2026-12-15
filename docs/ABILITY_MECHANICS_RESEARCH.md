@@ -80,8 +80,8 @@ Snapshot: `feature/innate-hero-synergy`, audited against the repository's shippe
 |---|---:|---|
 | Hero metadata / innate name catalogue | 127 heroes | Names are inventoried; this is not a full mechanical analysis. |
 | Ability tag dataset | 513 abilities | Broad tags help search/filter; they are not full mechanic dossiers. |
-| Ability mechanic fact index | 78 ability entries | 76 entries map to current Ability Draft abilities; 2 normal-mode entries are explicitly excluded. |
-| Ability mechanic fact coverage | 76/513 (14.8%) | These are partial, selected facts; complete ability dossiers remain at 0. |
+| Ability mechanic fact index | 78 ability entries | 80 entries map to current Ability Draft abilities; 2 normal-mode entries are explicitly excluded. |
+| Ability mechanic fact coverage | 80/513 (15.6%) | These are partial, selected facts; complete ability dossiers remain at 0. |
 | Innate interaction coverage | 13/127 innate identities | 13 catalogued innates have at least one rule for that exact innate; 114 remain catalogue-only. Lone Druid's two rule IDs share one innate identity. |
 | Separate model-bound AD adaptations | 1 | Faceless Void's Chronosphere protection is tracked separately from the catalogued Distortion Field innate. |
 | Separate Ability Draft innate grants | 2 | Bane/Nightmare and Tinker/Rearm are registered ability-granted effects, not rules for Bane's Ichor of Nyctasha or Tinker's Eureka!. |

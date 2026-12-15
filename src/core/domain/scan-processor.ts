@@ -970,6 +970,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     allScoredEntities,
     innateMatchesByAbility,
     mechanicDependenciesByAbility,
+    abilityInteractionMatchesByAbility,
   )
 
   const enrichedStandard = enrichSlots(
@@ -981,6 +982,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     allScoredEntities,
     innateMatchesByAbility,
     mechanicDependenciesByAbility,
+    abilityInteractionMatchesByAbility,
   )
 
   const enrichedSelected = enrichSlots(
@@ -992,6 +994,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     [],
     innateMatchesByAbility,
     mechanicDependenciesByAbility,
+    abilityInteractionMatchesByAbility,
   )
 
   const enrichedHeroModels = enrichHeroModels(
@@ -1759,6 +1762,10 @@ function enrichSlots(
   mechanicDependenciesByAbility: Map<
     string,
     NonNullable<EnrichedScanSlot['mechanicDependencies']>
+  > = new Map(),
+  abilityInteractionMatchesByAbility: Map<
+    string,
+    ReturnType<typeof evaluateAbilityInteractions>
   > = new Map(),
 ): EnrichedScanSlot[] {
   const scoredAbilityLookup = new Map(

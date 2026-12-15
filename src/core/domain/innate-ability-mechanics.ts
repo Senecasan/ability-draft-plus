@@ -405,6 +405,14 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         evidence:
           'https://liquipedia.net/dota2/Batrider — Flamebreak deals magical spell damage in 1-second intervals, starting 1 second after the debuff is applied; duration is 2/3/4/5 seconds by ability level.',
       },
+      {
+        kind: 'ability_dependency',
+        trigger: 'cast',
+        requiredAbilities: ['batrider_sticky_napalm'],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Ability_Draft — Flamebreak requires Sticky Napalm to apply its dependent component in Ability Draft.',
+      },
     ],
     beastmaster_summon_razorback: [
       {
@@ -685,16 +693,6 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         verifiedPatch: '7.42a',
         evidence:
           'https://liquipedia.net/dota2/Troll_Warlord — Whirling Axes (Ranged) switches Battle Stance off and changes the Troll Warlord model to ranged form; the effect is model-specific.',
-      },
-    ],
-    batrider_flamebreak: [
-      {
-        kind: 'ability_dependency',
-        trigger: 'cast',
-        requiredAbilities: ['batrider_sticky_napalm'],
-        verifiedPatch: '7.42a',
-        evidence:
-          'https://liquipedia.net/dota2/Ability_Draft — batrider flamebreak requires batrider sticky napalm to apply its dependent component in Ability Draft.',
       },
     ],
     bounty_hunter_shuriken_toss: [

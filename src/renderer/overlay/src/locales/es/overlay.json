@@ -126,6 +126,16 @@
     "denyComboWeak": "Solo negar — completa {{names}} del enemigo, pero es débil para ti",
     "pickAsap": "Comunidad: elígela cuanto antes — gana {{wr}}, suele irse hacia la elección {{pick}}",
     "innateMatch": "{innateName}: {reason}",
+    "abilityInteractionMatch": "Sinergia: {interaction} reacciona al daño de {partner}.",
+    "abilityInteractionTargetDebuff": "El objetivo debe tener aplicado previamente el efecto correspondiente.",
+    "abilityInteractions": {
+      "names": {
+        "stickyNapalm": "Sticky Napalm",
+        "liquidFrost": "Liquid Frost"
+      },
+      "stickyNapalm": "Cada evento de daño válido atribuido al dueño de la habilidad puede activar el daño adicional de Napalm contra un enemigo afectado por Sticky Napalm. El daño de unidades controladas y las fuentes excluidas no lo activan.",
+      "liquidFrost": "Cada evento de daño válido atribuido al dueño de la habilidad puede activar el daño adicional de Liquid Frost contra un enemigo afectado por su debuff. El daño de unidades controladas y las fuentes excluidas no lo activan."
+    },
     "innateReasons": {
       "beastmasterSummons": "Tus invocaciones controladas, creeps dominados e ilusiones reciben el aura de velocidad de ataque de Inner Beast.",
       "phantomLancerIllusions": "Las ilusiones de tu héroe reciben el daño mínimo de Illusory Armaments al crearse.",

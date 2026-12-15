@@ -126,6 +126,16 @@
     "denyComboWeak": "Vain esto — täydentää vihollisen {{names}}, mutta heikko valinta sinulle",
     "pickAsap": "Yhteisö: ota heti — voittaa {{wr}}, yleensä poissa valintaan {{pick}} mennessä",
     "innateMatch": "{innateName}: {reason}",
+    "abilityInteractionMatch": "Synergia: {interaction} reagoi kyvyn {partner} aiheuttamaan vahinkoon.",
+    "abilityInteractionTargetDebuff": "Kohteella täytyy jo olla vastaava heikennys.",
+    "abilityInteractions": {
+      "names": {
+        "stickyNapalm": "Sticky Napalm",
+        "liquidFrost": "Liquid Frost"
+      },
+      "stickyNapalm": "Jokainen kyvyn omistajalle kirjautuva kelvollinen vahinkotapahtuma voi laukaista Napalmin lisävahingon viholliseen, jolla on Sticky Napalm -heikennys. Hallittujen yksiköiden vahinko ja poissuljetut lähteet eivät laukaise sitä.",
+      "liquidFrost": "Jokainen kyvyn omistajalle kirjautuva kelvollinen vahinkotapahtuma voi laukaista Liquid Frostin lisävahingon viholliseen, jolla on sen heikennys. Hallittujen yksiköiden vahinko ja poissuljetut lähteet eivät laukaise sitä."
+    },
     "innateReasons": {
       "beastmasterSummons": "Hallinnassasi olevat kutsutut yksiköt, vallatut creepit ja illuusiot saavat Inner Beastin hyökkäysnopeusauran.",
       "phantomLancerIllusions": "Sankarihahmosi illuusiot saavat Illusory Armaments -kyvyn vähimmäisvahingon luontihetkellä.",

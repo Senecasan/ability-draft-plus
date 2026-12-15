@@ -1,8 +1,15 @@
 import type {
+  AbilityDamageAttribution,
   AbilityDamageMechanism,
   AbilityDamageTargetTeam,
   AbilityDamageType,
   UpgradeKind,
+        damageAttribution: 'ability_owner',
+        damageAttribution: 'ability_owner',
+        damageAttribution: 'ability_owner',
+        damageAttribution: 'ability_owner',
+        damageAttribution: 'ability_owner',
+        damageAttribution: 'ability_owner',
 } from './ability-tags'
 
 // Mechanical facts about ability behavior: created/affected unit classes, triggers,
@@ -89,8 +96,12 @@ export interface InnateAbilityMechanic {
   /** Damage facts remain paired; do not infer missing type/mechanism values. */
   damageType?: AbilityDamageType
   damageMechanism?: AbilityDamageMechanism
+  /** Explicit event owner; absence means damage attribution is unknown. */
+  damageAttribution?: AbilityDamageAttribution
   /** Interval between repeated damage events, when the source explicitly documents it. */
   damageTickIntervalSeconds?: number
+  /** Delay to the first repeated event when it differs from the regular interval. */
+  damageTickFirstIntervalSeconds?: number
   /** Tick-event count by ability level (level 1 at index 0); omitted when unknown. */
   damageTickCountByLevel?: readonly number[]
   strong?: boolean
@@ -357,6 +368,48 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         verifiedPatch: '7.42a',
         evidence:
           'https://liquipedia.net/dota2/Vengeful_Spirit — Scepter creates a strong Vengeance illusion when the aura owner dies.',
+      },
+    ],
+    batrider_firefly: [
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'magical',
+        damageMechanism: 'periodic',
+        damageAttribution: 'ability_owner',
+        targetTeam: 'enemy',
+        damageTickIntervalSeconds: 0.5,
+        damageTickFirstIntervalSeconds: 0.4,
+        damageTickCountByLevel: [31, 31, 31, 31],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Batrider — Firefly deals magical spell damage in repeated intervals; the first interval is 0.4 seconds and subsequent intervals are 0.5 seconds, for 31 events over the full duration.',
+      },
+    ],
+    batrider_flamebreak: [
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'magical',
+        damageMechanism: 'direct',
+        damageAttribution: 'ability_owner',
+        targetTeam: 'enemy',
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Batrider — Flamebreak applies an initial magical spell damage event to enemies.',
+      },
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'magical',
+        damageMechanism: 'periodic',
+        damageAttribution: 'ability_owner',
+        targetTeam: 'enemy',
+        damageTickIntervalSeconds: 1,
+        damageTickCountByLevel: [2, 3, 4, 5],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Batrider — Flamebreak deals magical spell damage in 1-second intervals, starting 1 second after the debuff is applied; duration is 2/3/4/5 seconds by ability level.',
       },
     ],
     beastmaster_summon_razorback: [
@@ -909,6 +962,51 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         verifiedPatch: '7.42a',
         evidence:
           'https://liquipedia.net/dota2/Ability_Draft — undying flesh golem requires undying tombstone to apply its dependent component in Ability Draft.',
+      },
+    ],
+    jakiro_dual_breath: [
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'magical',
+        damageMechanism: 'periodic',
+        damageAttribution: 'ability_owner',
+        targetTeam: 'enemy',
+        damageTickIntervalSeconds: 0.5,
+        damageTickCountByLevel: [10, 10, 10, 10],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Jakiro — Dual Breath deals magical spell damage in 0.5-second intervals, for 10 repeated damage instances.',
+      },
+    ],
+    jakiro_liquid_fire: [
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'magical',
+        damageMechanism: 'periodic',
+        damageAttribution: 'ability_owner',
+        targetTeam: 'enemy',
+        damageTickIntervalSeconds: 0.5,
+        damageTickCountByLevel: [10, 10, 10, 10],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Jakiro — Liquid Fire burn deals magical spell damage in 0.5-second intervals, for 10 events over a full debuff duration.',
+      },
+    ],
+    jakiro_macropyre: [
+      {
+        kind: 'damage',
+        trigger: 'damage_dealt',
+        damageType: 'magical',
+        damageMechanism: 'periodic',
+        damageAttribution: 'ability_owner',
+        targetTeam: 'enemy',
+        damageTickIntervalSeconds: 0.5,
+        damageTickCountByLevel: [21, 21, 21],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Jakiro — Macropyre deals magical spell damage in 0.5-second intervals, starting immediately upon debuff application, over 21 instances.',
       },
     ],
     kunkka_torrent: [

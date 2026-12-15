@@ -58,6 +58,16 @@ function makeCoord(heroOrder: number): SlotCoordinate {
 }
 
 const abilityDb: Record<string, AbilityDetail> = {
+  batrider_sticky_napalm: {
+    abilityId: 11, name: 'batrider_sticky_napalm', displayName: 'Sticky Napalm',
+    heroId: 11, winrate: 0.53, highSkillWinrate: 0.55,
+    pickRate: 8, hsPickRate: 7, isUltimate: false, abilityOrder: 0,
+  },
+  batrider_firefly: {
+    abilityId: 12, name: 'batrider_firefly', displayName: 'Firefly',
+    heroId: 11, winrate: 0.54, highSkillWinrate: 0.56,
+    pickRate: 9, hsPickRate: 8, isUltimate: false, abilityOrder: 2,
+  },
   fireball: {
     abilityId: 1, name: 'fireball', displayName: 'Fireball',
     heroId: 1, winrate: 0.55, highSkillWinrate: 0.57,
@@ -252,6 +262,33 @@ function makeInitialScanInput(): ScanProcessorInput {
 
 describe('processScanResults', () => {
   describe('initial scan', () => {
+    it('surfaces verified ability interactions for candidates that complete my own picks', () => {
+      const input = makeInitialScanInput()
+      const raw = input.rawResults as InitialScanResults
+      raw.standard = [
+        makeScanResult('batrider_firefly', 0, 0, false),
+        makeScanResult('batrider_sticky_napalm', 0, 1, false),
+      ]
+      raw.selectedAbilities = [makeScanResult('batrider_sticky_napalm', 0, 0, false)]
+      input.state.mySelectedSpotHeroOrder = 0
+
+      const { overlayPayload } = processScanResults(input)
+      const firefly = overlayPayload.scanData!.standard.find(
+        (ability) => ability.name === 'batrider_firefly',
+      )
+
+      expect(firefly?.abilityInteractionMatches).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            ruleId: 'batrider-sticky-napalm-owner-damage-events',
+            partnerAbilityName: 'batrider_sticky_napalm',
+            interactionNameKey: 'tooltip.abilityInteractions.names.stickyNapalm',
+            targetDebuffRequired: true,
+          }),
+        ]),
+      )
+    })
+
     it('returns a valid OverlayDataPayload', () => {
       const { overlayPayload } = processScanResults(makeInitialScanInput())
       expect(overlayPayload).toBeDefined()

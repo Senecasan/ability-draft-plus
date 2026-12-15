@@ -307,6 +307,39 @@ function AbilityTooltipContent({
           )}
         </div>
       ))}
+      {slot.abilityInteractionMatches?.map((match) => (
+        <div key={match.matchId} className="tooltip-stat tooltip-aghs">
+          {t('tooltip.abilityInteractionMatch', {
+            interaction: t(match.interactionNameKey),
+            partner: match.partnerDisplayName,
+          })}
+          <span> · {t(match.reason)}</span>
+          {match.targetDebuffRequired && (
+            <span> · {t('tooltip.abilityInteractionTargetDebuff')}</span>
+          )}
+          {match.requiredAbilities && match.requiredAbilities.length > 0 && (
+            <span>
+              {' · '}
+              {t('tooltip.innateNeedsAbility', {
+                abilities: match.requiredAbilities.join(', '),
+              })}
+            </span>
+          )}
+          {match.requiredUpgrade && (
+            <span>
+              {' · '}
+              {t('tooltip.innateUpgradeRequired', {
+                upgrade: t(
+                  match.requiredUpgrade === 'scepter'
+                    ? 'tooltip.innateScepter'
+                    : 'tooltip.innateShard',
+                ),
+              })}
+            </span>
+          )}
+          {match.conditional && <span> · {t('tooltip.innateConditional')}</span>}
+        </div>
+      ))}
       {slot.inertOnModel && (
         <div className="tooltip-stat tooltip-inert">{t('tooltip.inertOnModel')}</div>
       )}

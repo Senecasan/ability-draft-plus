@@ -103,12 +103,16 @@ export type AbilityDamageMechanism =
   | 'summon'
   | 'attack_modifier'
   | 'conditional'
+/** Explicit credit for a damage event; absent means the source is unknown. */
+export type AbilityDamageAttribution = 'ability_owner' | 'controlled_unit' | 'environment'
 export type AbilityDamageSource = 'valve_kv' | 'dotaconstants' | 'manual_review'
 export type AbilityDamageTargetTeam = 'ally' | 'enemy' | 'ally_or_enemy'
 
 export interface AbilityDamageComponent {
   type: AbilityDamageType
   mechanism: AbilityDamageMechanism
+  /** Who receives source credit for this damage event; omitted when unverified. */
+  damageAttribution?: AbilityDamageAttribution
   /** Team of the target hit by this damage component; unknown when omitted. */
   targetTeam?: AbilityDamageTargetTeam
   /** Whether this source is eligible for effects that require an on-cast event. */

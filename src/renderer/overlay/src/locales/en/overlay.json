@@ -126,6 +126,16 @@
     "denyComboWeak": "Deny only — completes the enemy's {{names}}, but a weak pick for you",
     "pickAsap": "Community: pick as soon as possible — wins {{wr}}, usually gone by pick {{pick}}",
     "innateMatch": "{innateName}: {reason}",
+    "abilityInteractionMatch": "Synergy: {interaction} reacts to damage from {partner}.",
+    "abilityInteractionTargetDebuff": "The target must already have the matching debuff.",
+    "abilityInteractions": {
+      "names": {
+        "stickyNapalm": "Sticky Napalm",
+        "liquidFrost": "Liquid Frost"
+      },
+      "stickyNapalm": "Each eligible damage event credited to the ability owner can trigger Napalm's extra damage on an enemy carrying Sticky Napalm. Controlled-unit damage and excluded sources do not trigger it.",
+      "liquidFrost": "Each eligible damage event credited to the ability owner can trigger Liquid Frost bonus damage on an enemy carrying its debuff. Controlled-unit damage and excluded sources do not trigger it."
+    },
     "innateReasons": {
       "beastmasterSummons": "Your controlled summons, dominated creeps, and illusions receive Inner Beast's attack speed aura.",
       "phantomLancerIllusions": "Illusions of your hero receive Illusory Armaments' minimum outgoing-damage floor when created.",

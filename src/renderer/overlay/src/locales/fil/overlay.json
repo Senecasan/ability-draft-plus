@@ -126,6 +126,16 @@
     "denyComboWeak": "Deny lang — kinukumpleto ang {{names}} ng kalaban, pero mahina para sa iyo",
     "pickAsap": "Komunidad: kunin agad — nananalo ng {{wr}}, karaniwang nawawala pagsapit ng pick {{pick}}",
     "innateMatch": "{innateName}: {reason}",
+    "abilityInteractionMatch": "Synergy: tumutugon ang {interaction} sa damage mula sa {partner}.",
+    "abilityInteractionTargetDebuff": "Dapat may nakalagay nang katugmang debuff sa target.",
+    "abilityInteractions": {
+      "names": {
+        "stickyNapalm": "Sticky Napalm",
+        "liquidFrost": "Liquid Frost"
+      },
+      "stickyNapalm": "Bawat angkop na damage event na ibinibilang sa may-ari ng ability ay maaaring mag-trigger ng dagdag na damage ng Napalm sa kalabang may Sticky Napalm. Hindi ito nagti-trigger mula sa damage ng kontroladong unit at mga hindi pinapayagang source.",
+      "liquidFrost": "Bawat angkop na damage event na ibinibilang sa may-ari ng ability ay maaaring mag-trigger ng bonus damage ng Liquid Frost sa kalabang may debuff nito. Hindi ito nagti-trigger mula sa damage ng kontroladong unit at mga hindi pinapayagang source."
+    },
     "innateReasons": {
       "beastmasterSummons": "Nakakatanggap ng attack speed aura ng Inner Beast ang mga summon na kontrolado mo, mga na-dominate na creep, at mga illusion.",
       "phantomLancerIllusions": "Tumatanggap ang mga ilusyon ng iyong hero ng minimum outgoing-damage floor ng Illusory Armaments kapag nalikha.",

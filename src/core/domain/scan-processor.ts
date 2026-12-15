@@ -50,6 +50,8 @@ import { determineTopTierEntities } from './top-tier'
 import { evaluateInnateModifiers, type InnateMatch } from './innate-engine'
 import { INNATE_RULES } from './innate-rules'
 import { getInnateAbilityMechanics } from './innate-ability-mechanics'
+import { evaluateAbilityInteractions } from './ability-interaction-engine'
+import { ABILITY_INTERACTION_RULES } from './ability-interaction-rules'
 import {
   RESCAN_GUARD_MAX_CONSECUTIVE_REJECTIONS,
   PERSONAL_SCORE_DELTA_EPSILON,
@@ -568,6 +570,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
         trigger: 'damage_dealt' as const,
         damageType: component.type,
         damageMechanism: component.mechanism,
+        damageAttribution: component.damageAttribution,
         targetTeam: component.targetTeam,
         triggersOnCastEffect: component.triggersOnCastEffect,
         verifiedPatch: damageProfile.sourcePatch,
@@ -589,6 +592,22 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     const existing = innateMatchesByAbility.get(match.abilityName) ?? []
     existing.push(match)
     innateMatchesByAbility.set(match.abilityName, existing)
+  }
+
+  // Pair-level interaction rules react to eligible damage events from abilities
+  // owned by the drafter. They are separate from model-bound innate rules.
+  const abilityInteractionMatchesByAbility = new Map<
+    string,
+    ReturnType<typeof evaluateAbilityInteractions>
+  >()
+  for (const match of evaluateAbilityInteractions({
+    candidates: innateCandidates,
+    rules: ABILITY_INTERACTION_RULES,
+    draftedAbilityNames: [...myPickNames],
+  })) {
+    const existing = abilityInteractionMatchesByAbility.get(match.abilityName) ?? []
+    existing.push(match)
+    abilityInteractionMatchesByAbility.set(match.abilityName, existing)
   }
 
   // Dependency gate (requires): an ability with requirements is only ever
@@ -1763,6 +1782,19 @@ function enrichSlots(
       ...slot,
       displayName: details.displayName,
       mechanicDependencies: mechanicDependenciesByAbility.get(slot.name),
+      abilityInteractionMatches: abilityInteractionMatchesByAbility.get(slot.name)?.map((match) => ({
+        ruleId: match.ruleId,
+        matchId: match.matchId,
+        interactionNameKey: match.interactionNameKey,
+        partnerAbilityName: match.partnerAbilityName,
+        partnerDisplayName: match.partnerDisplayName,
+        reason: match.reason,
+        verifiedPatch: match.verifiedPatch,
+        conditional: match.conditional,
+        targetDebuffRequired: match.targetDebuffRequired,
+        requiredUpgrade: match.requiredUpgrade,
+        requiredAbilities: match.requiredAbilities,
+      })),
       innateMatches: innateMatchesByAbility.get(slot.name)?.map((match) => ({
         ruleId: match.ruleId,
         matchId: match.matchId,

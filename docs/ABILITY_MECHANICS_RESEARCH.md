@@ -85,7 +85,7 @@ Snapshot: `feature/innate-hero-synergy`, audited against the repository's shippe
 | Innate interaction coverage | 13/127 innate identities | 13 catalogued innates have at least one rule for that exact innate; 114 remain catalogue-only. Lone Druid's two rule IDs share one innate identity. |
 | Separate model-bound AD adaptations | 1 | Faceless Void's Chronosphere protection is tracked separately from the catalogued Distortion Field innate. |
 | Separate Ability Draft innate grants | 2 | Bane/Nightmare and Tinker/Rearm are registered ability-granted effects, not rules for Bane's Ichor of Nyctasha or Tinker's Eureka!. |
-| Generated damage profiles | 0 | The separate per-ability damage-profile generator remains empty. Four manually reviewed Zeus spell facts plus two curated repeated-damage facts (Kunkka Torrent and Sand Storm) live in the mechanic index, not in generated profiles. |
+| Generated damage profiles | 0 | The separate per-ability damage-profile generator remains empty. Four manually reviewed Zeus spell facts plus seven reviewed damage-event source abilities (Batrider Firefly/Flamebreak, Jakiro Dual Breath/Liquid Fire/Macropyre, Kunkka Torrent and Sand King Sand Storm) live in the mechanic index, not in generated profiles. |
 | Full ability dossiers | 0 | A partial mechanic fact must not be called a complete ability review. |
 | Cross-model team interaction graph | Not implemented | Current evaluation is selected-model-centric and does not compute the full allied/enemy model cross-product. |
 

@@ -236,6 +236,20 @@ export interface EnrichedScanSlot extends ScanResult {
   /** Round-5 pick_asap community verdict: own border + tooltip with the live
    * numbers. Display only — the score never moves for it. */
   pickAsap?: boolean
+  /** Verified ability-to-ability event interactions with one of the user's own picks. */
+  abilityInteractionMatches?: {
+    ruleId: string
+    matchId: string
+    interactionNameKey: string
+    partnerAbilityName: string
+    partnerDisplayName: string
+    reason: string
+    verifiedPatch: string
+    conditional?: boolean
+    targetDebuffRequired?: boolean
+    requiredUpgrade?: 'shard' | 'scepter'
+    requiredAbilities?: readonly string[]
+  }[]
   /** Verified model-innate interactions relevant to this ability. Explanatory only. */
   innateMatches?: {
     ruleId: string

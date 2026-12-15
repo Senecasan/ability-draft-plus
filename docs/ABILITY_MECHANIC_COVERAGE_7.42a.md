@@ -7,8 +7,8 @@ Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-he
 - **Innate catalogue:** 127 hero models.
 - **Innates with matching registered interaction rules:** 13; **catalogue-only:** 114. Catalogue-only means no curated rule is registered yet, not that no interaction exists.
 - **Ability tag dataset:** 513 abilities.
-- **Abilities with partial mechanic facts:** 76/513 (14.8%). These facts are focused records, not complete ability dossiers.
-- **Abilities without a curated mechanic fact:** 437/513. They are pending research, not verified non-synergies.
+- **Abilities with partial mechanic facts:** 81/513 (15.8%). These facts are focused records, not complete ability dossiers.
+- **Abilities without a curated mechanic fact:** 432/513. They are pending research, not verified non-synergies.
 - **Complete ability dossiers:** 0.
 - **Generated per-ability damage profiles:** 0. Four manually reviewed Zeus spell facts plus Kunkka Torrent and Sand King Sand Storm cadence records are maintained separately in the curated mechanic index.
 - **Bex & Bogg:** absent from the generated hero/ability datasets; a pending model profile and Mouth of Madness rule are registered, but cannot activate until the generated roster/model-identification pipeline is refreshed.
@@ -352,3 +352,10 @@ winter_wyvern_arctic_burn, winter_wyvern_splinter_blast, winter_wyvern_winters_c
 wisp_relocate, wisp_spirits, wisp_tether, witch_doctor_death_ward
 witch_doctor_maledict, witch_doctor_paralyzing_cask, witch_doctor_voodoo_restoration
 ```
+
+
+## Damage-event interaction foundation (7.42a)
+
+The reviewed damage-event source set now includes Batrider's Firefly and Flamebreak, Jakiro's Dual Breath, Liquid Fire and Macropyre, Kunkka's Torrent, Sand King's Sand Storm, and Zeus's four direct magical damage spells. The source-attribution field is intentionally required by the interaction engine; generic DOT tags alone do not activate a rule.
+
+The first pair rules are Sticky Napalm (eligible damage events from the ability owner against a Napalm-debuffed enemy) and Liquid Frost (eligible owner-sourced damage events against a Frost-debuffed enemy, with its Ability Draft unlock marked conditional). This is still a partial index, not an exhaustive audit of every periodic spell.

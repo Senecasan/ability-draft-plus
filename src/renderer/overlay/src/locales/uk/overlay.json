@@ -182,7 +182,7 @@
   "draftPlans": {
     "controlledUnits": "Controlled-unit build: {sources} empower the units created by this ability",
     "attackCarry": "Right-click build: {sources} provide critical strikes to build around",
-    "possible": "Possible link — the summoned unit's exact control type is not verified",
+    "possible": "Умовна або неповна механіка — можлива взаємодія, а не підтверджена комбінація",
     "inferred": "Inferred from ability tags; not a verified direct interaction"
   },
   "draftPlanEffects": {
@@ -196,5 +196,17 @@
     "damage_amplification": "damage amplification",
     "survivability": "survivability",
     "cooldown_reduction": "cooldown reduction"
+  },
+  "statusCounters": {
+    "cleanse": "Очищення союзника: зняти {statuses} від {source} ({strength})",
+    "purge": "Зняти баф із ворога: {statuses} від {source} ({strength})",
+    "strength": {
+      "basic": "базовий dispel",
+      "strong": "сильний dispel"
+    }
+  },
+  "statusConditions": {
+    "nightmareAltCast": "Примусове переміщення вимикається альтернативним застосуванням.",
+    "shadowShamanBreakTalent": "Break потребує таланту Shadow Shaman 15-го рівня."
   }
 }

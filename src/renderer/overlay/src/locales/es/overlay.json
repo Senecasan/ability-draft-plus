@@ -182,7 +182,7 @@
   "draftPlans": {
     "controlledUnits": "Controlled-unit build: {sources} empower the units created by this ability",
     "attackCarry": "Right-click build: {sources} provide critical strikes to build around",
-    "possible": "Possible link — the summoned unit's exact control type is not verified",
+    "possible": "Mecánica condicional o incompleta: posible sinergia, no interacción confirmada",
     "inferred": "Inferred from ability tags; not a verified direct interaction"
   },
   "draftPlanEffects": {
@@ -196,5 +196,17 @@
     "damage_amplification": "damage amplification",
     "survivability": "survivability",
     "cooldown_reduction": "cooldown reduction"
+  },
+  "statusCounters": {
+    "cleanse": "Disipar aliado: eliminar {statuses} de {source} ({strength})",
+    "purge": "Purgar enemigo: eliminar {statuses} de {source} ({strength})",
+    "strength": {
+      "basic": "disipación básica",
+      "strong": "disipación fuerte"
+    }
+  },
+  "statusConditions": {
+    "nightmareAltCast": "El componente de desplazamiento forzado se desactiva con Alt-Cast.",
+    "shadowShamanBreakTalent": "Break requiere el talento de nivel 15 de Shadow Shaman."
   }
 }

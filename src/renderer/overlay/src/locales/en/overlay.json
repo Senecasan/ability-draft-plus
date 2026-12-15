@@ -182,7 +182,7 @@
   "draftPlans": {
     "controlledUnits": "Controlled-unit build: {sources} empower the units created by this ability",
     "attackCarry": "Right-click build: {sources} provide critical strikes to build around",
-    "possible": "Possible link — the summoned unit's exact control type is not verified",
+    "possible": "Conditional or incomplete mechanics — treat this as a possible link, not a confirmed interaction",
     "inferred": "Inferred from ability tags; not a verified direct interaction"
   },
   "draftPlanEffects": {
@@ -196,5 +196,17 @@
     "damage_amplification": "damage amplification",
     "survivability": "survivability",
     "cooldown_reduction": "cooldown reduction"
+  },
+  "statusCounters": {
+    "cleanse": "Cleanse ally: remove {statuses} from {source} ({strength})",
+    "purge": "Purge enemy: remove {statuses} from {source} ({strength})",
+    "strength": {
+      "basic": "basic dispel",
+      "strong": "strong dispel"
+    }
+  },
+  "statusConditions": {
+    "nightmareAltCast": "The forced-movement component is disabled by Alt-Cast.",
+    "shadowShamanBreakTalent": "Break requires Shadow Shaman's level 15 talent."
   }
 }

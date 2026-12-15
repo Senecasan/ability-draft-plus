@@ -340,13 +340,24 @@ function AbilityTooltipContent({
         <div key={match.matchId} className="tooltip-stat tooltip-aghs">
           {match.plan === 'statusFollowup'
             ? formatStatusFollowup(i18n.language, match)
-            : t(`tooltip.draftPlans.${match.plan}`, { sources: match.sourceNames.join(', ') })}
+            : match.plan === 'statusCounter'
+              ? t(`tooltip.statusCounters.${match.statusCounterKind}`, {
+                  statuses: (match.statusTypes ?? [])
+                    .map((status) => status.replace(/_/g, ' '))
+                    .join(', '),
+                  source: match.sourceNames.join(', '),
+                  strength: t(`tooltip.statusCounters.strength.${match.statusDispelStrength}`),
+                })
+              : t(`tooltip.draftPlans.${match.plan}`, { sources: match.sourceNames.join(', ') })}
           {match.effects.length > 0 && (
             <span>
               {' · '}
               {match.effects.map((effect) => t(`tooltip.draftPlanEffects.${effect}`)).join(', ')}
             </span>
           )}
+          {match.conditionNotes?.map((note) => (
+            <span key={note}> · {t(note)}</span>
+          ))}
           {match.confidence !== 'verified' && (
             <span> · {t(`tooltip.draftPlans.${match.confidence}`)}</span>
           )}

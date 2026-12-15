@@ -182,7 +182,7 @@
   "draftPlans": {
     "controlledUnits": "Controlled-unit build: {sources} empower the units created by this ability",
     "attackCarry": "Right-click build: {sources} provide critical strikes to build around",
-    "possible": "Possible link — the summoned unit's exact control type is not verified",
+    "possible": "May kondisyon o kulang ang datos — posibleng koneksyon, hindi pa kumpirmadong interaction",
     "inferred": "Inferred from ability tags; not a verified direct interaction"
   },
   "draftPlanEffects": {
@@ -196,5 +196,17 @@
     "damage_amplification": "damage amplification",
     "survivability": "survivability",
     "cooldown_reduction": "cooldown reduction"
+  },
+  "statusCounters": {
+    "cleanse": "Linisin ang kakampi: alisin ang {statuses} mula sa {source} ({strength})",
+    "purge": "Alisin ang buff ng kalaban: {statuses} mula sa {source} ({strength})",
+    "strength": {
+      "basic": "basic dispel",
+      "strong": "strong dispel"
+    }
+  },
+  "statusConditions": {
+    "nightmareAltCast": "Nadidisable ng Alt-Cast ang forced-movement component.",
+    "shadowShamanBreakTalent": "Kailangan ng level 15 talent ni Shadow Shaman para sa Break."
   }
 }

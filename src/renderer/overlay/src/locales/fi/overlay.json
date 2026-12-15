@@ -182,7 +182,7 @@
   "draftPlans": {
     "controlledUnits": "Controlled-unit build: {sources} empower the units created by this ability",
     "attackCarry": "Right-click build: {sources} provide critical strikes to build around",
-    "possible": "Possible link — the summoned unit's exact control type is not verified",
+    "possible": "Ehdollinen tai puutteellisesti tunnettu mekaniikka — mahdollinen yhteys, ei vahvistettu vuorovaikutus",
     "inferred": "Inferred from ability tags; not a verified direct interaction"
   },
   "draftPlanEffects": {
@@ -196,5 +196,17 @@
     "damage_amplification": "damage amplification",
     "survivability": "survivability",
     "cooldown_reduction": "cooldown reduction"
+  },
+  "statusCounters": {
+    "cleanse": "Puhdista liittolainen: poista {statuses} lähteestä {source} ({strength})",
+    "purge": "Poista vihollisen vahvistus: {statuses} lähteestä {source} ({strength})",
+    "strength": {
+      "basic": "peruspuhdistus",
+      "strong": "vahva puhdistus"
+    }
+  },
+  "statusConditions": {
+    "nightmareAltCast": "Pakotettu liike poistuu käytöstä Alt-Castilla.",
+    "shadowShamanBreakTalent": "Break vaatii Shadow Shamanin tason 15 talentin."
   }
 }

@@ -182,7 +182,7 @@
   "draftPlans": {
     "controlledUnits": "План через подконтрольных существ: {sources} усиливают юнитов этой способности",
     "attackCarry": "План через автоатаки: {sources} дают критические удары, которые можно усилить",
-    "possible": "Возможная связка — точный тип призванного юнита пока не подтверждён",
+    "possible": "Условная или неполная механика — возможная связка, а не подтверждённое взаимодействие",
     "inferred": "Выведено по тегам способностей, а не подтверждено точной механикой"
   },
   "draftPlanEffects": {
@@ -196,5 +196,17 @@
     "damage_amplification": "усиление урона",
     "survivability": "выживаемость",
     "cooldown_reduction": "сокращение перезарядки"
+  },
+  "statusCounters": {
+    "cleanse": "Очистка союзника: снять {statuses} от {source} ({strength})",
+    "purge": "Снятие баффа с врага: {statuses} от {source} ({strength})",
+    "strength": {
+      "basic": "basic dispel",
+      "strong": "strong dispel"
+    }
+  },
+  "statusConditions": {
+    "nightmareAltCast": "Принудительное перемещение отключается альтернативным применением.",
+    "shadowShamanBreakTalent": "Брейк требует таланта Shadow Shaman 15-го уровня."
   }
 }

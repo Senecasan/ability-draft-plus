@@ -182,7 +182,7 @@
   "draftPlans": {
     "controlledUnits": "Controlled-unit build: {sources} empower the units created by this ability",
     "attackCarry": "Right-click build: {sources} provide critical strikes to build around",
-    "possible": "Possible link — the summoned unit's exact control type is not verified",
+    "possible": "条件性或信息不完整的机制——仅为可能的联动，并非已确认的交互",
     "inferred": "Inferred from ability tags; not a verified direct interaction"
   },
   "draftPlanEffects": {
@@ -196,5 +196,17 @@
     "damage_amplification": "damage amplification",
     "survivability": "survivability",
     "cooldown_reduction": "cooldown reduction"
+  },
+  "statusCounters": {
+    "cleanse": "净化队友：移除来自 {source} 的 {statuses}（{strength}）",
+    "purge": "驱散敌方增益：移除来自 {source} 的 {statuses}（{strength}）",
+    "strength": {
+      "basic": "基础驱散",
+      "strong": "强驱散"
+    }
+  },
+  "statusConditions": {
+    "nightmareAltCast": "Alt-Cast 会关闭强制位移效果。",
+    "shadowShamanBreakTalent": "Break 需要 Shadow Shaman 的 15 级天赋。"
   }
 }

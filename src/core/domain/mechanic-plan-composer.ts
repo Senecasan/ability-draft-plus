@@ -228,6 +228,13 @@ export function composeMechanicPlans(
   }
 
   const draftedAbilityNames = new Set(input.draftedFacts.map((binding) => binding.fact.source.name))
+  const friendlyDraftedAbilityNames = [
+    ...new Set(
+      input.draftedFacts
+        .filter((binding) => binding.ownerSide === 'friendly')
+        .map((binding) => binding.fact.source.name),
+    ),
+  ]
   const candidateFacts = input.candidateFacts.filter(
     (binding) =>
       binding.ownerSide !== 'enemy' && !draftedAbilityNames.has(binding.fact.source.name),
@@ -277,6 +284,7 @@ export function composeMechanicPlans(
       sourceFacts,
       candidateFacts: nextCandidateFacts,
       patch: input.patch,
+      draftedAbilityNames: friendlyDraftedAbilityNames,
     })
 
     for (const match of nextMatches) {
@@ -291,6 +299,7 @@ export function composeMechanicPlans(
       sourceFacts: [source],
       candidateFacts,
       patch: input.patch,
+      draftedAbilityNames: friendlyDraftedAbilityNames,
     })
     for (const match of firstMatches) {
       if (source.ownerSide === 'enemy' && match.kind !== 'dispel_counter') continue
@@ -305,6 +314,7 @@ export function composeMechanicPlans(
       sourceFacts: candidateFacts,
       candidateFacts: friendlyDraftedFacts,
       patch: input.patch,
+      draftedAbilityNames: friendlyDraftedAbilityNames,
     }).filter((match) => match.kind !== 'dispel_counter')
     const reverseGroups = new Map<string, MechanicFactMatch[]>()
     for (const match of reverseMatches) {
@@ -344,6 +354,7 @@ export function composeMechanicPlans(
           sourceFacts,
           candidateFacts: nextCandidateFacts,
           patch: input.patch,
+      draftedAbilityNames: friendlyDraftedAbilityNames,
         })
 
         for (const match of nextMatches) {

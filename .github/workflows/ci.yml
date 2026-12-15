@@ -43,6 +43,17 @@ jobs:
           retention-days: 7
       - run: npm run typecheck
       - run: npm run lint
+      - name: Diagnose status ontology formatting
+        shell: pwsh
+        run: |
+          function Show-PrettierDiff($path, $output) {
+            npx prettier $path > $output
+            git diff --no-index $path $output
+            if ($LASTEXITCODE -eq 1) { $global:LASTEXITCODE = 0 }
+          }
+          Show-PrettierDiff 'src/core/domain/ability-effect-model.ts' "$env:TEMP/ability-effect-model.formatted.ts"
+          Show-PrettierDiff 'src/core/domain/draft-plan-engine.ts' "$env:TEMP/draft-plan-engine.formatted.ts"
+          Show-PrettierDiff 'src/core/domain/innate-ability-mechanics.ts' "$env:TEMP/innate-ability-mechanics.formatted.ts"
       - run: npm run format:check
       - run: node .agents/skills/i18n-sync/scripts/check-i18n.mjs
       - run: node .agents/skills/quality-and-release/scripts/audit-seed-data.mjs

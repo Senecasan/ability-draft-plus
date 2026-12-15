@@ -1075,7 +1075,7 @@ describe('mechanic research coverage audit', () => {
 
     expect(report.totalAbilities).toBe(abilityNames.length)
     expect(report.partiallyDocumentedAbilities).toBe(81)
-    expect(report.undocumentedAbilities).toBe(433)
+    expect(report.undocumentedAbilities).toBe(432)
     expect(report.completeDossiers).toBe(0)
 
     expect(getAbilityMechanicResearchRecord('doom_bringer_devour')).toMatchObject({

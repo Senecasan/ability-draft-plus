@@ -99,3 +99,6 @@ export type {
   RuntimeMechanicDraftContext,
   RuntimeMechanicDraftContextCoverage,
 } from './mechanic-draft-context-provider'
+
+export { resolveGsiModelAssignments } from './model-pick-attribution'
+export type { GsiModelAssignmentInput, ModelAssignment } from './model-pick-attribution'

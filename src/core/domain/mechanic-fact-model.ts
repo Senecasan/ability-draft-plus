@@ -8,6 +8,8 @@ import type {
   AbilityDamageMechanism,
   AbilityDamageTargetTeam,
   AbilityDamageType,
+  AbilityDamageEventProperties,
+  AbilityDamageEventProperty,
   UpgradeKind,
 } from './ability-tags'
 import type { AbilityMechanicKind } from './innate-ability-mechanics'
@@ -304,6 +306,21 @@ export interface MechanicDamageDescriptor {
   mechanism: AbilityDamageMechanism
   attribution: AbilityDamageAttribution | 'target' | 'environment' | 'unknown'
   targetTeam?: AbilityDamageTargetTeam
+  /** Explicit event flags; omitted means the damage event property is unknown. */
+  properties?: AbilityDamageEventProperties
+}
+
+export interface MechanicDamageEventFilter {
+  sourceAttribution: Exclude<MechanicSourceAttribution, 'unknown'>
+  damageMechanisms: readonly AbilityDamageMechanism[]
+  targetTeams: readonly AbilityDamageTargetTeam[]
+  /** Runtime combat state required on the same target receiving the damage. */
+  requiredTargetStatusIds?: readonly string[]
+  /** Draft picks that must already belong to this player. */
+  requiredDraftedAbilityNames?: readonly string[]
+  excludedSourceAbilityNames?: readonly string[]
+  /** A source event must explicitly prove these flags are false. */
+  excludedDamageProperties?: readonly AbilityDamageEventProperty[]
 }
 
 export interface MechanicMagnitude {
@@ -402,6 +419,8 @@ export interface MechanicTrigger {
   event: MechanicEventType
   sourceAttribution?: MechanicSourceAttribution
   damage?: MechanicDamageDescriptor
+  /** Typed listener contract for reusable damage-event reactions. */
+  damageEventFilter?: MechanicDamageEventFilter
   triggersOnCastEffect?: boolean
   damageTickIntervalSeconds?: number
   damageTickFirstIntervalSeconds?: number

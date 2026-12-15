@@ -12,12 +12,12 @@ This is an inventory of what is encoded in the repository at this baseline. It i
 |---|---:|---|
 | Ability-to-ability interaction rules | 2 | Both are reactive damage listeners: Sticky Napalm and Liquid Frost. |
 | Hero innate / Ability Draft adaptation rules | 18 | 11 model-bound innate rules, 6 ability-granted adaptations, 1 model adaptation. |
-| Ability mechanic registry keys | 92 | Two keys are explicitly unavailable in Ability Draft; 90 keys map to the pool. |
-| Atomic legacy ability mechanic records | 104 | These are partial facts, not 104 complete ability dossiers. |
+| Ability mechanic registry keys | 93 | Two keys are explicitly unavailable in Ability Draft; 91 keys map to the pool. |
+| Atomic legacy ability mechanic records | 105 | These are partial facts, not 105 complete ability dossiers. |
 | Hero innate catalogue | 127 | Existing coverage ledger reports 13 catalogued innate identities with registered rules and 114 without. |
-| Ability tag dataset | 513 | Existing coverage ledger reports 90 abilities with partial facts (17.5%) and 423 without curated facts. |
+| Ability tag dataset | 513 | Existing coverage ledger reports 91 abilities with partial facts (17.7%) and 422 without curated facts. |
 
-The ability-mechanic registry's 92 keys include `morphling_morph` and `ringmaster_funhouse_mirror`, both explicitly marked `availableInAbilityDraft: false`. Removing those two gives 90 pool-aligned ability keys. This agrees with the existing 90/513 partial-coverage figure; the 90 means “has at least one partial fact,” not “fully researched.”
+The ability-mechanic registry's 93 keys include `morphling_morph` and `ringmaster_funhouse_mirror`, both explicitly marked `availableInAbilityDraft: false`. Removing those two gives 91 pool-aligned ability keys. This agrees with the current 91/513 partial-coverage figure; the 91 means “has at least one partial fact,” not “fully researched.”
 
 ## 1. Ability-to-ability rules
 
@@ -57,14 +57,14 @@ The current rule scope breakdown is 11 `hero_model`, 6 `ability_granted`, and 1 
 
 ## 3. Ability mechanic fact distribution
 
-The 104 existing facts are distributed as follows:
+The 105 existing facts are distributed as follows:
 
 | Mechanic kind | Fact records |
 |---|---:|
 | Ability dependency | 29 |
 | Illusion creation | 21 |
 | Summon creation | 14 |
-| Damage event | 12 |
+| Damage event | 13 |
 | Debuff | 11 |
 | Resource interaction | 4 |
 | Ability grant | 3 |
@@ -78,17 +78,25 @@ The 104 existing facts are distributed as follows:
 
 The declared mechanic vocabulary also includes `clone`, `aura`, `heal`, `reposition`, and `projectile`, but no facts of those kinds exist in this registry at the baseline. This is absence in the curated data set, not evidence that these mechanics are unimportant or unsupported by Dota.
 
+### First real target-status relationship: Axe taunt → Counter Helix
+
+`axe_berserkers_call` applies the exact `berserkers_call_taunt` debuff to enemy units. `axe_counter_helix` carries a `benefits` relationship to that exact status. The ability's output is pure area damage; its shared event counter requires 7/6/5/4 events by level. Incoming attack attempts count even when the attack misses due to evasion, blind, or uphill disadvantage in patch 7.42. Aghanim's Scepter adds Axe's own landed attacks to the same counter. The target status therefore has a direct causal relationship to the counter's event source: taunted enemies are forced to attack the Axe holding Counter Helix.
+
+The data stores the counter separately from the damage event: `damage_dealt` is the output event, while `eventCounters` retains the incoming-attack counter, threshold, missed-attack semantics and Scepter-gated extra event source. Evidence: [Axe changelog](https://liquipedia.net/dota2/Axe/Changelogs), [Axe mechanics](https://liquipedia.net/dota2/Axe), [Taunt mechanics](https://liquipedia.net/dota2/Taunt), and [Counter Helix snapshot](https://dotapractice.com/abilities/axe-counter-helix).
+
+This is a demonstrated mechanic link, not a claim that the pair is always the best pick or that the Scepter is owned. The legacy and canonical engines are compared on the exact status ID, and a negative fixture rejects a different status.
+
 ### Important field coverage gaps
 
 | Fact field | Records carrying the field | Assessment |
 |---|---:|---|
-| Trigger | 104 | Present on every atomic record |
-| Damage type | 12 | Only damage records |
-| Damage mechanism | 12 | Only damage records |
-| Damage attribution | 12 | Present for the current damage-event slice |
+| Trigger | 105 | Present on every atomic record |
+| Damage type | 13 | Only damage records |
+| Damage mechanism | 13 | Only damage records |
+| Damage attribution | 13 | Present for the current damage-event slice |
 | Damage event exclusion flags | 0 | No source facts currently declare the full exclusion properties needed by the two reactive listeners |
 | Status effects | 13 | Partial status coverage |
-| Target-status interactions | 0 | No legacy ability fact currently expresses a target-status listener in this field |
+| Target-status interactions | 1 | Counter Helix benefits from the exact `berserkers_call_taunt` status |
 | Required ability dependencies | 30 | Substantial but still partial |
 | Upgrade gates | 12 | Some Shard/Scepter variants are represented |
 | Required hero model | 7 | Model gates appear in a small set of facts |
@@ -113,7 +121,7 @@ This inventory does not include every newer graph-composition relationship alrea
 | Family | Present in legacy registry | Canonical vocabulary / primitives | Current migration state | Next requirement |
 |---|---|---|---|---|
 | Reactive damage listeners | 2 rules | typed damage event, attribution, status target, conditions, exclusions | Partial adapter and focused parity fixtures | Add source facts for all eligible damage sources and exclusion evidence; inventory other reactive listeners |
-| Status application and follow-up | 13 status-bearing ability facts; no target-status interactions in this registry | status facts, target selectors, relationships | Canonical status matching exists with synthetic parity fixtures | Add curated real-ability status relationships, exact IDs, polarity and target side |
+| Status application and follow-up | 13 status-bearing ability facts; 1 exact target-status interaction | status facts, target selectors, relationships | One real Axe taunt → Counter Helix relationship now has legacy/canonical parity fixtures | Add more curated relationships, exact IDs, polarity, target side and ownership tests |
 | Dispel / cleanse / purge | 2 dispel ability facts | status/dispel classes and counter relationships | Partial | Cover status dispel class, immunity, death-only and undispellable cases |
 | Unit creation / control | 35 illusion/summon facts, plus unit selectors in innate rules | unit classes, owner/control selectors, creates/controls relationships | Partial | Distinguish clones, normal/strong illusions, familiars, wards, controlled/neutral units |
 | Attack modifiers and carry | 1 attack-modifier fact; legacy tag/heuristic path | attack event, modifier, attack stats | Mostly legacy heuristic | Formalize event source, delivery, target class and quantitative effect; retain inferred confidence otherwise |

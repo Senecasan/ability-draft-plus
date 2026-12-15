@@ -311,7 +311,7 @@ export interface MechanicDamageDescriptor {
 }
 
 export interface MechanicDamageEventFilter {
-  sourceAttribution: Exclude<MechanicSourceAttribution, 'unknown'>
+  sourceAttribution: AbilityDamageAttribution
   damageMechanisms: readonly AbilityDamageMechanism[]
   targetTeams: readonly AbilityDamageTargetTeam[]
   /** Runtime combat state required on the same target receiving the damage. */

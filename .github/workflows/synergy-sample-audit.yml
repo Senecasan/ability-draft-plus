@@ -17,6 +17,8 @@ jobs:
     name: Audit live pair sample sizes
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      WINDRUN_CLIENT_TAG: ${{ secrets.CLIENT_TAG }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -26,12 +28,10 @@ jobs:
         with:
           node-version: 22
 
-      - name: Verify formatter output for the new calibration helper
-        run: |
-          npx --yes prettier@3.8.1 --write src/core/domain/synergy-calibration.ts
-          git diff -- src/core/domain/synergy-calibration.ts
+      - name: Skip when Windrun client tag is not configured
+        if: env.WINDRUN_CLIENT_TAG == ''
+        run: echo '::notice::Set the CLIENT_TAG repository secret to enable the live Windrun sample audit.'
 
       - name: Fetch and summarize Windrun pair data
+        if: env.WINDRUN_CLIENT_TAG != ''
         run: npm run data:synergy-sample-audit
-        env:
-          WINDRUN_CLIENT_TAG: ${{ secrets.CLIENT_TAG }}

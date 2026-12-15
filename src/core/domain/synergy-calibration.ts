@@ -30,9 +30,7 @@ export interface PairLiftObservation {
  * sampling noise. Returns null when fewer than two usable rows exist; callers
  * should then preserve the raw lift rather than pretend a prior was estimated.
  */
-export function estimatePairLiftPriorVariance(
-  observations: PairLiftObservation[],
-): number | null {
+export function estimatePairLiftPriorVariance(observations: PairLiftObservation[]): number | null {
   const valid = observations.filter(
     (row) =>
       row.expectedWinrate !== null &&

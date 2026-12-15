@@ -106,3 +106,13 @@ export type {
 
 export { resolveGsiModelAssignments } from './model-pick-attribution'
 export type { GsiModelAssignmentInput, ModelAssignment } from './model-pick-attribution'
+
+export { buildMechanicMigrationInventory } from './mechanic-migration-inventory'
+export type {
+  MechanicMigrationInventory,
+  MechanicFactField,
+  InnateRuleInventoryItem,
+  AbilityInteractionRuleInventoryItem,
+  InnateRuleScope,
+} from './mechanic-migration-inventory'
+export { DRAFT_PLAN_KINDS } from './draft-plan-inventory'

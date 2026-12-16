@@ -10,6 +10,7 @@ import { INNATE_RULES } from '@core/domain/innate-rules'
 import {
   getInnateAbilityMechanics,
   INNATE_ABILITY_MECHANICS,
+  type InnateAbilityMechanic,
 } from '@core/domain/innate-ability-mechanics'
 import { adaptLegacyAbilityMechanics } from '@core/domain/legacy-mechanic-adapter'
 import { buildLegacyInnateRuleBridge } from '@core/domain/legacy-innate-rule-bridge'
@@ -82,6 +83,86 @@ function comparableCanonical(match: CanonicalInnateModifierMatch) {
   }
 }
 
+function buildPositiveFixtureForRule(rule: InnateRule) {
+  const legacy: InnateAbilityCandidate[] = []
+  const canonical: CanonicalInnateAbilityCandidate[] = []
+
+  const addCandidate = (
+    abilityName: string,
+    mechanics: readonly InnateAbilityMechanic[] = [],
+    tags?: readonly AbilityTag[],
+  ) => {
+    legacy.push({
+      abilityName,
+      displayName: abilityName,
+      tags: tags ? new Set(tags) : undefined,
+      mechanics,
+    })
+    canonical.push({
+      abilityName,
+      displayName: abilityName,
+      tags: tags ? new Set(tags) : undefined,
+      facts: adaptLegacyAbilityMechanics(abilityName, mechanics),
+    })
+  }
+
+  const exactAbilityName = rule.abilityNames?.find(
+    (name) => !rule.excludedAbilityNames?.includes(name),
+  )
+  if (exactAbilityName) addCandidate(exactAbilityName)
+
+  if ((rule.allTags?.length ?? 0) > 0 || (rule.anyTags?.length ?? 0) > 0) {
+    const tags = [
+      ...(rule.allTags ?? []),
+      ...((rule.anyTags?.length ?? 0) > 0 ? [rule.anyTags![0]] : []),
+    ]
+    addCandidate(`tag_fixture_${rule.id}`, [], [...new Set(tags)])
+  }
+
+  for (const [index, selector] of (rule.mechanicSelectors ?? []).entries()) {
+    const abilityName =
+      selector.abilityNames?.find(
+        (name) =>
+          !rule.abilityNames?.includes(name) && !rule.excludedAbilityNames?.includes(name),
+      ) ?? `selector_fixture_${rule.id}_${index}`
+
+    // Name/tag selectors take precedence in legacy; don't construct a mechanic
+    // candidate that the old matcher would intentionally short-circuit.
+    if (
+      rule.abilityNames?.includes(abilityName) ||
+      rule.excludedAbilityNames?.includes(abilityName)
+    ) {
+      continue
+    }
+
+    const targetTeam = selector.targetTeams?.[0] ?? selector.affectedTeams?.[0]
+    const mechanic: InnateAbilityMechanic = {
+      kind: selector.kind,
+      trigger: selector.triggers?.[0] ?? 'cast',
+      availableInAbilityDraft: true,
+      verifiedPatch: 'test-fixture',
+      evidence: 'Synthetic positive fixture derived from the registered selector.',
+      ...(selector.copySources?.[0] ? { copySource: selector.copySources[0] } : {}),
+      ...(targetTeam ? { targetTeam } : {}),
+      ...(selector.unitTypes?.[0] ? { unitType: selector.unitTypes[0] } : {}),
+      ...(selector.resourceNames?.[0] ? { resourceName: selector.resourceNames[0] } : {}),
+      ...(selector.requiresOnCastEffect ? { triggersOnCastEffect: true } : {}),
+      ...(selector.damageTypes?.[0] ? { damageType: selector.damageTypes[0] } : {}),
+      ...(selector.damageMechanisms?.[0]
+        ? { damageMechanism: selector.damageMechanisms[0] }
+        : {}),
+    }
+    addCandidate(abilityName, [mechanic])
+  }
+
+  return {
+    legacy,
+    canonical,
+    heroName: rule.scope === 'ability_granted' ? 'unrelated_draft_model' : rule.heroName,
+    drafted: rule.grantedByAbilityNames ?? [],
+  }
+}
+
 function evaluateBoth(
   rule: InnateRule,
   candidates?: {
@@ -91,12 +172,7 @@ function evaluateBoth(
     drafted?: readonly string[]
   },
 ) {
-  const legacyInput = candidates ?? {
-    legacy: legacyCandidates,
-    canonical: canonicalCandidates,
-    heroName: rule.scope === 'ability_granted' ? 'unrelated_draft_model' : rule.heroName,
-    drafted: draftedAbilityNames,
-  }
+  const legacyInput = candidates ?? buildPositiveFixtureForRule(rule)
   const legacy = evaluateInnateModifiers({
     heroName: legacyInput.heroName,
     candidates: legacyInput.legacy,
@@ -144,18 +220,17 @@ describe('canonical innate rule selector parity', () => {
     if (!modelRule || !grantedRule)
       throw new Error('Expected model and ability-granted innate fixtures')
 
+    const modelFixture = buildPositiveFixtureForRule(modelRule)
     const wrongModel = evaluateBoth(modelRule, {
-      legacy: legacyCandidates,
-      canonical: canonicalCandidates,
+      ...modelFixture,
       heroName: 'not_the_owning_model',
-      drafted: draftedAbilityNames,
     })
     expect(wrongModel.legacy).toEqual([])
     expect(wrongModel.canonical).toEqual([])
 
+    const grantedFixture = buildPositiveFixtureForRule(grantedRule)
     const missingGrant = evaluateBoth(grantedRule, {
-      legacy: legacyCandidates,
-      canonical: canonicalCandidates,
+      ...grantedFixture,
       heroName: 'not_the_owning_model',
       drafted: [],
     })
@@ -163,10 +238,8 @@ describe('canonical innate rule selector parity', () => {
     expect(missingGrant.canonical).toEqual([])
 
     const grantedOnForeignModel = evaluateBoth(grantedRule, {
-      legacy: legacyCandidates,
-      canonical: canonicalCandidates,
+      ...grantedFixture,
       heroName: 'unrelated_draft_model',
-      drafted: draftedAbilityNames,
     })
     expect(grantedOnForeignModel.canonical.map(comparableCanonical)).toEqual(
       grantedOnForeignModel.legacy.map(comparableLegacy),
@@ -464,51 +537,57 @@ describe('canonical innate rule selector parity', () => {
       verifiedPatch: 'test-fixture',
       evidence: 'Test fixture only.',
     }
-    const mechanics = [
-      {
-        kind: 'damage' as const,
-        trigger: 'damage_dealt' as const,
-        damageType: 'magical' as const,
-        damageMechanism: 'direct' as const,
-        requiredHeroModel: 'required_model',
-        requiredAbilities: ['required_spell'],
-        availableInAbilityDraft: true,
-        verifiedPatch: 'test-fixture',
-        evidence: 'Test fixture only.',
-      },
-    ]
-    const legacy: InnateAbilityCandidate[] = [
-      { abilityName: 'conditional_spell', displayName: 'Conditional Spell', mechanics },
-    ]
-    const canonical: CanonicalInnateAbilityCandidate[] = [
-      {
-        abilityName: 'conditional_spell',
-        displayName: 'Conditional Spell',
-        facts: adaptLegacyAbilityMechanics('conditional_spell', mechanics),
-      },
-    ]
-    const missingRequirements = evaluateBoth(rule, {
-      legacy,
-      canonical,
-      heroName: 'required_model',
-      drafted: [],
-    })
-    expect(missingRequirements.legacy).toEqual([])
-    expect(missingRequirements.canonical).toEqual([])
+    const makeCandidate = (requiredHeroModel: string): {
+      legacy: InnateAbilityCandidate[]
+      canonical: CanonicalInnateAbilityCandidate[]
+    } => {
+      const mechanics: InnateAbilityMechanic[] = [
+        {
+          kind: 'damage',
+          trigger: 'damage_dealt',
+          damageType: 'magical',
+          damageMechanism: 'direct',
+          requiredHeroModel,
+          requiredAbilities: ['required_spell'],
+          availableInAbilityDraft: true,
+          verifiedPatch: 'test-fixture',
+          evidence: 'Test fixture only.',
+        },
+      ]
+      return {
+        legacy: [{ abilityName: 'conditional_spell', displayName: 'Conditional Spell', mechanics }],
+        canonical: [
+          {
+            abilityName: 'conditional_spell',
+            displayName: 'Conditional Spell',
+            facts: adaptLegacyAbilityMechanics('conditional_spell', mechanics),
+          },
+        ],
+      }
+    }
 
+    const wrongModelCandidate = makeCandidate('other_model')
     const wrongModel = evaluateBoth(rule, {
-      legacy,
-      canonical,
-      heroName: 'other_model',
+      ...wrongModelCandidate,
+      heroName: 'conditional_model',
       drafted: ['required_spell'],
     })
     expect(wrongModel.legacy).toEqual([])
     expect(wrongModel.canonical).toEqual([])
 
+    const missingRequirementCandidate = makeCandidate('conditional_model')
+    const missingRequirements = evaluateBoth(rule, {
+      ...missingRequirementCandidate,
+      heroName: 'conditional_model',
+      drafted: [],
+    })
+    expect(missingRequirements.legacy).toEqual([])
+    expect(missingRequirements.canonical).toEqual([])
+
+    const satisfiedCandidate = makeCandidate('conditional_model')
     const satisfied = evaluateBoth(rule, {
-      legacy,
-      canonical,
-      heroName: 'required_model',
+      ...satisfiedCandidate,
+      heroName: 'conditional_model',
       drafted: ['required_spell'],
     })
     expect(satisfied.canonical.map(comparableCanonical)).toEqual(

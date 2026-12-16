@@ -343,6 +343,7 @@ export function adaptLegacyAbilityMechanics(
       },
       legacyKind: mechanic.kind,
       ...(mechanic.unitType ? { legacyUnitType: mechanic.unitType } : {}),
+      ...(mechanic.variantDisplayName ? { legacyVariantDisplayName: mechanic.variantDisplayName } : {}),
       patch: { verifiedFrom: mechanic.verifiedPatch },
       abilityDraftAvailability:
         mechanic.availableInAbilityDraft === false

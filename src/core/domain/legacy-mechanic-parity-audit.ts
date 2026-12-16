@@ -107,7 +107,7 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
     ],
   },
   'jakiro-liquid-frost-owner-damage-events': {
-    parityStatus: 'partial',
+    parityStatus: 'covered',
     canonicalMatchKind: 'event_reaction',
     legacyTestCoverage: [
       'ability-interaction-engine.test.ts: Liquid Frost companion ability and Shard condition',
@@ -120,7 +120,7 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
     ],
     knownGaps: [
       'Legacy and canonical candidate selection both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
-      'The canonical event matcher retains the required Shard condition; the shared projector exposes the same conditional=true and draftReady=false pair contract as legacy.'
+      'The canonical event matcher retains the required Shard condition; the shared projector exposes the same conditional=true and draftReady=false pair contract as legacy.',
       'All 13 current curated damage records explicitly annotate the three required properties; any newly introduced or unreviewed source must remain unknown until reviewed.',
     ],
   },

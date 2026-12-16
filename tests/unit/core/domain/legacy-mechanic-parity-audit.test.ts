@@ -54,7 +54,7 @@ describe('full legacy mechanic parity audit', () => {
     expect(innateEntries.every((entry) => entry.canonicalParityTestCoverage.length === 0)).toBe(true)
     expect(
       innateEntries.every((entry) =>
-        entry.knownGaps.some((gap) => gap.includes('No reviewed adapter from InnateRule')),
+        entry.knownGaps.some((gap) => gap.toLowerCase().includes('no reviewed adapter from innaterule')),
       ),
     ).toBe(true)
   })

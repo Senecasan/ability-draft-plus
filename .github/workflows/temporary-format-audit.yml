@@ -1,0 +1,36 @@
+name: Temporary Format Audit
+
+on:
+  push:
+    branches: ['feature/innate-hero-synergy']
+    paths:
+      - '.github/workflows/temporary-format-audit.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: feature/innate-hero-synergy
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Format Legacy Parity changes
+        run: npx prettier --write src/core/domain/canonical-innate-rule-matcher.ts src/core/domain/legacy-mechanic-adapter.ts
+      - name: Commit formatting
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/core/domain/canonical-innate-rule-matcher.ts src/core/domain/legacy-mechanic-adapter.ts
+          if git diff --cached --quiet; then
+            echo "No formatting changes."
+            exit 0
+          fi
+          git commit -m "style: format canonical innate matcher"
+          git push origin HEAD:feature/innate-hero-synergy

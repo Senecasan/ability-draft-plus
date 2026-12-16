@@ -36,6 +36,7 @@ const canonicalCandidates: CanonicalInnateAbilityCandidate[] = abilityNames.map(
 
 function comparableLegacy(match: InnateMatch) {
   return {
+    matchId: match.matchId,
     heroName: match.heroName,
     abilityName: match.abilityName,
     displayName: match.displayName,
@@ -59,6 +60,7 @@ function comparableLegacy(match: InnateMatch) {
 
 function comparableCanonical(match: CanonicalInnateModifierMatch) {
   return {
+    matchId: match.matchId,
     heroName: match.heroName,
     abilityName: match.abilityName,
     displayName: match.displayName,

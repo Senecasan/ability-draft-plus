@@ -1,5 +1,4 @@
 import type { AbilityTag, UpgradeKind } from './ability-tags'
-import type { AbilityMechanicTrigger } from './innate-ability-mechanics'
 import type { InnateEffectKind, InnateMechanicSelector } from './innate-engine'
 import type { MechanicEventType, MechanicalFact } from './mechanic-fact-model'
 import type { LegacyInnateRuleBridgeRecord } from './legacy-innate-rule-bridge'
@@ -38,31 +37,6 @@ export interface CanonicalInnateModifierMatch {
   matchedFactIds: readonly string[]
 }
 
-const TRIGGER_TO_EVENT: Readonly<Record<AbilityMechanicTrigger, MechanicEventType>> = {
-  cast: 'ability_cast',
-  attack: 'attack_landed',
-  on_hit: 'on_hit_proc',
-  on_death: 'unit_died',
-  damage_taken: 'damage_received',
-  damage_dealt: 'damage_dealt',
-  status_applied: 'status_applied',
-  status_removed: 'status_removed',
-  status_expired: 'status_expired',
-  unit_created: 'unit_created',
-  unit_killed: 'unit_died',
-  attack_landed: 'attack_landed',
-  attack_missed: 'attack_missed',
-  incoming_attack_counted: 'incoming_attack_counted',
-  cast_interrupted: 'ability_cast_interrupted',
-  channel_interrupted: 'channel_interrupted',
-  resource_gained: 'resource_gained',
-  resource_spent: 'resource_spent',
-  cooldown_reset: 'cooldown_reset',
-  aura_tick: 'aura_tick',
-  channel_tick: 'channel_tick',
-  channel_complete: 'channel_completed',
-  crossing_wall: 'unit_crossed_terrain',
-}
 
 function requiredAbilitiesForFact(fact: MechanicalFact): string[] {
   return (fact.conditions ?? []).flatMap((condition) =>
@@ -185,6 +159,7 @@ function factFingerprint(fact: MechanicalFact): string {
     fact.legacySelectorIdentity ??
     JSON.stringify({
       legacyKind: fact.legacyKind,
+      legacyTrigger: fact.legacyTrigger,
       legacyUnitType: fact.legacyUnitType,
       legacyRequiredHeroModel: fact.legacyRequiredHeroModel,
       legacyStrong: fact.legacyStrong,

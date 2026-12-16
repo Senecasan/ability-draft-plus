@@ -118,6 +118,30 @@ interface InnateRuleMatch {
   damageTickCountByLevel?: readonly number[]
 }
 
+/** Exact deduplication identity shared with the canonical innate selector matcher. */
+export function getInnateAbilityMechanicMatchKey(mechanic: InnateAbilityMechanic): string {
+  return [
+    mechanic.kind,
+    mechanic.copySource ?? '',
+    mechanic.trigger,
+    mechanic.unitType ?? '',
+    [...(mechanic.affectedUnitTypes ?? [])].sort().join(','),
+    [...(mechanic.effects ?? [])].sort().join(','),
+    mechanic.damageType ?? '',
+    mechanic.damageMechanism ?? '',
+    mechanic.resourceName ?? '',
+    mechanic.targetTeam ?? '',
+    mechanic.triggersOnCastEffect ?? '',
+    mechanic.upgrade ?? 'base',
+    mechanic.variantAbilityName ?? '',
+    [...(mechanic.requiredAbilities ?? [])].sort().join(','),
+    mechanic.damageTickIntervalSeconds ?? '',
+    [...(mechanic.damageTickCountByLevel ?? [])].join(','),
+    JSON.stringify(mechanic.statusEffects ?? []),
+    JSON.stringify(mechanic.targetStatusInteractions ?? []),
+  ].join(':')
+}
+
 function ruleMatches(
   rule: InnateRule,
   ability: InnateAbilityCandidate,
@@ -202,26 +226,7 @@ function ruleMatches(
         continue
       }
 
-      const mechanicKey = [
-        mechanic.kind,
-        mechanic.copySource ?? '',
-        mechanic.trigger,
-        mechanic.unitType ?? '',
-        [...(mechanic.affectedUnitTypes ?? [])].sort().join(','),
-        [...(mechanic.effects ?? [])].sort().join(','),
-        mechanic.damageType ?? '',
-        mechanic.damageMechanism ?? '',
-        mechanic.resourceName ?? '',
-        mechanic.targetTeam ?? '',
-        mechanic.triggersOnCastEffect ?? '',
-        mechanic.upgrade ?? 'base',
-        mechanic.variantAbilityName ?? '',
-        [...(mechanic.requiredAbilities ?? [])].sort().join(','),
-        mechanic.damageTickIntervalSeconds ?? '',
-        [...(mechanic.damageTickCountByLevel ?? [])].join(','),
-        JSON.stringify(mechanic.statusEffects ?? []),
-        JSON.stringify(mechanic.targetStatusInteractions ?? []),
-      ].join(':')
+      const mechanicKey = getInnateAbilityMechanicMatchKey(mechanic)
       if (seenMechanics.has(mechanicKey)) continue
       seenMechanics.add(mechanicKey)
       matches.push({

@@ -1,4 +1,5 @@
 import { ABILITY_INTERACTION_RULES } from './ability-interaction-rules'
+import type { AbilityDamageEventProperty } from './ability-tags'
 import { adaptAbilityInteractionRule } from './ability-interaction-fact-adapter'
 import { DRAFT_PLAN_KINDS, type DraftPlanKind } from './draft-plan-engine'
 import { validateMechanicFactDataset } from './mechanic-fact-validator'
@@ -49,6 +50,12 @@ export interface LegacyParityAudit {
     >
     draftPlanFamilies: LegacyParityStatusCounts
   }
+  pairEventPropertyCoverage: {
+    requiredProperties: readonly AbilityDamageEventProperty[]
+    legacyDamageRecordCount: number
+    fullyAnnotatedRecordCount: number
+    incompleteRecordCount: number
+  }
   abilityMechanicDataset: {
     registryAbilityCount: number
     abilityDraftAbilityCount: number
@@ -90,7 +97,7 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
     knownGaps: [
       'Legacy hasCompatibleDamageEvent does not enforce excludedDamageProperties as source-event gates; canonical matching requires every excluded property to be explicitly false.',
       'The legacy match result does not carry the full excluded-event-property contract, so candidate identity is not full output equivalence.',
-      'Source facts for every eligible Ability Draft damage ability do not yet contain reviewed values for all excluded event properties.',
+      'Across the current curated damage-source records, none explicitly proves all three excluded event properties false; the legacy pool is permissive while canonical matching is fail-closed.',
     ],
   },
   'jakiro-liquid-frost-owner-damage-events': {
@@ -108,7 +115,7 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
     knownGaps: [
       'Legacy hasCompatibleDamageEvent does not enforce excludedDamageProperties as source-event gates; canonical matching requires every excluded property to be explicitly false.',
       'The legacy match exposes the Shard gate as conditional/draftReady=false, while canonical matching preserves a typed required-upgrade condition; exact result and explanation parity is not complete.',
-      'The source ability index does not yet contain reviewed event-property values for every possible damage source.',
+      'Across the current curated damage-source records, none explicitly proves all three excluded event properties false; the source pool is not ready for a safe fail-closed legacy gate.',
     ],
   },
 }
@@ -288,6 +295,15 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
     schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
     facts: legacyFacts,
   })
+  const requiredEventProperties = [
+    ...new Set(ABILITY_INTERACTION_RULES.flatMap((rule) => rule.excludedDamageProperties ?? [])),
+  ]
+  const legacyDamageRecords = abilityMechanics.flatMap(([, mechanics]) =>
+    mechanics.filter((mechanic) => mechanic.kind === 'damage'),
+  )
+  const fullyAnnotatedDamageRecords = legacyDamageRecords.filter((mechanic) =>
+    requiredEventProperties.every((property) => mechanic.damageEventProperties?.[property] === false),
+  )
   const unavailableAbilityNames = abilityMechanics
     .filter(([, mechanics]) =>
       mechanics.some((mechanic) => mechanic.availableInAbilityDraft === false),
@@ -306,6 +322,12 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
       innateRules: summarize(innateRules),
       innateRulesByScope: innateScopes,
       draftPlanFamilies: summarize(draftPlanFamilies),
+    },
+    pairEventPropertyCoverage: {
+      requiredProperties: requiredEventProperties,
+      legacyDamageRecordCount: legacyDamageRecords.length,
+      fullyAnnotatedRecordCount: fullyAnnotatedDamageRecords.length,
+      incompleteRecordCount: legacyDamageRecords.length - fullyAnnotatedDamageRecords.length,
     },
     abilityMechanicDataset: {
       registryAbilityCount: abilityMechanics.length,

@@ -352,6 +352,25 @@ export function adaptLegacyAbilityMechanics(
         ? { legacyRequiredHeroModel: mechanic.requiredHeroModel }
         : {}),
       ...(mechanic.strong !== undefined ? { legacyStrong: mechanic.strong } : {}),
+      ...(mechanic.copySource ? { legacyCopySource: mechanic.copySource } : {}),
+      ...(mechanic.targetTeam ? { legacyTargetTeam: mechanic.targetTeam } : {}),
+      ...(mechanic.resourceName ? { legacyResourceName: mechanic.resourceName } : {}),
+      ...(mechanic.triggersOnCastEffect !== undefined
+        ? { legacyTriggersOnCastEffect: mechanic.triggersOnCastEffect }
+        : {}),
+      ...(mechanic.damageType ? { legacyDamageType: mechanic.damageType } : {}),
+      ...(mechanic.damageMechanism ? { legacyDamageMechanism: mechanic.damageMechanism } : {}),
+      ...(mechanic.upgrade ? { legacyUpgrade: mechanic.upgrade } : {}),
+      ...(mechanic.variantAbilityName ? { legacyVariantAbilityName: mechanic.variantAbilityName } : {}),
+      ...(mechanic.requiredAbilities
+        ? { legacyRequiredAbilities: [...mechanic.requiredAbilities] }
+        : {}),
+      ...(mechanic.damageTickIntervalSeconds !== undefined
+        ? { legacyDamageTickIntervalSeconds: mechanic.damageTickIntervalSeconds }
+        : {}),
+      ...(mechanic.damageTickCountByLevel
+        ? { legacyDamageTickCountByLevel: [...mechanic.damageTickCountByLevel] }
+        : {}),
       legacySelectorIdentity: getInnateAbilityMechanicMatchKey(mechanic),
       patch: { verifiedFrom: mechanic.verifiedPatch },
       abilityDraftAvailability:

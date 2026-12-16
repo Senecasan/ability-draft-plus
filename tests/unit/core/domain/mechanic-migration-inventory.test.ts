@@ -79,6 +79,11 @@ describe('mechanic migration inventory', () => {
     expect(inventory.abilityMechanics.facts).toHaveLength(107)
     expect(new Set(inventory.abilityMechanics.facts.map((fact) => fact.factId)).size).toBe(107)
     expect(inventory.abilityMechanics.facts.every((fact) => fact.hasEvidence)).toBe(true)
+    const damageFacts = inventory.abilityMechanics.facts.filter((fact) => fact.kind === 'damage')
+    expect(damageFacts).toHaveLength(13)
+    expect(damageFacts.every((fact) => fact.populatedFields.includes('damageEventProperties'))).toBe(
+      true,
+    )
     expect(
       inventory.abilityMechanics.facts.find(
         (fact) => fact.abilityName === 'ringmaster_funhouse_mirror',
@@ -88,7 +93,7 @@ describe('mechanic migration inventory', () => {
       damageType: 13,
       damageMechanism: 13,
       damageAttribution: 13,
-      damageEventProperties: 0,
+      damageEventProperties: 13,
       eventCounters: 1,
       dispelStrength: 3,
       statusEffects: 14,

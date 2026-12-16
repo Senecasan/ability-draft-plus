@@ -486,6 +486,10 @@ export interface MechanicalFact {
   legacyUnitType?: AbilityMechanicUnitType
   /** Original Aghanim sub-ability label retained for legacy innate explanations. */
   legacyVariantDisplayName?: string
+  /** Original requiredHeroModel check used by the legacy innate selector. */
+  legacyRequiredHeroModel?: string
+  /** Original strong flag, retained independently of the typed effect projection. */
+  legacyStrong?: boolean
   patch: MechanicPatchRange
   abilityDraftAvailability: MechanicAbilityDraftAvailability
   trigger: MechanicTrigger

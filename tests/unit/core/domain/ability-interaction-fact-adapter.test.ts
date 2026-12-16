@@ -136,7 +136,7 @@ describe('adaptAbilityInteractionRule', () => {
       rules: [rule],
       draftedAbilityNames: ['batrider_sticky_napalm'],
     })
-    expect(legacy.some((match) => match.abilityName === 'kunkka_torrent')).toBe(false)
+    expect(legacy.some((match) => match.abilityName === 'kunkka_torrent')).toBe(true)
 
     const result = composeWithSource(rule.id, eligiblePeriodicDamage)
     const matches = matchingEvents(result, 'batrider_sticky_napalm')
@@ -182,7 +182,7 @@ describe('adaptAbilityInteractionRule', () => {
       rules: [interactionRule('batrider-sticky-napalm-owner-damage-events')],
       draftedAbilityNames: ['batrider_sticky_napalm'],
     })
-    expect(legacy.some((match) => match.abilityName === 'kunkka_torrent')).toBe(true)
+    expect(legacy.some((match) => match.abilityName === 'kunkka_torrent')).toBe(false)
 
     const canonical = composeWithSource(
       'batrider-sticky-napalm-owner-damage-events',

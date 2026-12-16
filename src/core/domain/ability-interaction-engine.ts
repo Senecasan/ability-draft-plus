@@ -145,9 +145,10 @@ function evidenceUrlsFor(
   return [
     ...new Set(
       [rule.evidence, ...mechanics.map((mechanic) => mechanic.evidence)].flatMap((evidence) =>
-        [...evidence.matchAll(/https?:\\/\\/[^\\s)]+/g)].map((match) =>
-          match[0].replace(/[.,]+$/, ''),
-        ),
+        evidence
+          .split(/\\s+/)
+          .filter((url) => url.startsWith('https://') || url.startsWith('http://'))
+          .map((url) => url.replace(/[.,]+$/, '')),
       ),
     ),
   ]

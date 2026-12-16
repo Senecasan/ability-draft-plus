@@ -296,13 +296,17 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
     facts: legacyFacts,
   })
   const requiredEventProperties = [
-    ...new Set(ABILITY_INTERACTION_RULES.flatMap((rule) => rule.excludedDamageProperties ?? [])),
+    ...new Set(
+      ABILITY_INTERACTION_RULES.flatMap((rule) => rule.excludedDamageProperties ?? []),
+    ),
   ]
   const legacyDamageRecords = abilityMechanics.flatMap(([, mechanics]) =>
     mechanics.filter((mechanic) => mechanic.kind === 'damage'),
   )
   const fullyAnnotatedDamageRecords = legacyDamageRecords.filter((mechanic) =>
-    requiredEventProperties.every((property) => mechanic.damageEventProperties?.[property] === false),
+    requiredEventProperties.every(
+      (property) => mechanic.damageEventProperties?.[property] === false,
+    ),
   )
   const unavailableAbilityNames = abilityMechanics
     .filter(([, mechanics]) =>

@@ -223,28 +223,28 @@ export function evaluateCanonicalInnateModifiers(args: {
   const displayNameByAbilityName = new Map(
     args.candidates.map((candidate) => [candidate.abilityName, candidate.displayName]),
   )
+  const applicableRules = args.rules.filter((rule) =>
+    rule.availability !== 'unavailable' &&
+    (rule.source.scope === 'ability_granted'
+      ? rule.source.grantedByAbilityNames.some((abilityName) => drafted.has(abilityName))
+      : args.heroName !== null && rule.source.heroName === args.heroName),
+  )
   const matches: CanonicalInnateModifierMatch[] = []
+  const seenMatchIds = new Set<string>()
 
-  for (const rule of args.rules) {
-    if (rule.availability === 'unavailable') continue
-
-    const applicable =
-      rule.source.scope === 'ability_granted'
-        ? rule.source.grantedByAbilityNames.some((abilityName) => drafted.has(abilityName))
-        : args.heroName !== null && rule.source.heroName === args.heroName
-    if (!applicable) continue
-
-    const selectors = rule.selectors
-    const abilityNames = selectors.abilityNames ?? []
-    const allTags = selectors.allTags ?? []
-    const anyTags = selectors.anyTags ?? []
-    const hasNameSelector = abilityNames.length > 0
-    const hasAllTags = allTags.length > 0
-    const hasAnyTags = anyTags.length > 0
-
-    for (const candidate of args.candidates) {
+  // Preserve legacy evaluateInnateModifiers order: candidate first, then rules
+  // in source registry order. The global match-id set mirrors legacy deduping.
+  for (const candidate of args.candidates) {
+    for (const rule of applicableRules) {
+      const selectors = rule.selectors
       if (selectors.excludedAbilityNames?.includes(candidate.abilityName)) continue
 
+      const abilityNames = selectors.abilityNames ?? []
+      const allTags = selectors.allTags ?? []
+      const anyTags = selectors.anyTags ?? []
+      const hasNameSelector = abilityNames.length > 0
+      const hasAllTags = allTags.length > 0
+      const hasAnyTags = anyTags.length > 0
       const nameMatches = hasNameSelector && abilityNames.includes(candidate.abilityName)
       const tags = candidate.tags ?? new Set<AbilityTag>()
       const allTagsMatch = hasAllTags && allTags.every((tag) => tags.has(tag))
@@ -254,7 +254,11 @@ export function evaluateCanonicalInnateModifiers(args: {
 
       // Legacy exact-name/tag selectors take precedence over mechanic selectors.
       if (nameMatches || tagSelectorMatches) {
-        matches.push(matchForAbilitySelector(rule, candidate))
+        const match = matchForAbilitySelector(rule, candidate)
+        if (!seenMatchIds.has(match.matchId)) {
+          seenMatchIds.add(match.matchId)
+          matches.push(match)
+        }
         continue
       }
 
@@ -266,9 +270,17 @@ export function evaluateCanonicalInnateModifiers(args: {
           const fingerprint = factFingerprint(fact)
           if (seenMechanics.has(fingerprint)) continue
           seenMechanics.add(fingerprint)
-          matches.push(
-            matchForMechanicSelector(rule, selector, fact, candidate, displayNameByAbilityName),
+
+          const match = matchForMechanicSelector(
+            rule,
+            selector,
+            fact,
+            candidate,
+            displayNameByAbilityName,
           )
+          if (seenMatchIds.has(match.matchId)) continue
+          seenMatchIds.add(match.matchId)
+          matches.push(match)
         }
       }
     }

@@ -92,7 +92,7 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
     ],
     canonicalParityTestCoverage: [
       'ability-interaction-fact-adapter.test.ts: eligible source maps to an event_reaction for Sticky Napalm',
-      'ability-interaction-fact-adapter.test.ts: unknown/true excluded event flags are rejected canonically',
+      'ability-interaction-fact-adapter.test.ts: unknown/true excluded event flags are rejected by both legacy and canonical matchers',
     ],
     knownGaps: [
       'Legacy and canonical candidate selection now both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
@@ -113,7 +113,7 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
       'ability-interaction-fact-adapter.test.ts: Shard and Liquid Frost target-status conditions remain explicit',
     ],
     knownGaps: [
-      'Legacy hasCompatibleDamageEvent does not enforce excludedDamageProperties as source-event gates; canonical matching requires every excluded property to be explicitly false.',
+      'Legacy and canonical candidate selection both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
       'The legacy match exposes the Shard gate as conditional/draftReady=false, while canonical matching preserves a typed required-upgrade condition; exact result and explanation parity is not complete.',
       'All 13 current curated damage records explicitly annotate the three required properties; any newly introduced or unreviewed source must remain unknown until reviewed.',
     ],

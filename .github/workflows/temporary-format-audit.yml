@@ -1,4 +1,5 @@
 name: Temporary Format Audit
+# Re-trigger formatting after the workflow has been added
 
 on:
   push:

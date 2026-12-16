@@ -3,14 +3,7 @@ import { INNATE_RULES } from './innate-rules'
 
 export const LEGACY_INNATE_RULE_BRIDGE_SCHEMA_VERSION = 1 as const
 
-export type LegacyInnateRuleBridgeLossCode =
-  | 'canonical_innate_matcher_unavailable'
-  | 'ability_tag_predicates_unmapped'
-  | 'explicit_ability_exclusions_unmapped'
-  | 'hero_model_adaptation_not_executable'
-  | 'selector_explanation_metadata_unmapped'
-  | 'selector_conditionality_unmapped'
-  | 'legacy_effect_category_not_a_mechanical_effect'
+export type LegacyInnateRuleBridgeLossCode = 'legacy_effect_category_not_a_mechanical_effect'
 
 export interface LegacyInnateRuleBridgeLoss {
   code: LegacyInnateRuleBridgeLossCode
@@ -52,6 +45,8 @@ export interface LegacyInnateRuleBridgeRecord {
     urls: readonly string[]
   }
   legacyRule: InnateRule
+  /** Selector execution is available; full typed innate effect mapping is not. */
+  canonicalSelectorMatcherReady: true
   canonicalMatcherReady: false
   losses: readonly LegacyInnateRuleBridgeLoss[]
 }
@@ -59,6 +54,7 @@ export interface LegacyInnateRuleBridgeRecord {
 export interface LegacyInnateRuleBridgeSummary {
   totalRules: number
   totalMechanicSelectors: number
+  canonicalSelectorMatcherReadyRules: number
   canonicalMatcherReadyRules: 0
   lossCounts: Readonly<Record<LegacyInnateRuleBridgeLossCode, number>>
 }
@@ -70,12 +66,6 @@ export interface LegacyInnateRuleBridge {
 }
 
 const LOSS_CODES: readonly LegacyInnateRuleBridgeLossCode[] = [
-  'canonical_innate_matcher_unavailable',
-  'ability_tag_predicates_unmapped',
-  'explicit_ability_exclusions_unmapped',
-  'hero_model_adaptation_not_executable',
-  'selector_explanation_metadata_unmapped',
-  'selector_conditionality_unmapped',
   'legacy_effect_category_not_a_mechanical_effect',
 ]
 
@@ -89,73 +79,16 @@ function evidenceUrls(evidence: string): string[] {
   ]
 }
 
-function lossesFor(rule: InnateRule): LegacyInnateRuleBridgeLoss[] {
-  const losses: LegacyInnateRuleBridgeLoss[] = [
-    {
-      code: 'canonical_innate_matcher_unavailable',
-      path: 'mechanicSelectors',
-      impact: 'matching',
-      reason:
-        'The canonical matcher has no innate_modifier relationship that evaluates this rule against candidate ability facts. The bridge preserves the rule but is not executable by the matcher.',
-    },
+function lossesFor(): LegacyInnateRuleBridgeLoss[] {
+  return [
     {
       code: 'legacy_effect_category_not_a_mechanical_effect',
       path: 'effect',
       impact: 'semantic_classification',
       reason:
-        'InnateEffectKind is a legacy recommendation category; it does not identify a concrete typed MechanicalFact effect or magnitude.',
+        'InnateEffectKind remains a legacy display category. It does not identify a concrete typed MechanicalFact effect or magnitude, so the selector matcher does not claim complete mechanical-effect parity.',
     },
   ]
-
-  if ((rule.allTags?.length ?? 0) > 0 || (rule.anyTags?.length ?? 0) > 0) {
-    losses.push({
-      code: 'ability_tag_predicates_unmapped',
-      path: 'allTags/anyTags',
-      impact: 'matching',
-      reason:
-        'The canonical matcher does not evaluate legacy AbilityTag conjunction/disjunction predicates against candidate facts.',
-    })
-  }
-  if ((rule.excludedAbilityNames?.length ?? 0) > 0) {
-    losses.push({
-      code: 'explicit_ability_exclusions_unmapped',
-      path: 'excludedAbilityNames',
-      impact: 'matching',
-      reason:
-        'The canonical matcher has no innate-rule exclusion selector for these exact ability names.',
-    })
-  }
-  if (rule.scope === 'hero_model_adaptation') {
-    losses.push({
-      code: 'hero_model_adaptation_not_executable',
-      path: 'scope',
-      impact: 'matching',
-      reason:
-        'Hero-model adaptation is distinct from a normal hero-model innate and has no dedicated canonical match policy.',
-    })
-  }
-
-  const selectors = rule.mechanicSelectors ?? []
-  if (selectors.some((selector) => Boolean(selector.reason))) {
-    losses.push({
-      code: 'selector_explanation_metadata_unmapped',
-      path: 'mechanicSelectors[].reason',
-      impact: 'presentation',
-      reason:
-        'Selector-specific explanation overrides are preserved in the bridge but the canonical match result has no innate selector explanation field.',
-    })
-  }
-  if (selectors.some((selector) => selector.conditional === true)) {
-    losses.push({
-      code: 'selector_conditionality_unmapped',
-      path: 'mechanicSelectors[].conditional',
-      impact: 'presentation',
-      reason:
-        'Legacy selector conditionality is preserved but cannot yet be represented as a canonical condition or confidence rule.',
-    })
-  }
-
-  return losses
 }
 
 /** Preserve every legacy InnateRule selector while reporting what the current
@@ -164,7 +97,7 @@ function lossesFor(rule: InnateRule): LegacyInnateRuleBridgeLoss[] {
 export function adaptLegacyInnateRuleToBridge(rule: InnateRule): LegacyInnateRuleBridgeRecord {
   const scope = rule.scope ?? 'hero_model'
   const mechanics = rule.mechanicSelectors?.map((selector) => ({ ...selector }))
-  const losses = lossesFor(rule)
+  const losses = lossesFor()
 
   return {
     schemaVersion: LEGACY_INNATE_RULE_BRIDGE_SCHEMA_VERSION,
@@ -212,6 +145,7 @@ export function adaptLegacyInnateRuleToBridge(rule: InnateRule): LegacyInnateRul
       ...rule,
       ...(mechanics ? { mechanicSelectors: mechanics } : {}),
     },
+    canonicalSelectorMatcherReady: true,
     canonicalMatcherReady: false,
     losses,
   }
@@ -242,6 +176,7 @@ export function buildLegacyInnateRuleBridge(
         (total, record) => total + (record.selectors.mechanicSelectors?.length ?? 0),
         0,
       ),
+      canonicalSelectorMatcherReadyRules: records.length,
       canonicalMatcherReadyRules: 0,
       lossCounts,
     },

@@ -235,9 +235,7 @@ function matchForMechanicSelector(
   displayNameByAbilityName: ReadonlyMap<string, string>,
 ): CanonicalInnateModifierMatch {
   const upgrade = requiredUpgradeForFact(fact)
-  const variantAbilityName =
-    fact.source.variantId ??
-    fact.effects.find((effect) => effect.kind === 'ability_grant')?.abilityName
+  const variantAbilityName = fact.source.variantId
   const requiredAbilities = requiredAbilitiesForFact(fact)
     .filter((abilityName) => abilityName !== candidate.abilityName)
     .map((abilityName) => displayNameByAbilityName.get(abilityName) ?? abilityName.replace(/_/g, ' '))

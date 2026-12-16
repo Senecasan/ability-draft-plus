@@ -12,7 +12,11 @@ import type {
   AbilityDamageEventProperty,
   UpgradeKind,
 } from './ability-tags'
-import type { AbilityMechanicKind, AbilityMechanicUnitType } from './innate-ability-mechanics'
+import type {
+  AbilityMechanicKind,
+  AbilityMechanicTrigger,
+  AbilityMechanicUnitType,
+} from './innate-ability-mechanics'
 
 /**
  * Canonical, composable mechanic-fact schema.

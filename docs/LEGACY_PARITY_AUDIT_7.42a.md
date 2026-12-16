@@ -1,7 +1,7 @@
 # Full Legacy Parity Audit — Ability Draft 7.42a
 
 **Branch:** `feature/innate-hero-synergy`  
-**Audited HEAD:** `40461a5816aa257c1694204f1da56919764bac81`  
+**Audited base revision:** `97c9a8f41004dbdd4f642f16fb3f6f8bf94614f3`  
 **Audit date:** 2026-12-16  
 **Purpose:** Exhaustively enumerate the current legacy behavior sources and give each source an explicit canonical parity disposition.
 
@@ -28,14 +28,14 @@ Both current entries have a canonical `event_reaction` mapping and focused tests
 
 | Legacy rule ID | Legacy reactor | Canonical mapping | Existing parity evidence | Remaining gap |
 |---|---|---|---|---|
-| `batrider-sticky-napalm-owner-damage-events` | `batrider_sticky_napalm` | Four listener facts, one per accepted damage mechanism | Eligible legacy candidate and canonical event reaction; canonical matcher rejects unknown/true excluded event flags | Legacy `hasCompatibleDamageEvent` does not enforce `excludedDamageProperties` as source-event gates. The canonical matcher requires every excluded property to be explicitly false. Candidate identity is tested for the eligible case, but excluded-event output semantics are not equivalent. |
+| `batrider-sticky-napalm-owner-damage-events` | `batrider_sticky_napalm` | Four listener facts, one per accepted damage mechanism | Eligible legacy candidate and canonical event reaction; canonical matcher rejects unknown/true excluded event flags | Legacy `hasCompatibleDamageEvent` does not enforce `excludedDamageProperties` as source-event gates. The canonical matcher requires every excluded property to be explicitly false. Candidate identity is tested for the eligible case, but excluded-event output semantics are not equivalent. All 13 current curated damage-source records lack explicit false values for all three exclusion properties (0/13 fully annotated). |
 | `jakiro-liquid-frost-owner-damage-events` | `jakiro_macropyre` | Four listener facts, one per accepted damage mechanism | Legacy and canonical candidate checks now cover same-player `jakiro_liquid_fire`, missing/teammate companion negatives, target status and Shard condition | Legacy displays the Shard requirement as conditional/`draftReady=false`; canonical preserves a typed upgrade condition. Source damage facts do not yet provide reviewed excluded-event flags across the entire pool. |
 
 ### Pair-rule mismatch that must remain visible
 
 The legacy engine's `hasCompatibleDamageEvent` checks source attribution, damage mechanism and target team, but currently does not gate on the rule's `excludedDamageProperties`. The canonical event filter is fail-closed: missing or true values for HP removal, no-reflection or item-source flags prevent the match. The legacy match object also does not expose the full excluded-property contract.
 
-This is a real semantic difference, not a documentation-only concern. It is recorded as partial parity and must be resolved or deliberately accepted with an explicit policy before the legacy pair engine can be retired.
+This is a real semantic difference, not a documentation-only concern. A paired regression fixture now records the exact divergence: legacy still emits the candidate for missing or true exclusion flags, while canonical matching rejects it. A machine-readable coverage count also verifies that 0 of the 13 current curated damage-source records explicitly proves all three flags false. Adding the strict gate to the production legacy matcher today would remove the existing pair candidates without source evidence; filling in false values by inference would violate the rule that missing mechanics are unknown. Therefore the mismatch remains partial until the per-source properties are verified from authoritative evidence or the product explicitly accepts the loss of those recommendations.
 
 ## Hero-model innates and Ability Draft adaptations
 
@@ -93,7 +93,7 @@ The next work should follow the original roadmap:
 
 1. Build a loss-aware adapter for `INNATE_RULES`, or explicitly decide which rule selectors remain legacy-only.
 2. Add canonical attack-carry policy or keep that family explicitly unsupported with a documented product decision.
-3. Close the pair-rule event-property mismatch and broaden source-event fixture coverage.
+3. Verify and populate the three excluded-event properties per damage source, then align legacy matching and broaden positive/negative source-event fixtures. Do not infer false values from ability names or damage types.
 4. Expand cross-engine plan parity for each unit class and status selector.
 5. Only after these gates, move to **3.6 Dataset and patch wiring** and then **3.7 Shadow mode**.
 

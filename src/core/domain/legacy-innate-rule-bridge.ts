@@ -89,8 +89,8 @@ function lossesFor(): LegacyInnateRuleBridgeLoss[] {
   ]
 }
 
-/** Preserve every legacy InnateRule selector while reporting what the current
- * MechanicalFact matcher still cannot execute. This bridge is not a parity claim.
+/** Preserve every legacy InnateRule selector for the canonical selector matcher.
+ * The bridge separately records the remaining typed-effect classification loss.
  */
 export function adaptLegacyInnateRuleToBridge(rule: InnateRule): LegacyInnateRuleBridgeRecord {
   const scope = rule.scope ?? 'hero_model'

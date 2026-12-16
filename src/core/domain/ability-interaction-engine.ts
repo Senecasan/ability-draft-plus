@@ -138,19 +138,25 @@ function conditionsForRule(rule: AbilityInteractionRule): MechanicCondition[] {
   ]
 }
 
+function urlsFromEvidence(evidence: string): string[] {
+  return evidence
+    .split(' ')
+    .filter((url) => url.startsWith('https://') || url.startsWith('http://'))
+    .map((url) => url.replace(/[.,]+$/, ''))
+}
+
 function evidenceUrlsFor(
   rule: AbilityInteractionRule,
   mechanics: readonly InnateAbilityMechanic[],
 ): string[] {
+  // The canonical legacy-fact adapter stores only the first URL per source fact.
+  // Keep the pair result's evidence list on the same contract while retaining
+  // all URLs declared directly by the interaction rule.
   return [
-    ...new Set(
-      [rule.evidence, ...mechanics.map((mechanic) => mechanic.evidence)].flatMap((evidence) =>
-        evidence
-          .split(' ')
-          .filter((url) => url.startsWith('https://') || url.startsWith('http://'))
-          .map((url) => url.replace(/[.,]+$/, '')),
-      ),
-    ),
+    ...new Set([
+      ...urlsFromEvidence(rule.evidence),
+      ...mechanics.flatMap((mechanic) => urlsFromEvidence(mechanic.evidence).slice(0, 1)),
+    ]),
   ]
 }
 

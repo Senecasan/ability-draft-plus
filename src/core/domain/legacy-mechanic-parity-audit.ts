@@ -91,7 +91,8 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
       'ability-interaction-fact-adapter.test.ts: eligible legacy Sticky Napalm candidate',
     ],
     canonicalParityTestCoverage: [
-      'ability-interaction-fact-adapter.test.ts: eligible source maps to an event_reaction for Sticky Napalm',
+      'ability-interaction-fact-adapter.test.ts: normalized source/reactor orientation, typed conditions, evidence URLs and damage-event metadata match canonical Sticky Napalm output',
+      'ability-interaction-fact-adapter.test.ts: one legacy Flamebreak pair result aggregates direct and periodic components from two canonical event_reaction matches',
       'ability-interaction-fact-adapter.test.ts: unknown/true excluded event flags are rejected by both legacy and canonical matchers',
     ],
     knownGaps: [
@@ -110,7 +111,7 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
     canonicalParityTestCoverage: [
       'ability-interaction-fact-adapter.test.ts: Liquid Frost canonical match with same-player Liquid Fire',
       'ability-interaction-fact-adapter.test.ts: missing or teammate-owned Liquid Fire is rejected',
-      'ability-interaction-fact-adapter.test.ts: Shard and Liquid Frost target-status conditions remain explicit',
+      'ability-interaction-fact-adapter.test.ts: Shard, same-player companion and target-status conditions match the normalized legacy result',
     ],
     knownGaps: [
       'Legacy and canonical candidate selection both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',

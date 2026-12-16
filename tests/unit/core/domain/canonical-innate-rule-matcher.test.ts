@@ -222,14 +222,30 @@ describe('canonical innate rule selector parity', () => {
         evidence: 'Test fixture only.',
       },
     ]
+    const otherMechanics = [
+      {
+        kind: 'attack_modifier' as const,
+        trigger: 'attack' as const,
+        unitType: 'hero' as const,
+        availableInAbilityDraft: true,
+        verifiedPatch: 'test-fixture',
+        evidence: 'Test fixture only.',
+      },
+    ]
     const legacy: InnateAbilityCandidate[] = [
       { abilityName: 'ward_spell', displayName: 'Ward Spell', mechanics },
+      { abilityName: 'hero_spell', displayName: 'Hero Spell', mechanics: otherMechanics },
     ]
     const canonical: CanonicalInnateAbilityCandidate[] = [
       {
         abilityName: 'ward_spell',
         displayName: 'Ward Spell',
         facts: adaptLegacyAbilityMechanics('ward_spell', mechanics),
+      },
+      {
+        abilityName: 'hero_spell',
+        displayName: 'Hero Spell',
+        facts: adaptLegacyAbilityMechanics('hero_spell', otherMechanics),
       },
     ]
     const results = evaluateBoth(rule, {
@@ -241,7 +257,81 @@ describe('canonical innate rule selector parity', () => {
 
     expect(results.canonical.map(comparableCanonical)).toEqual(results.legacy.map(comparableLegacy))
     expect(results.canonical).toHaveLength(1)
+    expect(results.canonical.map((match) => match.abilityName)).toEqual(['ward_spell'])
     expect(results.canonical[0].matchedFactIds).toHaveLength(1)
+  })
+
+  it('rejects wrong illusion copy sources and target teams', () => {
+    const rule: InnateRule = {
+      heroName: 'illusion_model',
+      id: 'illusion-copy-source-target-team-parity',
+      innateName: 'Illusion Selector',
+      effect: 'custom',
+      mechanicSelectors: [
+        {
+          kind: 'illusion',
+          copySources: ['caster'],
+          targetTeams: ['enemy'],
+        },
+      ],
+      reason: 'Illusion source and target-team fixture.',
+      verifiedPatch: 'test-fixture',
+      evidence: 'Test fixture only.',
+    }
+    const candidateSpecs = [
+      {
+        abilityName: 'enemy_caster_copy',
+        copySource: 'caster' as const,
+        targetTeam: 'enemy' as const,
+      },
+      {
+        abilityName: 'target_copy',
+        copySource: 'target' as const,
+        targetTeam: 'enemy' as const,
+      },
+      {
+        abilityName: 'ally_caster_copy',
+        copySource: 'caster' as const,
+        targetTeam: 'ally' as const,
+      },
+    ]
+    const legacy: InnateAbilityCandidate[] = candidateSpecs.map((entry) => ({
+      abilityName: entry.abilityName,
+      displayName: entry.abilityName,
+      mechanics: [
+        {
+          kind: 'illusion',
+          copySource: entry.copySource,
+          targetTeam: entry.targetTeam,
+          trigger: 'cast',
+          verifiedPatch: 'test-fixture',
+          evidence: 'Test fixture only.',
+        },
+      ],
+    }))
+    const canonical: CanonicalInnateAbilityCandidate[] = candidateSpecs.map((entry) => ({
+      abilityName: entry.abilityName,
+      displayName: entry.abilityName,
+      facts: adaptLegacyAbilityMechanics(entry.abilityName, [
+        {
+          kind: 'illusion',
+          copySource: entry.copySource,
+          targetTeam: entry.targetTeam,
+          trigger: 'cast',
+          verifiedPatch: 'test-fixture',
+          evidence: 'Test fixture only.',
+        },
+      ]),
+    }))
+    const results = evaluateBoth(rule, {
+      legacy,
+      canonical,
+      heroName: 'illusion_model',
+      drafted: [],
+    })
+
+    expect(results.canonical.map(comparableCanonical)).toEqual(results.legacy.map(comparableLegacy))
+    expect(results.canonical.map((match) => match.abilityName)).toEqual(['enemy_caster_copy'])
   })
 
   it('uses the exact legacy mechanic deduplication key', () => {

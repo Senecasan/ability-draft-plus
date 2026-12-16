@@ -181,18 +181,21 @@ function matchesMechanicSelector(
 }
 
 function factFingerprint(fact: MechanicalFact): string {
-  return JSON.stringify({
-    legacyKind: fact.legacyKind,
-    legacyUnitType: fact.legacyUnitType,
-    legacyRequiredHeroModel: fact.legacyRequiredHeroModel,
-    legacyStrong: fact.legacyStrong,
-    sourceVariantId: fact.source.variantId,
-    trigger: fact.trigger,
-    target: fact.target,
-    effects: fact.effects,
-    conditions: fact.conditions,
-    relationships: fact.relationships,
-  })
+  return (
+    fact.legacySelectorIdentity ??
+    JSON.stringify({
+      legacyKind: fact.legacyKind,
+      legacyUnitType: fact.legacyUnitType,
+      legacyRequiredHeroModel: fact.legacyRequiredHeroModel,
+      legacyStrong: fact.legacyStrong,
+      sourceVariantId: fact.source.variantId,
+      trigger: fact.trigger,
+      target: fact.target,
+      effects: fact.effects,
+      conditions: fact.conditions,
+      relationships: fact.relationships,
+    })
+  )
 }
 
 function matchForAbilitySelector(

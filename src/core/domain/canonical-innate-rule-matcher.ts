@@ -184,8 +184,7 @@ function matchesMechanicSelector(
     return false
   }
 
-  const requiredModels = requiredHeroModelsForFact(fact)
-  if (requiredModels.length > 0 && !requiredModels.includes(heroName)) return false
+  if (fact.legacyRequiredHeroModel && fact.legacyRequiredHeroModel !== heroName) return false
   if (requiredAbilitiesForFact(fact).some((abilityName) => !draftedAbilityNames.has(abilityName))) {
     return false
   }
@@ -197,6 +196,9 @@ function factFingerprint(fact: MechanicalFact): string {
   return JSON.stringify({
     legacyKind: fact.legacyKind,
     legacyUnitType: fact.legacyUnitType,
+    legacyRequiredHeroModel: fact.legacyRequiredHeroModel,
+    legacyStrong: fact.legacyStrong,
+    sourceVariantId: fact.source.variantId,
     trigger: fact.trigger,
     target: fact.target,
     effects: fact.effects,
@@ -259,7 +261,7 @@ function matchForMechanicSelector(
     verifiedPatch: rule.patch.verifiedFrom,
     evidence: rule.evidence.description,
     conditional: selector.conditional,
-    strong: unitCreation?.strong,
+    strong: fact.legacyStrong ?? unitCreation?.strong,
     upgrade,
     variantAbilityName,
     variantDisplayName: fact.legacyVariantDisplayName ?? (variantAbilityName

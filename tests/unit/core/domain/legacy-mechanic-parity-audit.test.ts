@@ -71,14 +71,14 @@ describe('full legacy mechanic parity audit', () => {
     })
   })
 
-  it('quantifies the missing source-event exclusion evidence behind partial pair parity', () => {
+  it('confirms explicit source-event exclusion evidence for every curated damage record', () => {
     const audit = buildLegacyParityAudit()
 
     expect(audit.pairEventPropertyCoverage).toEqual({
       requiredProperties: ['hp_removal', 'no_reflection', 'item_source'],
       legacyDamageRecordCount: 13,
-      fullyAnnotatedRecordCount: 0,
-      incompleteRecordCount: 13,
+      fullyAnnotatedRecordCount: 13,
+      incompleteRecordCount: 0,
     })
   })
 

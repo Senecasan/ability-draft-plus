@@ -65,9 +65,9 @@ const TRIGGER_TO_EVENT: Readonly<Record<AbilityMechanicTrigger, MechanicEventTyp
 }
 
 function requiredAbilitiesForFact(fact: MechanicalFact): string[] {
-  return (fact.conditions ?? [])
-    .filter((condition) => condition.kind === 'ability' && condition.state === 'required')
-    .map((condition) => condition.abilityName)
+  return (fact.conditions ?? []).flatMap((condition) =>
+    condition.kind === 'ability' && condition.state === 'required' ? [condition.abilityName] : [],
+  )
 }
 
 function requiredUpgradeForFact(fact: MechanicalFact): UpgradeKind | undefined {

@@ -38,36 +38,14 @@ export interface CanonicalInnateModifierMatch {
 }
 
 
-function requiredAbilitiesForFact(fact: MechanicalFact): string[] {
-  return (fact.conditions ?? []).flatMap((condition) =>
+function requiredAbilitiesForFact(fact: MechanicalFact): readonly string[] {
+  return fact.legacyRequiredAbilities ?? (fact.conditions ?? []).flatMap((condition) =>
     condition.kind === 'ability' && condition.state === 'required' ? [condition.abilityName] : [],
   )
 }
 
 function requiredUpgradeForFact(fact: MechanicalFact): UpgradeKind | undefined {
-  const condition = (fact.conditions ?? []).find(
-    (entry) => entry.kind === 'upgrade' && entry.state === 'required',
-  )
-  return condition?.kind === 'upgrade' ? condition.upgrade : undefined
-}
-
-function targetTeamsForFact(fact: MechanicalFact): ReadonlySet<string> {
-  const teams = new Set<string>()
-  if (fact.target?.team) teams.add(fact.target.team)
-  if (fact.trigger.damage?.targetTeam) teams.add(fact.trigger.damage.targetTeam)
-
-  return teams
-}
-
-function unitCreationsForFact(fact: MechanicalFact) {
-  return fact.effects.flatMap((effect) => (effect.unitCreation ? [effect.unitCreation] : []))
-}
-
-function damageDescriptorsForFact(fact: MechanicalFact) {
-  return [
-    ...(fact.trigger.damage ? [fact.trigger.damage] : []),
-    ...fact.effects.flatMap((effect) => (effect.damage ? [effect.damage] : [])),
-  ]
+  return fact.legacyUpgrade
 }
 
 function matchesMechanicSelector(
@@ -81,23 +59,23 @@ function matchesMechanicSelector(
   }
   if (selector.abilityNames && !selector.abilityNames.includes(fact.source.name)) return false
 
-  const unitCreations = unitCreationsForFact(fact)
   if (
     selector.copySources &&
-    !unitCreations.some(
-      (creation) =>
-        creation.copySource !== undefined &&
-        (selector.copySources as readonly string[]).includes(creation.copySource),
-    )
+    (!fact.legacyCopySource || !selector.copySources.includes(fact.legacyCopySource))
   ) {
     return false
   }
 
-  const targetTeams = targetTeamsForFact(fact)
-  if (selector.targetTeams && !selector.targetTeams.some((team) => targetTeams.has(team))) {
+  if (
+    selector.targetTeams &&
+    (!fact.legacyTargetTeam || !selector.targetTeams.includes(fact.legacyTargetTeam))
+  ) {
     return false
   }
-  if (selector.affectedTeams && !selector.affectedTeams.some((team) => targetTeams.has(team))) {
+  if (
+    selector.affectedTeams &&
+    (!fact.legacyTargetTeam || !selector.affectedTeams.includes(fact.legacyTargetTeam))
+  ) {
     return false
   }
 
@@ -112,33 +90,30 @@ function matchesMechanicSelector(
     return false
   }
 
-  if (selector.resourceNames) {
-    const resourceNames = new Set<string>(selector.resourceNames)
-    if (
-      !fact.effects.some(
-        (effect) => effect.resourceName !== undefined && resourceNames.has(effect.resourceName),
-      )
-    ) {
-      return false
-    }
+  if (
+    selector.resourceNames &&
+    (!fact.legacyResourceName || !selector.resourceNames.includes(fact.legacyResourceName))
+  ) {
+    return false
   }
 
-  if (selector.requiresOnCastEffect && fact.trigger.triggersOnCastEffect !== true) return false
+  if (
+    selector.requiresOnCastEffect &&
+    fact.legacyTriggersOnCastEffect !== true
+  ) {
+    return false
+  }
 
-  const damageDescriptors = damageDescriptorsForFact(fact)
   if (
     selector.damageTypes &&
-    !damageDescriptors.some((damage) =>
-      (selector.damageTypes as readonly string[]).includes(damage.type),
-    )
+    (!fact.legacyDamageType || !selector.damageTypes.includes(fact.legacyDamageType))
   ) {
     return false
   }
   if (
     selector.damageMechanisms &&
-    !damageDescriptors.some((damage) =>
-      (selector.damageMechanisms as readonly string[]).includes(damage.mechanism),
-    )
+    (!fact.legacyDamageMechanism ||
+      !selector.damageMechanisms.includes(fact.legacyDamageMechanism))
   ) {
     return false
   }
@@ -200,13 +175,12 @@ function matchForMechanicSelector(
   displayNameByAbilityName: ReadonlyMap<string, string>,
 ): CanonicalInnateModifierMatch {
   const upgrade = requiredUpgradeForFact(fact)
-  const variantAbilityName = fact.source.variantId
+  const variantAbilityName = fact.legacyVariantAbilityName
   const requiredAbilities = requiredAbilitiesForFact(fact)
     .filter((abilityName) => abilityName !== candidate.abilityName)
     .map(
       (abilityName) => displayNameByAbilityName.get(abilityName) ?? abilityName.replace(/_/g, ' '),
     )
-  const unitCreation = unitCreationsForFact(fact).find((creation) => creation.strong !== undefined)
 
   return {
     kind: 'innate_modifier',
@@ -221,15 +195,13 @@ function matchForMechanicSelector(
     verifiedPatch: rule.patch.verifiedFrom,
     evidence: rule.evidence.description,
     conditional: selector.conditional,
-    strong: fact.legacyStrong ?? unitCreation?.strong,
+    strong: fact.legacyStrong,
     upgrade,
     variantAbilityName,
-    variantDisplayName:
-      fact.legacyVariantDisplayName ??
-      (variantAbilityName ? displayNameByAbilityName.get(variantAbilityName) : undefined),
+    variantDisplayName: fact.legacyVariantDisplayName,
     requiredAbilities: requiredAbilities.length > 0 ? requiredAbilities : undefined,
-    damageTickIntervalSeconds: fact.trigger.damageTickIntervalSeconds,
-    damageTickCountByLevel: fact.trigger.damageTickCountByLevel,
+    damageTickIntervalSeconds: fact.legacyDamageTickIntervalSeconds,
+    damageTickCountByLevel: fact.legacyDamageTickCountByLevel,
     scope: rule.source.scope,
     selectorKind: 'mechanic',
     matchedFactIds: [fact.id],

@@ -312,7 +312,10 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
     abilityMechanicDataset: {
       registryAbilityCount: abilityMechanics.length,
       abilityDraftAbilityCount: abilityMechanics.length - unavailableAbilityNames.length,
-      legacyFactCount: abilityMechanics.reduce((total, [, mechanics]) => total + mechanics.length, 0),
+      legacyFactCount: abilityMechanics.reduce(
+        (total, [, mechanics]) => total + mechanics.length,
+        0,
+      ),
       canonicalFactCount: legacyFacts.length,
       canonicalDatasetValid: validation.valid,
       canonicalDatasetIssueCount: validation.issues.length,
@@ -323,7 +326,9 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
       pendingProfileCount: PENDING_INNATE_HERO_PROFILES.length,
       pendingHeroNames,
       legacyRuleHeroNames,
-      legacyRuleHeroesPendingInCatalogue: legacyRuleHeroNames.filter((name) => pendingSet.has(name)),
+      legacyRuleHeroesPendingInCatalogue: legacyRuleHeroNames.filter((name) =>
+        pendingSet.has(name),
+      ),
     },
   }
 }

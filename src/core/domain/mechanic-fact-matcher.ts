@@ -56,6 +56,8 @@ export interface MechanicFactMatch {
   unitType?: MechanicUnitType
   recipientEffect?: string
   event?: 'damage_dealt'
+  /** Full source descriptor, retained for loss-aware pair result projection. */
+  damageEvent?: MechanicDamageDescriptor
   damageType?: string
   damageMechanism?: string
   requiredTargetStatusIds?: readonly string[]
@@ -657,6 +659,7 @@ function matchEventReactions(
       evidenceUrls: evidenceUrls([source, candidate]),
       conditions,
       event: 'damage_dealt',
+      damageEvent: damage,
       damageType: damage.type,
       damageMechanism: damage.mechanism,
       ...(requiredTargetStatusIds.length > 0 ? { requiredTargetStatusIds } : {}),

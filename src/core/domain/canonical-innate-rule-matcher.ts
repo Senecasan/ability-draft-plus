@@ -242,7 +242,7 @@ function matchForMechanicSelector(
     abilityName: candidate.abilityName,
     displayName: candidate.displayName,
     ruleId: rule.id,
-    matchId: [candidate.abilityName, rule.id, upgrade ?? 'base', fact.id].join(':'),
+    matchId: [candidate.abilityName, rule.id, upgrade ?? 'base', fact.legacySelectorIdentity ?? fact.id].join(':'),
     innateName: rule.innate.name,
     effect: rule.innate.effect,
     reason: selector.reason ?? rule.explanation.reason,

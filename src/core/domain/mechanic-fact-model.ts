@@ -482,6 +482,8 @@ export interface MechanicalFact {
   }
   /** Legacy classification is retained as a traceable migration field. */
   legacyKind?: AbilityMechanicKind
+  /** Original trigger label retained because canonical events can be many-to-one. */
+  legacyTrigger?: AbilityMechanicTrigger
   /** Original unit selector retained for loss-aware innate-rule matching. */
   legacyUnitType?: AbilityMechanicUnitType
   /** Original Aghanim sub-ability label retained for legacy innate explanations. */

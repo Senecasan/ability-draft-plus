@@ -412,7 +412,10 @@ describe('adaptAbilityInteractionRule', () => {
       })),
     )
     expect(legacyMatch?.conditions).toEqual(canonicalMatches[0].conditions)
-    expect([...legacyMatch!.evidenceUrls].sort()).toEqual([...canonicalMatches[0].evidenceUrls].sort())
+    const canonicalEvidenceUrls = [
+      ...new Set(canonicalMatches.flatMap((match) => match.evidenceUrls)),
+    ].sort()
+    expect([...legacyMatch!.evidenceUrls].sort()).toEqual(canonicalEvidenceUrls)
   })
 
   it('rejects source damage when attribution, target side, or source mechanism is incompatible', () => {

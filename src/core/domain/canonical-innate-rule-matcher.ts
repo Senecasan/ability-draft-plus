@@ -1,6 +1,6 @@
 import type { AbilityTag, UpgradeKind } from './ability-tags'
 import type { InnateEffectKind, InnateMechanicSelector } from './innate-engine'
-import type { MechanicEventType, MechanicalFact } from './mechanic-fact-model'
+import type { MechanicalFact } from './mechanic-fact-model'
 import type { LegacyInnateRuleBridgeRecord } from './legacy-innate-rule-bridge'
 
 /** One candidate ability and its already-adapted canonical facts. */
@@ -101,10 +101,7 @@ function matchesMechanicSelector(
     return false
   }
 
-  if (
-    selector.triggers &&
-    !selector.triggers.some((trigger) => TRIGGER_TO_EVENT[trigger] === fact.trigger.event)
-  ) {
+  if (selector.triggers && (!fact.legacyTrigger || !selector.triggers.includes(fact.legacyTrigger))) {
     return false
   }
 

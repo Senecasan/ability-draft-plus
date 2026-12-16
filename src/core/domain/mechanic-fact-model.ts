@@ -16,6 +16,8 @@ import type {
   AbilityMechanicKind,
   AbilityMechanicTrigger,
   AbilityMechanicUnitType,
+  IllusionCopySource,
+  InnateAbilityMechanic,
 } from './innate-ability-mechanics'
 
 /**
@@ -496,6 +498,18 @@ export interface MechanicalFact {
   legacyRequiredHeroModel?: string
   /** Original strong flag, retained independently of the typed effect projection. */
   legacyStrong?: boolean
+  /** Exact source mechanic metadata used by legacy innate selectors. */
+  legacyCopySource?: IllusionCopySource
+  legacyTargetTeam?: AbilityDamageTargetTeam
+  legacyResourceName?: NonNullable<InnateAbilityMechanic['resourceName']>
+  legacyTriggersOnCastEffect?: boolean
+  legacyDamageType?: AbilityDamageType
+  legacyDamageMechanism?: AbilityDamageMechanism
+  legacyUpgrade?: UpgradeKind
+  legacyVariantAbilityName?: string
+  legacyRequiredAbilities?: readonly string[]
+  legacyDamageTickIntervalSeconds?: number
+  legacyDamageTickCountByLevel?: readonly number[]
   /** Exact legacy InnateRule deduplication identity for cross-engine result parity. */
   legacySelectorIdentity?: string
   patch: MechanicPatchRange

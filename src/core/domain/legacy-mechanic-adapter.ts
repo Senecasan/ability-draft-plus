@@ -361,7 +361,9 @@ export function adaptLegacyAbilityMechanics(
       ...(mechanic.damageType ? { legacyDamageType: mechanic.damageType } : {}),
       ...(mechanic.damageMechanism ? { legacyDamageMechanism: mechanic.damageMechanism } : {}),
       ...(mechanic.upgrade ? { legacyUpgrade: mechanic.upgrade } : {}),
-      ...(mechanic.variantAbilityName ? { legacyVariantAbilityName: mechanic.variantAbilityName } : {}),
+      ...(mechanic.variantAbilityName
+        ? { legacyVariantAbilityName: mechanic.variantAbilityName }
+        : {}),
       ...(mechanic.requiredAbilities
         ? { legacyRequiredAbilities: [...mechanic.requiredAbilities] }
         : {}),

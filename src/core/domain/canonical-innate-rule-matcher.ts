@@ -37,10 +37,12 @@ export interface CanonicalInnateModifierMatch {
   matchedFactIds: readonly string[]
 }
 
-
 function requiredAbilitiesForFact(fact: MechanicalFact): readonly string[] {
-  return fact.legacyRequiredAbilities ?? (fact.conditions ?? []).flatMap((condition) =>
-    condition.kind === 'ability' && condition.state === 'required' ? [condition.abilityName] : [],
+  return (
+    fact.legacyRequiredAbilities ??
+    (fact.conditions ?? []).flatMap((condition) =>
+      condition.kind === 'ability' && condition.state === 'required' ? [condition.abilityName] : [],
+    )
   )
 }
 
@@ -79,7 +81,10 @@ function matchesMechanicSelector(
     return false
   }
 
-  if (selector.triggers && (!fact.legacyTrigger || !selector.triggers.includes(fact.legacyTrigger))) {
+  if (
+    selector.triggers &&
+    (!fact.legacyTrigger || !selector.triggers.includes(fact.legacyTrigger))
+  ) {
     return false
   }
 
@@ -97,10 +102,7 @@ function matchesMechanicSelector(
     return false
   }
 
-  if (
-    selector.requiresOnCastEffect &&
-    fact.legacyTriggersOnCastEffect !== true
-  ) {
+  if (selector.requiresOnCastEffect && fact.legacyTriggersOnCastEffect !== true) {
     return false
   }
 
@@ -112,8 +114,7 @@ function matchesMechanicSelector(
   }
   if (
     selector.damageMechanisms &&
-    (!fact.legacyDamageMechanism ||
-      !selector.damageMechanisms.includes(fact.legacyDamageMechanism))
+    (!fact.legacyDamageMechanism || !selector.damageMechanisms.includes(fact.legacyDamageMechanism))
   ) {
     return false
   }
@@ -188,7 +189,12 @@ function matchForMechanicSelector(
     abilityName: candidate.abilityName,
     displayName: candidate.displayName,
     ruleId: rule.id,
-    matchId: [candidate.abilityName, rule.id, upgrade ?? 'base', fact.legacySelectorIdentity ?? fact.id].join(':'),
+    matchId: [
+      candidate.abilityName,
+      rule.id,
+      upgrade ?? 'base',
+      fact.legacySelectorIdentity ?? fact.id,
+    ].join(':'),
     innateName: rule.innate.name,
     effect: rule.innate.effect,
     reason: selector.reason ?? rule.explanation.reason,
@@ -223,11 +229,12 @@ export function evaluateCanonicalInnateModifiers(args: {
   const displayNameByAbilityName = new Map(
     args.candidates.map((candidate) => [candidate.abilityName, candidate.displayName]),
   )
-  const applicableRules = args.rules.filter((rule) =>
-    rule.availability !== 'unavailable' &&
-    (rule.source.scope === 'ability_granted'
-      ? rule.source.grantedByAbilityNames.some((abilityName) => drafted.has(abilityName))
-      : args.heroName !== null && rule.source.heroName === args.heroName),
+  const applicableRules = args.rules.filter(
+    (rule) =>
+      rule.availability !== 'unavailable' &&
+      (rule.source.scope === 'ability_granted'
+        ? rule.source.grantedByAbilityNames.some((abilityName) => drafted.has(abilityName))
+        : args.heroName !== null && rule.source.heroName === args.heroName),
   )
   const matches: CanonicalInnateModifierMatch[] = []
   const seenMatchIds = new Set<string>()

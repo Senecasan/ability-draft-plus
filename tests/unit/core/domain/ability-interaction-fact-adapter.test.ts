@@ -161,16 +161,34 @@ describe('adaptAbilityInteractionRule', () => {
     ['HP removal', { ...excludedProperties, hp_removal: true }],
     ['no-reflection event', { ...excludedProperties, no_reflection: true }],
     ['item source', { ...excludedProperties, item_source: true }],
-  ])('does not match %s', (_label, damageEventProperties) => {
+  ])('captures the legacy/canonical exclusion mismatch for %s', (_label, damageEventProperties) => {
     const source: InnateAbilityMechanic = {
       ...eligiblePeriodicDamage,
       ...(damageEventProperties ? { damageEventProperties } : { damageEventProperties: undefined }),
     }
-    const result = composeWithSource(
+    const legacy = evaluateAbilityInteractions({
+      candidates: [
+        {
+          abilityName: 'batrider_sticky_napalm',
+          displayName: 'Sticky Napalm',
+          mechanics: getInnateAbilityMechanics('batrider_sticky_napalm'),
+        },
+        {
+          abilityName: 'kunkka_torrent',
+          displayName: 'Torrent',
+          mechanics: [source],
+        },
+      ],
+      rules: [interactionRule('batrider-sticky-napalm-owner-damage-events')],
+      draftedAbilityNames: ['batrider_sticky_napalm'],
+    })
+    expect(legacy.some((match) => match.abilityName === 'kunkka_torrent')).toBe(true)
+
+    const canonical = composeWithSource(
       'batrider-sticky-napalm-owner-damage-events',
       source,
     )
-    expect(matchingEvents(result, 'batrider_sticky_napalm')).toEqual([])
+    expect(matchingEvents(canonical, 'batrider_sticky_napalm')).toEqual([])
   })
 
   it('preserves Liquid Frost companion-ability and Shard conditions', () => {

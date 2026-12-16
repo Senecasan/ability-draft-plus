@@ -3,7 +3,7 @@ import { INNATE_RULES } from '@core/domain/innate-rules'
 import { buildLegacyInnateRuleBridge } from '@core/domain/legacy-innate-rule-bridge'
 
 describe('legacy innate rule bridge', () => {
-  it('preserves every active rule and selector without claiming matcher parity', () => {
+  it('preserves every active selector while keeping typed effect parity incomplete', () => {
     const bridge = buildLegacyInnateRuleBridge()
 
     expect(bridge.schemaVersion).toBe(1)
@@ -11,6 +11,7 @@ describe('legacy innate rule bridge', () => {
     expect(bridge.records.map((record) => record.id)).toEqual(INNATE_RULES.map((rule) => rule.id))
     expect(bridge.summary).toMatchObject({
       totalRules: INNATE_RULES.length,
+      canonicalSelectorMatcherReadyRules: INNATE_RULES.length,
       canonicalMatcherReadyRules: 0,
     })
 
@@ -30,17 +31,15 @@ describe('legacy innate rule bridge', () => {
         ...(rule.excludedAbilityNames ? { excludedAbilityNames: rule.excludedAbilityNames } : {}),
         ...(rule.mechanicSelectors ? { mechanicSelectors: rule.mechanicSelectors } : {}),
       })
+      expect(record.canonicalSelectorMatcherReady).toBe(true)
       expect(record.canonicalMatcherReady).toBe(false)
-      expect(record.losses).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ code: 'canonical_innate_matcher_unavailable' }),
-          expect.objectContaining({ code: 'legacy_effect_category_not_a_mechanical_effect' }),
-        ]),
-      )
+      expect(record.losses).toEqual([
+        expect.objectContaining({ code: 'legacy_effect_category_not_a_mechanical_effect' }),
+      ])
     }
   })
 
-  it('records selector explanation and conditionality as explicit downstream losses', () => {
+  it('preserves selector explanation and conditionality for the canonical result', () => {
     const record = buildLegacyInnateRuleBridge().records.find(
       (entry) => entry.id === 'phantom-lancer-illusory-armaments-illusion-creators',
     )
@@ -49,12 +48,10 @@ describe('legacy innate rule bridge', () => {
     expect(record?.explanation.selectorReasons).toContain(
       'tooltip.innateReasons.phantomLancerTargetIllusions',
     )
-    expect(record?.losses).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ code: 'selector_explanation_metadata_unmapped' }),
-        expect.objectContaining({ code: 'selector_conditionality_unmapped' }),
-      ]),
-    )
+    expect(record?.canonicalSelectorMatcherReady).toBe(true)
+    expect(record?.losses).toEqual([
+      expect.objectContaining({ code: 'legacy_effect_category_not_a_mechanical_effect' }),
+    ])
   })
 
   it('keeps hero-model adaptations distinct from ordinary hero innates', () => {
@@ -63,11 +60,7 @@ describe('legacy innate rule bridge', () => {
     )
 
     expect(record?.source.scope).toBe('hero_model_adaptation')
-    expect(record?.losses).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ code: 'hero_model_adaptation_not_executable' }),
-      ]),
-    )
+    expect(record?.canonicalSelectorMatcherReady).toBe(true)
   })
 
   it('preserves evidence URLs and patch metadata', () => {

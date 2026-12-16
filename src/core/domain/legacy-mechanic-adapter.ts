@@ -1,4 +1,5 @@
 import type { AbilityStatusFact } from './ability-effect-model'
+import { getInnateAbilityMechanicMatchKey } from './innate-engine'
 import type {
   MechanicCondition,
   MechanicEffect,
@@ -350,6 +351,7 @@ export function adaptLegacyAbilityMechanics(
         ? { legacyRequiredHeroModel: mechanic.requiredHeroModel }
         : {}),
       ...(mechanic.strong !== undefined ? { legacyStrong: mechanic.strong } : {}),
+      legacySelectorIdentity: getInnateAbilityMechanicMatchKey(mechanic),
       patch: { verifiedFrom: mechanic.verifiedPatch },
       abilityDraftAvailability:
         mechanic.availableInAbilityDraft === false

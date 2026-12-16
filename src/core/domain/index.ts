@@ -59,6 +59,14 @@ export type {
 export { validateMechanicFactDataset, isMechanicFactDataset } from './mechanic-fact-validator'
 export { adaptLegacyAbilityMechanics } from './legacy-mechanic-adapter'
 export { adaptAbilityInteractionRule } from './ability-interaction-fact-adapter'
+export {
+  normalizeLegacyAbilityInteractionResult,
+  projectCanonicalAbilityInteractionResults,
+} from './ability-interaction-result-contract'
+export type {
+  AbilityInteractionResultContract,
+  ProjectCanonicalAbilityInteractionResultsInput,
+} from './ability-interaction-result-contract'
 export type { AbilityDamageEventProperty, AbilityDamageEventProperties } from './ability-tags'
 
 export { matchMechanicFactInteractions, matchMechanicFactDataset } from './mechanic-fact-matcher'

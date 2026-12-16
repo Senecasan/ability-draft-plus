@@ -1273,6 +1273,18 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
           'https://liquipedia.net/dota2/Ability_Draft — gyrocopter homing missile requires gyrocopter rocket barrage to apply its dependent component in Ability Draft.',
       },
     ],
+    legion_commander_press_the_attack: [
+      {
+        kind: 'dispel',
+        trigger: 'cast',
+        targetTeam: 'ally',
+        dispelStrength: 'strong',
+        availableInAbilityDraft: true,
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Legion_Commander — Press the Attack applies a strong dispel to its unit-targeted allied target. https://dotapractice.com/abilities/legion-commander-press-the-attack — current ability snapshot confirms strong dispel.',
+      },
+    ],
     legion_commander_duel: [
       {
         kind: 'ability_dependency',

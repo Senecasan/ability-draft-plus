@@ -12,12 +12,12 @@ This is an inventory of what is encoded in the repository at this baseline. It i
 |---|---:|---|
 | Ability-to-ability interaction rules | 2 | Both are reactive damage listeners: Sticky Napalm and Liquid Frost. |
 | Hero innate / Ability Draft adaptation rules | 18 | 11 model-bound innate rules, 6 ability-granted adaptations, 1 model adaptation. |
-| Ability mechanic registry keys | 93 | Two keys are explicitly unavailable in Ability Draft; 91 keys map to the pool. |
-| Atomic legacy ability mechanic records | 106 | These are partial facts, not 106 complete ability dossiers. |
+| Ability mechanic registry keys | 94 | Two keys are explicitly unavailable in Ability Draft; 92 keys map to the pool. |
+| Atomic legacy ability mechanic records | 107 | These are partial facts, not 107 complete ability dossiers. |
 | Hero innate catalogue | 127 | Existing coverage ledger reports 13 catalogued innate identities with registered rules and 114 without. |
-| Ability tag dataset | 513 | Existing coverage ledger reports 91 abilities with partial facts (17.7%) and 422 without curated facts. |
+| Ability tag dataset | 513 | Existing coverage ledger reports 92 abilities with partial facts (17.9%) and 421 without curated facts. |
 
-The ability-mechanic registry's 93 keys include `morphling_morph` and `ringmaster_funhouse_mirror`, both explicitly marked `availableInAbilityDraft: false`. Removing those two gives 91 pool-aligned ability keys. This agrees with the current 91/513 partial-coverage figure; the 91 means “has at least one partial fact,” not “fully researched.”
+The ability-mechanic registry's 94 keys include `morphling_morph` and `ringmaster_funhouse_mirror`, both explicitly marked `availableInAbilityDraft: false`. Removing those two gives 92 pool-aligned ability keys. This agrees with the current 92/513 partial-coverage figure; the 92 means “has at least one partial fact,” not “fully researched.”
 
 ## 1. Ability-to-ability rules
 
@@ -57,7 +57,7 @@ The current rule scope breakdown is 11 `hero_model`, 6 `ability_granted`, and 1 
 
 ## 3. Ability mechanic fact distribution
 
-The 106 existing facts are distributed as follows:
+The 107 existing facts are distributed as follows:
 
 | Mechanic kind | Fact records |
 |---|---:|
@@ -69,7 +69,7 @@ The 106 existing facts are distributed as follows:
 | Resource interaction | 4 |
 | Ability grant | 3 |
 | Buff | 2 |
-| Dispel | 2 |
+| Dispel | 3 |
 | Transformation | 2 |
 | Attack modifier | 1 |
 | Channel | 1 |
@@ -94,12 +94,13 @@ This is a demonstrated mechanic link, not a claim that the pair is always the be
 
 | Fact field | Records carrying the field | Assessment |
 |---|---:|---|
-| Trigger | 106 | Present on every atomic record |
+| Trigger | 107 | Present on every atomic record |
 | Damage type | 13 | Only damage records |
 | Damage mechanism | 13 | Only damage records |
 | Damage attribution | 13 | Present for the current damage-event slice |
 | Damage event exclusion flags | 0 | No source facts currently declare the full exclusion properties needed by the two reactive listeners |
 | Status effects | 14 | Partial status coverage |
+| Dispel strength | 3 | Abaddon Aphotic Shield, Oracle Fortune's End, and Legion Commander Press the Attack specify dispel strength |
 | Target-status interactions | 1 | The Counter Helix fact holds two exact selectors: `berserkers_call_taunt` and `troll_warlord_whirling_axes_blind` |
 | Event-counter gates | 1 | Counter Helix keeps the shared incoming-attack counter, exact counted miss causes and Scepter-gated owner attacks |
 | Required ability dependencies | 30 | Substantial but still partial |
@@ -127,7 +128,7 @@ This inventory does not include every newer graph-composition relationship alrea
 |---|---|---|---|---|
 | Reactive damage listeners | 2 rules | typed damage event, attribution, status target, conditions, exclusions | Partial adapter and focused parity fixtures | Add source facts for all eligible damage sources and exclusion evidence; inventory other reactive listeners |
 | Status application and follow-up | 14 status-bearing ability facts; 2 exact target-status interactions | status facts, target selectors, relationships | Two Counter Helix links (Axe taunt and Troll blind) now have legacy/canonical parity fixtures | Add more curated relationships, exact IDs, polarity, target side and ownership tests |
-| Dispel / cleanse / purge | 2 dispel ability facts; Lion Impale provides a strong-dispellable stun source | status/dispel classes and counter relationships | Real enemy Lion Impale → allied Abaddon Aphotic Shield strong-dispel counter now has legacy/canonical parity; basic Fortune's End and a wrong-team recipient are rejected | Expand reviewed status dispel classes, immunity interactions, death-only and undispellable cases |
+| Dispel / cleanse / purge | 3 dispel ability facts; Lion Impale provides a strong-dispellable stun source | status/dispel classes and counter relationships | Real enemy Lion Impale → allied Abaddon Aphotic Shield and Legion Commander Press the Attack strong-dispel counters now have legacy/canonical parity; basic Fortune's End and a wrong-team recipient are rejected | Expand reviewed status dispel classes, immunity interactions, death-only and undispellable cases |
 | Unit creation / control | 35 illusion/summon facts, plus unit selectors in innate rules | unit classes, owner/control selectors, creates/controls relationships | Partial | Distinguish clones, normal/strong illusions, familiars, wards, controlled/neutral units |
 | Attack modifiers and carry | 1 attack-modifier fact; legacy tag/heuristic path | attack event, modifier, attack stats | Mostly legacy heuristic | Formalize event source, delivery, target class and quantitative effect; retain inferred confidence otherwise |
 | Innate model effects | 11 hero-model rules plus separate adaptation | model gates, effects, unit selectors | Partial, narrow set | Preserve selector semantics and per-model ownership; audit every catalogue innate |

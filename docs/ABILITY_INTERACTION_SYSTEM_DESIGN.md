@@ -732,6 +732,6 @@ Parity fixtures compare legacy and canonical candidate identity for both the Axe
 
 ## Phase 3.7 — strong-dispel counter parity
 
-The existing status-counter family now has a source-backed example rather than only synthetic fixtures: enemy `lion_impale` applies a stun that requires a strong dispel; friendly `abaddon_aphotic_shield` applies a strong dispel to an ally. The legacy `statusCounter` path and canonical `dispel_counter` matcher must both identify Aphotic Shield as a compatible answer.
+The existing status-counter family now has a source-backed example rather than only synthetic fixtures: enemy `lion_impale` applies a stun that requires a strong dispel; friendly `abaddon_aphotic_shield` and `legion_commander_press_the_attack` each apply a strong dispel to an ally. The legacy `statusCounter` path and canonical `dispel_counter` matcher must identify both abilities as compatible answers.
 
 The fixture uses the real registry facts and proves two fail-closed cases: Oracle Fortune's End has only a basic dispel and must not be suggested for this stun, while an Aphotic Shield dispel incorrectly marked as targeting enemies must not cleanse an ally. This extends parity coverage without broadening matching to untyped hard-disable tags.

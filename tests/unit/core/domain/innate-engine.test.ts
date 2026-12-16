@@ -1074,8 +1074,8 @@ describe('mechanic research coverage audit', () => {
     const report = auditAbilityMechanicResearchCoverage(abilityNames)
 
     expect(report.totalAbilities).toBe(abilityNames.length)
-    expect(report.partiallyDocumentedAbilities).toBe(91)
-    expect(report.undocumentedAbilities).toBe(422)
+    expect(report.partiallyDocumentedAbilities).toBe(92)
+    expect(report.undocumentedAbilities).toBe(421)
     expect(report.completeDossiers).toBe(0)
 
     expect(getAbilityMechanicResearchRecord('doom_bringer_devour')).toMatchObject({
@@ -1097,6 +1097,10 @@ describe('mechanic research coverage audit', () => {
     expect(getAbilityMechanicResearchRecord('zuus_heavenly_jump')).toMatchObject({
       status: 'partial',
       documentedDomains: ['damage_type_and_delivery'],
+    })
+    expect(getAbilityMechanicResearchRecord('legion_commander_press_the_attack')).toMatchObject({
+      status: 'partial',
+      documentedDomains: expect.arrayContaining(['dispel_and_immunity', 'status_effect_and_targeting']),
     })
     expect(getAbilityMechanicResearchRecord('troll_warlord_whirling_axes_melee')).toMatchObject({
       status: 'partial',

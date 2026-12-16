@@ -48,10 +48,10 @@ describe('mechanic migration inventory', () => {
 
   it('reports the current ability-fact registry without treating it as complete coverage', () => {
     expect(inventory.abilityMechanics).toMatchObject({
-      registryAbilityCount: 93,
-      abilityDraftAbilityCount: 91,
+      registryAbilityCount: 94,
+      abilityDraftAbilityCount: 92,
       unavailableAbilityNames: ['morphling_morph', 'ringmaster_funhouse_mirror'],
-      factCount: 106,
+      factCount: 107,
     })
     expect(inventory.abilityMechanics.countsByKind).toEqual({
       ability_dependency: 29,
@@ -62,7 +62,7 @@ describe('mechanic migration inventory', () => {
       resource_interaction: 4,
       ability_grant: 3,
       buff: 2,
-      dispel: 2,
+      dispel: 3,
       transformation: 2,
       attack_modifier: 1,
       channel: 1,
@@ -76,8 +76,8 @@ describe('mechanic migration inventory', () => {
       'reposition',
       'projectile',
     ])
-    expect(inventory.abilityMechanics.facts).toHaveLength(106)
-    expect(new Set(inventory.abilityMechanics.facts.map((fact) => fact.factId)).size).toBe(106)
+    expect(inventory.abilityMechanics.facts).toHaveLength(107)
+    expect(new Set(inventory.abilityMechanics.facts.map((fact) => fact.factId)).size).toBe(107)
     expect(inventory.abilityMechanics.facts.every((fact) => fact.hasEvidence)).toBe(true)
     expect(
       inventory.abilityMechanics.facts.find(
@@ -90,6 +90,7 @@ describe('mechanic migration inventory', () => {
       damageAttribution: 13,
       damageEventProperties: 0,
       eventCounters: 1,
+      dispelStrength: 3,
       statusEffects: 14,
       targetStatusInteractions: 1,
       requiredAbilities: 30,

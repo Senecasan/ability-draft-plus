@@ -311,9 +311,10 @@ describe('legacy-to-canonical draft-plan parity', () => {
     ).toBe(false)
   })
 
-  it('preserves enemy Lion Impale -> allied Abaddon Aphotic Shield strong-dispel counter', () => {
+  it('preserves enemy Lion Impale -> allied strong-dispel counters', () => {
     const lionMechanics = INNATE_ABILITY_MECHANICS.lion_impale
     const shieldMechanics = INNATE_ABILITY_MECHANICS.abaddon_aphotic_shield
+    const pressMechanics = INNATE_ABILITY_MECHANICS.legion_commander_press_the_attack
     const fortuneMechanics = INNATE_ABILITY_MECHANICS.oracle_fortunes_end
     const candidates = [
       {
@@ -325,6 +326,11 @@ describe('legacy-to-canonical draft-plan parity', () => {
         abilityName: 'abaddon_aphotic_shield',
         displayName: 'Aphotic Shield',
         mechanics: shieldMechanics,
+      },
+      {
+        abilityName: 'legion_commander_press_the_attack',
+        displayName: 'Press the Attack',
+        mechanics: pressMechanics,
       },
       {
         abilityName: 'oracle_fortunes_end',
@@ -352,6 +358,16 @@ describe('legacy-to-canonical draft-plan parity', () => {
     expect(
       legacy.some(
         (match) =>
+          match.abilityName === 'legion_commander_press_the_attack' &&
+          match.plan === 'statusCounter' &&
+          match.statusCounterKind === 'cleanse' &&
+          match.statusDispelStrength === 'strong' &&
+          match.statusTypes?.includes('stun') === true,
+      ),
+    ).toBe(true)
+    expect(
+      legacy.some(
+        (match) =>
           match.abilityName === 'oracle_fortunes_end' &&
           match.plan === 'statusCounter' &&
           match.statusTypes?.includes('stun') === true,
@@ -362,6 +378,7 @@ describe('legacy-to-canonical draft-plan parity', () => {
       draftedFacts: bindings('lion_impale', lionMechanics, 'enemy'),
       candidateFacts: [
         ...bindings('abaddon_aphotic_shield', shieldMechanics),
+        ...bindings('legion_commander_press_the_attack', pressMechanics),
         ...bindings('oracle_fortunes_end', fortuneMechanics),
       ],
       patch: '7.42a',
@@ -370,6 +387,19 @@ describe('legacy-to-canonical draft-plan parity', () => {
       canonical.plans.some(
         (plan) =>
           plan.steps.some((step) => step.abilityName === 'abaddon_aphotic_shield') &&
+          plan.matches.some(
+            (match) =>
+              match.kind === 'dispel_counter' &&
+              match.statusId === 'lion_impale' &&
+              match.statusType === 'stun' &&
+              match.dispelStrength === 'strong',
+          ),
+      ),
+    ).toBe(true)
+    expect(
+      canonical.plans.some(
+        (plan) =>
+          plan.steps.some((step) => step.abilityName === 'legion_commander_press_the_attack') &&
           plan.matches.some(
             (match) =>
               match.kind === 'dispel_counter' &&

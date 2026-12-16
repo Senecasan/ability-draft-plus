@@ -453,13 +453,19 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         damageType: 'magical',
         damageMechanism: 'periodic',
         damageAttribution: 'ability_owner',
+        damageEventProperties: {
+          hp_removal: false,
+          no_reflection: false,
+          item_source: false,
+        },
         targetTeam: 'enemy',
         damageTickIntervalSeconds: 0.5,
         damageTickFirstIntervalSeconds: 0.4,
         damageTickCountByLevel: [31, 31, 31, 31],
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Batrider — Firefly deals magical spell damage in repeated intervals; the first interval is 0.4 seconds and subsequent intervals are 0.5 seconds, for 31 events over the full duration.',
+          'https://liquipedia.net/dota2/Batrider — Firefly deals magical spell damage in repeated intervals; the first interval is 0.4 seconds and subsequent intervals are 0.5 seconds, for 31 events over the full duration.' +
+          ' https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc.',
       },
     ],
     batrider_flamebreak: [
@@ -469,10 +475,16 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         damageType: 'magical',
         damageMechanism: 'direct',
         damageAttribution: 'ability_owner',
+        damageEventProperties: {
+          hp_removal: false,
+          no_reflection: false,
+          item_source: false,
+        },
         targetTeam: 'enemy',
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Batrider — Flamebreak applies an initial magical spell damage event to enemies.',
+          'https://liquipedia.net/dota2/Batrider — Flamebreak applies an initial magical spell damage event to enemies.' +
+          ' https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc.',
       },
       {
         kind: 'damage',
@@ -480,12 +492,18 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         damageType: 'magical',
         damageMechanism: 'periodic',
         damageAttribution: 'ability_owner',
+        damageEventProperties: {
+          hp_removal: false,
+          no_reflection: false,
+          item_source: false,
+        },
         targetTeam: 'enemy',
         damageTickIntervalSeconds: 1,
         damageTickCountByLevel: [2, 3, 4, 5],
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Batrider — Flamebreak deals magical spell damage in 1-second intervals, starting 1 second after the debuff is applied; duration is 2/3/4/5 seconds by ability level.',
+          'https://liquipedia.net/dota2/Batrider — Flamebreak deals magical spell damage in 1-second intervals, starting 1 second after the debuff is applied; duration is 2/3/4/5 seconds by ability level.' +
+          ' https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc.',
       },
       {
         kind: 'ability_dependency',
@@ -1433,6 +1451,11 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         damageType: 'pure',
         damageMechanism: 'conditional',
         damageAttribution: 'ability_owner',
+        damageEventProperties: {
+          hp_removal: false,
+          no_reflection: false,
+          item_source: false,
+        },
         targetTeam: 'enemy',
         targetStatusInteractions: [
           {
@@ -1468,7 +1491,8 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         ],
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Axe — Counter Helix deals pure area damage after a level-dependent count of incoming attacks; the Aghanim Scepter attack counter advances simultaneously with incoming attacks. The 7.42 changelog states that incoming attacks which miss Axe due to evasion, blind, or uphill disadvantage still count. https://liquipedia.net/dota2/Taunt — taunted units are forced to attack the taunt source. Therefore the exact Berserker’s Call taunt status is a same-owner enabler for Counter Helix. https://dotapractice.com/abilities/axe-counter-helix — pure damage description and ability values.',
+          'https://liquipedia.net/dota2/Axe — Counter Helix deals pure area damage after a level-dependent count of incoming attacks; the Aghanim Scepter attack counter advances simultaneously with incoming attacks. The 7.42 changelog states that incoming attacks which miss Axe due to evasion, blind, or uphill disadvantage still count. https://liquipedia.net/dota2/Taunt — taunted units are forced to attack the taunt source. Therefore the exact Berserker’s Call taunt status is a same-owner enabler for Counter Helix. https://dotapractice.com/abilities/axe-counter-helix — pure damage description and ability values.' +
+          ' https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc.',
       },
     ],
     bristleback_bristleback: [
@@ -1618,12 +1642,18 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         damageType: 'magical',
         damageMechanism: 'periodic',
         damageAttribution: 'ability_owner',
+        damageEventProperties: {
+          hp_removal: false,
+          no_reflection: false,
+          item_source: false,
+        },
         targetTeam: 'enemy',
         damageTickIntervalSeconds: 0.5,
         damageTickCountByLevel: [10, 10, 10, 10],
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Jakiro — Dual Breath deals magical spell damage in 0.5-second intervals, for 10 repeated damage instances.',
+          'https://liquipedia.net/dota2/Jakiro — Dual Breath deals magical spell damage in 0.5-second intervals, for 10 repeated damage instances.' +
+          ' https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc.',
       },
     ],
     jakiro_liquid_fire: [
@@ -1633,12 +1663,18 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         damageType: 'magical',
         damageMechanism: 'periodic',
         damageAttribution: 'ability_owner',
+        damageEventProperties: {
+          hp_removal: false,
+          no_reflection: false,
+          item_source: false,
+        },
         targetTeam: 'enemy',
         damageTickIntervalSeconds: 0.5,
         damageTickCountByLevel: [10, 10, 10, 10],
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Jakiro — Liquid Fire burn deals magical spell damage in 0.5-second intervals, for 10 events over a full debuff duration.',
+          'https://liquipedia.net/dota2/Jakiro — Liquid Fire burn deals magical spell damage in 0.5-second intervals, for 10 events over a full debuff duration.' +
+          ' https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc.',
       },
     ],
     jakiro_macropyre: [
@@ -1648,12 +1684,18 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         damageType: 'magical',
         damageMechanism: 'periodic',
         damageAttribution: 'ability_owner',
+        damageEventProperties: {
+          hp_removal: false,
+          no_reflection: false,
+          item_source: false,
+        },
         targetTeam: 'enemy',
         damageTickIntervalSeconds: 0.5,
         damageTickCountByLevel: [21, 21, 21],
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Jakiro — Macropyre deals magical spell damage in 0.5-second intervals, starting immediately upon debuff application, over 21 instances.',
+          'https://liquipedia.net/dota2/Jakiro — Macropyre deals magical spell damage in 0.5-second intervals, starting immediately upon debuff application, over 21 instances.' +
+          ' https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc.',
       },
     ],
     kunkka_torrent: [
@@ -1663,11 +1705,17 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         damageType: 'magical',
         damageMechanism: 'periodic',
         damageAttribution: 'ability_owner',
+        damageEventProperties: {
+          hp_removal: false,
+          no_reflection: false,
+          item_source: false,
+        },
         targetTeam: 'enemy',
         damageTickIntervalSeconds: 0.2,
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Kunkka — Torrent deals magical spell damage in repeated 0.2-second intervals; Liquipedia documents 7 (8 with talent) damage instances.',
+          'https://liquipedia.net/dota2/Kunkka — Torrent deals magical spell damage in repeated 0.2-second intervals; Liquipedia documents 7 (8 with talent) damage instances.' +
+          ' https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc.',
       },
     ],
     sandking_sand_storm: [
@@ -1677,12 +1725,18 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         damageType: 'magical',
         damageMechanism: 'periodic',
         damageAttribution: 'ability_owner',
+        damageEventProperties: {
+          hp_removal: false,
+          no_reflection: false,
+          item_source: false,
+        },
         targetTeam: 'enemy',
         damageTickIntervalSeconds: 0.2,
         damageTickCountByLevel: [80, 100, 120, 140],
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Sand_King and https://liquipedia.net/dota2/Sand_King/Changelogs — Sand Storm deals magical spell damage every 0.2 seconds; the 7.37e duration change set durations to 16/20/24/28 seconds, producing 80/100/120/140 events by ability level.',
+          'https://liquipedia.net/dota2/Sand_King and https://liquipedia.net/dota2/Sand_King/Changelogs — Sand Storm deals magical spell damage every 0.2 seconds; the 7.37e duration change set durations to 16/20/24/28 seconds, producing 80/100/120/140 events by ability level.' +
+          ' https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc.',
       },
     ],
     zuus_arc_lightning: [
@@ -1692,11 +1746,17 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         damageType: 'magical',
         damageMechanism: 'direct',
         damageAttribution: 'ability_owner',
+        damageEventProperties: {
+          hp_removal: false,
+          no_reflection: false,
+          item_source: false,
+        },
         targetTeam: 'enemy',
         triggersOnCastEffect: true,
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Zeus — Arc Lightning deals direct magical spell damage to enemy units; Static Field applies its additional damage after each bounce. Arc Lightning is listed as Ability Draft-compatible.',
+          'https://liquipedia.net/dota2/Zeus — Arc Lightning deals direct magical spell damage to enemy units; Static Field applies its additional damage after each bounce. Arc Lightning is listed as Ability Draft-compatible.' +
+          ' https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc.',
       },
     ],
     zuus_heavenly_jump: [
@@ -1706,11 +1766,17 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         damageType: 'magical',
         damageMechanism: 'direct',
         damageAttribution: 'ability_owner',
+        damageEventProperties: {
+          hp_removal: false,
+          no_reflection: false,
+          item_source: false,
+        },
         targetTeam: 'enemy',
         triggersOnCastEffect: true,
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Zeus — Heavenly Jump deals direct magical spell damage to its enemy target, then applies Static Field. The Zeus page explicitly lists Heavenly Jump as Ability Draft-compatible.',
+          'https://liquipedia.net/dota2/Zeus — Heavenly Jump deals direct magical spell damage to its enemy target, then applies Static Field. The Zeus page explicitly lists Heavenly Jump as Ability Draft-compatible.' +
+          ' https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc.',
       },
     ],
     zuus_lightning_bolt: [
@@ -1720,11 +1786,17 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         damageType: 'magical',
         damageMechanism: 'direct',
         damageAttribution: 'ability_owner',
+        damageEventProperties: {
+          hp_removal: false,
+          no_reflection: false,
+          item_source: false,
+        },
         targetTeam: 'enemy',
         triggersOnCastEffect: true,
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Zeus — Lightning Bolt deals direct magical spell damage to enemy units; Static Field applies after the hit. Nimbus uses Lightning Bolt values.',
+          'https://liquipedia.net/dota2/Zeus — Lightning Bolt deals direct magical spell damage to enemy units; Static Field applies after the hit. Nimbus uses Lightning Bolt values.' +
+          ' https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc.',
       },
     ],
     zuus_thundergods_wrath: [
@@ -1734,11 +1806,17 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         damageType: 'magical',
         damageMechanism: 'direct',
         damageAttribution: 'ability_owner',
+        damageEventProperties: {
+          hp_removal: false,
+          no_reflection: false,
+          item_source: false,
+        },
         targetTeam: 'enemy',
         triggersOnCastEffect: true,
         verifiedPatch: '7.42a',
         evidence:
-          'https://liquipedia.net/dota2/Zeus — Thundergod’s Wrath deals direct magical spell damage to enemy heroes and triggers Static Field. Nimbus is its Scepter-granted Lightning Bolt component.',
+          'https://liquipedia.net/dota2/Zeus — Thundergod’s Wrath deals direct magical spell damage to enemy heroes and triggers Static Field. Nimbus is its Scepter-granted Lightning Bolt component.' +
+          ' https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc.',
       },
     ],
     doom_bringer_devour: [

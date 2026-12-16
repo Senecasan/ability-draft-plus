@@ -13,7 +13,7 @@ describe('full legacy mechanic parity audit', () => {
     )
     expect(audit.summary).toMatchObject({
       totalSourceEntries: 24,
-      abilityInteractionRules: { total: 2, covered: 0, partial: 2, unsupported: 0 },
+      abilityInteractionRules: { total: 2, covered: 2, partial: 0, unsupported: 0 },
       innateRules: { total: 18, covered: 0, partial: 0, unsupported: 18 },
       innateRulesByScope: {
         hero_model: 11,
@@ -52,6 +52,10 @@ describe('full legacy mechanic parity audit', () => {
     expect(innateEntries.every((entry) => entry.parityStatus === 'unsupported')).toBe(true)
     expect(innateEntries.every((entry) => entry.canonicalMatchKind === null)).toBe(true)
     expect(innateEntries.every((entry) => entry.canonicalParityTestCoverage.length === 0)).toBe(true)
+    expect(audit.innateRuleBridge).toMatchObject({
+      totalRules: 18,
+      canonicalMatcherReadyRules: 0,
+    })
     expect(
       innateEntries.every((entry) =>
         entry.knownGaps.some((gap) => gap.toLowerCase().includes('no reviewed adapter from innaterule')),

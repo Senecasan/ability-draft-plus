@@ -484,6 +484,8 @@ export interface MechanicalFact {
   legacyKind?: AbilityMechanicKind
   /** Original unit selector retained for loss-aware innate-rule matching. */
   legacyUnitType?: AbilityMechanicUnitType
+  /** Original Aghanim sub-ability label retained for legacy innate explanations. */
+  legacyVariantDisplayName?: string
   patch: MechanicPatchRange
   abilityDraftAvailability: MechanicAbilityDraftAvailability
   trigger: MechanicTrigger

@@ -343,6 +343,7 @@ export function adaptLegacyAbilityMechanics(
         ...(mechanic.variantAbilityName ? { variantId: mechanic.variantAbilityName } : {}),
       },
       legacyKind: mechanic.kind,
+      legacyTrigger: mechanic.trigger,
       ...(mechanic.unitType ? { legacyUnitType: mechanic.unitType } : {}),
       ...(mechanic.variantDisplayName
         ? { legacyVariantDisplayName: mechanic.variantDisplayName }

@@ -261,6 +261,56 @@ describe('canonical innate rule selector parity', () => {
     expect(results.canonical[0].matchedFactIds).toHaveLength(1)
   })
 
+  it('keeps legacy trigger labels distinct when canonical events collapse them', () => {
+    const rule: InnateRule = {
+      heroName: 'attack_model',
+      id: 'exact-trigger-selector-parity',
+      innateName: 'Attack Trigger Selector',
+      effect: 'custom',
+      mechanicSelectors: [{ kind: 'attack_modifier', triggers: ['attack'] }],
+      reason: 'Exact legacy trigger fixture.',
+      verifiedPatch: 'test-fixture',
+      evidence: 'Test fixture only.',
+    }
+    const candidateSpecs = [
+      { abilityName: 'attack_exact', trigger: 'attack' as const },
+      { abilityName: 'attack_landed_alias', trigger: 'attack_landed' as const },
+    ]
+    const legacy: InnateAbilityCandidate[] = candidateSpecs.map((entry) => ({
+      abilityName: entry.abilityName,
+      displayName: entry.abilityName,
+      mechanics: [
+        {
+          kind: 'attack_modifier',
+          trigger: entry.trigger,
+          verifiedPatch: 'test-fixture',
+          evidence: 'Test fixture only.',
+        },
+      ],
+    }))
+    const canonical: CanonicalInnateAbilityCandidate[] = candidateSpecs.map((entry) => ({
+      abilityName: entry.abilityName,
+      displayName: entry.abilityName,
+      facts: adaptLegacyAbilityMechanics(entry.abilityName, [
+        {
+          kind: 'attack_modifier',
+          trigger: entry.trigger,
+          verifiedPatch: 'test-fixture',
+          evidence: 'Test fixture only.',
+        },
+      ]),
+    }))
+    const results = evaluateBoth(rule, {
+      legacy,
+      canonical,
+      heroName: 'attack_model',
+      drafted: [],
+    })
+
+    expect(results.canonical.map(comparableCanonical)).toEqual(results.legacy.map(comparableLegacy))
+    expect(results.canonical.map((match) => match.abilityName)).toEqual(['attack_exact'])
+  })
+
   it('rejects wrong illusion copy sources and target teams', () => {
     const rule: InnateRule = {
       heroName: 'illusion_model',

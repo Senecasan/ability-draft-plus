@@ -211,6 +211,34 @@ describe('canonical innate rule selector parity', () => {
     expect(canonical.map(comparableCanonical)).toEqual(legacy.map(comparableLegacy))
   })
 
+  it('keeps the four real-registry candidate gaps explicit', () => {
+    const missingCandidateRuleIds = [
+      'skywrath-shield-of-the-scion-magical-spell-damage',
+      'lone-druid-summon-spirit-bear-savage-roar',
+      'lone-druid-summon-spirit-bear-spirit-link',
+      'faceless-void-chronosphere-model-immunity',
+    ]
+
+    for (const id of missingCandidateRuleIds) {
+      const rule = INNATE_RULES.find((entry) => entry.id === id)
+      if (!rule) throw new Error(`Missing audited innate rule: ${id}`)
+
+      const drafted = [
+        ...draftedAbilityNames,
+        ...(rule.grantedByAbilityNames ?? []),
+      ]
+      const result = evaluateBoth(rule, {
+        legacy: legacyCandidates,
+        canonical: canonicalCandidates,
+        heroName: rule.scope === 'ability_granted' ? 'unrelated_draft_model' : rule.heroName,
+        drafted,
+      })
+
+      expect(result.legacy, id).toEqual([])
+      expect(result.canonical, id).toEqual([])
+    }
+  })
+
   it('keeps hero-model ownership and ability-granted activation gates distinct', () => {
     const modelRule = INNATE_RULES.find((rule) => rule.scope !== 'ability_granted')
     const grantedRule = INNATE_RULES.find((rule) => rule.scope === 'ability_granted')

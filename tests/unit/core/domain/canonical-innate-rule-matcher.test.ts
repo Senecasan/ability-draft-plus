@@ -211,6 +211,32 @@ describe('canonical innate rule selector parity', () => {
     expect(canonical.map(comparableCanonical)).toEqual(legacy.map(comparableLegacy))
   })
 
+  it('matches all 15 rules with real registry candidates against legacy', () => {
+    const noRegistryCandidateRuleIds = new Set([
+      'lone-druid-summon-spirit-bear-savage-roar',
+      'lone-druid-summon-spirit-bear-spirit-link',
+      'faceless-void-chronosphere-model-immunity',
+    ])
+    const rulesWithRegistryCandidates = INNATE_RULES.filter(
+      (rule) => !noRegistryCandidateRuleIds.has(rule.id),
+    )
+
+    expect(rulesWithRegistryCandidates).toHaveLength(15)
+    for (const rule of rulesWithRegistryCandidates) {
+      const result = evaluateBoth(rule, {
+        legacy: legacyCandidates,
+        canonical: canonicalCandidates,
+        heroName: rule.scope === 'ability_granted' ? 'unrelated_draft_model' : rule.heroName,
+        drafted: [...draftedAbilityNames, ...(rule.grantedByAbilityNames ?? [])],
+      })
+
+      expect(result.legacy.length, rule.id).toBeGreaterThan(0)
+      expect(result.canonical.map(comparableCanonical), rule.id).toEqual(
+        result.legacy.map(comparableLegacy),
+      )
+    }
+  })
+
   it('keeps the three real-registry candidate gaps explicit', () => {
     const missingCandidateRuleIds = [
       'lone-druid-summon-spirit-bear-savage-roar',

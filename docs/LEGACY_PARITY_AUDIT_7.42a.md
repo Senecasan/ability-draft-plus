@@ -21,16 +21,16 @@ The separate `INNATE_ABILITY_MECHANICS` registry contains 94 ability keys (92 av
 
 The hero innate catalogue contains 127 active profiles and one pending profile (`bex`). It is an inventory of innate names, not an interaction engine. One legacy Bex rule exists while Bex remains pending in the generated hero-model catalogue.
 
-The machine-readable source inventory is exposed by `buildLegacyParityAudit()`; its unit test fails when a pair rule or plan family is added without an explicit parity disposition, and it asserts that every current innate rule is listed.
+The machine-readable source inventory is exposed by `buildLegacyParityAudit()`. It records the distinction between pair result-contract fixture coverage and full behavioral parity, and consumes the loss-aware innate-rule bridge. Its unit test fails when a pair rule or plan family is added without an explicit disposition and asserts that every current innate rule is listed.
 
 ## Pair-level ability interaction rules
 
-Both current entries have a canonical `event_reaction` mapping and focused tests, but both remain **partial**.
+Both current entries have a canonical `event_reaction` mapping and focused normalized result-contract fixtures. Both still remain **partial** at the full interaction-behavior level.
 
 | Legacy rule ID | Legacy reactor | Canonical mapping | Existing parity evidence | Remaining gap |
 |---|---|---|---|---|
-| `batrider-sticky-napalm-owner-damage-events` | `batrider_sticky_napalm` | Four listener facts, one per accepted damage mechanism | Normalized source/reactor orientation, conditions, evidence URLs and event metadata match; unknown/true exclusions are rejected in both engines; one legacy Flamebreak result aggregates direct+periodic events represented as two canonical matches | Legacy keeps localized reason and `conditional`/`draftReady` fields rather than canonical generic reason/confidence. All 13 current curated damage-source records explicitly annotate all three exclusion properties as false (13/13 fully annotated). |
-| `jakiro-liquid-frost-owner-damage-events` | `jakiro_macropyre` | Four listener facts, one per accepted damage mechanism | Same-player companion gate, Shard condition, target status, normalized source/reactor orientation, evidence URLs and event metadata match across engines | Legacy retains localized reason and `draftReady=false` in addition to the shared typed upgrade condition; canonical confidence/reason semantics remain distinct. All 13 current curated damage records are reviewed; newly added sources remain unknown until reviewed. |
+| `batrider-sticky-napalm-owner-damage-events` | `batrider_sticky_napalm` | Four listener facts, one per accepted damage mechanism | Normalized pair-result contract equals the legacy result in the targeted eligible-source fixture; missing/true exclusions are rejected in both engines; one legacy Flamebreak result aggregates direct+periodic events represented as two canonical matches; both-picked/two-tile orientation is compared | Full source-ability, damage-mechanism, actor ownership, target-side, source-exclusion and one-/two-picked matrix remains incomplete. All 13 curated damage-source records explicitly annotate all three exclusion properties as false (13/13). |
+| `jakiro-liquid-frost-owner-damage-events` | `jakiro_macropyre` | Four listener facts, one per accepted damage mechanism | Normalized pair-result contract equals legacy output in the targeted eligible-source fixture, including same-player companion, Shard gate, target status, evidence, display metadata and recommendation metadata | Full source-ability, damage-mechanism, actor ownership, target-side and draft-state matrix remains incomplete. All 13 curated damage records are reviewed; newly added sources remain unknown until reviewed. |
 
 ### Pair-rule source-event and normalized-result parity
 
@@ -40,11 +40,11 @@ The source review used Liquipedia's current positive-source indexes for HP Remov
 
 Legacy pair results now expose the canonical `event_reaction` family, stable source/reactor orientation, typed conditions, evidence URLs, excluded-event properties and every matching source damage component. That makes aggregation explicit: Flamebreak produces one legacy pair hint with direct and periodic components, corresponding to two canonical event matches. Positive and negative fixtures compare both engines for Sticky Napalm and Liquid Frost, including the same-player Liquid Fire and Shard gates.
 
-Pair rules remain **partial** only for the remaining presentation/metadata semantics: legacy keeps its localized explanation key and `conditional`/`draftReady` fields, while canonical matches use generic reason text and a confidence enum. Those are not silently equated. Any new source record must keep event flags unknown until separately reviewed; no blanket defaults are applied to future damage abilities.
+The shared `AbilityInteractionResultContract` normalizes the legacy pair result and projects canonical per-event matches into one pair/tile-level contract. Targeted equality fixtures now cover Sticky Napalm, Liquid Frost, Flamebreak's combined direct+periodic events, partner display metadata, and the two-tile case when both abilities are already picked. This proves scoped result-contract parity only; it does not prove exhaustive pair behavior over every source or draft context. The normalized projector is not wired into the live UI or production matcher path. Both pair rules therefore remain **partial** until the broader source/owner/draft-state matrix is covered.
 
 ## Hero-model innates and Ability Draft adaptations
 
-All 18 current `INNATE_RULES` entries are explicitly marked **unsupported for canonical parity**. The legacy rules are still evaluated by `evaluateInnateModifiers` / `evaluateInnateModelMatrix`; there is no reviewed adapter from `InnateRule` to `MechanicalFact`.
+All 18 current `INNATE_RULES` entries are explicitly marked **unsupported for executable canonical parity**. The legacy rules are still evaluated by `evaluateInnateModifiers` / `evaluateInnateModelMatrix`. A new loss-aware bridge, `buildLegacyInnateRuleBridge()`, preserves each complete legacy rule, its model/ability-granted scope, grant gates, exact-name and tag selectors, mechanic selectors, conditional explanation metadata, patch and evidence URLs. It also emits explicit loss codes for semantics the canonical matcher cannot currently execute (including innate matching, legacy tag predicates, selector-specific explanations/conditionality, and the legacy effect category). The bridge is audit/provenance only: `canonicalMatcherReady` remains false for all 18 records, and it does not convert them into executable `MechanicalFact` matches.
 
 The canonical model-fact path is only an extension point: `MechanicFactsLookup.getHeroModelFacts` is optional, and `buildRuntimeMechanicDraftContext` reports `heroModelFacts: 'unavailable'` when no lookup is injected. The production composition in `src/main/index.ts` currently passes `loadAbilityTags()` to scan processing but no `MechanicFactsLookup`. Therefore the following rows have no canonical model-fact result today.
 
@@ -69,7 +69,23 @@ The canonical model-fact path is only an extension point: `MechanicFactsLookup.g
 | `lone-druid-summon-spirit-bear-spirit-link` | Lone Druid / `hero_model` | Exact Spirit Link ability | Unsupported — no InnateRule adapter |
 | `faceless-void-chronosphere-model-immunity` | Faceless Void / `hero_model_adaptation` | Exact Chronosphere model-protection adaptation | Unsupported — no InnateRule adapter |
 
-The existing `innate-engine.test.ts` suite is extensive for the **legacy** matcher, but those tests do not imply canonical parity. No `INNATE_RULES` row has a canonical cross-engine fixture yet.
+The existing `innate-engine.test.ts` suite is extensive for the **legacy** matcher, but those tests do not imply canonical parity. No `INNATE_RULES` row has a canonical cross-engine fixture yet. The bridge regression suite asserts exact preservation of all 18 source IDs and selector payloads, and explicitly asserts that none are matcher-ready.
+
+### Normalized pair-result contract coverage
+
+`normalizeLegacyAbilityInteractionResult()` and `projectCanonicalAbilityInteractionResults()` produce the same typed pair/tile contract for the currently audited positive fixtures. `MechanicFactMatch.damageEvent` retains the full source descriptor so canonical single-event matches can be losslessly aggregated for pair-level display. The audit reports:
+
+- 2 of 2 pair rules with targeted normalized-contract fixtures;
+- 0 of 2 pair rules marked fully covered at the behavioral-parity level;
+- both pair rules still `partial` pending the complete source and draft-context matrix.
+
+This separation prevents a passing presentation-contract test from being confused with full ability-mechanic parity.
+
+### Loss-aware innate-rule bridge
+
+`buildLegacyInnateRuleBridge()` enumerates all 18 active `INNATE_RULES` and preserves each original `InnateRule` payload. The bridge separately records the scope (11 hero-model, 6 ability-granted, 1 hero-model adaptation), granted-by gates, ability/tag/mechanic selectors, selector-specific reason and conditionality, availability semantics, patch and source URLs. Unsupported fields are not dropped silently: each record has explicit path, impact and reason entries in `losses`.
+
+The bridge intentionally reports `canonicalMatcherReady: false` for every rule. It is not a MechanicalFact adapter and it does not change recommendation behavior. The remaining work is to add an executable canonical innate-modifier relationship and a typed effect contract, then compare each rule against the legacy matcher with positive and exception fixtures.
 
 ## Legacy draft-plan families
 
@@ -92,13 +108,13 @@ The canonical composer is not a one-to-one translation of legacy plan labels. It
 
 ## Stage 3.5 exit decision
 
-**Stage 3.5 is not complete.** The audit now gives every current source entry a disposition, but 18 innate rules and the attack-carry plan family remain explicitly unsupported; other families have only partial vertical-slice parity. This is the intended output of a full audit: known unsupported behavior is visible rather than silently treated as migrated.
+**Stage 3.5 is not complete.** The audit now gives every current source entry a disposition. Pair result-contract parity is tested for both pair rules, but full pair behavior remains partial; all 18 innate rules remain unsupported for canonical execution, and the attack-carry plan family remains unsupported. This is the intended output of a full audit: known unsupported behavior is visible rather than silently treated as migrated.
 
 The next work should follow the original roadmap:
 
-1. Build a loss-aware adapter for `INNATE_RULES`, or explicitly decide which rule selectors remain legacy-only.
+1. Implement a canonical innate-modifier matcher and typed effect mapping; use `buildLegacyInnateRuleBridge()` as the complete preservation/loss inventory while each selector family is implemented.
 2. Add canonical attack-carry policy or keep that family explicitly unsupported with a documented product decision.
-3. Keep the 13 reviewed source records under regression coverage, require event-flag evidence for every newly added damage source, and close the remaining legacy/canonical explanation-shape differences.
+3. Expand pair-rule cross-engine coverage to the complete source-ability, damage-mechanism, ownership, target-side, exception and draft-state matrix. Keep the 13 reviewed source records under regression coverage and require event-flag evidence for every newly added damage source.
 4. Expand cross-engine plan parity for each unit class and status selector.
 5. Only after these gates, move to **3.6 Dataset and patch wiring** and then **3.7 Shadow mode**.
 

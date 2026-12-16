@@ -109,12 +109,12 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
     knownGaps: [
       'Legacy and canonical candidate selection now both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
       'A shared result-contract projector produces equal normalized pair results in targeted fixtures; this helper is not wired into the production UI or legacy runtime path.',
-      'Full cross-engine coverage is still required for every accepted source ability, damage mechanism, source ownership case, target side, excluded source and one-picked/two-picked orientation.'
+      'Full cross-engine coverage is still required for every accepted source ability, damage mechanism, source ownership case, target side, excluded source and one-picked/two-picked orientation.',
       'All 13 current curated damage records explicitly annotate the three required properties; any newly introduced or unreviewed source must remain unknown until reviewed.',
     ],
   },
   'jakiro-liquid-frost-owner-damage-events': {
-    parityStatus: 'covered',
+    parityStatus: 'partial',
     canonicalMatchKind: 'event_reaction',
     legacyTestCoverage: [
       'ability-interaction-engine.test.ts: Liquid Frost companion ability and Shard condition',
@@ -128,7 +128,7 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
     knownGaps: [
       'Legacy and canonical candidate selection both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
       'The canonical event matcher retains the required Shard condition; targeted fixtures show the shared projector exposes the same conditional=true and draftReady=false pair contract as legacy.',
-      'The complete source-ability, draft-state and ownership exception matrix has not yet been exhaustively compared.'
+      'The complete source-ability, draft-state and ownership exception matrix has not yet been exhaustively compared.',
       'All 13 current curated damage records explicitly annotate the three required properties; any newly introduced or unreviewed source must remain unknown until reviewed.',
     ],
   },

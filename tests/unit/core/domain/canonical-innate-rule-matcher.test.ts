@@ -1,0 +1,272 @@
+import { describe, expect, it } from 'vitest'
+import type { AbilityTag } from '@core/domain/ability-tags'
+import {
+  evaluateInnateModifiers,
+  type InnateAbilityCandidate,
+  type InnateMatch,
+  type InnateRule,
+} from '@core/domain/innate-engine'
+import { INNATE_RULES } from '@core/domain/innate-rules'
+import {
+  getInnateAbilityMechanics,
+  INNATE_ABILITY_MECHANICS,
+} from '@core/domain/innate-ability-mechanics'
+import { adaptLegacyAbilityMechanics } from '@core/domain/legacy-mechanic-adapter'
+import { buildLegacyInnateRuleBridge } from '@core/domain/legacy-innate-rule-bridge'
+import {
+  evaluateCanonicalInnateModifiers,
+  type CanonicalInnateAbilityCandidate,
+  type CanonicalInnateModifierMatch,
+} from '@core/domain/canonical-innate-rule-matcher'
+
+const abilityNames = Object.keys(INNATE_ABILITY_MECHANICS)
+const draftedAbilityNames = abilityNames
+
+const legacyCandidates: InnateAbilityCandidate[] = abilityNames.map((abilityName) => ({
+  abilityName,
+  displayName: abilityName,
+  mechanics: getInnateAbilityMechanics(abilityName),
+}))
+
+const canonicalCandidates: CanonicalInnateAbilityCandidate[] = abilityNames.map((abilityName) => ({
+  abilityName,
+  displayName: abilityName,
+  facts: adaptLegacyAbilityMechanics(abilityName, getInnateAbilityMechanics(abilityName)),
+}))
+
+function comparableLegacy(match: InnateMatch) {
+  return {
+    heroName: match.heroName,
+    abilityName: match.abilityName,
+    displayName: match.displayName,
+    ruleId: match.ruleId,
+    innateName: match.innateName,
+    effect: match.effect,
+    reason: match.reason,
+    verifiedPatch: match.verifiedPatch,
+    evidence: match.evidence,
+    conditional: match.conditional,
+    strong: match.strong,
+    upgrade: match.upgrade,
+    variantAbilityName: match.variantAbilityName,
+    variantDisplayName: match.variantDisplayName,
+    requiredAbilities: match.requiredAbilities,
+    damageTickIntervalSeconds: match.damageTickIntervalSeconds,
+    damageTickCountByLevel: match.damageTickCountByLevel,
+    scope: match.scope ?? 'hero_model',
+  }
+}
+
+function comparableCanonical(match: CanonicalInnateModifierMatch) {
+  return {
+    heroName: match.heroName,
+    abilityName: match.abilityName,
+    displayName: match.displayName,
+    ruleId: match.ruleId,
+    innateName: match.innateName,
+    effect: match.effect,
+    reason: match.reason,
+    verifiedPatch: match.verifiedPatch,
+    evidence: match.evidence,
+    conditional: match.conditional,
+    strong: match.strong,
+    upgrade: match.upgrade,
+    variantAbilityName: match.variantAbilityName,
+    variantDisplayName: match.variantDisplayName,
+    requiredAbilities: match.requiredAbilities,
+    damageTickIntervalSeconds: match.damageTickIntervalSeconds,
+    damageTickCountByLevel: match.damageTickCountByLevel,
+    scope: match.scope,
+  }
+}
+
+function evaluateBoth(rule: InnateRule, candidates?: {
+  legacy: readonly InnateAbilityCandidate[]
+  canonical: readonly CanonicalInnateAbilityCandidate[]
+  heroName: string | null
+  drafted?: readonly string[]
+}) {
+  const legacyInput = candidates ?? {
+    legacy: legacyCandidates,
+    canonical: canonicalCandidates,
+    heroName: rule.heroName,
+    drafted: draftedAbilityNames,
+  }
+  const legacy = evaluateInnateModifiers({
+    heroName: legacyInput.heroName,
+    candidates: legacyInput.legacy,
+    rules: [rule],
+    draftedAbilityNames: legacyInput.drafted,
+  })
+  const canonical = evaluateCanonicalInnateModifiers({
+    heroName: legacyInput.heroName,
+    candidates: legacyInput.canonical,
+    rules: buildLegacyInnateRuleBridge([rule]).records,
+    draftedAbilityNames: legacyInput.drafted,
+  })
+  return { legacy, canonical }
+}
+
+describe('canonical innate rule selector parity', () => {
+  it.each(INNATE_RULES)('$id matches the legacy selector result', (rule) => {
+    const { legacy, canonical } = evaluateBoth(rule)
+
+    expect(legacy.length, rule.id).toBeGreaterThan(0)
+    expect(canonical.map(comparableCanonical), rule.id).toEqual(legacy.map(comparableLegacy))
+    expect(canonical.every((match) => match.kind === 'innate_modifier')).toBe(true)
+  })
+
+  it('keeps hero-model ownership and ability-granted activation gates distinct', () => {
+    const modelRule = INNATE_RULES.find((rule) => rule.scope !== 'ability_granted')
+    const grantedRule = INNATE_RULES.find((rule) => rule.scope === 'ability_granted')
+    if (!modelRule || !grantedRule) throw new Error('Expected model and ability-granted innate fixtures')
+
+    const wrongModel = evaluateBoth(modelRule, {
+      legacy: legacyCandidates,
+      canonical: canonicalCandidates,
+      heroName: 'not_the_owning_model',
+      drafted: draftedAbilityNames,
+    })
+    expect(wrongModel.legacy).toEqual([])
+    expect(wrongModel.canonical).toEqual([])
+
+    const missingGrant = evaluateBoth(grantedRule, {
+      legacy: legacyCandidates,
+      canonical: canonicalCandidates,
+      heroName: 'not_the_owning_model',
+      drafted: [],
+    })
+    expect(missingGrant.legacy).toEqual([])
+    expect(missingGrant.canonical).toEqual([])
+  })
+
+  it('preserves tag conjunction/disjunction, exact-name alternatives and exclusions', () => {
+    const rule: InnateRule = {
+      heroName: 'tag_model',
+      id: 'tag-selector-parity',
+      innateName: 'Tag Selector',
+      effect: 'custom',
+      abilityNames: ['exact_pick'],
+      allTags: ['nuke', 'waveclear'],
+      anyTags: ['mobility', 'hard_cc'],
+      excludedAbilityNames: ['excluded_pick'],
+      reason: 'Tag selector parity fixture.',
+      verifiedPatch: 'test-fixture',
+      evidence: 'Test fixture only.',
+    }
+    const candidateSpecs: Array<{ name: string; tags: AbilityTag[] }> = [
+      { name: 'exact_pick', tags: [] },
+      { name: 'tag_match', tags: ['nuke', 'waveclear', 'mobility'] },
+      { name: 'missing_any_tag', tags: ['nuke', 'waveclear'] },
+      { name: 'missing_all_tag', tags: ['nuke', 'mobility'] },
+      { name: 'excluded_pick', tags: ['nuke', 'waveclear', 'mobility'] },
+    ]
+    const legacy = candidateSpecs.map(({ name, tags }) => ({
+      abilityName: name,
+      displayName: name,
+      tags: new Set(tags),
+      mechanics: [],
+    }))
+    const canonical = candidateSpecs.map(({ name, tags }) => ({
+      abilityName: name,
+      displayName: name,
+      tags: new Set(tags),
+      facts: [],
+    }))
+    const results = evaluateBoth(rule, {
+      legacy,
+      canonical,
+      heroName: 'tag_model',
+      drafted: [],
+    })
+
+    expect(results.canonical.map(comparableCanonical)).toEqual(results.legacy.map(comparableLegacy))
+    expect(results.canonical.map((match) => match.abilityName)).toEqual([
+      'exact_pick',
+      'tag_match',
+    ])
+  })
+
+  it('preserves the original unit class for selectors that do not create a unit', () => {
+    const rule: InnateRule = {
+      heroName: 'ward_model',
+      id: 'ward-attack-selector-parity',
+      innateName: 'Ward Attack Innate',
+      effect: 'custom',
+      mechanicSelectors: [{ kind: 'attack_modifier', unitTypes: ['ward'], triggers: ['attack'] }],
+      reason: 'Ward unit selector fixture.',
+      verifiedPatch: 'test-fixture',
+      evidence: 'Test fixture only.',
+    }
+    const mechanics = [
+      {
+        kind: 'attack_modifier' as const,
+        trigger: 'attack' as const,
+        unitType: 'ward' as const,
+        availableInAbilityDraft: true,
+        verifiedPatch: 'test-fixture',
+        evidence: 'Test fixture only.',
+      },
+    ]
+    const legacy: InnateAbilityCandidate[] = [
+      { abilityName: 'ward_spell', displayName: 'Ward Spell', mechanics },
+    ]
+    const canonical: CanonicalInnateAbilityCandidate[] = [
+      {
+        abilityName: 'ward_spell',
+        displayName: 'Ward Spell',
+        facts: adaptLegacyAbilityMechanics('ward_spell', mechanics),
+      },
+    ]
+    const results = evaluateBoth(rule, {
+      legacy,
+      canonical,
+      heroName: 'ward_model',
+      drafted: [],
+    })
+
+    expect(results.canonical.map(comparableCanonical)).toEqual(results.legacy.map(comparableLegacy))
+    expect(results.canonical).toHaveLength(1)
+    expect(results.canonical[0].matchedFactIds).toHaveLength(1)
+  })
+
+  it('does not match unavailable canonical facts or missing model/ability conditions', () => {
+    const rule: InnateRule = {
+      heroName: 'conditional_model',
+      id: 'conditional-mechanic-selector-parity',
+      innateName: 'Conditional Selector',
+      effect: 'custom',
+      mechanicSelectors: [{ kind: 'damage', triggers: ['damage_dealt'] }],
+      reason: 'Conditional selector fixture.',
+      verifiedPatch: 'test-fixture',
+      evidence: 'Test fixture only.',
+    }
+    const mechanics = [
+      {
+        kind: 'damage' as const,
+        trigger: 'damage_dealt' as const,
+        availableInAbilityDraft: false,
+        verifiedPatch: 'test-fixture',
+        evidence: 'Test fixture only.',
+      },
+    ]
+    const legacy: InnateAbilityCandidate[] = [
+      { abilityName: 'locked_spell', displayName: 'Locked Spell', mechanics },
+    ]
+    const canonical: CanonicalInnateAbilityCandidate[] = [
+      {
+        abilityName: 'locked_spell',
+        displayName: 'Locked Spell',
+        facts: adaptLegacyAbilityMechanics('locked_spell', mechanics),
+      },
+    ]
+    const result = evaluateBoth(rule, {
+      legacy,
+      canonical,
+      heroName: 'conditional_model',
+      drafted: [],
+    })
+    expect(result.legacy).toEqual([])
+    expect(result.canonical).toEqual([])
+  })
+})

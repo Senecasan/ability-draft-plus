@@ -142,7 +142,7 @@ const INNATE_RULE_PARITY: ParityDeclaration = {
   ],
   canonicalParityTestCoverage: [
     'canonical-innate-rule-matcher.test.ts: cross-engine selector/result equality for all 18 registered InnateRule entries',
-    'canonical-innate-rule-matcher.test.ts: model ownership, ability-granted activation, tag conjunction/disjunction, exact-name selectors, explicit exclusions and ward unit-type negatives',
+    'canonical-innate-rule-matcher.test.ts: model ownership, ability-granted activation, tag conjunction/disjunction, exact-name selectors, explicit exclusions, exact triggers, copy-source/target-team filters, ward unit type and deduplication negatives',
   ],
   knownGaps: [
     'The selector matcher preserves legacy explanation and conditional metadata, but InnateEffectKind remains a display category rather than a concrete typed MechanicalFact effect and magnitude.',

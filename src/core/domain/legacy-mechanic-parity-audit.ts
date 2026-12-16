@@ -135,16 +135,19 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
 }
 
 const INNATE_RULE_PARITY: ParityDeclaration = {
-  parityStatus: 'unsupported',
-  canonicalMatchKind: null,
+  parityStatus: 'partial',
+  canonicalMatchKind: 'innate_modifier',
   legacyTestCoverage: [
     'innate-engine.test.ts: legacy InnateRule evaluation and model-matrix behavior',
   ],
-  canonicalParityTestCoverage: [],
+  canonicalParityTestCoverage: [
+    'canonical-innate-rule-matcher.test.ts: cross-engine selector/result equality for all 18 registered InnateRule entries',
+    'canonical-innate-rule-matcher.test.ts: model ownership, ability-granted activation, tag conjunction/disjunction, exact-name selectors, explicit exclusions and ward unit-type negatives',
+  ],
   knownGaps: [
-    'A loss-aware bridge now preserves all 18 InnateRule records and their selectors, but no executable adapter from InnateRule to the canonical MechanicalFact matcher exists yet.',
-    'The canonical provider accepts getHeroModelFacts only as an injected lookup. No production provider currently supplies it, so runtime heroModelFacts coverage is unavailable.',
-    'Exact ability names, all/any tags, exclusions, copy-source selectors, trigger/damage filters, model ownership, and granted-by-ability gates have no end-to-end canonical parity fixture.',
+    'The selector matcher preserves legacy explanation and conditional metadata, but InnateEffectKind remains a display category rather than a concrete typed MechanicalFact effect and magnitude.',
+    'The canonical provider accepts getHeroModelFacts only as an injected lookup. No production provider currently supplies it, so runtime heroModelFacts coverage is unavailable and this matcher is not wired into live recommendations.',
+    'Bex remains a pending generated hero-model profile; the Bex rule is testable with an explicit model context but is not a production model-selection path.',
   ],
 }
 

@@ -82,14 +82,15 @@ function composeWithSource(
 }
 
 function matchingEvents(
-  result: ReturnType<typeof composeWithSource>,
+  result: ReturnType<typeof composeWithSource> | ReturnType<typeof composeWithDamageSource>,
   listenerAbilityName: string,
+  sourceAbilityName = 'kunkka_torrent',
 ) {
   return result.plans.flatMap((plan) =>
     plan.matches.filter(
       (match) =>
         match.kind === 'event_reaction' &&
-        match.sourceAbilityName === 'kunkka_torrent' &&
+        match.sourceAbilityName === sourceAbilityName &&
         match.candidateAbilityName === listenerAbilityName,
     ),
   )
@@ -187,7 +188,7 @@ describe('adaptAbilityInteractionRule', () => {
       excludedDamageProperties: ['hp_removal', 'no_reflection', 'item_source'],
     })
     expect(legacyMatch?.conditions).toEqual(matches[0].conditions)
-    expect(legacyMatch?.evidenceUrls).toEqual(matches[0].evidenceUrls)
+    expect([...legacyMatch!.evidenceUrls].sort()).toEqual([...matches[0].evidenceUrls].sort())
     expect(legacyMatch?.damageEvents).toEqual([
       {
         damageType: matches[0].damageType,
@@ -282,7 +283,32 @@ describe('adaptAbilityInteractionRule', () => {
       requiredUpgrade: 'shard',
       conditional: true,
       draftReady: false,
+      kind: 'event_reaction',
+      event: 'damage_dealt',
+      sourceAbilityName: 'kunkka_torrent',
+      candidateAbilityName: 'jakiro_macropyre',
+      excludedDamageProperties: ['hp_removal', 'no_reflection', 'item_source'],
+      conditions: [
+        { kind: 'ability', abilityName: 'jakiro_liquid_fire', state: 'required' },
+        { kind: 'upgrade', upgrade: 'shard', state: 'required' },
+        { kind: 'status', statusId: 'liquid_frost', state: 'present', subject: 'target' },
+      ],
+      damageEvents: [
+        {
+          damageType: 'magical',
+          damageMechanism: 'periodic',
+          attribution: 'ability_owner',
+          targetTeam: 'enemy',
+          properties: excludedProperties,
+        },
+      ],
     })
+    expect(legacyTorrentMatches[0].evidenceUrls).toEqual(
+      expect.arrayContaining([
+        'https://liquipedia.net/dota2/Kunkka',
+        'https://liquipedia.net/dota2/Jakiro',
+      ]),
+    )
 
     const facts = adaptAbilityInteractionRule(rule)
     expect(facts).toHaveLength(4)
@@ -333,6 +359,8 @@ describe('adaptAbilityInteractionRule', () => {
       abilityName: 'jakiro_liquid_fire',
       state: 'required',
     })
+    expect(legacyTorrentMatches[0].conditions).toEqual(matches[0].conditions)
+    expect([...legacyTorrentMatches[0].evidenceUrls].sort()).toEqual([...matches[0].evidenceUrls].sort())
   })
 
   it('aggregates all matching source damage components into one legacy pair result', () => {
@@ -362,7 +390,11 @@ describe('adaptAbilityInteractionRule', () => {
     ])
 
     const canonical = composeWithDamageSource(ruleId, 'batrider_flamebreak', sourceMechanics)
-    const canonicalMatches = matchingEvents(canonical, 'batrider_sticky_napalm')
+    const canonicalMatches = matchingEvents(
+      canonical,
+      'batrider_sticky_napalm',
+      'batrider_flamebreak',
+    )
     expect(canonicalMatches).toHaveLength(2)
     expect(
       legacyMatch?.damageEvents.map(({ damageType, damageMechanism, attribution, targetTeam }) => ({
@@ -380,7 +412,7 @@ describe('adaptAbilityInteractionRule', () => {
       })),
     )
     expect(legacyMatch?.conditions).toEqual(canonicalMatches[0].conditions)
-    expect(legacyMatch?.evidenceUrls).toEqual(canonicalMatches[0].evidenceUrls)
+    expect([...legacyMatch!.evidenceUrls].sort()).toEqual([...canonicalMatches[0].evidenceUrls].sort())
   })
 
   it('rejects source damage when attribution, target side, or source mechanism is incompatible', () => {

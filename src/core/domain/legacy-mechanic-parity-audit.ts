@@ -54,6 +54,12 @@ export interface LegacyParityAudit {
     >
     draftPlanFamilies: LegacyParityStatusCounts
   }
+  pairResultContractCoverage: {
+    totalPairRules: number
+    normalizedContractCovered: number
+    coveredRuleIds: readonly string[]
+    scope: 'targeted_cross_engine_fixtures_not_full_behavior_matrix'
+  }
   pairEventPropertyCoverage: {
     requiredProperties: readonly AbilityDamageEventProperty[]
     legacyDamageRecordCount: number
@@ -89,7 +95,7 @@ interface ParityDeclaration {
 
 const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = {
   'batrider-sticky-napalm-owner-damage-events': {
-    parityStatus: 'covered',
+    parityStatus: 'partial',
     canonicalMatchKind: 'event_reaction',
     legacyTestCoverage: [
       'ability-interaction-engine.test.ts: Sticky Napalm source attribution and draft candidate matching',
@@ -102,7 +108,8 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
     ],
     knownGaps: [
       'Legacy and canonical candidate selection now both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
-      'A shared result projector aligns pair identity, tile/partner orientation, display metadata, reason, patch, conditions, evidence, aggregated damage descriptors and draft/upgrade readiness. Raw engine result structs remain intentionally distinct.',
+      'A shared result-contract projector produces equal normalized pair results in targeted fixtures; this helper is not wired into the production UI or legacy runtime path.',
+      'Full cross-engine coverage is still required for every accepted source ability, damage mechanism, source ownership case, target side, excluded source and one-picked/two-picked orientation.'
       'All 13 current curated damage records explicitly annotate the three required properties; any newly introduced or unreviewed source must remain unknown until reviewed.',
     ],
   },
@@ -120,7 +127,8 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
     ],
     knownGaps: [
       'Legacy and canonical candidate selection both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
-      'The canonical event matcher retains the required Shard condition; the shared projector exposes the same conditional=true and draftReady=false pair contract as legacy.',
+      'The canonical event matcher retains the required Shard condition; targeted fixtures show the shared projector exposes the same conditional=true and draftReady=false pair contract as legacy.',
+      'The complete source-ability, draft-state and ownership exception matrix has not yet been exhaustively compared.'
       'All 13 current curated damage records explicitly annotate the three required properties; any newly introduced or unreviewed source must remain unknown until reviewed.',
     ],
   },
@@ -134,7 +142,7 @@ const INNATE_RULE_PARITY: ParityDeclaration = {
   ],
   canonicalParityTestCoverage: [],
   knownGaps: [
-    'There is no reviewed adapter from InnateRule to MechanicalFact; rule-level selectors and their model/ability-granted scopes are not carried into the canonical dataset.',
+    'A loss-aware bridge now preserves all 18 InnateRule records and their selectors, but no executable adapter from InnateRule to the canonical MechanicalFact matcher exists yet.'
     'The canonical provider accepts getHeroModelFacts only as an injected lookup. No production provider currently supplies it, so runtime heroModelFacts coverage is unavailable.',
     'Exact ability names, all/any tags, exclusions, copy-source selectors, trigger/damage filters, model ownership, and granted-by-ability gates have no end-to-end canonical parity fixture.',
   ],
@@ -238,6 +246,15 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
     Object.keys(ABILITY_INTERACTION_PARITY),
   )
   assertExactIds('DRAFT_PLAN_KINDS', [...DRAFT_PLAN_KINDS], Object.keys(DRAFT_PLAN_PARITY))
+  const normalizedPairResultRuleIds = [
+    'batrider-sticky-napalm-owner-damage-events',
+    'jakiro-liquid-frost-owner-damage-events',
+  ]
+  assertExactIds(
+    'normalized pair-result contract fixtures',
+    ABILITY_INTERACTION_RULES.map((rule) => rule.id),
+    normalizedPairResultRuleIds,
+  )
 
   const abilityInteractions: LegacyParityAuditEntry[] = ABILITY_INTERACTION_RULES.map((rule) => {
     const declaration = ABILITY_INTERACTION_PARITY[rule.id]
@@ -331,6 +348,12 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
       innateRules: summarize(innateRules),
       innateRulesByScope: innateScopes,
       draftPlanFamilies: summarize(draftPlanFamilies),
+    },
+    pairResultContractCoverage: {
+      totalPairRules: abilityInteractions.length,
+      normalizedContractCovered: normalizedPairResultRuleIds.length,
+      coveredRuleIds: normalizedPairResultRuleIds,
+      scope: 'targeted_cross_engine_fixtures_not_full_behavior_matrix',
     },
     pairEventPropertyCoverage: {
       requiredProperties: requiredEventProperties,

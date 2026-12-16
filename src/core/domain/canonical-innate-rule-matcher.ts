@@ -208,7 +208,7 @@ function matchForAbilitySelector(
     abilityName: candidate.abilityName,
     displayName: candidate.displayName,
     ruleId: rule.id,
-    matchId: [candidate.abilityName, rule.id, 'ability-selector'].join(':'),
+    matchId: [candidate.abilityName, rule.id, 'base', 'ability-selector'].join(':'),
     innateName: rule.innate.name,
     effect: rule.innate.effect,
     reason: rule.explanation.reason,

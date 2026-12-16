@@ -80,22 +80,16 @@ function requiredHeroModelsForFact(fact: MechanicalFact): string[] {
 }
 
 function requiredUpgradeForFact(fact: MechanicalFact): UpgradeKind | undefined {
-  return (fact.conditions ?? []).find(
-    (condition): condition is Extract<typeof condition, { kind: 'upgrade' }> =>
-      condition.kind === 'upgrade' && condition.state === 'required',
-  )?.upgrade
+  const condition = (fact.conditions ?? []).find(
+    (entry) => entry.kind === 'upgrade' && entry.state === 'required',
+  )
+  return condition?.kind === 'upgrade' ? condition.upgrade : undefined
 }
 
 function targetTeamsForFact(fact: MechanicalFact): ReadonlySet<string> {
   const teams = new Set<string>()
   if (fact.target?.team) teams.add(fact.target.team)
   if (fact.trigger.damage?.targetTeam) teams.add(fact.trigger.damage.targetTeam)
-
-  for (const effect of fact.effects) {
-    if (effect.target?.team) teams.add(effect.target.team)
-    if (effect.damage?.targetTeam) teams.add(effect.damage.targetTeam)
-    if (effect.status?.targetTeam) teams.add(effect.status.targetTeam)
-  }
 
   return teams
 }
@@ -164,9 +158,7 @@ function matchesMechanicSelector(
     !fact.effects.some(
       (effect) =>
         effect.resourceName !== undefined &&
-        selector.resourceNames?.includes(effect.resourceName as NonNullable<
-          typeof selector.resourceNames
-        >[number]),
+        selector.resourceNames.includes(effect.resourceName),
     )
   ) {
     return false
@@ -204,6 +196,7 @@ function matchesMechanicSelector(
 function factFingerprint(fact: MechanicalFact): string {
   return JSON.stringify({
     legacyKind: fact.legacyKind,
+    legacyUnitType: fact.legacyUnitType,
     trigger: fact.trigger,
     target: fact.target,
     effects: fact.effects,
@@ -271,9 +264,9 @@ function matchForMechanicSelector(
     strong: unitCreation?.strong,
     upgrade,
     variantAbilityName,
-    variantDisplayName: variantAbilityName
+    variantDisplayName: fact.legacyVariantDisplayName ?? (variantAbilityName
       ? displayNameByAbilityName.get(variantAbilityName)
-      : undefined,
+      : undefined),
     requiredAbilities: requiredAbilities.length > 0 ? requiredAbilities : undefined,
     damageTickIntervalSeconds: fact.trigger.damageTickIntervalSeconds,
     damageTickCountByLevel: fact.trigger.damageTickCountByLevel,

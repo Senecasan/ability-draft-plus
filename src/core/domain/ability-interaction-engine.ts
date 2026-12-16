@@ -146,7 +146,7 @@ function evidenceUrlsFor(
     ...new Set(
       [rule.evidence, ...mechanics.map((mechanic) => mechanic.evidence)].flatMap((evidence) =>
         evidence
-          .split(/\\s+/)
+          .split(' ')
           .filter((url) => url.startsWith('https://') || url.startsWith('http://'))
           .map((url) => url.replace(/[.,]+$/, '')),
       ),

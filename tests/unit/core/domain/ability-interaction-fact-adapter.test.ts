@@ -27,6 +27,19 @@ const eligiblePeriodicDamage: InnateAbilityMechanic = {
   evidence: 'https://liquipedia.net/dota2/Kunkka — eligible owner-sourced periodic spell damage.',
 }
 
+function composeWithDamageSource(
+  ruleId: string,
+  sourceAbilityName: string,
+  sourceMechanics: readonly InnateAbilityMechanic[],
+) {
+  const listenerFacts = adaptAbilityInteractionRule(interactionRule(ruleId))
+  return composeMechanicPlans({
+    draftedFacts: listenerFacts.map((fact) => ({ fact, ownerSide: 'friendly' as const })),
+    candidateFacts: bindFacts(sourceAbilityName, sourceMechanics),
+    patch: '7.42a',
+  })
+}
+
 function bindFacts(
   abilityName: string,
   mechanics: readonly InnateAbilityMechanic[],
@@ -136,7 +149,32 @@ describe('adaptAbilityInteractionRule', () => {
       rules: [rule],
       draftedAbilityNames: ['batrider_sticky_napalm'],
     })
-    expect(legacy.some((match) => match.abilityName === 'kunkka_torrent')).toBe(true)
+    const legacyMatch = legacy.find((match) => match.abilityName === 'kunkka_torrent')
+    expect(legacyMatch).toMatchObject({
+      kind: 'event_reaction',
+      event: 'damage_dealt',
+      sourceAbilityName: 'kunkka_torrent',
+      candidateAbilityName: 'batrider_sticky_napalm',
+      excludedDamageProperties: ['hp_removal', 'no_reflection', 'item_source'],
+      damageEvents: [
+        {
+          damageType: 'magical',
+          damageMechanism: 'periodic',
+          attribution: 'ability_owner',
+          targetTeam: 'enemy',
+          properties: excludedProperties,
+        },
+      ],
+      conditions: [
+        { kind: 'status', statusId: 'sticky_napalm', state: 'present', subject: 'target' },
+      ],
+    })
+    expect(legacyMatch?.evidenceUrls).toEqual(
+      expect.arrayContaining([
+        'https://liquipedia.net/dota2/Kunkka',
+        'https://liquipedia.net/dota2/Batrider',
+      ]),
+    )
 
     const result = composeWithSource(rule.id, eligiblePeriodicDamage)
     const matches = matchingEvents(result, 'batrider_sticky_napalm')
@@ -148,6 +186,17 @@ describe('adaptAbilityInteractionRule', () => {
       requiredTargetStatusIds: ['sticky_napalm'],
       excludedDamageProperties: ['hp_removal', 'no_reflection', 'item_source'],
     })
+    expect(legacyMatch?.conditions).toEqual(matches[0].conditions)
+    expect(legacyMatch?.evidenceUrls).toEqual(matches[0].evidenceUrls)
+    expect(legacyMatch?.damageEvents).toEqual([
+      {
+        damageType: matches[0].damageType,
+        damageMechanism: matches[0].damageMechanism,
+        attribution: 'ability_owner',
+        targetTeam: 'enemy',
+        properties: excludedProperties,
+      },
+    ])
     expect(matches[0].conditions).toContainEqual({
       kind: 'status',
       statusId: 'sticky_napalm',
@@ -284,6 +333,54 @@ describe('adaptAbilityInteractionRule', () => {
       abilityName: 'jakiro_liquid_fire',
       state: 'required',
     })
+  })
+
+  it('aggregates all matching source damage components into one legacy pair result', () => {
+    const ruleId = 'batrider-sticky-napalm-owner-damage-events'
+    const sourceMechanics = getInnateAbilityMechanics('batrider_flamebreak')
+    const legacy = evaluateAbilityInteractions({
+      candidates: [
+        {
+          abilityName: 'batrider_sticky_napalm',
+          displayName: 'Sticky Napalm',
+          mechanics: getInnateAbilityMechanics('batrider_sticky_napalm'),
+        },
+        {
+          abilityName: 'batrider_flamebreak',
+          displayName: 'Flamebreak',
+          mechanics: sourceMechanics,
+        },
+      ],
+      rules: [interactionRule(ruleId)],
+      draftedAbilityNames: ['batrider_sticky_napalm'],
+    })
+    const legacyMatch = legacy.find((match) => match.abilityName === 'batrider_flamebreak')
+    expect(legacy).toHaveLength(1)
+    expect(legacyMatch?.damageEvents.map((event) => event.damageMechanism)).toEqual([
+      'direct',
+      'periodic',
+    ])
+
+    const canonical = composeWithDamageSource(ruleId, 'batrider_flamebreak', sourceMechanics)
+    const canonicalMatches = matchingEvents(canonical, 'batrider_sticky_napalm')
+    expect(canonicalMatches).toHaveLength(2)
+    expect(
+      legacyMatch?.damageEvents.map(({ damageType, damageMechanism, attribution, targetTeam }) => ({
+        damageType,
+        damageMechanism,
+        attribution,
+        targetTeam,
+      })),
+    ).toEqual(
+      canonicalMatches.map((match) => ({
+        damageType: match.damageType,
+        damageMechanism: match.damageMechanism,
+        attribution: 'ability_owner',
+        targetTeam: 'enemy',
+      })),
+    )
+    expect(legacyMatch?.conditions).toEqual(canonicalMatches[0].conditions)
+    expect(legacyMatch?.evidenceUrls).toEqual(canonicalMatches[0].evidenceUrls)
   })
 
   it('rejects source damage when attribution, target side, or source mechanism is incompatible', () => {

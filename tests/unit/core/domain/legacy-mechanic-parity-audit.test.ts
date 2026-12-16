@@ -14,7 +14,7 @@ describe('full legacy mechanic parity audit', () => {
     expect(audit.summary).toMatchObject({
       totalSourceEntries: 24,
       abilityInteractionRules: { total: 2, covered: 0, partial: 2, unsupported: 0 },
-      innateRules: { total: 18, covered: 0, partial: 0, unsupported: 18 },
+      innateRules: { total: 18, covered: 0, partial: 18, unsupported: 0 },
       innateRulesByScope: {
         hero_model: 11,
         ability_granted: 6,
@@ -64,21 +64,28 @@ describe('full legacy mechanic parity audit', () => {
     ).toEqual(DRAFT_PLAN_KINDS)
   })
 
-  it('does not describe legacy innate rules as canonical until a model-fact adapter exists', () => {
+  it('records selector-level innate parity without claiming typed effect or runtime parity', () => {
     const audit = buildLegacyParityAudit()
     const innateEntries = audit.entries.filter((entry) => entry.family === 'innate_rule')
 
     expect(innateEntries).toHaveLength(18)
-    expect(innateEntries.every((entry) => entry.parityStatus === 'unsupported')).toBe(true)
-    expect(innateEntries.every((entry) => entry.canonicalMatchKind === null)).toBe(true)
-    expect(innateEntries.every((entry) => entry.canonicalParityTestCoverage.length === 0)).toBe(true)
+    expect(innateEntries.every((entry) => entry.parityStatus === 'partial')).toBe(true)
+    expect(innateEntries.every((entry) => entry.canonicalMatchKind === 'innate_modifier')).toBe(true)
+    expect(
+      innateEntries.every((entry) =>
+        entry.canonicalParityTestCoverage.some((coverage) =>
+          coverage.includes('canonical-innate-rule-matcher.test.ts'),
+        ),
+      ),
+    ).toBe(true)
     expect(audit.innateRuleBridge).toMatchObject({
       totalRules: 18,
+      canonicalSelectorMatcherReadyRules: 18,
       canonicalMatcherReadyRules: 0,
     })
     expect(
       innateEntries.every((entry) =>
-        entry.knownGaps.some((gap) => gap.toLowerCase().includes('no executable adapter from innaterule')),
+        entry.knownGaps.some((gap) => gap.toLowerCase().includes('typed mechanicalfact effect')),
       ),
     ).toBe(true)
   })

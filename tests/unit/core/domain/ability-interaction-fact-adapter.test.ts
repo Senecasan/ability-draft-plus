@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { evaluateAbilityInteractions } from '@core/domain/ability-interaction-engine'
 import { ABILITY_INTERACTION_RULES } from '@core/domain/ability-interaction-rules'
 import { adaptAbilityInteractionRule } from '@core/domain/ability-interaction-fact-adapter'
+import {
+  normalizeLegacyAbilityInteractionResult,
+  projectCanonicalAbilityInteractionResults,
+} from '@core/domain/ability-interaction-result-contract'
 import { adaptLegacyAbilityMechanics } from '@core/domain/legacy-mechanic-adapter'
 import { composeMechanicPlans } from '@core/domain/mechanic-plan-composer'
 import { validateMechanicFactDataset } from '@core/domain/mechanic-fact-validator'
@@ -204,6 +208,15 @@ describe('adaptAbilityInteractionRule', () => {
       state: 'present',
       subject: 'target',
     })
+
+    expect(
+      projectCanonicalAbilityInteractionResults({
+        rule,
+        matches: matchingEvents(result, 'batrider_sticky_napalm'),
+        draftedAbilityNames: ['batrider_sticky_napalm'],
+        displayNameByAbilityName: { kunkka_torrent: 'Torrent' },
+      }),
+    ).toEqual([normalizeLegacyAbilityInteractionResult(legacyMatch!)])
   })
 
   it.each([
@@ -361,6 +374,15 @@ describe('adaptAbilityInteractionRule', () => {
     })
     expect(legacyTorrentMatches[0].conditions).toEqual(matches[0].conditions)
     expect([...legacyTorrentMatches[0].evidenceUrls].sort()).toEqual([...matches[0].evidenceUrls].sort())
+
+    expect(
+      projectCanonicalAbilityInteractionResults({
+        rule,
+        matches,
+        draftedAbilityNames: ['jakiro_macropyre', 'jakiro_liquid_fire'],
+        displayNameByAbilityName: { kunkka_torrent: 'Torrent' },
+      }),
+    ).toEqual([normalizeLegacyAbilityInteractionResult(legacyTorrentMatches[0])])
   })
 
   it('aggregates all matching source damage components into one legacy pair result', () => {
@@ -416,6 +438,15 @@ describe('adaptAbilityInteractionRule', () => {
       ...new Set(canonicalMatches.flatMap((match) => match.evidenceUrls)),
     ].sort()
     expect([...legacyMatch!.evidenceUrls].sort()).toEqual(canonicalEvidenceUrls)
+
+    expect(
+      projectCanonicalAbilityInteractionResults({
+        rule: interactionRule(ruleId),
+        matches: canonicalMatches,
+        draftedAbilityNames: ['batrider_sticky_napalm'],
+        displayNameByAbilityName: { batrider_flamebreak: 'Flamebreak' },
+      }),
+    ).toEqual([normalizeLegacyAbilityInteractionResult(legacyMatch!)])
   })
 
   it('rejects source damage when attribution, target side, or source mechanism is incompatible', () => {

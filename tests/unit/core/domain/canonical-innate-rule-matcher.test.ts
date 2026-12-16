@@ -122,8 +122,7 @@ function buildPositiveFixtureForRule(rule: InnateRule) {
   for (const [index, selector] of (rule.mechanicSelectors ?? []).entries()) {
     const abilityName =
       selector.abilityNames?.find(
-        (name) =>
-          !rule.abilityNames?.includes(name) && !rule.excludedAbilityNames?.includes(name),
+        (name) => !rule.abilityNames?.includes(name) && !rule.excludedAbilityNames?.includes(name),
       ) ?? `selector_fixture_${rule.id}_${index}`
 
     // Name/tag selectors take precedence in legacy; don't construct a mechanic
@@ -148,9 +147,7 @@ function buildPositiveFixtureForRule(rule: InnateRule) {
       ...(selector.resourceNames?.[0] ? { resourceName: selector.resourceNames[0] } : {}),
       ...(selector.requiresOnCastEffect ? { triggersOnCastEffect: true } : {}),
       ...(selector.damageTypes?.[0] ? { damageType: selector.damageTypes[0] } : {}),
-      ...(selector.damageMechanisms?.[0]
-        ? { damageMechanism: selector.damageMechanisms[0] }
-        : {}),
+      ...(selector.damageMechanisms?.[0] ? { damageMechanism: selector.damageMechanisms[0] } : {}),
     }
     addCandidate(abilityName, [mechanic])
   }
@@ -537,7 +534,9 @@ describe('canonical innate rule selector parity', () => {
       verifiedPatch: 'test-fixture',
       evidence: 'Test fixture only.',
     }
-    const makeCandidate = (requiredHeroModel: string): {
+    const makeCandidate = (
+      requiredHeroModel: string,
+    ): {
       legacy: InnateAbilityCandidate[]
       canonical: CanonicalInnateAbilityCandidate[]
     } => {

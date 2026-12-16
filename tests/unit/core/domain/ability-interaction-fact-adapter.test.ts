@@ -136,7 +136,7 @@ describe('adaptAbilityInteractionRule', () => {
       rules: [rule],
       draftedAbilityNames: ['batrider_sticky_napalm'],
     })
-    expect(legacy.some((match) => match.abilityName === 'kunkka_torrent')).toBe(true)
+    expect(legacy.some((match) => match.abilityName === 'kunkka_torrent')).toBe(false)
 
     const result = composeWithSource(rule.id, eligiblePeriodicDamage)
     const matches = matchingEvents(result, 'batrider_sticky_napalm')
@@ -161,7 +161,7 @@ describe('adaptAbilityInteractionRule', () => {
     ['HP removal', { ...excludedProperties, hp_removal: true }],
     ['no-reflection event', { ...excludedProperties, no_reflection: true }],
     ['item source', { ...excludedProperties, item_source: true }],
-  ])('captures the legacy/canonical exclusion mismatch for %s', (_label, damageEventProperties) => {
+  ])('rejects legacy and canonical matches for %s', (_label, damageEventProperties) => {
     const source: InnateAbilityMechanic = {
       ...eligiblePeriodicDamage,
       ...(damageEventProperties ? { damageEventProperties } : { damageEventProperties: undefined }),

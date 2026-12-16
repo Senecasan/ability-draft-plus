@@ -1,10 +1,13 @@
 import type {
   AbilityDamageAttribution,
+  AbilityDamageEventProperties,
   AbilityDamageEventProperty,
   AbilityDamageMechanism,
   AbilityDamageTargetTeam,
+  AbilityDamageType,
   UpgradeKind,
 } from './ability-tags'
+import type { MechanicCondition } from './mechanic-fact-model'
 import type { InnateAbilityMechanic } from './innate-ability-mechanics'
 
 /**
@@ -47,7 +50,26 @@ export interface AbilityInteractionCandidate {
   mechanics: readonly InnateAbilityMechanic[]
 }
 
+export interface AbilityInteractionDamageEvent {
+  damageType?: AbilityDamageType
+  damageMechanism: AbilityDamageMechanism
+  attribution: AbilityDamageAttribution
+  targetTeam: AbilityDamageTargetTeam
+  properties?: AbilityDamageEventProperties
+}
+
 export interface AbilityInteractionMatch {
+  /** Canonical interaction family for cross-engine parity comparisons. */
+  kind: 'event_reaction'
+  event: 'damage_dealt'
+  /** The damage source and reactive listener, independent of the tile being annotated. */
+  sourceAbilityName: string
+  candidateAbilityName: string
+  /** Canonical conditions and evidence, aggregated across the source's matching damage facts. */
+  conditions: readonly MechanicCondition[]
+  evidenceUrls: readonly string[]
+  damageEvents: readonly AbilityInteractionDamageEvent[]
+  excludedDamageProperties: readonly AbilityDamageEventProperty[]
   /** The ability tile that should display this hint. */
   abilityName: string
   partnerAbilityName: string
@@ -70,12 +92,12 @@ export interface AbilityInteractionMatch {
   maxStacks?: number
 }
 
-function hasCompatibleDamageEvent(
+function getCompatibleDamageEvents(
   candidate: AbilityInteractionCandidate,
   rule: AbilityInteractionRule,
-): boolean {
-  if (rule.excludedSourceAbilityNames?.includes(candidate.abilityName)) return false
-  return candidate.mechanics.some(
+): InnateAbilityMechanic[] {
+  if (rule.excludedSourceAbilityNames?.includes(candidate.abilityName)) return []
+  return candidate.mechanics.filter(
     (mechanic) =>
       mechanic.kind === 'damage' &&
       mechanic.trigger === rule.sourceTrigger &&
@@ -89,6 +111,46 @@ function hasCompatibleDamageEvent(
       mechanic.targetTeam !== undefined &&
       rule.sourceTargetTeams.includes(mechanic.targetTeam),
   )
+}
+
+function conditionsForRule(rule: AbilityInteractionRule): MechanicCondition[] {
+  return [
+    ...(rule.requiredAbilities ?? []).map((abilityName) => ({
+      kind: 'ability' as const,
+      abilityName,
+      state: 'required' as const,
+    })),
+    ...(rule.requiredUpgrade
+      ? [
+          {
+            kind: 'upgrade' as const,
+            upgrade: rule.requiredUpgrade,
+            state: 'required' as const,
+          },
+        ]
+      : []),
+    ...(rule.targetStatusIdsRequired ?? []).map((statusId) => ({
+      kind: 'status' as const,
+      statusId,
+      state: 'present' as const,
+      subject: 'target' as const,
+    })),
+  ]
+}
+
+function evidenceUrlsFor(
+  rule: AbilityInteractionRule,
+  mechanics: readonly InnateAbilityMechanic[],
+): string[] {
+  return [
+    ...new Set(
+      [rule.evidence, ...mechanics.map((mechanic) => mechanic.evidence)].flatMap((evidence) =>
+        [...evidence.matchAll(/https?:\\/\\/[^\\s)]+/g)].map((match) =>
+          match[0].replace(/[.,]+$/, ''),
+        ),
+      ),
+    ),
+  ]
 }
 
 /**
@@ -125,7 +187,8 @@ export function evaluateAbilityInteractions(args: {
 
       for (const source of candidateByName.values()) {
         if (source.abilityName === reactor.abilityName) continue
-        if (!hasCompatibleDamageEvent(source, rule)) continue
+        const compatibleDamageEvents = getCompatibleDamageEvents(source, rule)
+        if (compatibleDamageEvents.length === 0) continue
 
         const reactorDrafted = drafted.has(reactor.abilityName)
         const sourceDrafted = drafted.has(source.abilityName)
@@ -144,6 +207,22 @@ export function evaluateAbilityInteractions(args: {
           if (seen.has(matchId)) continue
           seen.add(matchId)
           matches.push({
+            kind: 'event_reaction',
+            event: 'damage_dealt',
+            sourceAbilityName: source.abilityName,
+            candidateAbilityName: reactor.abilityName,
+            conditions: conditionsForRule(rule),
+            evidenceUrls: evidenceUrlsFor(rule, compatibleDamageEvents),
+            damageEvents: compatibleDamageEvents.map((mechanic) => ({
+              ...(mechanic.damageType ? { damageType: mechanic.damageType } : {}),
+              damageMechanism: mechanic.damageMechanism!,
+              attribution: mechanic.damageAttribution!,
+              targetTeam: mechanic.targetTeam!,
+              ...(mechanic.damageEventProperties
+                ? { properties: mechanic.damageEventProperties }
+                : {}),
+            })),
+            excludedDamageProperties: [...(rule.excludedDamageProperties ?? [])],
             abilityName: target.abilityName,
             partnerAbilityName: partner.abilityName,
             partnerDisplayName: partner.displayName,

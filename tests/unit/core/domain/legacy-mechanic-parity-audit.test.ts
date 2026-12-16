@@ -90,6 +90,21 @@ describe('full legacy mechanic parity audit', () => {
     ).toBe(true)
   })
 
+  it('records the real mechanic-registry candidate coverage separately from synthetic selector tests', () => {
+    const audit = buildLegacyParityAudit()
+
+    expect(audit.innateRuleRegistryCoverage).toEqual({
+      totalRules: 18,
+      withRegistryCandidate: 15,
+      withoutRegistryCandidate: 3,
+      withoutRegistryCandidateRuleIds: [
+        'lone-druid-summon-spirit-bear-savage-roar',
+        'lone-druid-summon-spirit-bear-spirit-link',
+        'faceless-void-chronosphere-model-immunity',
+      ],
+    })
+  })
+
   it('keeps the attack-carry legacy plan explicitly unsupported', () => {
     const audit = buildLegacyParityAudit()
     const attackCarry = audit.entries.find(

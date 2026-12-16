@@ -12,7 +12,7 @@ import type {
   AbilityDamageEventProperty,
   UpgradeKind,
 } from './ability-tags'
-import type { AbilityMechanicKind } from './innate-ability-mechanics'
+import type { AbilityMechanicKind, AbilityMechanicUnitType } from './innate-ability-mechanics'
 
 /**
  * Canonical, composable mechanic-fact schema.
@@ -482,6 +482,8 @@ export interface MechanicalFact {
   }
   /** Legacy classification is retained as a traceable migration field. */
   legacyKind?: AbilityMechanicKind
+  /** Original unit selector retained for loss-aware innate-rule matching. */
+  legacyUnitType?: AbilityMechanicUnitType
   patch: MechanicPatchRange
   abilityDraftAvailability: MechanicAbilityDraftAvailability
   trigger: MechanicTrigger

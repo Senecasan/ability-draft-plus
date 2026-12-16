@@ -144,9 +144,7 @@ export function projectCanonicalAbilityInteractionResults(
           : [candidateAbilityName]
 
     const conditions = uniqueConditions(group.flatMap((match) => [...match.conditions]))
-    const evidenceUrls = [
-      ...new Set(group.flatMap((match) => [...match.evidenceUrls])),
-    ].sort()
+    const evidenceUrls = [...new Set(group.flatMap((match) => [...match.evidenceUrls]))].sort()
     const damageEvents = group.map((match) => {
       const damage = match.damageEvent
       if (!damage || !damage.targetTeam) {

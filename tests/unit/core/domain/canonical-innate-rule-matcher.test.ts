@@ -80,12 +80,15 @@ function comparableCanonical(match: CanonicalInnateModifierMatch) {
   }
 }
 
-function evaluateBoth(rule: InnateRule, candidates?: {
-  legacy: readonly InnateAbilityCandidate[]
-  canonical: readonly CanonicalInnateAbilityCandidate[]
-  heroName: string | null
-  drafted?: readonly string[]
-}) {
+function evaluateBoth(
+  rule: InnateRule,
+  candidates?: {
+    legacy: readonly InnateAbilityCandidate[]
+    canonical: readonly CanonicalInnateAbilityCandidate[]
+    heroName: string | null
+    drafted?: readonly string[]
+  },
+) {
   const legacyInput = candidates ?? {
     legacy: legacyCandidates,
     canonical: canonicalCandidates,
@@ -119,7 +122,8 @@ describe('canonical innate rule selector parity', () => {
   it('keeps hero-model ownership and ability-granted activation gates distinct', () => {
     const modelRule = INNATE_RULES.find((rule) => rule.scope !== 'ability_granted')
     const grantedRule = INNATE_RULES.find((rule) => rule.scope === 'ability_granted')
-    if (!modelRule || !grantedRule) throw new Error('Expected model and ability-granted innate fixtures')
+    if (!modelRule || !grantedRule)
+      throw new Error('Expected model and ability-granted innate fixtures')
 
     const wrongModel = evaluateBoth(modelRule, {
       legacy: legacyCandidates,
@@ -192,10 +196,7 @@ describe('canonical innate rule selector parity', () => {
     })
 
     expect(results.canonical.map(comparableCanonical)).toEqual(results.legacy.map(comparableLegacy))
-    expect(results.canonical.map((match) => match.abilityName)).toEqual([
-      'exact_pick',
-      'tag_match',
-    ])
+    expect(results.canonical.map((match) => match.abilityName)).toEqual(['exact_pick', 'tag_match'])
   })
 
   it('preserves the original unit class for selectors that do not create a unit', () => {

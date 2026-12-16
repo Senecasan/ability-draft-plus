@@ -343,8 +343,12 @@ export function adaptLegacyAbilityMechanics(
       },
       legacyKind: mechanic.kind,
       ...(mechanic.unitType ? { legacyUnitType: mechanic.unitType } : {}),
-      ...(mechanic.variantDisplayName ? { legacyVariantDisplayName: mechanic.variantDisplayName } : {}),
-      ...(mechanic.requiredHeroModel ? { legacyRequiredHeroModel: mechanic.requiredHeroModel } : {}),
+      ...(mechanic.variantDisplayName
+        ? { legacyVariantDisplayName: mechanic.variantDisplayName }
+        : {}),
+      ...(mechanic.requiredHeroModel
+        ? { legacyRequiredHeroModel: mechanic.requiredHeroModel }
+        : {}),
       ...(mechanic.strong !== undefined ? { legacyStrong: mechanic.strong } : {}),
       patch: { verifiedFrom: mechanic.verifiedPatch },
       abilityDraftAvailability:

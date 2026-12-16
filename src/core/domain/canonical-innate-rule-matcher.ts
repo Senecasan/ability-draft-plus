@@ -1,10 +1,7 @@
 import type { AbilityTag, UpgradeKind } from './ability-tags'
 import type { AbilityMechanicTrigger } from './innate-ability-mechanics'
 import type { InnateEffectKind, InnateMechanicSelector } from './innate-engine'
-import type {
-  MechanicEventType,
-  MechanicalFact,
-} from './mechanic-fact-model'
+import type { MechanicEventType, MechanicalFact } from './mechanic-fact-model'
 import type { LegacyInnateRuleBridgeRecord } from './legacy-innate-rule-bridge'
 
 /** One candidate ability and its already-adapted canonical facts. */
@@ -123,20 +120,17 @@ function matchesMechanicSelector(
   }
 
   const targetTeams = targetTeamsForFact(fact)
-  if (
-    selector.targetTeams &&
-    !selector.targetTeams.some((team) => targetTeams.has(team))
-  ) {
+  if (selector.targetTeams && !selector.targetTeams.some((team) => targetTeams.has(team))) {
     return false
   }
-  if (
-    selector.affectedTeams &&
-    !selector.affectedTeams.some((team) => targetTeams.has(team))
-  ) {
+  if (selector.affectedTeams && !selector.affectedTeams.some((team) => targetTeams.has(team))) {
     return false
   }
 
-  if (selector.triggers && !selector.triggers.some((trigger) => TRIGGER_TO_EVENT[trigger] === fact.trigger.event)) {
+  if (
+    selector.triggers &&
+    !selector.triggers.some((trigger) => TRIGGER_TO_EVENT[trigger] === fact.trigger.event)
+  ) {
     return false
   }
 
@@ -149,7 +143,11 @@ function matchesMechanicSelector(
 
   if (selector.resourceNames) {
     const resourceNames = new Set<string>(selector.resourceNames)
-    if (!fact.effects.some((effect) => effect.resourceName !== undefined && resourceNames.has(effect.resourceName))) {
+    if (
+      !fact.effects.some(
+        (effect) => effect.resourceName !== undefined && resourceNames.has(effect.resourceName),
+      )
+    ) {
       return false
     }
   }
@@ -230,7 +228,9 @@ function matchForMechanicSelector(
   const variantAbilityName = fact.source.variantId
   const requiredAbilities = requiredAbilitiesForFact(fact)
     .filter((abilityName) => abilityName !== candidate.abilityName)
-    .map((abilityName) => displayNameByAbilityName.get(abilityName) ?? abilityName.replace(/_/g, ' '))
+    .map(
+      (abilityName) => displayNameByAbilityName.get(abilityName) ?? abilityName.replace(/_/g, ' '),
+    )
   const unitCreation = unitCreationsForFact(fact).find((creation) => creation.strong !== undefined)
 
   return {
@@ -239,12 +239,7 @@ function matchForMechanicSelector(
     abilityName: candidate.abilityName,
     displayName: candidate.displayName,
     ruleId: rule.id,
-    matchId: [
-      candidate.abilityName,
-      rule.id,
-      upgrade ?? 'base',
-      fact.id,
-    ].join(':'),
+    matchId: [candidate.abilityName, rule.id, upgrade ?? 'base', fact.id].join(':'),
     innateName: rule.innate.name,
     effect: rule.innate.effect,
     reason: selector.reason ?? rule.explanation.reason,
@@ -254,9 +249,9 @@ function matchForMechanicSelector(
     strong: fact.legacyStrong ?? unitCreation?.strong,
     upgrade,
     variantAbilityName,
-    variantDisplayName: fact.legacyVariantDisplayName ?? (variantAbilityName
-      ? displayNameByAbilityName.get(variantAbilityName)
-      : undefined),
+    variantDisplayName:
+      fact.legacyVariantDisplayName ??
+      (variantAbilityName ? displayNameByAbilityName.get(variantAbilityName) : undefined),
     requiredAbilities: requiredAbilities.length > 0 ? requiredAbilities : undefined,
     damageTickIntervalSeconds: fact.trigger.damageTickIntervalSeconds,
     damageTickCountByLevel: fact.trigger.damageTickCountByLevel,
@@ -325,13 +320,7 @@ export function evaluateCanonicalInnateModifiers(args: {
           if (seenMechanics.has(fingerprint)) continue
           seenMechanics.add(fingerprint)
           matches.push(
-            matchForMechanicSelector(
-              rule,
-              selector,
-              fact,
-              candidate,
-              displayNameByAbilityName,
-            ),
+            matchForMechanicSelector(rule, selector, fact, candidate, displayNameByAbilityName),
           )
         }
       }

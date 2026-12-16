@@ -72,9 +72,7 @@ const LOSS_CODES: readonly LegacyInnateRuleBridgeLossCode[] = [
 function evidenceUrls(evidence: string): string[] {
   return [
     ...new Set(
-      [...evidence.matchAll(/https?:\/\/[^\s)]+/g)].map((match) =>
-        match[0].replace(/[.,]+$/, ''),
-      ),
+      [...evidence.matchAll(/https?:\/\/[^\s)]+/g)].map((match) => match[0].replace(/[.,]+$/, '')),
     ),
   ]
 }
@@ -128,8 +126,9 @@ export function adaptLegacyInnateRuleToBridge(rule: InnateRule): LegacyInnateRul
     },
     explanation: {
       reason: rule.reason,
-      selectorReasons: (rule.mechanicSelectors ?? [])
-        .flatMap((selector) => (selector.reason ? [selector.reason] : [])),
+      selectorReasons: (rule.mechanicSelectors ?? []).flatMap((selector) =>
+        selector.reason ? [selector.reason] : [],
+      ),
       conditionalSelectorCount: (rule.mechanicSelectors ?? []).filter(
         (selector) => selector.conditional === true,
       ).length,

@@ -53,9 +53,7 @@ describe('full legacy mechanic parity audit', () => {
         .map((entry) => entry.id),
     ).toEqual(ABILITY_INTERACTION_RULES.map((rule) => rule.id))
     expect(
-      audit.entries
-        .filter((entry) => entry.family === 'innate_rule')
-        .map((entry) => entry.id),
+      audit.entries.filter((entry) => entry.family === 'innate_rule').map((entry) => entry.id),
     ).toEqual(INNATE_RULES.map((rule) => rule.id))
     expect(
       audit.entries
@@ -70,7 +68,9 @@ describe('full legacy mechanic parity audit', () => {
 
     expect(innateEntries).toHaveLength(18)
     expect(innateEntries.every((entry) => entry.parityStatus === 'partial')).toBe(true)
-    expect(innateEntries.every((entry) => entry.canonicalMatchKind === 'innate_modifier')).toBe(true)
+    expect(innateEntries.every((entry) => entry.canonicalMatchKind === 'innate_modifier')).toBe(
+      true,
+    )
     expect(
       innateEntries.every((entry) =>
         entry.canonicalParityTestCoverage.some((coverage) =>

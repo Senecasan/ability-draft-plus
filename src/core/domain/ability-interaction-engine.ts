@@ -50,7 +50,7 @@ export interface AbilityInteractionCandidate {
   mechanics: readonly InnateAbilityMechanic[]
 }
 
-export export interface AbilityInteractionDamageEvent {
+export interface AbilityInteractionDamageEvent {
   damageType?: AbilityDamageType
   damageMechanism: AbilityDamageMechanism
   attribution: AbilityDamageAttribution

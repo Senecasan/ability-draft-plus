@@ -121,6 +121,23 @@ describe('canonical innate rule selector parity', () => {
     expect(canonical.every((match) => match.kind === 'innate_modifier')).toBe(true)
   })
 
+  it('matches the complete legacy registry in the same candidate/rule order', () => {
+    const legacy = evaluateInnateModifiers({
+      heroName: 'phantomlancer',
+      candidates: legacyCandidates,
+      rules: INNATE_RULES,
+      draftedAbilityNames,
+    })
+    const canonical = evaluateCanonicalInnateModifiers({
+      heroName: 'phantomlancer',
+      candidates: canonicalCandidates,
+      rules: buildLegacyInnateRuleBridge().records,
+      draftedAbilityNames,
+    })
+
+    expect(canonical.map(comparableCanonical)).toEqual(legacy.map(comparableLegacy))
+  })
+
   it('keeps hero-model ownership and ability-granted activation gates distinct', () => {
     const modelRule = INNATE_RULES.find((rule) => rule.scope !== 'ability_granted')
     const grantedRule = INNATE_RULES.find((rule) => rule.scope === 'ability_granted')

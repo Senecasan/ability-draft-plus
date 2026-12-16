@@ -147,15 +147,11 @@ function matchesMechanicSelector(
     return false
   }
 
-  if (
-    selector.resourceNames &&
-    !fact.effects.some(
-      (effect) =>
-        effect.resourceName !== undefined &&
-        selector.resourceNames.includes(effect.resourceName),
-    )
-  ) {
-    return false
+  if (selector.resourceNames) {
+    const resourceNames = new Set<string>(selector.resourceNames)
+    if (!fact.effects.some((effect) => effect.resourceName !== undefined && resourceNames.has(effect.resourceName))) {
+      return false
+    }
   }
 
   if (selector.requiresOnCastEffect && fact.trigger.triggersOnCastEffect !== true) return false

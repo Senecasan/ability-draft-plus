@@ -3,7 +3,6 @@ import type { AbilityMechanicTrigger } from './innate-ability-mechanics'
 import type { InnateEffectKind, InnateMechanicSelector } from './innate-engine'
 import type {
   MechanicEventType,
-  MechanicUnitType,
   MechanicalFact,
 } from './mechanic-fact-model'
 import type { LegacyInnateRuleBridgeRecord } from './legacy-innate-rule-bridge'
@@ -155,9 +154,7 @@ function matchesMechanicSelector(
 
   if (
     selector.unitTypes &&
-    !unitCreations.some((creation) =>
-      (selector.unitTypes as readonly string[]).includes(creation.unitType),
-    )
+    (!fact.legacyUnitType || !selector.unitTypes.includes(fact.legacyUnitType))
   ) {
     return false
   }

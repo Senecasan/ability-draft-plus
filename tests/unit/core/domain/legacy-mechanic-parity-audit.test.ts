@@ -71,6 +71,17 @@ describe('full legacy mechanic parity audit', () => {
     })
   })
 
+  it('quantifies the missing source-event exclusion evidence behind partial pair parity', () => {
+    const audit = buildLegacyParityAudit()
+
+    expect(audit.pairEventPropertyCoverage).toEqual({
+      requiredProperties: ['hp_removal', 'no_reflection', 'item_source'],
+      legacyDamageRecordCount: 13,
+      fullyAnnotatedRecordCount: 0,
+      incompleteRecordCount: 13,
+    })
+  })
+
   it('distinguishes schema adaptation from behavioral parity for all legacy ability facts', () => {
     const audit = buildLegacyParityAudit()
 

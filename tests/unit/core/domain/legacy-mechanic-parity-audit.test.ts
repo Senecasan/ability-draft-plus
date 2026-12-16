@@ -13,7 +13,7 @@ describe('full legacy mechanic parity audit', () => {
     )
     expect(audit.summary).toMatchObject({
       totalSourceEntries: 24,
-      abilityInteractionRules: { total: 2, covered: 2, partial: 0, unsupported: 0 },
+      abilityInteractionRules: { total: 2, covered: 0, partial: 2, unsupported: 0 },
       innateRules: { total: 18, covered: 0, partial: 0, unsupported: 18 },
       innateRulesByScope: {
         hero_model: 11,
@@ -21,6 +21,26 @@ describe('full legacy mechanic parity audit', () => {
         hero_model_adaptation: 1,
       },
       draftPlanFamilies: { total: 4, covered: 0, partial: 3, unsupported: 1 },
+    })
+  })
+
+  it('records scoped result-contract parity without overstating full pair-rule parity', () => {
+    const audit = buildLegacyParityAudit()
+
+    expect(audit.pairResultContractCoverage).toEqual({
+      totalPairRules: 2,
+      normalizedContractCovered: 2,
+      coveredRuleIds: [
+        'batrider-sticky-napalm-owner-damage-events',
+        'jakiro-liquid-frost-owner-damage-events',
+      ],
+      scope: 'targeted_cross_engine_fixtures_not_full_behavior_matrix',
+    })
+    expect(audit.summary.abilityInteractionRules).toEqual({
+      total: 2,
+      covered: 0,
+      partial: 2,
+      unsupported: 0,
     })
   })
 
@@ -58,7 +78,7 @@ describe('full legacy mechanic parity audit', () => {
     })
     expect(
       innateEntries.every((entry) =>
-        entry.knownGaps.some((gap) => gap.toLowerCase().includes('no reviewed adapter from innaterule')),
+        entry.knownGaps.some((gap) => gap.toLowerCase().includes('no executable adapter from innaterule')),
       ),
     ).toBe(true)
   })

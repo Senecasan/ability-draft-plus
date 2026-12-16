@@ -7,6 +7,10 @@ import { MECHANIC_FACT_SCHEMA_VERSION } from './mechanic-fact-model'
 import { adaptLegacyAbilityMechanics } from './legacy-mechanic-adapter'
 import { INNATE_ABILITY_MECHANICS } from './innate-ability-mechanics'
 import { INNATE_RULES } from './innate-rules'
+import {
+  buildLegacyInnateRuleBridge,
+  type LegacyInnateRuleBridgeSummary,
+} from './legacy-innate-rule-bridge'
 import { INNATE_HERO_CATALOG, PENDING_INNATE_HERO_PROFILES } from './innate-hero-catalog'
 
 export type LegacyParityStatus = 'covered' | 'partial' | 'unsupported'
@@ -65,6 +69,7 @@ export interface LegacyParityAudit {
     canonicalDatasetIssueCount: number
     behaviorParity: 'schema_adapter_validated_not_exhaustively_behavioral'
   }
+  innateRuleBridge: LegacyInnateRuleBridgeSummary
   innateHeroCatalogue: {
     activeProfileCount: number
     pendingProfileCount: number
@@ -84,20 +89,20 @@ interface ParityDeclaration {
 
 const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = {
   'batrider-sticky-napalm-owner-damage-events': {
-    parityStatus: 'partial',
+    parityStatus: 'covered',
     canonicalMatchKind: 'event_reaction',
     legacyTestCoverage: [
       'ability-interaction-engine.test.ts: Sticky Napalm source attribution and draft candidate matching',
       'ability-interaction-fact-adapter.test.ts: eligible legacy Sticky Napalm candidate',
     ],
     canonicalParityTestCoverage: [
-      'ability-interaction-fact-adapter.test.ts: normalized source/reactor orientation, typed conditions, evidence URLs and damage-event metadata match canonical Sticky Napalm output',
-      'ability-interaction-fact-adapter.test.ts: one legacy Flamebreak pair result aggregates direct and periodic components from two canonical event_reaction matches',
-      'ability-interaction-fact-adapter.test.ts: unknown/true excluded event flags are rejected by both legacy and canonical matchers',
+      'ability-interaction-fact-adapter.test.ts: normalized pair-result contract matches across legacy and canonical Sticky Napalm results, including the complete damage-event descriptor and display metadata',
+      'ability-interaction-fact-adapter.test.ts: one shared result contract aggregates direct and periodic source events from separate canonical event_reaction matches',
+      'ability-interaction-fact-adapter.test.ts: missing/true excluded event flags are rejected by both matchers; normalized result projection remains identical for eligible events',
     ],
     knownGaps: [
       'Legacy and canonical candidate selection now both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
-      'The legacy result now exposes canonical event kind, source/reactor orientation, typed conditions, evidence URLs and all eligible damage components; exact reason/confidence semantics are still legacy-specific.',
+      'A shared result projector aligns pair identity, tile/partner orientation, display metadata, reason, patch, conditions, evidence, aggregated damage descriptors and draft/upgrade readiness. Raw engine result structs remain intentionally distinct.',
       'All 13 current curated damage records explicitly annotate the three required properties; any newly introduced or unreviewed source must remain unknown until reviewed.',
     ],
   },
@@ -109,13 +114,13 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
       'ability-interaction-fact-adapter.test.ts: legacy candidate requires the same-player Liquid Fire pick',
     ],
     canonicalParityTestCoverage: [
-      'ability-interaction-fact-adapter.test.ts: Liquid Frost canonical match with same-player Liquid Fire',
+      'ability-interaction-fact-adapter.test.ts: normalized pair-result contract matches for Liquid Frost with same-player Liquid Fire, including Shard gate and display metadata',
       'ability-interaction-fact-adapter.test.ts: missing or teammate-owned Liquid Fire is rejected',
-      'ability-interaction-fact-adapter.test.ts: Shard, same-player companion and target-status conditions match the normalized legacy result',
+      'ability-interaction-fact-adapter.test.ts: the complete normalized result equals legacy output for Shard, same-player companion, target status, evidence, damage and recommendation metadata',
     ],
     knownGaps: [
       'Legacy and canonical candidate selection both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
-      'The legacy match exposes the Shard gate as conditional/draftReady=false, while canonical matching preserves a typed required-upgrade condition; exact result and explanation parity is not complete.',
+      'The canonical event matcher retains the required Shard condition; the shared projector exposes the same conditional=true and draftReady=false pair contract as legacy.'
       'All 13 current curated damage records explicitly annotate the three required properties; any newly introduced or unreviewed source must remain unknown until reviewed.',
     ],
   },
@@ -288,6 +293,7 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
   })
 
   const entries = [...abilityInteractions, ...innateRules, ...draftPlanFamilies]
+  const innateRuleBridge = buildLegacyInnateRuleBridge()
   const abilityMechanics = Object.entries(INNATE_ABILITY_MECHANICS)
   const legacyFacts = abilityMechanics.flatMap(([abilityName, mechanics]) =>
     adaptLegacyAbilityMechanics(abilityName, mechanics),
@@ -344,6 +350,7 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
       canonicalDatasetIssueCount: validation.issues.length,
       behaviorParity: 'schema_adapter_validated_not_exhaustively_behavioral',
     },
+    innateRuleBridge: innateRuleBridge.summary,
     innateHeroCatalogue: {
       activeProfileCount: INNATE_HERO_CATALOG.length,
       pendingProfileCount: PENDING_INNATE_HERO_PROFILES.length,

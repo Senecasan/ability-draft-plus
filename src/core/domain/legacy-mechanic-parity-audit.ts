@@ -44,7 +44,9 @@ export interface LegacyParityAudit {
     totalSourceEntries: number
     abilityInteractionRules: LegacyParityStatusCounts
     innateRules: LegacyParityStatusCounts
-    innateRulesByScope: Readonly<Record<'hero_model' | 'ability_granted' | 'hero_model_adaptation', number>>
+    innateRulesByScope: Readonly<
+      Record<'hero_model' | 'ability_granted' | 'hero_model_adaptation', number>
+    >
     draftPlanFamilies: LegacyParityStatusCounts
   }
   abilityMechanicDataset: {

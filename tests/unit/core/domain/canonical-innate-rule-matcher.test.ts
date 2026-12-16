@@ -242,6 +242,58 @@ describe('canonical innate rule selector parity', () => {
     expect(results.canonical[0].matchedFactIds).toHaveLength(1)
   })
 
+  it('uses the exact legacy mechanic deduplication key', () => {
+    const rule: InnateRule = {
+      heroName: 'illusion_model',
+      id: 'illusion-selector-dedup-parity',
+      innateName: 'Illusion Selector',
+      effect: 'custom',
+      mechanicSelectors: [{ kind: 'illusion', copySources: ['caster'] }],
+      reason: 'Illusion selector deduplication fixture.',
+      verifiedPatch: 'test-fixture',
+      evidence: 'Test fixture only.',
+    }
+    const mechanics = [
+      {
+        kind: 'illusion' as const,
+        copySource: 'caster' as const,
+        trigger: 'cast' as const,
+        strong: false,
+        verifiedPatch: 'test-fixture',
+        evidence: 'Test fixture only.',
+      },
+      {
+        kind: 'illusion' as const,
+        copySource: 'caster' as const,
+        trigger: 'cast' as const,
+        strong: true,
+        verifiedPatch: 'test-fixture',
+        evidence: 'Test fixture only.',
+      },
+    ]
+    const legacy: InnateAbilityCandidate[] = [
+      { abilityName: 'illusion_spell', displayName: 'Illusion Spell', mechanics },
+    ]
+    const canonical: CanonicalInnateAbilityCandidate[] = [
+      {
+        abilityName: 'illusion_spell',
+        displayName: 'Illusion Spell',
+        facts: adaptLegacyAbilityMechanics('illusion_spell', mechanics),
+      },
+    ]
+    const results = evaluateBoth(rule, {
+      legacy,
+      canonical,
+      heroName: 'illusion_model',
+      drafted: [],
+    })
+
+    expect(results.legacy).toHaveLength(1)
+    expect(results.legacy[0].strong).toBe(false)
+    expect(results.canonical.map(comparableCanonical)).toEqual(results.legacy.map(comparableLegacy))
+    expect(results.canonical[0].strong).toBe(false)
+  })
+
   it('preserves required model and ability conditions as legacy selector gates', () => {
     const rule: InnateRule = {
       heroName: 'conditional_model',

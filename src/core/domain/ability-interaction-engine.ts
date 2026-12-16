@@ -82,6 +82,10 @@ function hasCompatibleDamageEvent(
       mechanic.damageAttribution === rule.sourceDamageAttribution &&
       mechanic.damageMechanism !== undefined &&
       rule.sourceDamageMechanisms.includes(mechanic.damageMechanism) &&
+      (rule.excludedDamageProperties?.every(
+        (property) => mechanic.damageEventProperties?.[property] === false,
+      ) ??
+        true) &&
       mechanic.targetTeam !== undefined &&
       rule.sourceTargetTeams.includes(mechanic.targetTeam),
   )

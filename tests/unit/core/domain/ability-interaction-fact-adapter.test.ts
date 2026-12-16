@@ -175,6 +175,45 @@ describe('adaptAbilityInteractionRule', () => {
 
   it('preserves Liquid Frost companion-ability and Shard conditions', () => {
     const rule = interactionRule('jakiro-liquid-frost-owner-damage-events')
+    const legacyCandidates = [
+      {
+        abilityName: 'jakiro_macropyre',
+        displayName: 'Macropyre',
+        mechanics: getInnateAbilityMechanics('jakiro_macropyre'),
+      },
+      {
+        abilityName: 'kunkka_torrent',
+        displayName: 'Torrent',
+        mechanics: [eligiblePeriodicDamage],
+      },
+      {
+        abilityName: 'jakiro_liquid_fire',
+        displayName: 'Liquid Fire',
+        mechanics: getInnateAbilityMechanics('jakiro_liquid_fire'),
+      },
+    ]
+    const legacyWithoutCompanion = evaluateAbilityInteractions({
+      candidates: legacyCandidates,
+      rules: [rule],
+      draftedAbilityNames: ['jakiro_macropyre'],
+    })
+    expect(legacyWithoutCompanion.some((match) => match.abilityName === 'kunkka_torrent')).toBe(false)
+
+    const legacyWithCompanion = evaluateAbilityInteractions({
+      candidates: legacyCandidates,
+      rules: [rule],
+      draftedAbilityNames: ['jakiro_macropyre', 'jakiro_liquid_fire'],
+    })
+    expect(legacyWithCompanion).toHaveLength(1)
+    expect(legacyWithCompanion[0]).toMatchObject({
+      abilityName: 'kunkka_torrent',
+      ruleId: rule.id,
+      requiredAbilities: ['jakiro_liquid_fire'],
+      requiredUpgrade: 'shard',
+      conditional: true,
+      draftReady: false,
+    })
+
     const facts = adaptAbilityInteractionRule(rule)
     expect(facts).toHaveLength(4)
     expect(facts.every((fact) =>

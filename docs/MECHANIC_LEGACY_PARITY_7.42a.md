@@ -5,6 +5,8 @@
 
 This is a **partial parity gate**, not a claim that all legacy recommendation behavior has migrated. The legacy engines remain the production source of truth until every important behavior has an explicit parity result.
 
+**Full audit:** [LEGACY_PARITY_AUDIT_7.42a.md](LEGACY_PARITY_AUDIT_7.42a.md) enumerates all 2 pair rules, 18 innate/adaptation rules and 4 draft-plan families and marks each as partial or unsupported.
+
 ## Covered by executable parity fixtures
 
 | Legacy behavior | Canonical representation | Parity state |
@@ -18,9 +20,9 @@ This is a **partial parity gate**, not a claim that all legacy recommendation be
 | Sticky Napalm reactive damage | Typed `damage_dealt` listener with owner attribution, mechanism, target team, target status, and fail-closed event exclusions | Covered by a positive fixture and source-exclusion negatives |
 | Liquid Frost / Macropyre reactive damage | Typed listener plus same-player Liquid Fire requirement, target status, and Shard condition | Covered for the eligible source case, missing companion pick, and teammate-owned companion negative |
 
-The regression suite compares candidate identity between `evaluateAbilityInteractions` and `composeMechanicPlans` for the two reactive damage rules. It also checks the reason-bearing conditions and fail-closed source flags. These fixtures establish a narrow behavioral overlap; they do not prove full output equivalence, complete source-data coverage, or UI equivalence.
+The regression suite compares candidate identity between `evaluateAbilityInteractions` and `composeMechanicPlans` for eligible Sticky Napalm and Liquid Frost sources, including the same-player Liquid Fire requirement. Canonical matching also rejects unknown/true excluded source-event flags. This is only a narrow positive/negative overlap: the legacy matcher currently does not enforce those excluded properties as source-event gates, so full output equivalence is not established.
 
-## Phase 3.5 — reactive damage-event rule adapter
+## Implemented vertical slice A — reactive damage-event rule adapter
 
 `adaptAbilityInteractionRule` converts each legacy rule into one canonical listener fact per allowed source damage mechanism. The generated facts retain:
 
@@ -91,7 +93,7 @@ Sticky Napalm and Liquid Frost remain representative fixtures in the reactive-da
 See [Mechanic migration inventory](MECHANIC_MIGRATION_INVENTORY_7.42a.md) for the current registry snapshot, missing fact families, missing source-event fields, and prioritized migration order. See [Canonical mechanics migration strategy](CANONICAL_MECHANICS_MIGRATION_STRATEGY_7.42a.md) for the coverage dimensions and family-level exit criteria.
 
 
-## Phase 3.6 — real status relationship and event-counter semantics
+## Implemented vertical slice B — real status relationship and event-counter semantics
 
 The first two production-data status relationships both feed Axe's `Counter Helix`:
 
@@ -105,7 +107,7 @@ The legacy and canonical parity tests use the real curated facts from `INNATE_AB
 
 **Scope boundary:** these are two narrowly researched status-driven relationships into one counter consumer, not complete status-family coverage. It does not activate canonical ranking or overlay recommendations. The legacy engines remain the live behavior until wider family coverage and parity checks pass.
 
-## Phase 3.7 — real enemy disable to allied strong-dispel counter
+## Implemented vertical slice C — real enemy disable to allied strong-dispel counter
 
 `lion_impale` is an Ability Draft status fact that applies a strong-dispellable stun to enemy units. `abaddon_aphotic_shield` and `legion_commander_press_the_attack` are Ability Draft dispel facts: each applies a strong dispel to an allied target. With Lion Impale identified as an enemy pick, both the legacy `statusCounter` path and canonical `dispel_counter` composer produce both abilities as compatible cleanses.
 

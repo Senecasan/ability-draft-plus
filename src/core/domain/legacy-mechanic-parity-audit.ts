@@ -1,0 +1,327 @@
+import { ABILITY_INTERACTION_RULES } from './ability-interaction-rules'
+import { adaptAbilityInteractionRule } from './ability-interaction-fact-adapter'
+import { DRAFT_PLAN_KINDS, type DraftPlanKind } from './draft-plan-engine'
+import { validateMechanicFactDataset } from './mechanic-fact-validator'
+import { MECHANIC_FACT_SCHEMA_VERSION } from './mechanic-fact-model'
+import { adaptLegacyAbilityMechanics } from './legacy-mechanic-adapter'
+import { INNATE_ABILITY_MECHANICS } from './innate-ability-mechanics'
+import { INNATE_RULES } from './innate-rules'
+import { INNATE_HERO_CATALOG, PENDING_INNATE_HERO_PROFILES } from './innate-hero-catalog'
+
+export type LegacyParityStatus = 'covered' | 'partial' | 'unsupported'
+
+export type LegacyParitySourceFamily =
+  | 'ability_interaction_rule'
+  | 'innate_rule'
+  | 'draft_plan_family'
+
+export interface LegacyParityAuditEntry {
+  family: LegacyParitySourceFamily
+  id: string
+  label: string
+  parityStatus: LegacyParityStatus
+  canonicalMatchKind: string | null
+  heroName?: string
+  scope?: 'hero_model' | 'ability_granted' | 'hero_model_adaptation'
+  selectorKinds?: readonly string[]
+  grantedByAbilityNames?: readonly string[]
+  abilityNames?: readonly string[]
+  legacyTestCoverage: readonly string[]
+  canonicalParityTestCoverage: readonly string[]
+  knownGaps: readonly string[]
+}
+
+export interface LegacyParityStatusCounts {
+  total: number
+  covered: number
+  partial: number
+  unsupported: number
+}
+
+export interface LegacyParityAudit {
+  entries: readonly LegacyParityAuditEntry[]
+  summary: {
+    totalSourceEntries: number
+    abilityInteractionRules: LegacyParityStatusCounts
+    innateRules: LegacyParityStatusCounts
+    innateRulesByScope: Readonly<Record<'hero_model' | 'ability_granted' | 'hero_model_adaptation', number>>
+    draftPlanFamilies: LegacyParityStatusCounts
+  }
+  abilityMechanicDataset: {
+    registryAbilityCount: number
+    abilityDraftAbilityCount: number
+    legacyFactCount: number
+    canonicalFactCount: number
+    canonicalDatasetValid: boolean
+    canonicalDatasetIssueCount: number
+    behaviorParity: 'schema_adapter_validated_not_exhaustively_behavioral'
+  }
+  innateHeroCatalogue: {
+    activeProfileCount: number
+    pendingProfileCount: number
+    pendingHeroNames: readonly string[]
+    legacyRuleHeroNames: readonly string[]
+    legacyRuleHeroesPendingInCatalogue: readonly string[]
+  }
+}
+
+interface ParityDeclaration {
+  parityStatus: LegacyParityStatus
+  canonicalMatchKind: string | null
+  legacyTestCoverage: readonly string[]
+  canonicalParityTestCoverage: readonly string[]
+  knownGaps: readonly string[]
+}
+
+const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = {
+  'batrider-sticky-napalm-owner-damage-events': {
+    parityStatus: 'partial',
+    canonicalMatchKind: 'event_reaction',
+    legacyTestCoverage: [
+      'ability-interaction-engine.test.ts: Sticky Napalm source attribution and draft candidate matching',
+      'ability-interaction-fact-adapter.test.ts: eligible legacy Sticky Napalm candidate',
+    ],
+    canonicalParityTestCoverage: [
+      'ability-interaction-fact-adapter.test.ts: eligible source maps to an event_reaction for Sticky Napalm',
+      'ability-interaction-fact-adapter.test.ts: unknown/true excluded event flags are rejected canonically',
+    ],
+    knownGaps: [
+      'Legacy hasCompatibleDamageEvent does not enforce excludedDamageProperties as source-event gates; canonical matching requires every excluded property to be explicitly false.',
+      'The legacy match result does not carry the full excluded-event-property contract, so candidate identity is not full output equivalence.',
+      'Source facts for every eligible Ability Draft damage ability do not yet contain reviewed values for all excluded event properties.',
+    ],
+  },
+  'jakiro-liquid-frost-owner-damage-events': {
+    parityStatus: 'partial',
+    canonicalMatchKind: 'event_reaction',
+    legacyTestCoverage: [
+      'ability-interaction-engine.test.ts: Liquid Frost companion ability and Shard condition',
+      'ability-interaction-fact-adapter.test.ts: legacy candidate requires the same-player Liquid Fire pick',
+    ],
+    canonicalParityTestCoverage: [
+      'ability-interaction-fact-adapter.test.ts: Liquid Frost canonical match with same-player Liquid Fire',
+      'ability-interaction-fact-adapter.test.ts: missing or teammate-owned Liquid Fire is rejected',
+      'ability-interaction-fact-adapter.test.ts: Shard and Liquid Frost target-status conditions remain explicit',
+    ],
+    knownGaps: [
+      'Legacy hasCompatibleDamageEvent does not enforce excludedDamageProperties as source-event gates; canonical matching requires every excluded property to be explicitly false.',
+      'The legacy match exposes the Shard gate as conditional/draftReady=false, while canonical matching preserves a typed required-upgrade condition; exact result and explanation parity is not complete.',
+      'The source ability index does not yet contain reviewed event-property values for every possible damage source.',
+    ],
+  },
+}
+
+const INNATE_RULE_PARITY: ParityDeclaration = {
+  parityStatus: 'unsupported',
+  canonicalMatchKind: null,
+  legacyTestCoverage: [
+    'innate-engine.test.ts: legacy InnateRule evaluation and model-matrix behavior',
+  ],
+  canonicalParityTestCoverage: [],
+  knownGaps: [
+    'There is no reviewed adapter from InnateRule to MechanicalFact; rule-level selectors and their model/ability-granted scopes are not carried into the canonical dataset.',
+    'The canonical provider accepts getHeroModelFacts only as an injected lookup. No production provider currently supplies it, so runtime heroModelFacts coverage is unavailable.',
+    'Exact ability names, all/any tags, exclusions, copy-source selectors, trigger/damage filters, model ownership, and granted-by-ability gates have no end-to-end canonical parity fixture.',
+  ],
+}
+
+const DRAFT_PLAN_PARITY: Readonly<Record<DraftPlanKind, ParityDeclaration>> = {
+  controlledUnits: {
+    parityStatus: 'partial',
+    canonicalMatchKind: 'unit_recipient',
+    legacyTestCoverage: [
+      'draft-plan-engine.test.ts: controlled-unit creation and recipient suggestions',
+    ],
+    canonicalParityTestCoverage: [
+      'legacy-mechanic-parity.test.ts: explicitly owned controlled_summon recipient parity',
+      'mechanic-fact-matcher.test.ts: recipient matching for a typed created-unit class',
+    ],
+    knownGaps: [
+      'Parity currently proves one typed controlled_summon path, not every controlled_summon, controlled_creep, familiar, illusion, strong_illusion, and clone selector combination.',
+      'Legacy model-innate buff sources are not supplied as canonical heroModelFacts in production.',
+      'Tag-only summon leads and unknown unit ownership must remain possible/unknown rather than verified; the complete exception matrix is not cross-engine tested.',
+    ],
+  },
+  attackCarry: {
+    parityStatus: 'unsupported',
+    canonicalMatchKind: null,
+    legacyTestCoverage: [
+      'draft-plan-engine.test.ts: right-click source/steroid heuristic',
+    ],
+    canonicalParityTestCoverage: [],
+    knownGaps: [
+      'The canonical matcher has no attack_carry match kind or equivalent plan policy.',
+      'Legacy inference depends on right-click effect sets plus steroid tags or attack_modifier facts; the distinction from spell-only steroids is not represented as a reviewed canonical relationship.',
+    ],
+  },
+  statusFollowup: {
+    parityStatus: 'partial',
+    canonicalMatchKind: 'status_follow_up',
+    legacyTestCoverage: [
+      'draft-plan-engine.test.ts: exact status, type and family selector semantics',
+      'legacy-mechanic-parity.test.ts: exact status ID and wrong-ID rejection',
+    ],
+    canonicalParityTestCoverage: [
+      'legacy-mechanic-parity.test.ts: synthetic exact status follow-up',
+      'legacy-mechanic-parity.test.ts: Axe taunt and Troll blind exact-ID links with wrong-ID negatives',
+      'mechanic-fact-matcher.test.ts: exact ID, status type and reviewed status-family matching',
+    ],
+    knownGaps: [
+      'Direct legacy/canonical parity is strongest for exact status IDs; type/family matching, polarity, target-side overlap and all conditional-state combinations are not exhaustively compared.',
+      'A family match is intentionally broader and lower confidence; every active legacy family selector needs a reviewed equivalence decision.',
+    ],
+  },
+  statusCounter: {
+    parityStatus: 'partial',
+    canonicalMatchKind: 'dispel_counter',
+    legacyTestCoverage: [
+      'draft-plan-engine.test.ts: dispel strength against enemy-held statuses',
+      'legacy-mechanic-parity.test.ts: strong-dispel counter and basic-dispel rejection',
+    ],
+    canonicalParityTestCoverage: [
+      'legacy-mechanic-parity.test.ts: Lion Impale to allied Abaddon Aphotic Shield and Legion Commander Press the Attack',
+      'mechanic-fact-matcher.test.ts: cleanse/purge, target side, dispel strength, unknown/death-only/undispellable status handling',
+    ],
+    knownGaps: [
+      'The real cross-engine fixture proves an enemy stun cleaned by two allied strong dispels; it does not exhaustively compare purge direction, basic-only/strong-only status classes, immunity interactions, status resistance, death-only, undispellable and timing exceptions.',
+      'Unknown dispel classes must stay unknown; no broad hard-disable-to-dispel inference is permitted.',
+    ],
+  },
+}
+
+function assertExactIds(
+  family: string,
+  sourceIds: readonly string[],
+  declarationIds: readonly string[],
+): void {
+  const missing = sourceIds.filter((id) => !declarationIds.includes(id))
+  const stale = declarationIds.filter((id) => !sourceIds.includes(id))
+  if (missing.length > 0 || stale.length > 0) {
+    throw new Error(
+      `Legacy parity audit declarations for ${family} are out of sync. Missing: ${missing.join(', ') || 'none'}. Stale: ${stale.join(', ') || 'none'}.`,
+    )
+  }
+}
+
+function summarize(entries: readonly LegacyParityAuditEntry[]): LegacyParityStatusCounts {
+  return {
+    total: entries.length,
+    covered: entries.filter((entry) => entry.parityStatus === 'covered').length,
+    partial: entries.filter((entry) => entry.parityStatus === 'partial').length,
+    unsupported: entries.filter((entry) => entry.parityStatus === 'unsupported').length,
+  }
+}
+
+/**
+ * Exhaustive disposition of current production legacy sources. "Partial" means
+ * a canonical vertical slice and focused parity fixtures exist, not that the
+ * entire legacy output contract is equivalent. "Unsupported" is explicit and
+ * fail-closed: it must not be presented as canonical parity.
+ */
+export function buildLegacyParityAudit(): LegacyParityAudit {
+  assertExactIds(
+    'ABILITY_INTERACTION_RULES',
+    ABILITY_INTERACTION_RULES.map((rule) => rule.id),
+    Object.keys(ABILITY_INTERACTION_PARITY),
+  )
+  assertExactIds('DRAFT_PLAN_KINDS', [...DRAFT_PLAN_KINDS], Object.keys(DRAFT_PLAN_PARITY))
+
+  const abilityInteractions: LegacyParityAuditEntry[] = ABILITY_INTERACTION_RULES.map((rule) => {
+    const declaration = ABILITY_INTERACTION_PARITY[rule.id]
+    const canonicalFacts = adaptAbilityInteractionRule(rule)
+    return {
+      family: 'ability_interaction_rule',
+      id: rule.id,
+      label: rule.reactorAbilityNames.join(', '),
+      ...declaration,
+      knownGaps: [...declaration.knownGaps],
+      legacyTestCoverage: [...declaration.legacyTestCoverage],
+      canonicalParityTestCoverage: [...declaration.canonicalParityTestCoverage],
+      ...(canonicalFacts.length === 0 ? { parityStatus: 'unsupported' as const } : {}),
+    }
+  })
+
+  const innateScopes = {
+    hero_model: 0,
+    ability_granted: 0,
+    hero_model_adaptation: 0,
+  }
+  const innateRules: LegacyParityAuditEntry[] = INNATE_RULES.map((rule) => {
+    const scope = rule.scope ?? 'hero_model'
+    innateScopes[scope] += 1
+    return {
+      family: 'innate_rule',
+      id: rule.id,
+      label: rule.innateName,
+      parityStatus: INNATE_RULE_PARITY.parityStatus,
+      canonicalMatchKind: INNATE_RULE_PARITY.canonicalMatchKind,
+      heroName: rule.heroName,
+      scope,
+      selectorKinds: [...new Set((rule.mechanicSelectors ?? []).map((selector) => selector.kind))],
+      grantedByAbilityNames: [...(rule.grantedByAbilityNames ?? [])],
+      abilityNames: [...(rule.abilityNames ?? [])],
+      legacyTestCoverage: [...INNATE_RULE_PARITY.legacyTestCoverage],
+      canonicalParityTestCoverage: [...INNATE_RULE_PARITY.canonicalParityTestCoverage],
+      knownGaps: [...INNATE_RULE_PARITY.knownGaps],
+    }
+  })
+
+  const draftPlanFamilies: LegacyParityAuditEntry[] = DRAFT_PLAN_KINDS.map((kind) => {
+    const declaration = DRAFT_PLAN_PARITY[kind]
+    return {
+      family: 'draft_plan_family',
+      id: kind,
+      label: kind,
+      ...declaration,
+      legacyTestCoverage: [...declaration.legacyTestCoverage],
+      canonicalParityTestCoverage: [...declaration.canonicalParityTestCoverage],
+      knownGaps: [...declaration.knownGaps],
+    }
+  })
+
+  const entries = [...abilityInteractions, ...innateRules, ...draftPlanFamilies]
+  const abilityMechanics = Object.entries(INNATE_ABILITY_MECHANICS)
+  const legacyFacts = abilityMechanics.flatMap(([abilityName, mechanics]) =>
+    adaptLegacyAbilityMechanics(abilityName, mechanics),
+  )
+  const validation = validateMechanicFactDataset({
+    schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
+    facts: legacyFacts,
+  })
+  const unavailableAbilityNames = abilityMechanics
+    .filter(([, mechanics]) =>
+      mechanics.some((mechanic) => mechanic.availableInAbilityDraft === false),
+    )
+    .map(([abilityName]) => abilityName)
+
+  const legacyRuleHeroNames = [...new Set(INNATE_RULES.map((rule) => rule.heroName))].sort()
+  const pendingHeroNames = PENDING_INNATE_HERO_PROFILES.map((profile) => profile.heroName)
+  const pendingSet = new Set(pendingHeroNames)
+
+  return {
+    entries,
+    summary: {
+      totalSourceEntries: entries.length,
+      abilityInteractionRules: summarize(abilityInteractions),
+      innateRules: summarize(innateRules),
+      innateRulesByScope: innateScopes,
+      draftPlanFamilies: summarize(draftPlanFamilies),
+    },
+    abilityMechanicDataset: {
+      registryAbilityCount: abilityMechanics.length,
+      abilityDraftAbilityCount: abilityMechanics.length - unavailableAbilityNames.length,
+      legacyFactCount: abilityMechanics.reduce((total, [, mechanics]) => total + mechanics.length, 0),
+      canonicalFactCount: legacyFacts.length,
+      canonicalDatasetValid: validation.valid,
+      canonicalDatasetIssueCount: validation.issues.length,
+      behaviorParity: 'schema_adapter_validated_not_exhaustively_behavioral',
+    },
+    innateHeroCatalogue: {
+      activeProfileCount: INNATE_HERO_CATALOG.length,
+      pendingProfileCount: PENDING_INNATE_HERO_PROFILES.length,
+      pendingHeroNames,
+      legacyRuleHeroNames,
+      legacyRuleHeroesPendingInCatalogue: legacyRuleHeroNames.filter((name) => pendingSet.has(name)),
+    },
+  }
+}

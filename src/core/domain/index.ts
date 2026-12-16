@@ -117,3 +117,11 @@ export type {
   InnateRuleScope,
 } from './mechanic-migration-inventory'
 export { DRAFT_PLAN_KINDS } from './draft-plan-engine'
+export { buildLegacyParityAudit } from './legacy-mechanic-parity-audit'
+export type {
+  LegacyParityAudit,
+  LegacyParityAuditEntry,
+  LegacyParitySourceFamily,
+  LegacyParityStatus,
+  LegacyParityStatusCounts,
+} from './legacy-mechanic-parity-audit'

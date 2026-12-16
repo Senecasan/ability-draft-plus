@@ -695,7 +695,9 @@ Playing-mode card OCR and spectate/replay GSI now produce the same `ModelAssignm
 Tests cover exact name matching, GSI/DB aliases, unidentified pool tiles, duplicate pool identities, duplicate player/pool claims, and invalid seat/tile indices. Runtime plans still remain isolated from score/ranking/overlay output.
 
 
-## Phase 3.5 — reactive damage-event rules and legacy parity
+## Implemented vertical slice A — reactive damage-event rules and legacy parity
+
+The complete source-by-source parity disposition is maintained in [Full Legacy Parity Audit](LEGACY_PARITY_AUDIT_7.42a.md). The current audit classifies both pair rules as partial, all 18 `INNATE_RULES` as unsupported pending a model-fact adapter, three draft-plan families as partial, and `attackCarry` as unsupported. These implementation slices are not roadmap stages 3.5–3.7.
 
 The new `ability-interaction-fact-adapter.ts` converts each legacy `AbilityInteractionRule` into canonical event-listener facts, one for each accepted source damage mechanism. The current vertical slice covers Sticky Napalm and Liquid Frost:
 
@@ -722,7 +724,7 @@ The migration scope is all gameplay-relevant mechanic families and all existing 
 The inventory is generated from the current source registries by `buildMechanicMigrationInventory()`. Its output describes encoded data, not exhaustive game research. Keep these states distinct: a schema kind exists, a curated fact exists, and a behavior is verified for the current patch and Ability Draft mode.
 
 
-## Phase 3.6 — status-driven relationships and event counters
+## Implemented vertical slice B — status-driven relationships and event counters
 
 The curated ability facts now include two real status producer/consumer relationships into Axe's `Counter Helix`: `Berserker's Call` applies the exact `berserkers_call_taunt` status, while Troll Warlord's `Whirling Axes (Melee)` applies `troll_warlord_whirling_axes_blind`. The second link is supported by 7.42's explicit rule that blinded attacks missing Axe still count toward Counter Helix. Both relations use exact status IDs, enemy target team and debuff disposition; neither is inferred from a broad `taunt`, `blind`, or `hard_cc` tag.
 
@@ -730,7 +732,7 @@ The legacy ability mechanic model and canonical trigger contract now support a s
 
 Parity fixtures compare legacy and canonical candidate identity for both the Axe taunt pair and the cross-hero Troll blind pair, and reject wrong status IDs. A further parity fixture maps the real enemy Lion Impale stun to an allied Abaddon Aphotic Shield strong-dispel counter, while rejecting a basic dispel and an incorrect recipient team. The adapter fixture validates the event-counter representation. These facts remain part of the curated fallback only; ranking, scores and overlay output are unchanged.
 
-## Phase 3.7 — strong-dispel counter parity
+## Implemented vertical slice C — strong-dispel counter parity
 
 The existing status-counter family now has a source-backed example rather than only synthetic fixtures: enemy `lion_impale` applies a stun that requires a strong dispel; friendly `abaddon_aphotic_shield` and `legion_commander_press_the_attack` each apply a strong dispel to an ally. The legacy `statusCounter` path and canonical `dispel_counter` matcher must identify both abilities as compatible answers.
 

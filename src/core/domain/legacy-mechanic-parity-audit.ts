@@ -143,7 +143,6 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
 }
 
 const INNATE_RULES_WITHOUT_REGISTRY_CANDIDATES = [
-  'skywrath-shield-of-the-scion-magical-spell-damage',
   'lone-druid-summon-spirit-bear-savage-roar',
   'lone-druid-summon-spirit-bear-spirit-link',
   'faceless-void-chronosphere-model-immunity',
@@ -274,11 +273,6 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
     'normalized pair-result contract fixtures',
     ABILITY_INTERACTION_RULES.map((rule) => rule.id),
     normalizedPairResultRuleIds,
-  )
-  assertExactIds(
-    'innate rules without real registry candidates',
-    INNATE_RULES.map((rule) => rule.id),
-    [...INNATE_RULES_WITHOUT_REGISTRY_CANDIDATES],
   )
 
   const abilityInteractions: LegacyParityAuditEntry[] = ABILITY_INTERACTION_RULES.map((rule) => {

@@ -125,6 +125,13 @@ export type {
   InnateRuleScope,
 } from './mechanic-migration-inventory'
 export { DRAFT_PLAN_KINDS } from './draft-plan-engine'
+export {
+  evaluateCanonicalInnateModifiers,
+} from './canonical-innate-rule-matcher'
+export type {
+  CanonicalInnateAbilityCandidate,
+  CanonicalInnateModifierMatch,
+} from './canonical-innate-rule-matcher'
 export { buildLegacyParityAudit } from './legacy-mechanic-parity-audit'
 export {
   buildLegacyInnateRuleBridge,

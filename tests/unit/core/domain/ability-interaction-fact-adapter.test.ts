@@ -389,6 +389,24 @@ describe('adaptAbilityInteractionRule', () => {
         },
       }),
     ).toEqual([normalizeLegacyAbilityInteractionResult(legacyTorrentMatches[0])])
+
+    const legacyBothDrafted = evaluateAbilityInteractions({
+      candidates: legacyCandidates,
+      rules: [rule],
+      draftedAbilityNames: ['jakiro_macropyre', 'kunkka_torrent', 'jakiro_liquid_fire'],
+    })
+    expect(legacyBothDrafted).toHaveLength(2)
+    expect(
+      projectCanonicalAbilityInteractionResults({
+        rule,
+        matches,
+        draftedAbilityNames: ['jakiro_macropyre', 'kunkka_torrent', 'jakiro_liquid_fire'],
+        displayNameByAbilityName: {
+          kunkka_torrent: 'Torrent',
+          jakiro_macropyre: 'Macropyre',
+        },
+      }),
+    ).toEqual(legacyBothDrafted.map(normalizeLegacyAbilityInteractionResult))
   })
 
   it('aggregates all matching source damage components into one legacy pair result', () => {

@@ -147,9 +147,7 @@ const DRAFT_PLAN_PARITY: Readonly<Record<DraftPlanKind, ParityDeclaration>> = {
   attackCarry: {
     parityStatus: 'unsupported',
     canonicalMatchKind: null,
-    legacyTestCoverage: [
-      'draft-plan-engine.test.ts: right-click source/steroid heuristic',
-    ],
+    legacyTestCoverage: ['draft-plan-engine.test.ts: right-click source/steroid heuristic'],
     canonicalParityTestCoverage: [],
     knownGaps: [
       'The canonical matcher has no attack_carry match kind or equivalent plan policy.',

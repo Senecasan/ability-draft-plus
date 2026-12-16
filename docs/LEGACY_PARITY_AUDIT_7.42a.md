@@ -51,23 +51,23 @@ The canonical model-fact path is only an extension point: `MechanicFactsLookup.g
 | Legacy rule ID | Hero / scope | Selectors or gates | Canonical disposition |
 |---|---|---|---|
 | `phantom-lancer-illusory-armaments-illusion-creators` | Phantom Lancer / `hero_model` | Caster/allied-hero copies; target-copy variants | Partial — selector/result parity; typed effect and production wiring remain open |
-| `terrorblade-dark-unity-all-created-illusions` | Terrorblade / `hero_model` | Illusion creator selector | Unsupported — no InnateRule adapter |
-| `skywrath-shield-of-the-scion-magical-spell-damage` | Skywrath Mage / `ability_granted` | Mystic Flare unlock; magical enemy damage; on-cast filter | Unsupported — no InnateRule adapter |
+| `terrorblade-dark-unity-all-created-illusions` | Terrorblade / `hero_model` | Illusion creator selector | Partial — selector/result parity; typed effect and production wiring remain open |
+| `skywrath-shield-of-the-scion-magical-spell-damage` | Skywrath Mage / `ability_granted` | Mystic Flare unlock; magical enemy damage; on-cast filter | Partial — selector/result parity; typed effect and production wiring remain open |
 | `bex-mouth-of-madness-spell-damage-events` | Bex / `hero_model` | Direct/periodic enemy damage; per-event stack behavior remains partly unverified | Partial — selector/result parity; effect magnitude and Bex production model profile remain open |
-| `bane-nightmare-attacks-on-sleeping-units` | Bane / `ability_granted` | Nightmare unlock; attack-on-sleep behavior | Unsupported — no InnateRule adapter |
-| `tinker-rearm-grants-keen-conveyance` | Tinker / `ability_granted` | Rearm unlock; ability-grant effect | Unsupported — no InnateRule adapter |
-| `earth-spirit-stone-remnant-magnetize-unlock` | Earth Spirit / `ability_granted` | Magnetize unlock; Stone Remnant resource identity | Unsupported — no InnateRule adapter |
-| `monkey-king-mischief-wukongs-command-unlock` | Monkey King / `ability_granted` | Wukong's Command unlock; ability grant | Unsupported — no InnateRule adapter |
-| `beastmaster-inner-beast-player-controlled-units` | Beastmaster / `hero_model` | Summons and illusions; player-controlled unit selector | Unsupported — no InnateRule adapter |
-| `troll-warlord-battle-stance-whirling-axes` | Troll Warlord / `hero_model` | Exact melee/ranged Whirling Axes abilities; transformation | Unsupported — no InnateRule adapter |
-| `visage-silent-as-the-grave-familiars` | Visage / `ability_granted` | Summon Familiars unlock; familiar-only selector | Unsupported — no InnateRule adapter |
-| `sand-king-caustic-finale-burrowstrike` | Sand King / `hero_model` | Exact Burrowstrike ability; debuff selector | Unsupported — no InnateRule adapter |
-| `venomancer-poison-sting-plague-ward` | Venomancer / `hero_model` | Attack-modifier selector | Unsupported — no InnateRule adapter |
-| `wraith-king-vampiric-spirit-reincarnation` | Wraith King / `hero_model` | Reincarnation-gated skeleton summon | Unsupported — no InnateRule adapter |
-| `zeus-static-field-ability-draft-lightning-spells` | Zeus / `hero_model` | Four exact Ability Draft lightning spells | Unsupported — no InnateRule adapter |
-| `lone-druid-summon-spirit-bear-savage-roar` | Lone Druid / `hero_model` | Exact Savage Roar ability | Unsupported — no InnateRule adapter |
-| `lone-druid-summon-spirit-bear-spirit-link` | Lone Druid / `hero_model` | Exact Spirit Link ability | Unsupported — no InnateRule adapter |
-| `faceless-void-chronosphere-model-immunity` | Faceless Void / `hero_model_adaptation` | Exact Chronosphere model-protection adaptation | Unsupported — no InnateRule adapter |
+| `bane-nightmare-attacks-on-sleeping-units` | Bane / `ability_granted` | Nightmare unlock; attack-on-sleep behavior | Partial — selector/result parity; typed effect and production wiring remain open |
+| `tinker-rearm-grants-keen-conveyance` | Tinker / `ability_granted` | Rearm unlock; ability-grant effect | Partial — selector/result parity; typed effect and production wiring remain open |
+| `earth-spirit-stone-remnant-magnetize-unlock` | Earth Spirit / `ability_granted` | Magnetize unlock; Stone Remnant resource identity | Partial — selector/result parity; typed effect and production wiring remain open |
+| `monkey-king-mischief-wukongs-command-unlock` | Monkey King / `ability_granted` | Wukong's Command unlock; ability grant | Partial — selector/result parity; typed effect and production wiring remain open |
+| `beastmaster-inner-beast-player-controlled-units` | Beastmaster / `hero_model` | Summons and illusions; player-controlled unit selector | Partial — selector/result parity; typed effect and production wiring remain open |
+| `troll-warlord-battle-stance-whirling-axes` | Troll Warlord / `hero_model` | Exact melee/ranged Whirling Axes abilities; transformation | Partial — selector/result parity; typed effect and production wiring remain open |
+| `visage-silent-as-the-grave-familiars` | Visage / `ability_granted` | Summon Familiars unlock; familiar-only selector | Partial — selector/result parity; typed effect and production wiring remain open |
+| `sand-king-caustic-finale-burrowstrike` | Sand King / `hero_model` | Exact Burrowstrike ability; debuff selector | Partial — selector/result parity; typed effect and production wiring remain open |
+| `venomancer-poison-sting-plague-ward` | Venomancer / `hero_model` | Attack-modifier selector | Partial — selector/result parity; typed effect and production wiring remain open |
+| `wraith-king-vampiric-spirit-reincarnation` | Wraith King / `hero_model` | Reincarnation-gated skeleton summon | Partial — selector/result parity; typed effect and production wiring remain open |
+| `zeus-static-field-ability-draft-lightning-spells` | Zeus / `hero_model` | Four exact Ability Draft lightning spells | Partial — selector/result parity; typed effect and production wiring remain open |
+| `lone-druid-summon-spirit-bear-savage-roar` | Lone Druid / `hero_model` | Exact Savage Roar ability | Partial — selector/result parity; typed effect and production wiring remain open |
+| `lone-druid-summon-spirit-bear-spirit-link` | Lone Druid / `hero_model` | Exact Spirit Link ability | Partial — selector/result parity; typed effect and production wiring remain open |
+| `faceless-void-chronosphere-model-immunity` | Faceless Void / `hero_model_adaptation` | Exact Chronosphere model-protection adaptation | Partial — selector/result parity; typed effect and production wiring remain open |
 
 The existing `innate-engine.test.ts` suite continues to protect legacy behavior. A separate `canonical-innate-rule-matcher.test.ts` suite now compares normalized legacy and canonical selector results for all 18 rules and adds positive/negative fixtures for model ownership, ability-granted activation, tag conjunction/disjunction, exact-name alternatives, explicit exclusions, ward unit type, and unavailable mechanics. The bridge regression suite asserts exact preservation of every source ID and selector payload, marks all 18 selector matchers ready, and keeps full typed-effect readiness at zero.
 
@@ -83,7 +83,7 @@ This separation prevents a passing presentation-contract test from being confuse
 
 ### Loss-aware innate-rule bridge
 
-`buildLegacyInnateRuleBridge()` enumerates all 18 active `INNATE_RULES` and preserves each original `InnateRule` payload. The bridge separately records the scope (11 hero-model, 6 ability-granted, 1 hero-model adaptation), granted-by gates, ability/tag/mechanic selectors, selector-specific reason and conditionality, availability semantics, patch and source URLs. Unsupported fields are not dropped silently: each record has explicit path, impact and reason entries in `losses`.
+`buildLegacyInnateRuleBridge()` enumerates all 18 active `INNATE_RULES` and preserves each original `InnateRule` payload. The bridge separately records the scope (11 hero-model, 6 ability-granted, 1 hero-model adaptation), granted-by gates, ability/tag/mechanic selectors, selector-specific reason and conditionality, availability semantics, patch and source URLs. The remaining typed-effect loss is explicit on each record with its source path and impact in `losses`.
 
 The bridge reports `canonicalSelectorMatcherReady: true` for every current rule and `canonicalMatcherReady: false` for every rule. Selector comparison is now executable, but the result still carries the legacy effect category as metadata; it is not a typed `MechanicalFact` effect. The remaining work is to define typed innate effects and magnitudes only where patch-reviewed evidence supports them, then wire hero-model fact provision in a later runtime/shadow stage.
 
@@ -108,15 +108,15 @@ The canonical composer is not a one-to-one translation of legacy plan labels. It
 
 ## Stage 3.5 exit decision
 
-**Stage 3.5 is not complete.** The audit now gives every current source entry a disposition. Pair result-contract parity is tested for both pair rules, but full pair behavior remains partial; all 18 innate rules remain unsupported for canonical execution, and the attack-carry plan family remains unsupported. This is the intended output of a full audit: known unsupported behavior is visible rather than silently treated as migrated.
+**Stage 3.5 is not complete.** The audit now gives every current source entry a disposition. Both pair rules and all 18 innate rules have focused selector/result fixtures, but full pair behavior remains partial, typed innate effects and production provider wiring remain open, and the attack-carry plan family remains unsupported.
 
 The next work should follow the original roadmap:
 
-1. Implement a canonical innate-modifier matcher and typed effect mapping; use `buildLegacyInnateRuleBridge()` as the complete preservation/loss inventory while each selector family is implemented.
+1. Define typed innate effects and magnitudes only where patch-reviewed evidence supports them; preserve the current legacy display category until each effect is proven.
 2. Add canonical attack-carry policy or keep that family explicitly unsupported with a documented product decision.
 3. Expand pair-rule cross-engine coverage to the complete source-ability, damage-mechanism, ownership, target-side, exception and draft-state matrix. Keep the 13 reviewed source records under regression coverage and require event-flag evidence for every newly added damage source.
 4. Expand cross-engine plan parity for each unit class and status selector.
-5. Only after these gates, move to **3.6 Dataset and patch wiring** and then **3.7 Shadow mode**.
+5. Only after these gates, wire the canonical model-fact provider, then move to **3.6 Dataset and patch wiring** and **3.7 Shadow mode**.
 
 ## Regression command
 

@@ -214,7 +214,10 @@ describe('adaptAbilityInteractionRule', () => {
         rule,
         matches: matchingEvents(result, 'batrider_sticky_napalm'),
         draftedAbilityNames: ['batrider_sticky_napalm'],
-        displayNameByAbilityName: { kunkka_torrent: 'Torrent' },
+        displayNameByAbilityName: {
+          kunkka_torrent: 'Torrent',
+          batrider_sticky_napalm: 'Sticky Napalm',
+        },
       }),
     ).toEqual([normalizeLegacyAbilityInteractionResult(legacyMatch!)])
   })
@@ -380,7 +383,10 @@ describe('adaptAbilityInteractionRule', () => {
         rule,
         matches,
         draftedAbilityNames: ['jakiro_macropyre', 'jakiro_liquid_fire'],
-        displayNameByAbilityName: { kunkka_torrent: 'Torrent' },
+        displayNameByAbilityName: {
+          kunkka_torrent: 'Torrent',
+          jakiro_macropyre: 'Macropyre',
+        },
       }),
     ).toEqual([normalizeLegacyAbilityInteractionResult(legacyTorrentMatches[0])])
   })
@@ -444,9 +450,41 @@ describe('adaptAbilityInteractionRule', () => {
         rule: interactionRule(ruleId),
         matches: canonicalMatches,
         draftedAbilityNames: ['batrider_sticky_napalm'],
-        displayNameByAbilityName: { batrider_flamebreak: 'Flamebreak' },
+        displayNameByAbilityName: {
+          batrider_flamebreak: 'Flamebreak',
+          batrider_sticky_napalm: 'Sticky Napalm',
+        },
       }),
     ).toEqual([normalizeLegacyAbilityInteractionResult(legacyMatch!)])
+
+    const legacyBothDrafted = evaluateAbilityInteractions({
+      candidates: [
+        {
+          abilityName: 'batrider_sticky_napalm',
+          displayName: 'Sticky Napalm',
+          mechanics: getInnateAbilityMechanics('batrider_sticky_napalm'),
+        },
+        {
+          abilityName: 'batrider_flamebreak',
+          displayName: 'Flamebreak',
+          mechanics: sourceMechanics,
+        },
+      ],
+      rules: [interactionRule(ruleId)],
+      draftedAbilityNames: ['batrider_sticky_napalm', 'batrider_flamebreak'],
+    })
+    expect(legacyBothDrafted).toHaveLength(2)
+    expect(
+      projectCanonicalAbilityInteractionResults({
+        rule: interactionRule(ruleId),
+        matches: canonicalMatches,
+        draftedAbilityNames: ['batrider_sticky_napalm', 'batrider_flamebreak'],
+        displayNameByAbilityName: {
+          batrider_flamebreak: 'Flamebreak',
+          batrider_sticky_napalm: 'Sticky Napalm',
+        },
+      }),
+    ).toEqual(legacyBothDrafted.map(normalizeLegacyAbilityInteractionResult))
   })
 
   it('rejects source damage when attribution, target side, or source mechanism is incompatible', () => {

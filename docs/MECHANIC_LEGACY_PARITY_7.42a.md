@@ -20,7 +20,7 @@ This is a **partial parity gate**, not a claim that all legacy recommendation be
 | Sticky Napalm reactive damage | Typed `damage_dealt` listener with owner attribution, mechanism, target team, target status, and fail-closed event exclusions | Covered by a positive fixture and source-exclusion negatives |
 | Liquid Frost / Macropyre reactive damage | Typed listener plus same-player Liquid Fire requirement, target status, and Shard condition | Covered for the eligible source case, missing companion pick, and teammate-owned companion negative |
 
-The regression suite compares candidate identity between `evaluateAbilityInteractions` and `composeMechanicPlans` for eligible Sticky Napalm and Liquid Frost sources, including the same-player Liquid Fire requirement. Canonical matching also rejects unknown/true excluded source-event flags. This is only a narrow positive/negative overlap: the legacy matcher currently does not enforce those excluded properties as source-event gates, so full output equivalence is not established.
+The regression suite compares normalized pair-result contracts between `evaluateAbilityInteractions` and canonical `event_reaction` matches for eligible Sticky Napalm and Liquid Frost sources, including same-player Liquid Fire, Shard, target statuses, evidence and display metadata. Flamebreak's direct+periodic source events are aggregated into one pair result, and the both-picked case checks the two-tile output. Both matchers reject unknown/true excluded source-event flags. This remains a scoped fixture set, not the exhaustive source, ownership, exception and draft-context matrix.
 
 ## Implemented vertical slice A — reactive damage-event rule adapter
 
@@ -42,7 +42,7 @@ The rules explicitly exclude `hp_removal`, `no_reflection`, and `item_source` ev
 
 Picked ability identity is tracked independently of mechanic facts. The runtime adapter retains positively identified names from the accepted pick-slot snapshot, so a known Liquid Fire pick satisfies the gate even if its mechanic lookup returns no facts. Unknown/unreadable slots are not guessed, and teammate picks are never added to the self-owned list.
 
-This is intentionally stricter than the currently curated source ability index: the existing Kunkka/Sand King and other damage records do not yet all carry reviewed values for these event flags. Until each source ability has those properties researched and populated, it will not produce a canonical match for these listeners. The old interaction engine remains active and must not be removed on the strength of the rule adapter alone.
+All 13 currently curated damage records now explicitly carry the three reviewed event flags as false and are kept under audit regression coverage. Newly introduced or unreviewed sources must still leave these flags unknown until researched. The old interaction engine remains active and must not be removed on the strength of the rule adapter alone.
 
 ## Conservative adapter refinements
 
@@ -51,15 +51,21 @@ This is intentionally stricter than the currently curated source ability index: 
 - An exact status relationship already identifies its required status through `targetStatusId`; the adapter does not duplicate that selector as an additional status condition.
 - Legacy source damage facts retain event-property values only when those values are explicitly supplied. They do not inherit `false` defaults.
 
+## Normalized pair result contract and loss-aware innate bridge
+
+The pair-result contract utilities `normalizeLegacyAbilityInteractionResult()` and `projectCanonicalAbilityInteractionResults()` normalize identity, source/reactor orientation, card/partner metadata, localized reason key, patch, conditions, evidence, aggregated source damage descriptors, source-event exclusions and draft/upgrade readiness. Cross-engine equality is tested for Sticky Napalm and Liquid Frost. A second Batrider fixture aggregates Flamebreak direct and periodic events, and a both-picked fixture verifies results are attached to both tiles. This closes the scoped result-contract mismatch, but not the full behavior matrix: both pair rules remain partial in the audit.
+
+The loss-aware `buildLegacyInnateRuleBridge()` preserves all 18 current legacy innate/adaptation rules and records unsupported selector/effect semantics explicitly. Every record remains `canonicalMatcherReady: false`; the bridge is not a runtime adapter or an executable `MechanicalFact` matcher. The 18 rules therefore remain unsupported for canonical execution.
+
 ## Known parity gaps — do not remove the legacy engines
 
 ### Ability-to-ability event rules
 
-Sticky Napalm and Liquid Frost now have a typed canonical adapter and focused parity fixtures, but full parity is not complete. The current source ability index does not yet provide the explicit event-property evidence required by the canonical filters for every potential source spell. There is also no exhaustive positive/negative fixture matrix for every source mechanism and source exception. Keep `ABILITY_INTERACTION_RULES` and `evaluateAbilityInteractions` in production until source coverage and broader parity are demonstrated.
+Sticky Napalm and Liquid Frost now have typed canonical adapters and normalized pair-result contract fixtures, but full behavior parity is not complete. The normalized projector is a testable comparison/presentation adapter; it is not wired into the production UI. The 13 existing source damage records have explicit event-property coverage, but the complete source-ability, damage-mechanism, ownership, target-side, exclusion and one-/two-picked state matrix is still missing. Keep `ABILITY_INTERACTION_RULES` and `evaluateAbilityInteractions` in production until broader parity is demonstrated.
 
 ### Hero-model innates and Ability Draft adaptations
 
-`INNATE_RULES` contains several selector forms: exact ability names, all/any tags, exclusions, mechanic selectors, copy sources, trigger filters, model ownership, granted-by-ability gates, and selector-specific conditional explanations. A generic fact can represent many underlying effects, but the rule-level selection semantics are not yet represented by a reviewed adapter. Do not convert a tag selector into an apparently verified mechanical fact.
+`INNATE_RULES` contains several selector forms: exact ability names, all/any tags, exclusions, mechanic selectors, copy sources, trigger filters, model ownership, granted-by-ability gates, and selector-specific conditional explanations. `buildLegacyInnateRuleBridge()` now preserves the complete payload for all 18 rules and lists explicit losses, but it does not create executable canonical facts or imply parity. A canonical innate-modifier matcher and typed effect representation are still missing. Do not convert a tag selector into an apparently verified mechanical fact.
 
 ### Other legacy draft-plan paths
 

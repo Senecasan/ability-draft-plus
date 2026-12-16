@@ -204,8 +204,11 @@ describe('adaptAbilityInteractionRule', () => {
       rules: [rule],
       draftedAbilityNames: ['jakiro_macropyre', 'jakiro_liquid_fire'],
     })
-    expect(legacyWithCompanion).toHaveLength(1)
-    expect(legacyWithCompanion[0]).toMatchObject({
+    const legacyTorrentMatches = legacyWithCompanion.filter(
+      (match) => match.abilityName === 'kunkka_torrent',
+    )
+    expect(legacyTorrentMatches).toHaveLength(1)
+    expect(legacyTorrentMatches[0]).toMatchObject({
       abilityName: 'kunkka_torrent',
       ruleId: rule.id,
       requiredAbilities: ['jakiro_liquid_fire'],

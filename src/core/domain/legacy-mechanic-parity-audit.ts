@@ -76,6 +76,14 @@ export interface LegacyParityAudit {
     behaviorParity: 'schema_adapter_validated_not_exhaustively_behavioral'
   }
   innateRuleBridge: LegacyInnateRuleBridgeSummary
+  innateSelectorFixtureCoverage: {
+    registryRuleCount: number
+    selectorPositiveFixtureCount: number
+    positiveFixtureSource: 'selector_derived_synthetic'
+    registryAbilityCount: number
+    noRegistryCandidateRuleIds: readonly string[]
+    scope: 'selector_semantics_not_real_ability_evidence'
+  }
   innateHeroCatalogue: {
     activeProfileCount: number
     pendingProfileCount: number
@@ -134,6 +142,13 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
   },
 }
 
+const INNATE_RULES_WITHOUT_REGISTRY_CANDIDATES = [
+  'skywrath-shield-of-the-scion-magical-spell-damage',
+  'lone-druid-summon-spirit-bear-savage-roar',
+  'lone-druid-summon-spirit-bear-spirit-link',
+  'faceless-void-chronosphere-model-immunity',
+] as const
+
 const INNATE_RULE_PARITY: ParityDeclaration = {
   parityStatus: 'partial',
   canonicalMatchKind: 'innate_modifier',
@@ -141,13 +156,15 @@ const INNATE_RULE_PARITY: ParityDeclaration = {
     'innate-engine.test.ts: legacy InnateRule evaluation and model-matrix behavior',
   ],
   canonicalParityTestCoverage: [
-    'canonical-innate-rule-matcher.test.ts: cross-engine selector/result equality for all 18 registered InnateRule entries',
+    'canonical-innate-rule-matcher.test.ts: selector-derived synthetic positive fixtures and cross-engine selector/result equality for all 18 registered InnateRule entries',
+    'canonical-innate-rule-matcher.test.ts: actual 94-key registry comparison and explicit assertion of four InnateRule entries without a real registry candidate',
     'canonical-innate-rule-matcher.test.ts: model ownership, ability-granted activation, tag conjunction/disjunction, exact-name selectors, explicit exclusions, exact triggers, copy-source/target-team filters, ward unit type and deduplication negatives',
   ],
   knownGaps: [
     'The selector matcher preserves legacy explanation and conditional metadata, but InnateEffectKind remains a display category rather than a concrete typed MechanicalFact effect and magnitude.',
     'The canonical provider accepts getHeroModelFacts only as an injected lookup. No production provider currently supplies it, so runtime heroModelFacts coverage is unavailable and this matcher is not wired into live recommendations.',
     'Bex remains a pending generated hero-model profile; the Bex rule is testable with an explicit model context but is not a production model-selection path.',
+    'Four rules have no matching candidate in the current 94-key mechanic registry (Skywrath Shield of the Scion, both Lone Druid Spirit Bear ability bindings, and Faceless Void Chronosphere); their positive selector checks use synthetic fixtures and are not real-ability data evidence.',
   ],
 }
 
@@ -257,6 +274,11 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
     'normalized pair-result contract fixtures',
     ABILITY_INTERACTION_RULES.map((rule) => rule.id),
     normalizedPairResultRuleIds,
+  )
+  assertExactIds(
+    'innate rules without real registry candidates',
+    INNATE_RULES.map((rule) => rule.id),
+    [...INNATE_RULES_WITHOUT_REGISTRY_CANDIDATES],
   )
 
   const abilityInteractions: LegacyParityAuditEntry[] = ABILITY_INTERACTION_RULES.map((rule) => {
@@ -377,6 +399,14 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
       behaviorParity: 'schema_adapter_validated_not_exhaustively_behavioral',
     },
     innateRuleBridge: innateRuleBridge.summary,
+    innateSelectorFixtureCoverage: {
+      registryRuleCount: INNATE_RULES.length,
+      selectorPositiveFixtureCount: INNATE_RULES.length,
+      positiveFixtureSource: 'selector_derived_synthetic',
+      registryAbilityCount: abilityMechanics.length,
+      noRegistryCandidateRuleIds: INNATE_RULES_WITHOUT_REGISTRY_CANDIDATES,
+      scope: 'selector_semantics_not_real_ability_evidence',
+    },
     innateHeroCatalogue: {
       activeProfileCount: INNATE_HERO_CATALOG.length,
       pendingProfileCount: PENDING_INNATE_HERO_PROFILES.length,

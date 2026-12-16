@@ -34,7 +34,7 @@ Both current entries have a canonical `event_reaction` mapping and focused norma
 
 ### Pair-rule source-event and normalized-result parity
 
-The legacy engine's `hasCompatibleDamageEvent` applies the same fail-closed `excludedDamageProperties` predicate as the canonical event filter. Missing or true values for HP removal, no-reflection or item-source flags reject the source event in both engines. The 13 currently curated damage records explicitly carry all three values as false.
+The legacy engine's `getCompatibleDamageEvents` applies the same fail-closed `excludedDamageProperties` predicate as the canonical event filter. Missing or true values for HP removal, no-reflection or item-source flags reject the source event in both engines. The 13 currently curated damage records explicitly carry all three values as false.
 
 The source review used Liquipedia's current positive-source indexes for HP Removal and No-reflection, plus the ability-specific Batrider and Jakiro interaction pages that identify item-source exclusions. The 13 records represent named hero-ability damage events, not item damage. The reviewed index does not classify any of these 13 abilities as an HP Removal or No-reflection damage source. See `https://liquipedia.net/dota2/Damage_types`, `https://liquipedia.net/dota2/Batrider` and `https://liquipedia.net/dota2/Jakiro`.
 

@@ -156,14 +156,14 @@ const INNATE_RULE_PARITY: ParityDeclaration = {
   ],
   canonicalParityTestCoverage: [
     'canonical-innate-rule-matcher.test.ts: selector-derived synthetic positive fixtures and cross-engine selector/result equality for all 18 registered InnateRule entries',
-    'canonical-innate-rule-matcher.test.ts: actual 94-key registry comparison and explicit assertion of four InnateRule entries without a real registry candidate',
+    'canonical-innate-rule-matcher.test.ts: actual 94-key registry comparison and explicit assertion of three InnateRule entries without a real registry candidate',
     'canonical-innate-rule-matcher.test.ts: model ownership, ability-granted activation, tag conjunction/disjunction, exact-name selectors, explicit exclusions, exact triggers, copy-source/target-team filters, ward unit type and deduplication negatives',
   ],
   knownGaps: [
     'The selector matcher preserves legacy explanation and conditional metadata, but InnateEffectKind remains a display category rather than a concrete typed MechanicalFact effect and magnitude.',
     'The canonical provider accepts getHeroModelFacts only as an injected lookup. No production provider currently supplies it, so runtime heroModelFacts coverage is unavailable and this matcher is not wired into live recommendations.',
     'Bex remains a pending generated hero-model profile; the Bex rule is testable with an explicit model context but is not a production model-selection path.',
-    'Four rules have no matching candidate in the current 94-key mechanic registry (Skywrath Shield of the Scion, both Lone Druid Spirit Bear ability bindings, and Faceless Void Chronosphere); their positive selector checks use synthetic fixtures and are not real-ability data evidence.',
+    'Three rules have no matching candidate in the current 94-key mechanic registry (both Lone Druid Spirit Bear ability bindings and Faceless Void Chronosphere); their positive selector checks use synthetic fixtures and are not real-ability data evidence. Skywrath Shield of the Scion matches real damage candidates from the current registry when Mystic Flare is included as the activation gate.',
   ],
 }
 

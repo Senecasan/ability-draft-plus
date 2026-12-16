@@ -142,7 +142,7 @@ const INNATE_RULE_PARITY: ParityDeclaration = {
   ],
   canonicalParityTestCoverage: [],
   knownGaps: [
-    'A loss-aware bridge now preserves all 18 InnateRule records and their selectors, but no executable adapter from InnateRule to the canonical MechanicalFact matcher exists yet.'
+    'A loss-aware bridge now preserves all 18 InnateRule records and their selectors, but no executable adapter from InnateRule to the canonical MechanicalFact matcher exists yet.',
     'The canonical provider accepts getHeroModelFacts only as an injected lookup. No production provider currently supplies it, so runtime heroModelFacts coverage is unavailable.',
     'Exact ability names, all/any tags, exclusions, copy-source selectors, trigger/damage filters, model ownership, and granted-by-ability gates have no end-to-end canonical parity fixture.',
   ],

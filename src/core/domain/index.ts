@@ -126,6 +126,18 @@ export type {
 } from './mechanic-migration-inventory'
 export { DRAFT_PLAN_KINDS } from './draft-plan-engine'
 export { buildLegacyParityAudit } from './legacy-mechanic-parity-audit'
+export {
+  buildLegacyInnateRuleBridge,
+  adaptLegacyInnateRuleToBridge,
+  LEGACY_INNATE_RULE_BRIDGE_SCHEMA_VERSION,
+} from './legacy-innate-rule-bridge'
+export type {
+  LegacyInnateRuleBridge,
+  LegacyInnateRuleBridgeRecord,
+  LegacyInnateRuleBridgeLoss,
+  LegacyInnateRuleBridgeLossCode,
+  LegacyInnateRuleBridgeSummary,
+} from './legacy-innate-rule-bridge'
 export type {
   LegacyParityAudit,
   LegacyParityAuditEntry,

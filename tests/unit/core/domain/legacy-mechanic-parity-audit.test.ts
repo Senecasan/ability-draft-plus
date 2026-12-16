@@ -93,15 +93,17 @@ describe('full legacy mechanic parity audit', () => {
   it('records the real mechanic-registry candidate coverage separately from synthetic selector tests', () => {
     const audit = buildLegacyParityAudit()
 
-    expect(audit.innateRuleRegistryCoverage).toEqual({
-      totalRules: 18,
-      withRegistryCandidate: 15,
-      withoutRegistryCandidate: 3,
-      withoutRegistryCandidateRuleIds: [
+    expect(audit.innateSelectorFixtureCoverage).toEqual({
+      registryRuleCount: 18,
+      selectorPositiveFixtureCount: 18,
+      positiveFixtureSource: 'selector_derived_synthetic',
+      registryAbilityCount: 94,
+      noRegistryCandidateRuleIds: [
         'lone-druid-summon-spirit-bear-savage-roar',
         'lone-druid-summon-spirit-bear-spirit-link',
         'faceless-void-chronosphere-model-immunity',
       ],
+      scope: 'selector_semantics_not_real_ability_evidence',
     })
   })
 

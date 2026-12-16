@@ -490,6 +490,8 @@ export interface MechanicalFact {
   legacyRequiredHeroModel?: string
   /** Original strong flag, retained independently of the typed effect projection. */
   legacyStrong?: boolean
+  /** Exact legacy InnateRule deduplication identity for cross-engine result parity. */
+  legacySelectorIdentity?: string
   patch: MechanicPatchRange
   abilityDraftAvailability: MechanicAbilityDraftAvailability
   trigger: MechanicTrigger

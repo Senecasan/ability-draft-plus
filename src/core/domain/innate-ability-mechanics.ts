@@ -1214,6 +1214,23 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         evidence:
           'https://liquipedia.net/dota2/Troll_Warlord — Whirling Axes (Melee) switches Battle Stance on and changes the Troll Warlord model to melee form; the effect is model-specific.',
       },
+      {
+        kind: 'debuff',
+        trigger: 'status_applied',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'troll_warlord_whirling_axes_blind',
+            type: 'blind',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'enemies_in_area',
+          },
+        ],
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Troll_Warlord — Whirling Axes (Melee) applies the exact troll_warlord_whirling_axes_blind status to enemies and causes attacks against blinded units to miss.',
+      },
     ],
     troll_warlord_whirling_axes_ranged: [
       {
@@ -1408,6 +1425,12 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         targetStatusInteractions: [
           {
             statusId: 'berserkers_call_taunt',
+            relationship: 'benefits',
+            targetTeam: 'enemy',
+            disposition: 'debuff',
+          },
+          {
+            statusId: 'troll_warlord_whirling_axes_blind',
             relationship: 'benefits',
             targetTeam: 'enemy',
             disposition: 'debuff',

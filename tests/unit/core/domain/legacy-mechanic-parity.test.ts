@@ -231,6 +231,86 @@ describe('legacy-to-canonical draft-plan parity', () => {
     ).toBe(false)
   })
 
+  it('preserves Troll Warlord Whirling Axes blind -> Axe Counter Helix interaction', () => {
+    const blindMechanics = INNATE_ABILITY_MECHANICS.troll_warlord_whirling_axes_melee
+    const helixMechanics = INNATE_ABILITY_MECHANICS.axe_counter_helix
+    const candidates = [
+      {
+        abilityName: 'troll_warlord_whirling_axes_melee',
+        displayName: 'Whirling Axes (Melee)',
+        mechanics: blindMechanics,
+      },
+      {
+        abilityName: 'axe_counter_helix',
+        displayName: 'Counter Helix',
+        mechanics: helixMechanics,
+      },
+    ]
+
+    const legacy = discoverDraftPlanMatches({
+      candidates,
+      draftedAbilityNames: ['troll_warlord_whirling_axes_melee'],
+      modelRules: [],
+    })
+    const canonical = composeMechanicPlans({
+      draftedFacts: bindings('troll_warlord_whirling_axes_melee', blindMechanics),
+      candidateFacts: bindings('axe_counter_helix', helixMechanics),
+      patch: '7.42a',
+    })
+
+    expect(
+      legacy.some(
+        (match) => match.plan === 'statusFollowup' && match.abilityName === 'axe_counter_helix',
+      ),
+    ).toBe(true)
+    expect(
+      canonical.plans.some(
+        (plan) =>
+          plan.steps.some((step) => step.abilityName === 'axe_counter_helix') &&
+          plan.matches.some(
+            (match) =>
+              match.kind === 'status_follow_up' &&
+              match.statusId === 'troll_warlord_whirling_axes_blind',
+          ),
+      ),
+    ).toBe(true)
+
+    const unrelatedStatusMechanics: InnateAbilityMechanic[] = [
+      {
+        ...helixMechanics[0],
+        targetStatusInteractions: [
+          {
+            statusId: 'unrelated_blind',
+            relationship: 'benefits',
+            targetTeam: 'enemy',
+            disposition: 'debuff',
+          },
+        ],
+      },
+    ]
+    const legacyNegative = discoverDraftPlanMatches({
+      candidates: [candidates[0], { ...candidates[1], mechanics: unrelatedStatusMechanics }],
+      draftedAbilityNames: ['troll_warlord_whirling_axes_melee'],
+      modelRules: [],
+    })
+    const canonicalNegative = composeMechanicPlans({
+      draftedFacts: bindings('troll_warlord_whirling_axes_melee', blindMechanics),
+      candidateFacts: bindings('axe_counter_helix', unrelatedStatusMechanics),
+      patch: '7.42a',
+    })
+
+    expect(
+      legacyNegative.some(
+        (match) => match.plan === 'statusFollowup' && match.abilityName === 'axe_counter_helix',
+      ),
+    ).toBe(false)
+    expect(
+      canonicalNegative.plans.some((plan) =>
+        plan.matches.some((match) => match.kind === 'status_follow_up'),
+      ),
+    ).toBe(false)
+  })
+
   it('preserves controlled-summon recipient plans when ownership is explicit', () => {
     const buffMechanics: InnateAbilityMechanic[] = [
       {

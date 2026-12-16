@@ -1098,6 +1098,10 @@ describe('mechanic research coverage audit', () => {
       status: 'partial',
       documentedDomains: ['damage_type_and_delivery'],
     })
+    expect(getAbilityMechanicResearchRecord('troll_warlord_whirling_axes_melee')).toMatchObject({
+      status: 'partial',
+      documentedDomains: expect.arrayContaining(['status_effect_and_targeting', 'status_effects']),
+    })
     expect(getAbilityMechanicResearchRecord('bane_nightmare')).toMatchObject({
       status: 'partial',
       documentedDomains: expect.arrayContaining(['status_effect_and_targeting', 'status_effects']),

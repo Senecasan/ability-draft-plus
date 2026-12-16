@@ -724,8 +724,8 @@ The inventory is generated from the current source registries by `buildMechanicM
 
 ## Phase 3.6 — status-driven relationships and event counters
 
-The curated ability facts now include the first real status producer/consumer relationship: Axe's `Berserker's Call` taunt enables `Counter Helix` to receive the relevant incoming attack attempts. The relation is expressed against exact status ID `berserkers_call_taunt`, enemy target team and debuff disposition; it is not inferred from a broad `taunt` or `hard_cc` tag.
+The curated ability facts now include two real status producer/consumer relationships into Axe's `Counter Helix`: `Berserker's Call` applies the exact `berserkers_call_taunt` status, while Troll Warlord's `Whirling Axes (Melee)` applies `troll_warlord_whirling_axes_blind`. The second link is supported by 7.42's explicit rule that blinded attacks missing Axe still count toward Counter Helix. Both relations use exact status IDs, enemy target team and debuff disposition; neither is inferred from a broad `taunt`, `blind`, or `hard_cc` tag.
 
 The legacy ability mechanic model and canonical trigger contract now support a shared `eventCounters` collection. Each counter can specify multiple event sources, level thresholds, reset behavior, missed-event handling and upgrade-gated extra sources. This keeps the actual output event (`damage_dealt`) separate from the event that advances a proc counter (`incoming_attack_counted`). Counter Helix's 7.42 missed-attack behavior and Scepter's added owner attack source are retained explicitly.
 
-Parity fixtures compare legacy and canonical candidate identity for the real Axe pair and reject a wrong status ID. The adapter fixture validates the event-counter representation. The new fact remains part of the curated fallback only; ranking, scores and overlay output are unchanged.
+Parity fixtures compare legacy and canonical candidate identity for both the Axe taunt pair and the cross-hero Troll blind pair, and reject wrong status IDs. The adapter fixture validates the event-counter representation. The new fact remains part of the curated fallback only; ranking, scores and overlay output are unchanged.

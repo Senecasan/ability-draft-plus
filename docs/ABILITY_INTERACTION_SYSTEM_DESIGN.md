@@ -728,4 +728,10 @@ The curated ability facts now include two real status producer/consumer relation
 
 The legacy ability mechanic model and canonical trigger contract now support a shared `eventCounters` collection. Each counter can specify multiple event sources, level thresholds, reset behavior, missed-event handling and upgrade-gated extra sources. This keeps the actual output event (`damage_dealt`) separate from the event that advances a proc counter (`incoming_attack_counted`). Counter Helix's 7.42 missed-attack behavior and Scepter's added owner attack source are retained explicitly.
 
-Parity fixtures compare legacy and canonical candidate identity for both the Axe taunt pair and the cross-hero Troll blind pair, and reject wrong status IDs. The adapter fixture validates the event-counter representation. The new fact remains part of the curated fallback only; ranking, scores and overlay output are unchanged.
+Parity fixtures compare legacy and canonical candidate identity for both the Axe taunt pair and the cross-hero Troll blind pair, and reject wrong status IDs. A further parity fixture maps the real enemy Lion Impale stun to an allied Abaddon Aphotic Shield strong-dispel counter, while rejecting a basic dispel and an incorrect recipient team. The adapter fixture validates the event-counter representation. These facts remain part of the curated fallback only; ranking, scores and overlay output are unchanged.
+
+## Phase 3.7 — strong-dispel counter parity
+
+The existing status-counter family now has a source-backed example rather than only synthetic fixtures: enemy `lion_impale` applies a stun that requires a strong dispel; friendly `abaddon_aphotic_shield` applies a strong dispel to an ally. The legacy `statusCounter` path and canonical `dispel_counter` matcher must both identify Aphotic Shield as a compatible answer.
+
+The fixture uses the real registry facts and proves two fail-closed cases: Oracle Fortune's End has only a basic dispel and must not be suggested for this stun, while an Aphotic Shield dispel incorrectly marked as targeting enemies must not cleanse an ally. This extends parity coverage without broadening matching to untyped hard-disable tags.

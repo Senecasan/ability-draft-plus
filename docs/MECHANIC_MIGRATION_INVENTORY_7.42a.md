@@ -99,8 +99,8 @@ This is a demonstrated mechanic link, not a claim that the pair is always the be
 | Damage mechanism | 13 | Only damage records |
 | Damage attribution | 13 | Present for the current damage-event slice |
 | Damage event exclusion flags | 0 | No source facts currently declare the full exclusion properties needed by the two reactive listeners |
-| Status effects | 13 | Partial status coverage |
-| Target-status interactions | 1 | Counter Helix benefits from the exact `berserkers_call_taunt` status |
+| Status effects | 14 | Partial status coverage |
+| Target-status interactions | 1 | The Counter Helix fact holds two exact selectors: `berserkers_call_taunt` and `troll_warlord_whirling_axes_blind` |
 | Event-counter gates | 1 | Counter Helix keeps the shared incoming-attack counter, exact counted miss causes and Scepter-gated owner attacks |
 | Required ability dependencies | 30 | Substantial but still partial |
 | Upgrade gates | 12 | Some Shard/Scepter variants are represented |
@@ -127,7 +127,7 @@ This inventory does not include every newer graph-composition relationship alrea
 |---|---|---|---|---|
 | Reactive damage listeners | 2 rules | typed damage event, attribution, status target, conditions, exclusions | Partial adapter and focused parity fixtures | Add source facts for all eligible damage sources and exclusion evidence; inventory other reactive listeners |
 | Status application and follow-up | 14 status-bearing ability facts; 2 exact target-status interactions | status facts, target selectors, relationships | Two Counter Helix links (Axe taunt and Troll blind) now have legacy/canonical parity fixtures | Add more curated relationships, exact IDs, polarity, target side and ownership tests |
-| Dispel / cleanse / purge | 2 dispel ability facts | status/dispel classes and counter relationships | Partial | Cover status dispel class, immunity, death-only and undispellable cases |
+| Dispel / cleanse / purge | 2 dispel ability facts; Lion Impale provides a strong-dispellable stun source | status/dispel classes and counter relationships | Real enemy Lion Impale → allied Abaddon Aphotic Shield strong-dispel counter now has legacy/canonical parity; basic Fortune's End and a wrong-team recipient are rejected | Expand reviewed status dispel classes, immunity interactions, death-only and undispellable cases |
 | Unit creation / control | 35 illusion/summon facts, plus unit selectors in innate rules | unit classes, owner/control selectors, creates/controls relationships | Partial | Distinguish clones, normal/strong illusions, familiars, wards, controlled/neutral units |
 | Attack modifiers and carry | 1 attack-modifier fact; legacy tag/heuristic path | attack event, modifier, attack stats | Mostly legacy heuristic | Formalize event source, delivery, target class and quantitative effect; retain inferred confidence otherwise |
 | Innate model effects | 11 hero-model rules plus separate adaptation | model gates, effects, unit selectors | Partial, narrow set | Preserve selector semantics and per-model ownership; audit every catalogue innate |

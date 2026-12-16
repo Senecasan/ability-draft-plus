@@ -14,6 +14,7 @@ This is a **partial parity gate**, not a claim that all legacy recommendation be
 | Controlled-unit plan (`controlledUnits`) | Created unit class + compatible recipient effect | Covered when legacy unit type explicitly establishes ownership |
 | Axe Berserker's Call → Counter Helix | Exact `berserkers_call_taunt` status + `benefits_from` relationship; incoming-attack counter and Scepter event source retained | Covered for exact status, counter threshold, missed incoming attacks and a negative wrong-status fixture |
 | Troll Warlord Whirling Axes (Melee) → Axe Counter Helix | Exact `troll_warlord_whirling_axes_blind` status + `benefits_from` relationship; blindness-caused misses advance the 7.42 counter | Covered in both matchers, with a negative wrong-status fixture |
+| Enemy Lion Impale → allied Abaddon Aphotic Shield | Strong-dispellable stun fact matched to a strong dispel targeting an ally | Covered in both matchers; rejects basic Fortune's End and a wrong-team dispel target |
 | Sticky Napalm reactive damage | Typed `damage_dealt` listener with owner attribution, mechanism, target team, target status, and fail-closed event exclusions | Covered by a positive fixture and source-exclusion negatives |
 | Liquid Frost / Macropyre reactive damage | Typed listener plus same-player Liquid Fire requirement, target status, and Shard condition | Covered for the eligible source case, missing companion pick, and teammate-owned companion negative |
 
@@ -103,3 +104,11 @@ The first two production-data status relationships both feed Axe's `Counter Heli
 The legacy and canonical parity tests use the real curated facts from `INNATE_ABILITY_MECHANICS`; they verify both engines identify Counter Helix from drafted Berserker's Call or Troll Whirling Axes and reject unrelated status IDs. The adapter test checks event-counter source mapping, thresholds, miss semantics, upgrade gating and dataset validation.
 
 **Scope boundary:** these are two narrowly researched status-driven relationships into one counter consumer, not complete status-family coverage. It does not activate canonical ranking or overlay recommendations. The legacy engines remain the live behavior until wider family coverage and parity checks pass.
+
+## Phase 3.7 — real enemy disable to allied strong-dispel counter
+
+`lion_impale` is an Ability Draft status fact that applies a strong-dispellable stun to enemy units. `abaddon_aphotic_shield` is an Ability Draft dispel fact: it applies a strong dispel to an allied target before placing the barrier. With Lion Impale identified as an enemy pick, both the legacy `statusCounter` path and canonical `dispel_counter` composer produce Abaddon Aphotic Shield as a compatible cleanse.
+
+The parity fixture also verifies the negative cases: Oracle Fortune's End is only a basic dispel and cannot clear this stun; changing Aphotic Shield's recipient side to enemy must not produce a friendly cleanse. Both abilities are confirmed in the shipped Ability Draft ability dataset. No new status fact was invented for this relationship—the test uses the already-curated status and dispel records.
+
+**Scope boundary:** this validates one specific strong-dispel counter path. It does not imply every stun is equivalent, nor does it cover all dispel exceptions, debuff immunity interactions, or ability timing.

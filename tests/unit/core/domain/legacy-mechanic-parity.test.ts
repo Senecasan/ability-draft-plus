@@ -311,6 +311,109 @@ describe('legacy-to-canonical draft-plan parity', () => {
     ).toBe(false)
   })
 
+  it('preserves enemy Lion Impale -> allied Abaddon Aphotic Shield strong-dispel counter', () => {
+    const lionMechanics = INNATE_ABILITY_MECHANICS.lion_impale
+    const shieldMechanics = INNATE_ABILITY_MECHANICS.abaddon_aphotic_shield
+    const fortuneMechanics = INNATE_ABILITY_MECHANICS.oracle_fortunes_end
+    const candidates = [
+      {
+        abilityName: 'lion_impale',
+        displayName: 'Lion Impale',
+        mechanics: lionMechanics,
+      },
+      {
+        abilityName: 'abaddon_aphotic_shield',
+        displayName: 'Aphotic Shield',
+        mechanics: shieldMechanics,
+      },
+      {
+        abilityName: 'oracle_fortunes_end',
+        displayName: "Fortune's End",
+        mechanics: fortuneMechanics,
+      },
+    ]
+
+    const legacy = discoverDraftPlanMatches({
+      candidates,
+      draftedAbilityNames: [],
+      enemyAbilityNames: ['lion_impale'],
+      modelRules: [],
+    })
+    expect(
+      legacy.some(
+        (match) =>
+          match.abilityName === 'abaddon_aphotic_shield' &&
+          match.plan === 'statusCounter' &&
+          match.statusCounterKind === 'cleanse' &&
+          match.statusDispelStrength === 'strong' &&
+          match.statusTypes?.includes('stun') === true,
+      ),
+    ).toBe(true)
+    expect(
+      legacy.some(
+        (match) =>
+          match.abilityName === 'oracle_fortunes_end' &&
+          match.plan === 'statusCounter' &&
+          match.statusTypes?.includes('stun') === true,
+      ),
+    ).toBe(false)
+
+    const canonical = composeMechanicPlans({
+      draftedFacts: bindings('lion_impale', lionMechanics, 'enemy'),
+      candidateFacts: [
+        ...bindings('abaddon_aphotic_shield', shieldMechanics),
+        ...bindings('oracle_fortunes_end', fortuneMechanics),
+      ],
+      patch: '7.42a',
+    })
+    expect(
+      canonical.plans.some(
+        (plan) =>
+          plan.steps.some((step) => step.abilityName === 'abaddon_aphotic_shield') &&
+          plan.matches.some(
+            (match) =>
+              match.kind === 'dispel_counter' &&
+              match.statusId === 'lion_impale' &&
+              match.statusType === 'stun' &&
+              match.dispelStrength === 'strong',
+          ),
+      ),
+    ).toBe(true)
+    expect(
+      canonical.plans.some((plan) =>
+        plan.steps.some((step) => step.abilityName === 'oracle_fortunes_end'),
+      ),
+    ).toBe(false)
+
+    const wrongTargetShield: InnateAbilityMechanic[] = shieldMechanics.map((mechanic) =>
+      mechanic.kind === 'dispel' ? { ...mechanic, targetTeam: 'enemy' } : mechanic,
+    )
+    const wrongTargetLegacy = discoverDraftPlanMatches({
+      candidates: [
+        candidates[0],
+        { ...candidates[1], mechanics: wrongTargetShield },
+      ],
+      draftedAbilityNames: [],
+      enemyAbilityNames: ['lion_impale'],
+      modelRules: [],
+    })
+    const wrongTargetCanonical = composeMechanicPlans({
+      draftedFacts: bindings('lion_impale', lionMechanics, 'enemy'),
+      candidateFacts: bindings('abaddon_aphotic_shield', wrongTargetShield),
+      patch: '7.42a',
+    })
+    expect(
+      wrongTargetLegacy.some(
+        (match) => match.abilityName === 'abaddon_aphotic_shield' && match.plan === 'statusCounter',
+      ),
+    ).toBe(false)
+    expect(
+      wrongTargetCanonical.plans.some((plan) =>
+        plan.steps.some((step) => step.abilityName === 'abaddon_aphotic_shield'),
+      ),
+    ).toBe(false)
+  })
+
   it('preserves controlled-summon recipient plans when ownership is explicit', () => {
     const buffMechanics: InnateAbilityMechanic[] = [
       {

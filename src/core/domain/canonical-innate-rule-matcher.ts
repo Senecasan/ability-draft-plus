@@ -73,12 +73,6 @@ function requiredAbilitiesForFact(fact: MechanicalFact): string[] {
     .map((condition) => condition.abilityName)
 }
 
-function requiredHeroModelsForFact(fact: MechanicalFact): string[] {
-  return (fact.conditions ?? [])
-    .filter((condition) => condition.kind === 'hero_model' && condition.state === 'required')
-    .map((condition) => condition.heroName)
-}
-
 function requiredUpgradeForFact(fact: MechanicalFact): UpgradeKind | undefined {
   const condition = (fact.conditions ?? []).find(
     (entry) => entry.kind === 'upgrade' && entry.state === 'required',

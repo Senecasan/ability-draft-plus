@@ -89,7 +89,7 @@ function evaluateBoth(rule: InnateRule, candidates?: {
   const legacyInput = candidates ?? {
     legacy: legacyCandidates,
     canonical: canonicalCandidates,
-    heroName: rule.heroName,
+    heroName: rule.scope === 'ability_granted' ? 'unrelated_draft_model' : rule.heroName,
     drafted: draftedAbilityNames,
   }
   const legacy = evaluateInnateModifiers({
@@ -138,6 +138,17 @@ describe('canonical innate rule selector parity', () => {
     })
     expect(missingGrant.legacy).toEqual([])
     expect(missingGrant.canonical).toEqual([])
+
+    const grantedOnForeignModel = evaluateBoth(grantedRule, {
+      legacy: legacyCandidates,
+      canonical: canonicalCandidates,
+      heroName: 'unrelated_draft_model',
+      drafted: draftedAbilityNames,
+    })
+    expect(grantedOnForeignModel.canonical.map(comparableCanonical)).toEqual(
+      grantedOnForeignModel.legacy.map(comparableLegacy),
+    )
+    expect(grantedOnForeignModel.canonical.length).toBeGreaterThan(0)
   })
 
   it('preserves tag conjunction/disjunction, exact-name alternatives and exclusions', () => {
@@ -230,7 +241,7 @@ describe('canonical innate rule selector parity', () => {
     expect(results.canonical[0].matchedFactIds).toHaveLength(1)
   })
 
-  it('does not match unavailable canonical facts or missing model/ability conditions', () => {
+  it('preserves required model and ability conditions as legacy selector gates', () => {
     const rule: InnateRule = {
       heroName: 'conditional_model',
       id: 'conditional-mechanic-selector-parity',
@@ -238,6 +249,70 @@ describe('canonical innate rule selector parity', () => {
       effect: 'custom',
       mechanicSelectors: [{ kind: 'damage', triggers: ['damage_dealt'] }],
       reason: 'Conditional selector fixture.',
+      verifiedPatch: 'test-fixture',
+      evidence: 'Test fixture only.',
+    }
+    const mechanics = [
+      {
+        kind: 'damage' as const,
+        trigger: 'damage_dealt' as const,
+        damageType: 'magical' as const,
+        damageMechanism: 'direct' as const,
+        requiredHeroModel: 'required_model',
+        requiredAbilities: ['required_spell'],
+        availableInAbilityDraft: true,
+        verifiedPatch: 'test-fixture',
+        evidence: 'Test fixture only.',
+      },
+    ]
+    const legacy: InnateAbilityCandidate[] = [
+      { abilityName: 'conditional_spell', displayName: 'Conditional Spell', mechanics },
+    ]
+    const canonical: CanonicalInnateAbilityCandidate[] = [
+      {
+        abilityName: 'conditional_spell',
+        displayName: 'Conditional Spell',
+        facts: adaptLegacyAbilityMechanics('conditional_spell', mechanics),
+      },
+    ]
+    const missingRequirements = evaluateBoth(rule, {
+      legacy,
+      canonical,
+      heroName: 'required_model',
+      drafted: [],
+    })
+    expect(missingRequirements.legacy).toEqual([])
+    expect(missingRequirements.canonical).toEqual([])
+
+    const wrongModel = evaluateBoth(rule, {
+      legacy,
+      canonical,
+      heroName: 'other_model',
+      drafted: ['required_spell'],
+    })
+    expect(wrongModel.legacy).toEqual([])
+    expect(wrongModel.canonical).toEqual([])
+
+    const satisfied = evaluateBoth(rule, {
+      legacy,
+      canonical,
+      heroName: 'required_model',
+      drafted: ['required_spell'],
+    })
+    expect(satisfied.canonical.map(comparableCanonical)).toEqual(
+      satisfied.legacy.map(comparableLegacy),
+    )
+    expect(satisfied.canonical).toHaveLength(1)
+  })
+
+  it('rejects mechanics explicitly unavailable in Ability Draft', () => {
+    const rule: InnateRule = {
+      heroName: 'conditional_model',
+      id: 'unavailable-mechanic-selector-parity',
+      innateName: 'Unavailable Selector',
+      effect: 'custom',
+      mechanicSelectors: [{ kind: 'damage', triggers: ['damage_dealt'] }],
+      reason: 'Unavailable selector fixture.',
       verifiedPatch: 'test-fixture',
       evidence: 'Test fixture only.',
     }

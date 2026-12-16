@@ -211,9 +211,8 @@ describe('canonical innate rule selector parity', () => {
     expect(canonical.map(comparableCanonical)).toEqual(legacy.map(comparableLegacy))
   })
 
-  it('keeps the four real-registry candidate gaps explicit', () => {
+  it('keeps the three real-registry candidate gaps explicit', () => {
     const missingCandidateRuleIds = [
-      'skywrath-shield-of-the-scion-magical-spell-damage',
       'lone-druid-summon-spirit-bear-savage-roar',
       'lone-druid-summon-spirit-bear-spirit-link',
       'faceless-void-chronosphere-model-immunity',

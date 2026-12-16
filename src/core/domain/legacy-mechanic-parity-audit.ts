@@ -96,7 +96,7 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
     ],
     knownGaps: [
       'Legacy and canonical candidate selection now both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
-      'The legacy match result does not expose the excluded-event-property contract, so matching eligibility is aligned but output-shape parity is not complete.',
+      'The legacy result now exposes canonical event kind, source/reactor orientation, typed conditions, evidence URLs and all eligible damage components; exact reason/confidence semantics are still legacy-specific.',
       'All 13 current curated damage records explicitly annotate the three required properties; any newly introduced or unreviewed source must remain unknown until reviewed.',
     ],
   },

@@ -13,9 +13,9 @@ This is the execution report for roadmap stage **3.5 — Legacy parity**. "Parti
 | Legacy source family | Current sources | Covered | Partial | Explicitly unsupported |
 |---|---:|---:|---:|---:|
 | Pair-level ability interaction rules | 2 | 0 | 2 | 0 |
-| Hero innate / Ability Draft adaptation rules | 18 | 0 | 0 | 18 |
+| Hero innate / Ability Draft adaptation rules | 18 | 0 | 18 | 0 |
 | Draft-plan families | 4 | 0 | 3 | 1 |
-| **Total audited source entries** | **24** | **0** | **5** | **19** |
+| **Total audited source entries** | **24** | **0** | **23** | **1** |
 
 The separate `INNATE_ABILITY_MECHANICS` registry contains 94 ability keys (92 available in Ability Draft) and 107 atomic facts. All 107 source records are passed through `adaptLegacyAbilityMechanics` and the resulting schema-v1 dataset validates. This proves structural adaptation, **not** behavioral parity for every possible candidate combination.
 
@@ -44,16 +44,16 @@ The shared `AbilityInteractionResultContract` normalizes the legacy pair result 
 
 ## Hero-model innates and Ability Draft adaptations
 
-All 18 current `INNATE_RULES` entries are explicitly marked **unsupported for executable canonical parity**. The legacy rules are still evaluated by `evaluateInnateModifiers` / `evaluateInnateModelMatrix`. A new loss-aware bridge, `buildLegacyInnateRuleBridge()`, preserves each complete legacy rule, its model/ability-granted scope, grant gates, exact-name and tag selectors, mechanic selectors, conditional explanation metadata, patch and evidence URLs. It also emits explicit loss codes for semantics the canonical matcher cannot currently execute (including innate matching, legacy tag predicates, selector-specific explanations/conditionality, and the legacy effect category). The bridge is audit/provenance only: `canonicalMatcherReady` remains false for all 18 records, and it does not convert them into executable `MechanicalFact` matches.
+All 18 current `INNATE_RULES` entries now have **partial selector/result parity** through `evaluateCanonicalInnateModifiers()`. The new matcher consumes the loss-aware records from `buildLegacyInnateRuleBridge()` and compares its result with `evaluateInnateModifiers` for every registry rule. It preserves model/ability-granted scope, grant gates, exact-name and tag selectors, exclusions, copy-source and target-team filters, trigger/damage filters, unit-type/resource selectors, per-selector explanation and conditionality, and per-mechanic gates. These are selector/result semantics only: `canonicalSelectorMatcherReady` is true, while `canonicalMatcherReady` remains false because `InnateEffectKind` is still a legacy display category rather than a concrete typed `MechanicalFact` effect and magnitude. The matcher is not wired into production recommendations.
 
 The canonical model-fact path is only an extension point: `MechanicFactsLookup.getHeroModelFacts` is optional, and `buildRuntimeMechanicDraftContext` reports `heroModelFacts: 'unavailable'` when no lookup is injected. The production composition in `src/main/index.ts` currently passes `loadAbilityTags()` to scan processing but no `MechanicFactsLookup`. Therefore the following rows have no canonical model-fact result today.
 
 | Legacy rule ID | Hero / scope | Selectors or gates | Canonical disposition |
 |---|---|---|---|
-| `phantom-lancer-illusory-armaments-illusion-creators` | Phantom Lancer / `hero_model` | Caster/allied-hero copies; target-copy variants | Unsupported — no InnateRule adapter |
+| `phantom-lancer-illusory-armaments-illusion-creators` | Phantom Lancer / `hero_model` | Caster/allied-hero copies; target-copy variants | Partial — selector/result parity; typed effect and production wiring remain open |
 | `terrorblade-dark-unity-all-created-illusions` | Terrorblade / `hero_model` | Illusion creator selector | Unsupported — no InnateRule adapter |
 | `skywrath-shield-of-the-scion-magical-spell-damage` | Skywrath Mage / `ability_granted` | Mystic Flare unlock; magical enemy damage; on-cast filter | Unsupported — no InnateRule adapter |
-| `bex-mouth-of-madness-spell-damage-events` | Bex / `hero_model` | Direct/periodic enemy damage; per-event stack behavior remains partly unverified | Unsupported — no InnateRule adapter; Bex hero-model profile is pending |
+| `bex-mouth-of-madness-spell-damage-events` | Bex / `hero_model` | Direct/periodic enemy damage; per-event stack behavior remains partly unverified | Partial — selector/result parity; effect magnitude and Bex production model profile remain open |
 | `bane-nightmare-attacks-on-sleeping-units` | Bane / `ability_granted` | Nightmare unlock; attack-on-sleep behavior | Unsupported — no InnateRule adapter |
 | `tinker-rearm-grants-keen-conveyance` | Tinker / `ability_granted` | Rearm unlock; ability-grant effect | Unsupported — no InnateRule adapter |
 | `earth-spirit-stone-remnant-magnetize-unlock` | Earth Spirit / `ability_granted` | Magnetize unlock; Stone Remnant resource identity | Unsupported — no InnateRule adapter |
@@ -69,7 +69,7 @@ The canonical model-fact path is only an extension point: `MechanicFactsLookup.g
 | `lone-druid-summon-spirit-bear-spirit-link` | Lone Druid / `hero_model` | Exact Spirit Link ability | Unsupported — no InnateRule adapter |
 | `faceless-void-chronosphere-model-immunity` | Faceless Void / `hero_model_adaptation` | Exact Chronosphere model-protection adaptation | Unsupported — no InnateRule adapter |
 
-The existing `innate-engine.test.ts` suite is extensive for the **legacy** matcher, but those tests do not imply canonical parity. No `INNATE_RULES` row has a canonical cross-engine fixture yet. The bridge regression suite asserts exact preservation of all 18 source IDs and selector payloads, and explicitly asserts that none are matcher-ready.
+The existing `innate-engine.test.ts` suite continues to protect legacy behavior. A separate `canonical-innate-rule-matcher.test.ts` suite now compares normalized legacy and canonical selector results for all 18 rules and adds positive/negative fixtures for model ownership, ability-granted activation, tag conjunction/disjunction, exact-name alternatives, explicit exclusions, ward unit type, and unavailable mechanics. The bridge regression suite asserts exact preservation of every source ID and selector payload, marks all 18 selector matchers ready, and keeps full typed-effect readiness at zero.
 
 ### Normalized pair-result contract coverage
 
@@ -85,7 +85,7 @@ This separation prevents a passing presentation-contract test from being confuse
 
 `buildLegacyInnateRuleBridge()` enumerates all 18 active `INNATE_RULES` and preserves each original `InnateRule` payload. The bridge separately records the scope (11 hero-model, 6 ability-granted, 1 hero-model adaptation), granted-by gates, ability/tag/mechanic selectors, selector-specific reason and conditionality, availability semantics, patch and source URLs. Unsupported fields are not dropped silently: each record has explicit path, impact and reason entries in `losses`.
 
-The bridge intentionally reports `canonicalMatcherReady: false` for every rule. It is not a MechanicalFact adapter and it does not change recommendation behavior. The remaining work is to add an executable canonical innate-modifier relationship and a typed effect contract, then compare each rule against the legacy matcher with positive and exception fixtures.
+The bridge reports `canonicalSelectorMatcherReady: true` for every current rule and `canonicalMatcherReady: false` for every rule. Selector comparison is now executable, but the result still carries the legacy effect category as metadata; it is not a typed `MechanicalFact` effect. The remaining work is to define typed innate effects and magnitudes only where patch-reviewed evidence supports them, then wire hero-model fact provision in a later runtime/shadow stage.
 
 ## Legacy draft-plan families
 

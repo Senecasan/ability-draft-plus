@@ -535,15 +535,15 @@ function sameDamageDescriptor(
   )
     return false
 
-  // "candidate" is the prospective self-owned draft-pool ability. Treat it as
-  // the same actor role as "self", but never merge a teammate's or opponent's
-  // already-owned ability into the current hero's ability-owner proc chain.
-  const sourceRole = source.ownerRole === 'candidate' ? 'self' : source.ownerRole
-  const listenerRole = listener.ownerRole === 'candidate' ? 'self' : listener.ownerRole
-  if (sourceRole && listenerRole && sourceRole !== listenerRole) return false
-  if (source.ownerId && listener.ownerId && source.ownerId !== listener.ownerId) return false
-
   if (sourceDamage.attribution !== 'environment') {
+    // "candidate" is the prospective self-owned draft-pool ability. Treat it as
+    // the same actor role as "self", but never merge a teammate's or opponent's
+    // already-owned ability into the current hero's ability-owner proc chain.
+    const sourceRole = source.ownerRole === 'candidate' ? 'self' : source.ownerRole
+    const listenerRole = listener.ownerRole === 'candidate' ? 'self' : listener.ownerRole
+    if (sourceRole && listenerRole && sourceRole !== listenerRole) return false
+    if (source.ownerId && listener.ownerId && source.ownerId !== listener.ownerId) return false
+
     if (
       source.ownerSide === 'unknown' ||
       listener.ownerSide === 'unknown' ||

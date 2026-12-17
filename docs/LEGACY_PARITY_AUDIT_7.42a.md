@@ -118,6 +118,16 @@ These canonical kinds are **investigation hints, not mappings**. The machine aud
 
 Do not convert any hint into a `MechanicalFact` effect until the rule-specific recipient, event/trigger, conditions and magnitude are supported by reviewed evidence. This inventory is intentionally separate from selector/result parity and does not change recommendation behavior.
 
+Three rules do have a **narrow, directly typed sub-effect** already represented in the ability mechanics registry. The audit derives these mappings from the existing adapted `MechanicalFact` records and asserts that each source ability, granted ability and evidence record still match:
+
+| Innate rule | Drafted source ability | Typed sub-effect | Remaining gap |
+|---|---|---|---|
+| `tinker-rearm-grants-keen-conveyance` | `tinker_rearm` | `ability_grant` → `tinker_keen_conveyance` | Keen Conveyance's targeting, channel and conditional fountain-conveyance behavior are not mapped by this grant fact. [Evidence](https://liquipedia.net/dota2/Tinker) |
+| `earth-spirit-stone-remnant-magnetize-unlock` | `earth_spirit_magnetize` | `ability_grant` → `earth_spirit_stone_caller` | The complete shared-resource lifecycle, charge behavior, recipients and all remnant-consuming ability interactions remain separate facts. [Evidence](https://liquipedia.net/dota2/Ability_Draft) |
+| `monkey-king-mischief-wukongs-command-unlock` | `monkey_king_wukongs_command` | `ability_grant` → `monkey_king_mischief`, conditioned on model `monkey_king` | The disguise behavior and model-specific tree restriction are still explanatory metadata, not a complete typed transformation contract. [Evidence](https://liquipedia.net/dota2/Monkey_King); [Valve's Ability Draft note](https://store.steampowered.com/news/posts/?appids=570&enddate=1639532671) |
+
+This yields **3 rules with verified typed sub-effects, 0 fully mapped innate rules**. The new `innateTypedSubeffectCoverage` field reports the exact fact IDs, evidence URLs and residual gaps. It deliberately does not raise `canonicalMatcherReady` or change the 18-rule `partial` disposition. The remaining five utility rules and all other legacy effect categories still require rule-specific effect evidence.
+
 ## Legacy draft-plan families
 
 | Legacy family | Canonical mapping | Parity state | What is actually proven | Still missing |

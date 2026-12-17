@@ -1851,6 +1851,166 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         evidence:
           'https://liquipedia.net/dota2/Bristleback — Hairball is the Shard-granted variant unlocked from Quill Spray; Ability Draft also requires Viscous Nasal Goo for the Goo component. Hairball does not trigger on-cast effects.',
       },
+      {
+        kind: 'damage',
+        trigger: 'cast',
+        damageType: 'physical',
+        damageMechanism: 'direct',
+        damageAttribution: 'ability_owner',
+        targetTeam: 'enemy',
+        targetStatusInteractions: [
+          {
+            statusType: 'armor_reduction',
+            relationship: 'benefits',
+            targetTeam: 'enemy',
+            disposition: 'debuff',
+          },
+        ],
+        availableInAbilityDraft: true,
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Bristleback — A normal Quill Spray cast deals physical spell damage to nearby enemy units. https://liquipedia.net/dota2/Damage_types — Physical damage is mitigated by the target’s armor. This fact is scoped to the active cast; Quill Sprays released by Bristleback’s passive are a separate reflected-damage source. Hairball releases Quill Spray before applying Goo, so this relationship concerns a later Quill Spray cast against an already armor-reduced enemy, not the same Hairball sequence.',
+      },
+    ],
+    bristleback_viscous_nasal_goo: [
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'bristleback_viscous_nasal_goo',
+            type: 'armor_reduction',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            debuffImmunity: 'blocked',
+            stacking: 'additive',
+            durationSecondsByLevel: [5, 5, 5, 5],
+            magnitude: {
+              valuesByLevel: [1, 2, 3, 4],
+              unit: 'flat',
+              operation: 'subtract',
+              perStack: true,
+              maximumStacks: 6,
+            },
+          },
+        ],
+        availableInAbilityDraft: true,
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Bristleback — Viscous Nasal Goo applies an enemy armor-reduction debuff for 5 seconds; its armor reduction increases per stack up to 6 stacks, and the debuff does not pierce debuff immunity. The recorded per-stack values are 1/2/3/4 armor by ability level; dispel strength is omitted because the source only labels it dispellable.',
+      },
+    ],
+    tidehunter_gush: [
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'tidehunter_gush',
+            type: 'armor_reduction',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            stacking: 'refresh',
+            durationSecondsByLevel: [4, 4, 4, 4],
+            magnitude: {
+              valuesByLevel: [3, 4, 5, 6],
+              unit: 'flat',
+              operation: 'subtract',
+            },
+          },
+        ],
+        availableInAbilityDraft: true,
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Tidehunter — Gush reduces the primary enemy target’s armor by 3/4/5/6 for 4 seconds; reapplication refreshes duration. Dispel and debuff-immunity behavior are not asserted in this fact.',
+      },
+    ],
+    templar_assassin_meld: [
+      {
+        kind: 'debuff',
+        trigger: 'attack_landed',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'templar_assassin_meld_armor',
+            type: 'armor_reduction',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            stacking: 'independent',
+            durationSecondsByLevel: [6, 6, 6, 6],
+            magnitude: {
+              valuesByLevel: [2, 4, 6, 8],
+              unit: 'flat',
+              operation: 'subtract',
+            },
+          },
+        ],
+        availableInAbilityDraft: true,
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Lanaya — Meld applies its armor-reduction modifier when the Meld attack lands; base reduction is 2/4/6/8 for 6 seconds, with separate modifier instances having independent durations. Talent bonuses are not folded into the base values.',
+      },
+    ],
+    slardar_corrosive_haze: [
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'slardar_amplify_damage',
+            type: 'armor_reduction',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'primary_target',
+            dispel: 'death_only',
+            debuffImmunity: 'pierces',
+            stacking: 'refresh',
+            durationSecondsByLevel: [18, 18, 18],
+            magnitude: {
+              valuesByLevel: [8, 14, 20],
+              unit: 'flat',
+              operation: 'subtract',
+            },
+          },
+        ],
+        availableInAbilityDraft: true,
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Slardar — Corrosive Haze reduces the primary enemy target’s armor by 8/14/20 for 18 seconds, pierces debuff immunity, and is only removed by death.',
+      },
+    ],
+    vengefulspirit_wave_of_terror: [
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        statusEffects: [
+          {
+            id: 'vengefulspirit_wave_of_terror',
+            type: 'armor_reduction',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            targetScope: 'enemies_in_area',
+            stacking: 'refresh',
+            durationSecondsByLevel: [8, 8, 8, 8],
+            magnitude: {
+              valuesByLevel: [3, 4, 5, 6],
+              unit: 'flat',
+              operation: 'subtract',
+            },
+          },
+        ],
+        availableInAbilityDraft: true,
+        verifiedPatch: '7.42a',
+        evidence:
+          'https://liquipedia.net/dota2/Vengeful_Spirit — Wave of Terror applies an 8-second enemy-area armor-reduction debuff of 3/4/5/6; reapplication refreshes duration and updates the reduction. Talent values are not folded into the base values.',
+      },
     ],
   }
 

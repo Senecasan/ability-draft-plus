@@ -91,6 +91,13 @@ function parseManifest(value: unknown, dataset: MechanicFactDataset): MechanicFa
     (patch): patch is string => typeof patch === 'string',
   ).sort()
 
+  const patchBoundedFacts = dataset.facts.every(
+    (fact) => fact.patch.verifiedThrough === fact.patch.verifiedFrom,
+  )
+  if (!patchBoundedFacts) {
+    throw new Error('Mechanic-fact dataset contains facts outside its declared reviewed-patch snapshot.')
+  }
+
   if (
     value.factCount !== dataset.facts.length ||
     value.abilityCount !== actualAbilityNames.size ||

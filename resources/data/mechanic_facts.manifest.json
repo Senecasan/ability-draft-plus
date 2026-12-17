@@ -8,6 +8,7 @@
   "verifiedPatches": [
     "7.42a"
   ],
+  "patchValidityPolicy": "single_verified_patch_snapshot",
   "baselinePatchSource": {
     "provider": "Valve Dota 2 official gameplay patch notes",
     "url": "https://www.dota2.com/newsentry/689774670193362169",

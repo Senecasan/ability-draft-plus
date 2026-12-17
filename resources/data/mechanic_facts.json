@@ -12,7 +12,8 @@
       "legacyCopySource": "caster",
       "legacySelectorIdentity": "illusion:caster:cast:::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -51,7 +52,8 @@
       "legacyCopySource": "caster",
       "legacySelectorIdentity": "illusion:caster:cast:::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -95,7 +97,8 @@
       "legacyVariantAbilityName": "chaos_knight_phantasm",
       "legacySelectorIdentity": "illusion:ally_heroes:cast:::::::::scepter:chaos_knight_phantasm::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -145,7 +148,8 @@
       ],
       "legacySelectorIdentity": "illusion:caster:on_hit:::::::::shard::chaos_knight_phantasm:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -203,7 +207,8 @@
       "legacyCopySource": "caster",
       "legacySelectorIdentity": "illusion:caster:on_hit:::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -241,7 +246,8 @@
       "legacyCopySource": "caster",
       "legacySelectorIdentity": "illusion:caster:cast:::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -279,7 +285,8 @@
       "legacyCopySource": "caster",
       "legacySelectorIdentity": "illusion:caster:attack:::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -318,7 +325,8 @@
       "legacyTargetTeam": "ally_or_enemy",
       "legacySelectorIdentity": "illusion:target:cast:::::::ally_or_enemy::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -363,7 +371,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "illusion:target:cast:::::::enemy::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -412,7 +421,8 @@
       "legacyVariantAbilityName": "spectre_haunt",
       "legacySelectorIdentity": "illusion:enemy_heroes:cast:::::::enemy::scepter:spectre_haunt::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -465,7 +475,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::spectre_spectral_dagger:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -508,7 +519,8 @@
       "legacyCopySource": "caster",
       "legacySelectorIdentity": "illusion:caster:cast:::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -547,7 +559,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "illusion:enemy_heroes:cast:::::::enemy::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -592,7 +605,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "illusion:enemy_heroes_crossing_wall:crossing_wall:::::::enemy::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -642,7 +656,8 @@
       "legacyVariantAbilityName": "dark_seer_normal_punch",
       "legacySelectorIdentity": "illusion:target:attack:::::::enemy::shard:dark_seer_normal_punch::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -705,7 +720,8 @@
       "legacyVariantAbilityName": "grimstroke_dark_portrait",
       "legacySelectorIdentity": "illusion:target:cast:::::::enemy::scepter:grimstroke_dark_portrait::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -767,7 +783,8 @@
       "legacyVariantAbilityName": "bane_fiends_grip",
       "legacySelectorIdentity": "illusion:caster:cast:::::::::scepter:bane_fiends_grip::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -816,7 +833,8 @@
       "legacyVariantAbilityName": "antimage_counterspell_ally",
       "legacySelectorIdentity": "illusion:caster:on_hit:::::::::shard:antimage_counterspell_ally::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -865,7 +883,8 @@
       "legacyVariantAbilityName": "hoodwink_decoy",
       "legacySelectorIdentity": "illusion:caster:cast:::::::::scepter:hoodwink_decoy::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -910,7 +929,8 @@
       "legacyCopySource": "caster",
       "legacySelectorIdentity": "illusion:caster:cast:::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unavailable",
       "trigger": {
@@ -952,7 +972,8 @@
       "legacyVariantAbilityName": "vengefulspirit_command_aura",
       "legacySelectorIdentity": "illusion:caster:on_death:::::::::scepter:vengefulspirit_command_aura::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1008,7 +1029,8 @@
       ],
       "legacySelectorIdentity": "damage::damage_dealt::::magical:periodic::enemy::base:::0.5:31,31,31,31:[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1081,7 +1103,8 @@
       "legacyDamageMechanism": "direct",
       "legacySelectorIdentity": "damage::damage_dealt::::magical:direct::enemy::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1153,7 +1176,8 @@
       ],
       "legacySelectorIdentity": "damage::damage_dealt::::magical:periodic::enemy::base:::1:2,3,4,5:[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1225,7 +1249,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::batrider_sticky_napalm:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1268,7 +1293,8 @@
       "legacyUnitType": "controlled_summon",
       "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1306,7 +1332,8 @@
       "legacyUnitType": "controlled_summon",
       "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1344,7 +1371,8 @@
       "legacyUnitType": "controlled_summon",
       "legacySelectorIdentity": "summon::on_death:controlled_summon::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1382,7 +1410,8 @@
       "legacyUnitType": "controlled_creep",
       "legacySelectorIdentity": "summon::cast:controlled_creep::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1420,7 +1449,8 @@
       "legacyUnitType": "controlled_creep",
       "legacySelectorIdentity": "summon::cast:controlled_creep::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1458,7 +1488,8 @@
       "legacyUnitType": "controlled_summon",
       "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1496,7 +1527,8 @@
       "legacyUnitType": "controlled_summon",
       "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1534,7 +1566,8 @@
       "legacyUnitType": "controlled_summon",
       "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1571,7 +1604,8 @@
       "legacyTrigger": "cast",
       "legacySelectorIdentity": "buff::cast::controlled_creep,controlled_summon,familiar,hero,hero_clone,hero_illusion:critical_strike,movement_speed::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1652,7 +1686,8 @@
       "legacyUnitType": "controlled_summon",
       "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1690,7 +1725,8 @@
       "legacyUnitType": "controlled_summon",
       "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1728,7 +1764,8 @@
       "legacyUnitType": "controlled_summon",
       "legacySelectorIdentity": "summon::on_death:controlled_summon::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1766,7 +1803,8 @@
       "legacyUnitType": "familiar",
       "legacySelectorIdentity": "summon::cast:familiar::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1804,7 +1842,8 @@
       "legacyUnitType": "controlled_summon",
       "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1842,7 +1881,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"crystal_maiden_crystal_nova\",\"type\":\"movement_slow\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"enemies_in_area\",\"stacking\":\"refresh\",\"durationSecondsByLevel\":[4,4,4,4],\"magnitude\":{\"valuesByLevel\":[20,30,40,50],\"unit\":\"percent\",\"operation\":\"add\"}},{\"id\":\"crystal_maiden_crystal_nova\",\"type\":\"attack_speed_slow\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"enemies_in_area\",\"stacking\":\"refresh\",\"durationSecondsByLevel\":[4,4,4,4],\"magnitude\":{\"valuesByLevel\":[30,45,60,75],\"unit\":\"flat\",\"operation\":\"add\"}}]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -1945,7 +1985,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"crystal_maiden_frostbite\",\"type\":\"root\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"unknown\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[1.5,2,2.5,3]},{\"id\":\"crystal_maiden_frostbite\",\"type\":\"disarm\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"unknown\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[1.5,2,2.5,3]},{\"id\":\"crystal_maiden_frostbite\",\"type\":\"true_sight\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"unknown\",\"debuffImmunity\":\"pierces\",\"durationSecondsByLevel\":[1.5,2,2.5,3]}]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -2052,7 +2093,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"lion_impale\",\"type\":\"stun\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"units_in_path\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[1.3,1.6,1.9,2.2]}]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -2115,7 +2157,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"lion_voodoo\",\"type\":\"hex\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.4,2.8,3.2]},{\"id\":\"lion_voodoo\",\"type\":\"silence\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.4,2.8,3.2]},{\"id\":\"lion_voodoo\",\"type\":\"mute\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.4,2.8,3.2]},{\"id\":\"lion_voodoo\",\"type\":\"disarm\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.4,2.8,3.2]},{\"id\":\"lion_voodoo\",\"type\":\"movement_speed_set\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.4,2.8,3.2],\"magnitude\":{\"valuesByLevel\":[120,120,120,120],\"unit\":\"units\",\"operation\":\"set_base\"}}]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -2277,7 +2320,8 @@
       "legacyResourceName": "mana",
       "legacySelectorIdentity": "debuff::channel_tick::::::mana:enemy::base:::::[{\"id\":\"lion_mana_drain_enemy\",\"type\":\"movement_slow\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"unknown\",\"durationSecondsByLevel\":[5,5,5,5],\"magnitude\":{\"valuesByLevel\":[15,20,25,30],\"unit\":\"percent\",\"operation\":\"add\"}}]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -2354,7 +2398,8 @@
       "legacyResourceName": "mana",
       "legacySelectorIdentity": "buff::channel_tick::::::mana:ally::base:::::[{\"id\":\"lion_mana_drain_ally\",\"type\":\"movement_speed_bonus\",\"disposition\":\"buff\",\"targetTeam\":\"ally\",\"targetScope\":\"primary_target\",\"durationSecondsByLevel\":[5,5,5,5],\"magnitude\":{\"valuesByLevel\":[7.5,10,12.5,15],\"unit\":\"percent\",\"operation\":\"add\"}},{\"id\":\"lion_mana_drain_ally\",\"type\":\"mana_restoration\",\"disposition\":\"buff\",\"targetTeam\":\"ally\",\"targetScope\":\"primary_target\",\"durationSecondsByLevel\":[5,5,5,5],\"magnitude\":{\"valuesByLevel\":[10,20,30,60],\"unit\":\"mana_per_second\",\"operation\":\"add\"}}]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -2459,7 +2504,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"shadow_shaman_voodoo\",\"type\":\"hex\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.3,2.6,2.9],\"magnitude\":{\"valuesByLevel\":[100,100,100,100],\"unit\":\"units\",\"operation\":\"set_base\"}},{\"id\":\"shadow_shaman_voodoo\",\"type\":\"silence\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.3,2.6,2.9]},{\"id\":\"shadow_shaman_voodoo\",\"type\":\"mute\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.3,2.6,2.9]},{\"id\":\"shadow_shaman_voodoo\",\"type\":\"disarm\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.3,2.6,2.9]},{\"id\":\"shadow_shaman_voodoo\",\"type\":\"break\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.3,2.6,2.9],\"conditions\":[{\"kind\":\"talent\",\"talentName\":\"Hex Breaks\",\"descriptionKey\":\"tooltip.innateConditional\"}]}]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -2627,7 +2673,8 @@
       "legacyTargetTeam": "ally",
       "legacySelectorIdentity": "dispel::cast:::::::ally::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -2670,7 +2717,8 @@
       "legacyTargetTeam": "ally",
       "legacySelectorIdentity": "shield::cast:::::::ally::base:::::[{\"id\":\"abaddon_aphotic_shield\",\"type\":\"barrier\",\"disposition\":\"buff\",\"targetTeam\":\"ally\",\"targetScope\":\"primary_target\",\"durationSecondsByLevel\":[12,12,12,12],\"magnitude\":{\"valuesByLevel\":[120,150,180,210],\"unit\":\"damage_absorbed\",\"operation\":\"add\"}}]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -2740,7 +2788,8 @@
       "legacyTargetTeam": "ally_or_enemy",
       "legacySelectorIdentity": "dispel::cast:::::::ally_or_enemy::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -2783,7 +2832,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"oracle_fortunes_end\",\"type\":\"root\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"unknown\",\"durationSecondsByLevel\":[0.5,1,1.5,2]}]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -2845,7 +2895,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"sticky_napalm\",\"type\":\"movement_slow\",\"disposition\":\"debuff\",\"targetScope\":\"enemies_in_area\",\"stacking\":\"additive\",\"durationSecondsByLevel\":[7,7,7,7],\"magnitude\":{\"valuesByLevel\":[2,4,6,8],\"unit\":\"percent\",\"operation\":\"add\",\"perStack\":true,\"maximumStacks\":10}},{\"id\":\"sticky_napalm\",\"type\":\"turn_rate_slow\",\"disposition\":\"debuff\",\"targetScope\":\"enemies_in_area\",\"stacking\":\"refresh\",\"durationSecondsByLevel\":[7,7,7,7],\"magnitude\":{\"valuesByLevel\":[10,25,40,55],\"unit\":\"percent\",\"operation\":\"add\"}}]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -2946,7 +2997,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"nightmare_sleep\",\"type\":\"sleep\",\"disposition\":\"debuff\",\"durationSecondsByLevel\":[3,4,5,6]},{\"id\":\"nightmare_forced_movement\",\"type\":\"forced_movement\",\"disposition\":\"debuff\",\"durationSecondsByLevel\":[3,4,5,6],\"conditions\":[{\"kind\":\"alt_cast\",\"state\":\"disabled\",\"descriptionKey\":\"tooltip.statusConditions.nightmareAltCast\"}]},{\"id\":\"nightmare_vision\",\"type\":\"vision_reduction\",\"disposition\":\"debuff\",\"durationSecondsByLevel\":[3,4,5,6]},{\"id\":\"nightmare_invulnerability\",\"type\":\"invulnerability\",\"disposition\":\"buff\",\"durationSecondsByLevel\":[1,1,1,1]}]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3056,7 +3108,8 @@
       "legacyVariantAbilityName": "tinker_keen_conveyance",
       "legacySelectorIdentity": "ability_grant::cast:::::::::base:tinker_keen_conveyance::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3094,7 +3147,8 @@
       "legacyResourceName": "charge",
       "legacySelectorIdentity": "resource_interaction::channel_complete::::::charge:::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3132,7 +3186,8 @@
       "legacyResourceName": "stone_remnant",
       "legacySelectorIdentity": "resource_interaction::cast::::::stone_remnant:::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3170,7 +3225,8 @@
       "legacyResourceName": "stone_remnant",
       "legacySelectorIdentity": "resource_interaction::cast::::::stone_remnant:::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3208,7 +3264,8 @@
       "legacyResourceName": "stone_remnant",
       "legacySelectorIdentity": "resource_interaction::cast::::::stone_remnant:::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3248,7 +3305,8 @@
       "legacyVariantAbilityName": "earth_spirit_stone_caller",
       "legacySelectorIdentity": "ability_grant::cast:::::::::base:earth_spirit_stone_caller::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3288,7 +3346,8 @@
       "legacyVariantAbilityName": "monkey_king_mischief",
       "legacySelectorIdentity": "ability_grant::cast:::::::::base:monkey_king_mischief::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3335,7 +3394,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3384,7 +3444,8 @@
       "legacyRequiredHeroModel": "venomancer",
       "legacySelectorIdentity": "attack_modifier::attack:ward::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3425,7 +3486,8 @@
       "legacyRequiredHeroModel": "skeletonking",
       "legacySelectorIdentity": "summon::on_death:::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3470,7 +3532,8 @@
       "legacyUpgrade": "scepter",
       "legacySelectorIdentity": "illusion:target:cast:::::::ally_or_enemy::scepter:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unavailable",
       "trigger": {
@@ -3523,7 +3586,8 @@
       "legacyRequiredHeroModel": "trollwarlord",
       "legacySelectorIdentity": "transformation::cast:::::::::base:::::[]:[]:battle_stance:enabled",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "available",
       "trigger": {
@@ -3568,7 +3632,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "debuff::status_applied:::::::enemy::base:::::[{\"id\":\"troll_warlord_whirling_axes_blind\",\"type\":\"blind\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"enemies_in_area\"}]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3623,7 +3688,8 @@
       "legacyRequiredHeroModel": "trollwarlord",
       "legacySelectorIdentity": "transformation::cast:::::::::base:::::[]:[]:battle_stance:disabled",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "available",
       "trigger": {
@@ -3670,7 +3736,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::bounty_hunter_jinada:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3716,7 +3783,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::scepter::faceless_void_time_lock:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3766,7 +3834,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::gyrocopter_rocket_barrage:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3809,7 +3878,8 @@
       "legacyTargetTeam": "ally",
       "legacySelectorIdentity": "dispel::cast:::::::ally::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "available",
       "trigger": {
@@ -3854,7 +3924,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::legion_commander_press_the_attack:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3899,7 +3970,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::medusa_stone_gaze:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3944,7 +4016,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::mirana_starfall:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -3989,7 +4062,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::pangolier_swashbuckle:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4034,7 +4108,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::slardar_amplify_damage:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4079,7 +4154,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::spectre_spectral_dagger:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4124,7 +4200,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::ursa_enrage:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4169,7 +4246,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::venomancer_plague_ward:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4214,7 +4292,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::winter_wyvern_splinter_blast:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4259,7 +4338,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::abaddon_death_coil:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4304,7 +4384,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::axe_battle_hunger:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4347,7 +4428,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"berserkers_call_taunt\",\"type\":\"taunt\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"enemies_in_area\",\"durationSecondsByLevel\":[2.1,2.4,2.7,3]},{\"id\":\"berserkers_call_armor\",\"type\":\"armor_bonus\",\"disposition\":\"buff\",\"targetTeam\":\"ally\",\"targetScope\":\"self\",\"durationSecondsByLevel\":[2.1,2.4,2.7,3],\"magnitude\":{\"valuesByLevel\":[12,13,14,15],\"unit\":\"flat\",\"operation\":\"add\"}}]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4440,7 +4522,8 @@
       "legacyDamageMechanism": "conditional",
       "legacySelectorIdentity": "damage::damage_dealt::::pure:conditional::enemy::base:::::[]:[{\"statusId\":\"berserkers_call_taunt\",\"relationship\":\"benefits\",\"targetTeam\":\"enemy\",\"disposition\":\"debuff\"},{\"statusId\":\"troll_warlord_whirling_axes_blind\",\"relationship\":\"benefits\",\"targetTeam\":\"enemy\",\"disposition\":\"debuff\"}]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4546,7 +4629,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::bristleback_quill_spray:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4591,7 +4675,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::crystal_maiden_frostbite:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4636,7 +4721,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::dark_willow_bramble_maze:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4681,7 +4767,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::drow_ranger_frost_arrows:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4726,7 +4813,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::earthshaker_aftershock:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4771,7 +4859,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::elder_titan_ancestral_spirit:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4816,7 +4905,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::luna_lucent_beam:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4861,7 +4951,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::furion_force_of_nature:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4906,7 +4997,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::shadow_shaman_mass_serpent_ward:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -4949,7 +5041,8 @@
       "legacyTargetTeam": "enemy",
       "legacySelectorIdentity": "channel::cast:::::::enemy::base:::::[{\"id\":\"shadow_shaman_shackles\",\"type\":\"shackle\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"unknown\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2.4,3,3.6,4.2]}]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -5013,7 +5106,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::spirit_breaker_greater_bash:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -5058,7 +5152,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::spirit_breaker_greater_bash:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -5103,7 +5198,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast:::::::::base::undying_tombstone:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -5155,7 +5251,8 @@
       ],
       "legacySelectorIdentity": "damage::damage_dealt::::magical:periodic::enemy::base:::0.5:10,10,10,10:[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -5234,7 +5331,8 @@
       ],
       "legacySelectorIdentity": "damage::damage_dealt::::magical:periodic::enemy::base:::0.5:10,10,10,10:[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -5312,7 +5410,8 @@
       ],
       "legacySelectorIdentity": "damage::damage_dealt::::magical:periodic::enemy::base:::0.5:21,21,21:[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -5384,7 +5483,8 @@
       "legacyDamageTickIntervalSeconds": 0.2,
       "legacySelectorIdentity": "damage::damage_dealt::::magical:periodic::enemy::base:::0.2::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -5457,7 +5557,8 @@
       ],
       "legacySelectorIdentity": "damage::damage_dealt::::magical:periodic::enemy::base:::0.2:80,100,120,140:[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -5530,7 +5631,8 @@
       "legacyDamageMechanism": "direct",
       "legacySelectorIdentity": "damage::damage_dealt::::magical:direct::enemy:true:base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -5597,7 +5699,8 @@
       "legacyDamageMechanism": "direct",
       "legacySelectorIdentity": "damage::damage_dealt::::magical:direct::enemy:true:base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -5664,7 +5767,8 @@
       "legacyDamageMechanism": "direct",
       "legacySelectorIdentity": "damage::damage_dealt::::magical:direct::enemy:true:base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -5731,7 +5835,8 @@
       "legacyDamageMechanism": "direct",
       "legacySelectorIdentity": "damage::damage_dealt::::magical:direct::enemy:true:base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -5794,7 +5899,8 @@
       "legacyTrigger": "cast",
       "legacySelectorIdentity": "cooldown_interaction::cast:::::::::base:::::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {
@@ -5841,7 +5947,8 @@
       ],
       "legacySelectorIdentity": "ability_dependency::cast::::::::false:shard:bristleback_hairball:bristleback_viscous_nasal_goo:::[]:[]::",
       "patch": {
-        "verifiedFrom": "7.42a"
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
       },
       "abilityDraftAvailability": "unknown",
       "trigger": {

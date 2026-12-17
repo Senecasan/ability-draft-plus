@@ -524,8 +524,8 @@ function matchUnitRecipients(
 function sameDamageDescriptor(
   sourceDamage: MechanicDamageDescriptor,
   listenerDamage: MechanicDamageDescriptor | undefined,
-  sourceOwnerSide: MechanicFactOwnerSide,
-  listenerOwnerSide: MechanicFactOwnerSide,
+  source: MechanicFactBinding,
+  listener: MechanicFactBinding,
 ): boolean {
   if (sourceDamage.attribution === 'unknown') return false
   if (
@@ -535,11 +535,19 @@ function sameDamageDescriptor(
   )
     return false
 
+  // "candidate" is the prospective self-owned draft-pool ability. Treat it as
+  // the same actor role as "self", but never merge a teammate's or opponent's
+  // already-owned ability into the current hero's ability-owner proc chain.
+  const sourceRole = source.ownerRole === 'candidate' ? 'self' : source.ownerRole
+  const listenerRole = listener.ownerRole === 'candidate' ? 'self' : listener.ownerRole
+  if (sourceRole && listenerRole && sourceRole !== listenerRole) return false
+  if (source.ownerId && listener.ownerId && source.ownerId !== listener.ownerId) return false
+
   if (sourceDamage.attribution !== 'environment') {
     if (
-      sourceOwnerSide === 'unknown' ||
-      listenerOwnerSide === 'unknown' ||
-      sourceOwnerSide !== listenerOwnerSide
+      source.ownerSide === 'unknown' ||
+      listener.ownerSide === 'unknown' ||
+      source.ownerSide !== listener.ownerSide
     ) {
       return false
     }
@@ -555,8 +563,8 @@ function sameDamageDescriptor(
   }
 
   if (listenerDamage.targetTeam) {
-    const sourceTeam = resolveTeam(sourceDamage.targetTeam, sourceOwnerSide)
-    const listenerTeam = resolveTeam(listenerDamage.targetTeam, listenerOwnerSide)
+    const sourceTeam = resolveTeam(sourceDamage.targetTeam, source.ownerSide)
+    const listenerTeam = resolveTeam(listenerDamage.targetTeam, listener.ownerSide)
     if (!teamsOverlap(sourceTeam, listenerTeam)) return false
   }
   return true
@@ -570,7 +578,7 @@ function matchesDamageEventFilter(
 ): boolean {
   if (damage.attribution !== filter.sourceAttribution) return false
   if (!filter.damageMechanisms.includes(damage.mechanism)) return false
-  if (!damage.targetTeam) return false
+  if (!damage.targetTeam || !filter.targetTeams.includes(damage.targetTeam)) return false
   const sourceTeam = resolveTeam(damage.targetTeam, source.ownerSide)
   const allowedTeams = filter.targetTeams.map((team) => resolveTeam(team, listener.ownerSide))
   if (!allowedTeams.some((team) => teamsOverlap(sourceTeam, team))) return false
@@ -582,7 +590,7 @@ function matchesDamageEventFilter(
   ) {
     return false
   }
-  return sameDamageDescriptor(damage, undefined, source.ownerSide, listener.ownerSide)
+  return sameDamageDescriptor(damage, undefined, source, listener)
 }
 
 function matchEventReactions(
@@ -591,7 +599,12 @@ function matchEventReactions(
   patchUnknown: boolean,
   draftedAbilityNames?: ReadonlySet<string>,
 ): MechanicFactMatch[] {
-  if (candidate.fact.trigger.event !== 'damage_dealt') return []
+  if (
+    source.fact.trigger.event !== 'damage_dealt' ||
+    candidate.fact.trigger.event !== 'damage_dealt'
+  ) {
+    return []
+  }
   const filter = candidate.fact.trigger.damageEventFilter
   if (filter) {
     if (
@@ -628,8 +641,8 @@ function matchEventReactions(
         !sameDamageDescriptor(
           damage,
           candidate.fact.trigger.damage,
-          source.ownerSide,
-          candidate.ownerSide,
+          source,
+          candidate,
         )
       ) {
         continue

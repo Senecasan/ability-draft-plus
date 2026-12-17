@@ -106,6 +106,24 @@ export interface LegacyParityAudit {
     }[]
     scope: 'candidate_kinds_are_hints_not_typed_fact_mappings'
   }
+  innateTypedSubeffectCoverage: {
+    totalRules: number
+    rulesWithTypedSubeffects: number
+    fullRuleMappings: 0
+    mappings: readonly {
+      ruleId: string
+      sourceAbilityName: string
+      grantedAbilityName: string
+      effectKind: 'ability_grant'
+      factId: string
+      evidenceUrl: string
+      evidenceState: 'verified'
+      requiredHeroModel?: string
+      remainsPartial: true
+      remainingGap: string
+    }[]
+    scope: 'verified_typed_subeffects_only_not_full_innate_effect_mapping'
+  }
   innateHeroCatalogue: {
     activeProfileCount: number
     pendingProfileCount: number
@@ -192,6 +210,31 @@ const INNATE_RULE_PARITY: ParityDeclaration = {
 }
 
 type InnateLegacyEffectKind = (typeof INNATE_RULES)[number]['effect']
+
+const VERIFIED_INNATE_ABILITY_GRANT_SUBEFFECTS = [
+  {
+    ruleId: 'tinker-rearm-grants-keen-conveyance',
+    sourceAbilityName: 'tinker_rearm',
+    grantedAbilityName: 'tinker_keen_conveyance',
+    remainingGap:
+      'The ability-grant fact proves Keen Conveyance is unlocked by Rearm; its teleport target rules, channel timing and conditional self-conveyance behavior are not represented by this innate sub-effect.',
+  },
+  {
+    ruleId: 'earth-spirit-stone-remnant-magnetize-unlock',
+    sourceAbilityName: 'earth_spirit_magnetize',
+    grantedAbilityName: 'earth_spirit_stone_caller',
+    remainingGap:
+      'The ability-grant fact proves Stone Remnant is unlocked by Magnetize; the complete shared-resource lifecycle, charge rules, recipient scope and every ability interaction remain separate facts.',
+  },
+  {
+    ruleId: 'monkey-king-mischief-wukongs-command-unlock',
+    sourceAbilityName: 'monkey_king_wukongs_command',
+    grantedAbilityName: 'monkey_king_mischief',
+    remainingGap:
+      'The ability-grant fact and required Monkey King model condition are typed; the disguise behavior and model-specific tree restriction remain explanatory metadata rather than a complete typed transformation contract.',
+  },
+] as const
+
 
 const INNATE_EFFECT_MAPPING_HINTS: Readonly<
   Record<
@@ -554,6 +597,60 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
           }
         }),
       scope: 'candidate_kinds_are_hints_not_typed_fact_mappings',
+    },
+    innateTypedSubeffectCoverage: {
+      totalRules: INNATE_RULES.length,
+      rulesWithTypedSubeffects: VERIFIED_INNATE_ABILITY_GRANT_SUBEFFECTS.length,
+      fullRuleMappings: 0,
+      mappings: VERIFIED_INNATE_ABILITY_GRANT_SUBEFFECTS.map((mapping) => {
+        const rule = INNATE_RULES.find((entry) => entry.id === mapping.ruleId)
+        if (!rule || rule.scope !== 'ability_granted') {
+          throw new Error(`Typed innate sub-effect ${mapping.ruleId} must reference an ability-granted rule.`)
+        }
+        if (!rule.grantedByAbilityNames?.includes(mapping.sourceAbilityName)) {
+          throw new Error(
+            `Typed innate sub-effect ${mapping.ruleId} is not granted by ${mapping.sourceAbilityName}.`,
+          )
+        }
+        const sourceMechanics = INNATE_ABILITY_MECHANICS[mapping.sourceAbilityName]
+        if (!sourceMechanics) {
+          throw new Error(`Missing source mechanics for ${mapping.sourceAbilityName}.`)
+        }
+        const facts = adaptLegacyAbilityMechanics(mapping.sourceAbilityName, sourceMechanics)
+        const matchingFacts = facts.filter((fact) =>
+          fact.effects.some(
+            (effect) =>
+              effect.kind === 'ability_grant' && effect.abilityName === mapping.grantedAbilityName,
+          ),
+        )
+        if (matchingFacts.length !== 1) {
+          throw new Error(
+            `Expected exactly one typed ability_grant fact for ${mapping.ruleId}; found ${matchingFacts.length}.`,
+          )
+        }
+        const fact = matchingFacts[0]
+        if (fact.evidence.state !== 'verified') {
+          throw new Error(`Evidence for typed sub-effect ${mapping.ruleId} is not verified.`)
+        }
+        const evidenceUrl = fact.evidence.sources.find((source) => source.url)?.url
+        if (!evidenceUrl) {
+          throw new Error(`Missing evidence URL for typed sub-effect ${mapping.ruleId}.`)
+        }
+        const requiredHeroModel = fact.conditions?.find(
+          (condition): condition is Extract<typeof condition, { kind: 'hero_model' }> =>
+            condition.kind === 'hero_model' && condition.state === 'required',
+        )?.heroName
+        return {
+          ...mapping,
+          effectKind: 'ability_grant' as const,
+          factId: fact.id,
+          evidenceUrl,
+          evidenceState: 'verified' as const,
+          ...(requiredHeroModel ? { requiredHeroModel } : {}),
+          remainsPartial: true as const,
+        }
+      }),
+      scope: 'verified_typed_subeffects_only_not_full_innate_effect_mapping',
     },
     innateHeroCatalogue: {
       activeProfileCount: INNATE_HERO_CATALOG.length,

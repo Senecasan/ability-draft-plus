@@ -831,7 +831,7 @@ const PLAN_FAMILY_DEFINITIONS: Readonly<
       'A different exact status ID is not treated as equivalent.',
     ],
     knownGaps: [
-      'Direct legacy/canonical parity is strongest for exact status IDs; type/family, polarity, target-side overlap and all conditional-state combinations are not exhaustive.',
+      'Cross-engine fixtures now cover exact IDs, status type and reviewed family selectors plus wrong type, family, polarity and target-side negatives; exhaustive equivalence for every active family selector and conditional-state combination remains open.',
       'Every active family selector still needs a reviewed equivalence decision.',
     ],
     implementationRefs: ['src/core/domain/draft-plan-engine.ts'],
@@ -871,7 +871,7 @@ const PLAN_FAMILY_DEFINITIONS: Readonly<
       'Wrong-team recipients and insufficient dispel strength are rejected.',
     ],
     knownGaps: [
-      'Current real parity fixtures cover an enemy stun cleaned by two allied strong dispels, not every purge/basic/strong/immunity/death-only/undispellable/timing combination.',
+      'Real cross-engine fixtures cover enemy stun and Hex cleaned by allied strong dispels, with Oracle basic-dispel rejection; synthetic cases cover omitted/unknown/death-only/undispellable classes, purge direction and wrong target side. Immunity interactions, status resistance, duration/timing and recipient-ownership exceptions remain incomplete.',
       'Status resistance and all recipient/ownership exceptions are not exhaustively compared.',
     ],
     implementationRefs: ['src/core/domain/draft-plan-engine.ts'],

@@ -14,12 +14,12 @@ This inventory reports what is encoded in the repository. It is not proof that t
 | Hero innate / Ability Draft adaptation rules | 18 | 11 model-bound innate rules, 6 ability-granted adaptations, 1 model adaptation. |
 | Legacy draft-plan families | 4 | `controlledUnits`, `attackCarry`, `statusFollowup`, `statusCounter`. |
 | Rule-by-rule matrix entries | 24 | Every pair rule, innate rule and draft-plan family has 10 dimension states. |
-| Ability mechanic registry keys | 99 | Two keys are explicitly unavailable in Ability Draft; 97 keys map to the pool. |
+| Ability mechanic registry keys | 99 | Three keys are explicitly unavailable in Ability Draft; 96 keys map to the pool. |
 | Atomic legacy ability mechanic records | 113 | These are partial facts, not 113 complete ability dossiers. |
 | Hero innate catalogue | 127 | Existing coverage ledger reports 13 catalogued innate identities with registered rules and 114 without. |
-| Ability tag dataset | 513 | Existing coverage ledger reports 97 abilities with partial facts (18.9%) and 416 without curated facts. |
+| Ability tag dataset | 513 | Existing coverage ledger reports 96 abilities with partial facts (18.7%) and 417 without curated facts. |
 
-The ability-mechanic registry's 99 keys include `morphling_morph` and `ringmaster_funhouse_mirror`, both explicitly marked `availableInAbilityDraft: false`. Removing those two gives 97 pool-aligned ability keys. The 97 means “has at least one partial fact,” not “fully researched.”
+The ability-mechanic registry's 99 keys include `morphling_morph`, `ringmaster_funhouse_mirror` and `slardar_corrosive_haze`, all explicitly marked `availableInAbilityDraft: false`. Removing those three gives 96 pool-aligned ability keys. The 96 means “has at least one partial fact,” not “fully researched.”
 
 ## 1. Ability-to-ability rules
 
@@ -63,7 +63,7 @@ The declared mechanic vocabulary also includes `clone`, `aura`, `heal`, `reposit
 
 All 13 curated reactive `damage_dealt` facts explicitly declare all three required event-exclusion properties as `false`: `hp_removal`, `no_reflection` and `item_source`. Stage 3.10 adds one separate active-cast Quill Spray physical-damage fact (`trigger: cast`); it is deliberately outside this reactive event-source audit because Bristleback's passive can release reflected Quill Sprays through a different source. The legacy parity audit therefore still reports 13 fully annotated reactive records and zero incomplete records. The pair source/draft-state matrix covers 99 feasible rule/source/state cases (52 for Sticky Napalm and 47 for Liquid Frost).
 
-This closes the event-flag gap for the **current curated damage facts only**. It does not prove that the 13 facts exhaust all Ability Draft damage sources, nor does it justify copying these flags to unreviewed sources. The wider ability registry contains 97 pool-aligned keys, many with no curated mechanic facts.
+This closes the event-flag gap for the **current curated damage facts only**. It does not prove that the 13 facts exhaust all Ability Draft damage sources, nor does it justify copying these flags to unreviewed sources. The wider ability registry contains 96 pool-aligned keys, many with no curated mechanic facts.
 
 ### Three registered producer/consumer selectors
 
@@ -108,14 +108,14 @@ The central machine-readable report exposes this slice as buildMechanicMigration
 | Debuff immunity | 15 blocked / 2 pierces / 19 omitted | No immunity behavior is inferred |
 | Target scope | 23 primary target / 7 enemies in area / 1 units in path / 1 self / 4 omitted | Omitted scope stays unknown |
 
-Stage 3.10 adds five armor-reduction producers and one type-level consumer selector into active Bristleback Quill Spray. The two existing exact Counter Helix modifier-ID relationships remain intact. The new selector is intentionally type-level: these spells use different modifier IDs, but each applies an enemy armor-reduction debuff, and a normal Quill Spray cast deals physical spell damage to that enemy. The link applies to a later active Quill Spray cast against a target already carrying the debuff. Hairball's own sequence casts Quill Spray before applying Goo and is not represented as a self-benefiting same-event interaction.
+Stage 3.10 adds five catalogued armor-reduction status sources and one type-level consumer selector into active Bristleback Quill Spray. Four producers are eligible for Ability Draft; Slardar Corrosive Haze is retained as a catalog-only fact because it is outside the shipped pool. The two existing exact Counter Helix modifier-ID relationships remain intact. The new selector is intentionally type-level: these spells use different modifier IDs, but each applies an enemy armor-reduction debuff, and a normal Quill Spray cast deals physical spell damage to that enemy. The link applies to a later active Quill Spray cast against a target already carrying the debuff. Hairball's own sequence casts Quill Spray before applying Goo and is not represented as a self-benefiting same-event interaction.
 
 | Producer | Status ID | Recorded base behavior |
 |---|---|---|
 | Bristleback — Viscous Nasal Goo | `bristleback_viscous_nasal_goo` | Enemy primary target; 5 s; additive stacks up to 6; 1/2/3/4 armor reduction per stack; blocked by debuff immunity. Dispel strength is omitted. |
 | Tidehunter — Gush | `tidehunter_gush` | Enemy primary target; 4 s; 3/4/5/6 armor reduction; reapplication refreshes duration. Dispel and immunity fields are omitted. |
 | Templar Assassin — Meld | `templar_assassin_meld_armor` | Enemy primary target; applied on the Meld attack; 6 s; 2/4/6/8 armor reduction; independent modifier instances. Talent bonuses are excluded from base values. |
-| Slardar — Corrosive Haze | `slardar_amplify_damage` | Enemy primary target; 18 s; 8/14/20 armor reduction; pierces debuff immunity; death-only dispel. |
+| Slardar — Corrosive Haze | `slardar_amplify_damage` | Catalog-only (not Ability Draft eligible); enemy primary target; 18 s; 8/14/20 armor reduction; pierces debuff immunity; death-only dispel. |
 | Vengeful Spirit — Wave of Terror | `vengefulspirit_wave_of_terror` | Enemy units in area; 8 s; 3/4/5/6 armor reduction; reapplication refreshes duration and reduction. |
 
 The active Quill Spray fact is typed as direct physical damage with a cast trigger. Passive-triggered reflected Quill Sprays are deliberately outside that fact and outside the reactive-damage event audit.
@@ -159,7 +159,7 @@ Each dimension is one of `documented`, `partial`, `unknown` or `not_applicable`.
 
 ## 6. Stage 3.10 status parity remains partial
 
-Stage 3.10 expands the loss-aware inventory to 36 status records and adds five real armor-reduction producers feeding one type-level active Quill Spray consumer selector, while retaining the two exact Counter Helix links and three explicit dispel ability facts. The statusFollowup and statusCounter parity declarations therefore remain **partial**.
+Stage 3.10 expands the loss-aware inventory to 36 status records and adds four draftable armor-reduction producers plus one catalog-only Slardar status record feeding one type-level active Quill Spray consumer selector, while retaining the two exact Counter Helix links and three explicit dispel ability facts. The statusFollowup and statusCounter parity declarations therefore remain **partial**.
 
 Remaining gaps include the sparse producer/consumer relationship registry, status resistance, timing, recipient ownership, and coverage outside the currently curated 19 status-bearing facts. Immunity and dispel values remain omitted when not directly established for a status. Do not infer dispelability from status type or promote family-selector tests into undocumented game relationships.
 

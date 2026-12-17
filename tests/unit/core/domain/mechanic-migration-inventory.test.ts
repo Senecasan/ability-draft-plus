@@ -80,8 +80,8 @@ describe('mechanic migration inventory', () => {
       'reposition',
       'projectile',
     ])
-    expect(inventory.abilityMechanics.facts).toHaveLength(107)
-    expect(new Set(inventory.abilityMechanics.facts.map((fact) => fact.factId)).size).toBe(107)
+    expect(inventory.abilityMechanics.facts).toHaveLength(113)
+    expect(new Set(inventory.abilityMechanics.facts.map((fact) => fact.factId)).size).toBe(113)
     expect(inventory.abilityMechanics.facts.every((fact) => fact.hasEvidence)).toBe(true)
     const damageFacts = inventory.abilityMechanics.facts.filter((fact) => fact.kind === 'damage')
     const reactiveDamageFacts = damageFacts.filter((fact) => fact.trigger === 'damage_dealt')

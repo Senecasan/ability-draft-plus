@@ -33,9 +33,9 @@ const dataset = {
 const validation = validateMechanicFactDataset(dataset)
 if (!validation.valid) {
   throw new Error(
-    `Generated mechanic-fact dataset is invalid:\\n${validation.issues
+    `Generated mechanic-fact dataset is invalid:\n${validation.issues
       .map((issue) => `${issue.path}: ${issue.message}`)
-      .join('\\n')}`,
+      .join('\n')}`,
   )
 }
 
@@ -58,7 +58,7 @@ const manifest = {
 }
 
 async function writeOrCheck(path: string, value: unknown): Promise<void> {
-  const expected = `${JSON.stringify(value, null, 2)}\\n`
+  const expected = `${JSON.stringify(value, null, 2)}\n`
   if (CHECK_ONLY) {
     let actual: string
     try {
@@ -78,5 +78,5 @@ async function writeOrCheck(path: string, value: unknown): Promise<void> {
 await writeOrCheck(DATASET_PATH, dataset)
 await writeOrCheck(MANIFEST_PATH, manifest)
 process.stdout.write(
-  `Mechanic facts ${CHECK_ONLY ? 'verified' : 'generated'}: ${abilityEntries.length} abilities, ${abilityDraftAbilityCount} Ability Draft abilities, ${facts.length} facts; patches: ${patches.join(', ')}\\n`,
+  `Mechanic facts ${CHECK_ONLY ? 'verified' : 'generated'}: ${abilityEntries.length} abilities, ${abilityDraftAbilityCount} Ability Draft abilities, ${facts.length} facts; patches: ${patches.join(', ')}\n`,
 )

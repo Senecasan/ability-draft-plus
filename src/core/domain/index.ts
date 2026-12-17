@@ -106,6 +106,19 @@ export type {
 export type { MechanicPlanDirection } from './mechanic-plan-composer'
 
 export { buildRuntimeMechanicDraftContext } from './mechanic-draft-context-provider'
+export {
+  buildMechanicShadowComparison,
+  MECHANIC_SHADOW_COMPARISON_SCHEMA_VERSION,
+} from './mechanic-shadow-comparison'
+export type {
+  BuildMechanicShadowComparisonInput,
+  MechanicShadowComparisonReport,
+  MechanicShadowComparisonState,
+  MechanicShadowComparisonSummary,
+  MechanicShadowDiscrepancy,
+  MechanicShadowDiscrepancyDirection,
+  MechanicShadowDiscrepancyFamily,
+} from './mechanic-shadow-comparison'
 export type {
   BuildMechanicDraftContextInput,
   RuntimeMechanicDraftContext,

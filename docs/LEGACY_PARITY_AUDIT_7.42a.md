@@ -164,11 +164,13 @@ The separate `innateTypedTransformationCoverage` audit field asserts both fact I
 | Legacy family | Canonical mapping | Parity state | What is actually proven | Still missing |
 |---|---|---|---|---|
 | `controlledUnits` | `unit_recipient` | Partial | One explicit `controlled_summon` recipient case with ownership is compared in both engines | Other unit classes, caster/self ownership, model-innate recipient sources, generic/unknown ownership and tag-only possible leads |
-| `attackCarry` | None | **Unsupported** | Legacy tests cover the heuristic based on attack effects plus steroid/attack-modifier hints | No canonical match kind or policy for attack-carry recommendations |
+| `attackCarry` | None | **Legacy-only approved; canonical parity unsupported** | Legacy heuristic remains unchanged and emits `inferred`; requires a hero-recipient attack-effect source plus steroid tag or usable attack_modifier fact | No typed attack-carry relationship, recipient/ownership contract or cross-engine negative matrix |
 | `statusFollowup` | `status_follow_up` | Partial | Exact status follow-up, two real Counter Helix links and wrong-status negatives; canonical matcher separately covers type/family selectors | Full cross-engine matrix for exact/type/family matching, polarity, target side, overlapping families and conditional statuses |
 | `statusCounter` | `dispel_counter` | Partial | Enemy Lion Impale stun to two allied strong dispels; Fortune's End basic-dispel rejection and wrong-team target rejection | Exhaustive purge direction, basic-only/strong-only status classes, immunity, status resistance, death-only, undispellable and timing exceptions |
 
 The canonical composer is not a one-to-one translation of legacy plan labels. It builds generic plans from typed interactions; the mappings above describe the current closest canonical match family, not a promise of identical ranking, order, confidence or explanation.
+
+**Approved limitation — `attackCarry`:** keep the legacy recommendation heuristic in production and explicitly do not port it to the canonical engine yet. Its legacy confidence remains `inferred`. The current rule requires both a hero-recipient attack-effect source (critical strike, attack speed, attack damage or lifesteal) and a candidate signal (the broad `steroid` tag or a usable `attack_modifier` mechanic). The existing negative guard that `spell_steroid` alone is not enough must remain. A canonical port requires a typed relationship distinguishing attack effects from spell-only effects, with recipient/owner, model, Ability Draft and upgrade gates plus positive/negative fixtures. No production behavior was changed by this decision.
 
 ## Explicit non-goals during this audit
 

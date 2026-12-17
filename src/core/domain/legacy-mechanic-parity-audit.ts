@@ -477,13 +477,13 @@ function summarize(entries: readonly LegacyParityAuditEntry[]): LegacyParityStat
  * fail-closed: it must not be presented as canonical parity.
  */
 function buildInnateMechanicalFactAdapterCoverage(): LegacyParityAudit['innateMechanicalFactAdapterCoverage'] {
-  const candidates: CanonicalInnateAbilityCandidate[] = Object.entries(INNATE_ABILITY_MECHANICS).map(
-    ([abilityName, mechanics]) => ({
-      abilityName,
-      displayName: abilityName,
-      facts: adaptLegacyAbilityMechanics(abilityName, mechanics),
-    }),
-  )
+  const candidates: CanonicalInnateAbilityCandidate[] = Object.entries(
+    INNATE_ABILITY_MECHANICS,
+  ).map(([abilityName, mechanics]) => ({
+    abilityName,
+    displayName: abilityName,
+    facts: adaptLegacyAbilityMechanics(abilityName, mechanics),
+  }))
   const draftedAbilityNames = [
     ...Object.keys(INNATE_ABILITY_MECHANICS),
     ...INNATE_RULES.flatMap((rule) => rule.grantedByAbilityNames ?? []),
@@ -505,14 +505,15 @@ function buildInnateMechanicalFactAdapterCoverage(): LegacyParityAudit['innateMe
     totalRules: adaptations.length,
     rulesWithCandidateMatches: adaptations.filter((adaptation) => adaptation.matches.length > 0)
       .length,
-    rulesWithMechanicalFactLinks: adaptations.filter((adaptation) =>
-      factLinked(adaptation).length > 0,
+    rulesWithMechanicalFactLinks: adaptations.filter(
+      (adaptation) => factLinked(adaptation).length > 0,
     ).length,
-    rulesWithCandidateOnlyLinks: adaptations.filter((adaptation) =>
-      candidateOnly(adaptation).length > 0,
+    rulesWithCandidateOnlyLinks: adaptations.filter(
+      (adaptation) => candidateOnly(adaptation).length > 0,
     ).length,
-    rulesWithoutCandidateMatches: adaptations.filter((adaptation) => adaptation.matches.length === 0)
-      .length,
+    rulesWithoutCandidateMatches: adaptations.filter(
+      (adaptation) => adaptation.matches.length === 0,
+    ).length,
     candidateMatchCount: adaptations.reduce(
       (total, adaptation) => total + adaptation.candidateMatchCount,
       0,

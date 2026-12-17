@@ -46,7 +46,7 @@ The 113 curated facts are distributed as follows:
 | Illusion creation | 21 |
 | Summon creation | 14 |
 | Damage mechanics | 14 |
-| Debuff | 12 |
+| Debuff | 17 |
 | Resource interaction | 4 |
 | Ability grant | 3 |
 | Dispel | 3 |
@@ -63,7 +63,7 @@ The declared mechanic vocabulary also includes `clone`, `aura`, `heal`, `reposit
 
 All 13 curated reactive `damage_dealt` facts explicitly declare all three required event-exclusion properties as `false`: `hp_removal`, `no_reflection` and `item_source`. Stage 3.10 adds one separate active-cast Quill Spray physical-damage fact (`trigger: cast`); it is deliberately outside this reactive event-source audit because Bristleback's passive can release reflected Quill Sprays through a different source. The legacy parity audit therefore still reports 13 fully annotated reactive records and zero incomplete records. The pair source/draft-state matrix covers 99 feasible rule/source/state cases (52 for Sticky Napalm and 47 for Liquid Frost).
 
-This closes the event-flag gap for the **current curated damage facts only**. It does not prove that the 13 facts exhaust all Ability Draft damage sources, nor does it justify copying these flags to unreviewed sources. The wider ability registry contains 92 pool-aligned keys, many with no curated mechanic facts.
+This closes the event-flag gap for the **current curated damage facts only**. It does not prove that the 13 facts exhaust all Ability Draft damage sources, nor does it justify copying these flags to unreviewed sources. The wider ability registry contains 97 pool-aligned keys, many with no curated mechanic facts.
 
 ### Three registered producer/consumer selectors
 
@@ -77,7 +77,7 @@ Counter Helix's output remains pure area damage; its shared event counter requir
 
 | Fact field | Records carrying the field | Assessment |
 |---|---:|---|
-| Trigger | 107 | Present on every atomic record |
+| Trigger | 113 | Present on every atomic record |
 | Damage type | 14 | Typed damage facts; includes the active Quill Spray cast |
 | Damage mechanism | 14 | Typed damage facts; includes the active Quill Spray cast |
 | Damage attribution | 14 | Present for the current typed damage facts |

@@ -5985,6 +5985,438 @@
           }
         ]
       }
+    },
+    {
+      "id": "bristleback_quill_spray:1:damage",
+      "source": {
+        "kind": "ability",
+        "name": "bristleback_quill_spray"
+      },
+      "legacyKind": "damage",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacyDamageType": "physical",
+      "legacyDamageMechanism": "direct",
+      "legacySelectorIdentity": "damage::cast::::physical:direct::enemy::base:::::[]:[{\"statusType\":\"armor_reduction\",\"relationship\":\"benefits\",\"targetTeam\":\"enemy\",\"disposition\":\"debuff\"}]::",
+      "patch": {
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
+      },
+      "abilityDraftAvailability": "available",
+      "trigger": {
+        "event": "ability_cast",
+        "sourceAttribution": "ability_owner",
+        "damage": {
+          "type": "physical",
+          "mechanism": "direct",
+          "attribution": "ability_owner",
+          "targetTeam": "enemy"
+        }
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "damage",
+          "damage": {
+            "type": "physical",
+            "mechanism": "direct",
+            "attribution": "ability_owner",
+            "targetTeam": "enemy"
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "benefits_from",
+          "targetStatusType": "armor_reduction",
+          "targetStatusDisposition": "debuff",
+          "targetStatusTeam": "enemy"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Bristleback",
+            "notes": "https://liquipedia.net/dota2/Bristleback — A normal Quill Spray cast deals physical spell damage to nearby enemy units. https://liquipedia.net/dota2/Damage_types — Physical damage is mitigated by the target’s armor. This fact is scoped to the active cast; Quill Sprays released by Bristleback’s passive are a separate reflected-damage source. Hairball releases Quill Spray before applying Goo, so this relationship concerns a later Quill Spray cast against an already armor-reduced enemy, not the same Hairball sequence."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bristleback_viscous_nasal_goo:0:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "bristleback_viscous_nasal_goo"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"bristleback_viscous_nasal_goo\",\"type\":\"armor_reduction\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"debuffImmunity\":\"blocked\",\"stacking\":\"additive\",\"durationSecondsByLevel\":[5,5,5,5],\"magnitude\":{\"valuesByLevel\":[1,2,3,4],\"unit\":\"flat\",\"operation\":\"subtract\",\"perStack\":true,\"maximumStacks\":6}}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
+      },
+      "abilityDraftAvailability": "available",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "bristleback_viscous_nasal_goo",
+            "type": "armor_reduction",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "debuffImmunity": "blocked",
+            "stacking": "additive",
+            "durationSecondsByLevel": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "unit": "flat",
+              "operation": "subtract",
+              "perStack": true,
+              "maximumStacks": 6
+            }
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Bristleback",
+            "notes": "https://liquipedia.net/dota2/Bristleback — Viscous Nasal Goo applies an enemy armor-reduction debuff for 5 seconds; its armor reduction increases per stack up to 6 stacks, and the debuff does not pierce debuff immunity. The recorded per-stack values are 1/2/3/4 armor by ability level; dispel strength is omitted because the source only labels it dispellable."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tidehunter_gush:0:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "tidehunter_gush"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"tidehunter_gush\",\"type\":\"armor_reduction\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"stacking\":\"refresh\",\"durationSecondsByLevel\":[4,4,4,4],\"magnitude\":{\"valuesByLevel\":[3,4,5,6],\"unit\":\"flat\",\"operation\":\"subtract\"}}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
+      },
+      "abilityDraftAvailability": "available",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "tidehunter_gush",
+            "type": "armor_reduction",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "stacking": "refresh",
+            "durationSecondsByLevel": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                3,
+                4,
+                5,
+                6
+              ],
+              "unit": "flat",
+              "operation": "subtract"
+            }
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Tidehunter",
+            "notes": "https://liquipedia.net/dota2/Tidehunter — Gush reduces the primary enemy target’s armor by 3/4/5/6 for 4 seconds; reapplication refreshes duration. Dispel and debuff-immunity behavior are not asserted in this fact."
+          }
+        ]
+      }
+    },
+    {
+      "id": "templar_assassin_meld:0:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "templar_assassin_meld"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "attack_landed",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::attack_landed:::::::enemy::base:::::[{\"id\":\"templar_assassin_meld_armor\",\"type\":\"armor_reduction\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"stacking\":\"independent\",\"durationSecondsByLevel\":[6,6,6,6],\"magnitude\":{\"valuesByLevel\":[2,4,6,8],\"unit\":\"flat\",\"operation\":\"subtract\"}}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
+      },
+      "abilityDraftAvailability": "available",
+      "trigger": {
+        "event": "attack_landed"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "templar_assassin_meld_armor",
+            "type": "armor_reduction",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "stacking": "independent",
+            "durationSecondsByLevel": [
+              6,
+              6,
+              6,
+              6
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                2,
+                4,
+                6,
+                8
+              ],
+              "unit": "flat",
+              "operation": "subtract"
+            }
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Lanaya",
+            "notes": "https://liquipedia.net/dota2/Lanaya — Meld applies its armor-reduction modifier when the Meld attack lands; base reduction is 2/4/6/8 for 6 seconds, with separate modifier instances having independent durations. Talent bonuses are not folded into the base values."
+          }
+        ]
+      }
+    },
+    {
+      "id": "slardar_corrosive_haze:0:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "slardar_corrosive_haze"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"slardar_amplify_damage\",\"type\":\"armor_reduction\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"death_only\",\"debuffImmunity\":\"pierces\",\"stacking\":\"refresh\",\"durationSecondsByLevel\":[18,18,18],\"magnitude\":{\"valuesByLevel\":[8,14,20],\"unit\":\"flat\",\"operation\":\"subtract\"}}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
+      },
+      "abilityDraftAvailability": "available",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "slardar_amplify_damage",
+            "type": "armor_reduction",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "death_only",
+            "debuffImmunity": "pierces",
+            "stacking": "refresh",
+            "durationSecondsByLevel": [
+              18,
+              18,
+              18
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                8,
+                14,
+                20
+              ],
+              "unit": "flat",
+              "operation": "subtract"
+            }
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Slardar",
+            "notes": "https://liquipedia.net/dota2/Slardar — Corrosive Haze reduces the primary enemy target’s armor by 8/14/20 for 18 seconds, pierces debuff immunity, and is only removed by death."
+          }
+        ]
+      }
+    },
+    {
+      "id": "vengefulspirit_wave_of_terror:0:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "vengefulspirit_wave_of_terror"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"vengefulspirit_wave_of_terror\",\"type\":\"armor_reduction\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"enemies_in_area\",\"stacking\":\"refresh\",\"durationSecondsByLevel\":[8,8,8,8],\"magnitude\":{\"valuesByLevel\":[3,4,5,6],\"unit\":\"flat\",\"operation\":\"subtract\"}}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
+      },
+      "abilityDraftAvailability": "available",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "vengefulspirit_wave_of_terror",
+            "type": "armor_reduction",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "enemies_in_area",
+            "stacking": "refresh",
+            "durationSecondsByLevel": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                3,
+                4,
+                5,
+                6
+              ],
+              "unit": "flat",
+              "operation": "subtract"
+            }
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "enemies_in_area"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Vengeful_Spirit",
+            "notes": "https://liquipedia.net/dota2/Vengeful_Spirit — Wave of Terror applies an 8-second enemy-area armor-reduction debuff of 3/4/5/6; reapplication refreshes duration and updates the reduction. Talent values are not folded into the base values."
+          }
+        ]
+      }
     }
   ]
 }

@@ -444,6 +444,411 @@ describe('legacy-to-canonical draft-plan parity', () => {
     ).toBe(false)
   })
 
+  it('preserves real Lion and Shadow Shaman Hex -> strong-dispel parity', () => {
+    const sources: readonly [string, readonly InnateAbilityMechanic[]][] = [
+      ['lion_voodoo', INNATE_ABILITY_MECHANICS.lion_voodoo],
+      ['shadow_shaman_voodoo', INNATE_ABILITY_MECHANICS.shadow_shaman_voodoo],
+    ]
+    const abaddonMechanics = INNATE_ABILITY_MECHANICS.abaddon_aphotic_shield
+    const legionMechanics = INNATE_ABILITY_MECHANICS.legion_commander_press_the_attack
+    const oracleMechanics = INNATE_ABILITY_MECHANICS.oracle_fortunes_end
+
+    for (const [sourceAbilityName, sourceMechanics] of sources) {
+      const candidates = [
+        {
+          abilityName: sourceAbilityName,
+          displayName: sourceAbilityName,
+          mechanics: sourceMechanics,
+        },
+        {
+          abilityName: 'abaddon_aphotic_shield',
+          displayName: 'Aphotic Shield',
+          mechanics: abaddonMechanics,
+        },
+        {
+          abilityName: 'legion_commander_press_the_attack',
+          displayName: 'Press the Attack',
+          mechanics: legionMechanics,
+        },
+        {
+          abilityName: 'oracle_fortunes_end',
+          displayName: "Fortune's End",
+          mechanics: oracleMechanics,
+        },
+      ]
+      const legacy = discoverDraftPlanMatches({
+        candidates,
+        draftedAbilityNames: [],
+        enemyAbilityNames: [sourceAbilityName],
+        modelRules: [],
+      })
+      const canonical = composeMechanicPlans({
+        draftedFacts: bindings(sourceAbilityName, sourceMechanics, 'enemy'),
+        candidateFacts: [
+          ...bindings('abaddon_aphotic_shield', abaddonMechanics),
+          ...bindings('legion_commander_press_the_attack', legionMechanics),
+          ...bindings('oracle_fortunes_end', oracleMechanics),
+        ],
+        patch: '7.42a',
+      })
+
+      for (const dispelAbilityName of [
+        'abaddon_aphotic_shield',
+        'legion_commander_press_the_attack',
+      ]) {
+        expect(
+          legacy.some(
+            (match) =>
+              match.abilityName === dispelAbilityName &&
+              match.plan === 'statusCounter' &&
+              match.statusCounterKind === 'cleanse' &&
+              match.statusTypes?.includes('hex') === true,
+          ),
+        ).toBe(true)
+        expect(
+          canonical.plans.some(
+            (plan) =>
+              plan.steps.some((step) => step.abilityName === dispelAbilityName) &&
+              plan.matches.some(
+                (match) =>
+                  match.kind === 'dispel_counter' &&
+                  match.statusType === 'hex' &&
+                  match.dispelStrength === 'strong',
+              ),
+          ),
+        ).toBe(true)
+      }
+
+      expect(
+        legacy.some(
+          (match) =>
+            match.abilityName === 'oracle_fortunes_end' &&
+            match.plan === 'statusCounter' &&
+            match.statusTypes?.includes('hex') === true,
+        ),
+      ).toBe(false)
+      expect(
+        canonical.plans.some((plan) =>
+          plan.steps.some((step) => step.abilityName === 'oracle_fortunes_end'),
+        ),
+      ).toBe(false)
+    }
+  })
+
+  it('fails closed across omitted, unknown, death-only and undispellable statuses in both engines', () => {
+    const dispelClasses = [
+      { label: 'omitted', value: undefined },
+      { label: 'unknown', value: 'unknown' as const },
+      { label: 'death-only', value: 'death_only' as const },
+      { label: 'undispellable', value: 'undispellable' as const },
+    ] as const
+    const strongDispel: InnateAbilityMechanic[] = [
+      {
+        kind: 'dispel',
+        trigger: 'cast',
+        targetTeam: 'ally',
+        dispelStrength: 'strong',
+        availableInAbilityDraft: true,
+        verifiedPatch: '7.42a',
+        evidence: evidenceMechanic,
+      },
+    ]
+
+    for (const [index, dispelClass] of dispelClasses.entries()) {
+      const status = {
+        id: `parity_status_${index}`,
+        type: 'stun' as const,
+        disposition: 'debuff' as const,
+        targetTeam: 'enemy' as const,
+        ...(dispelClass.value === undefined ? {} : { dispel: dispelClass.value }),
+      }
+      const sourceMechanics: InnateAbilityMechanic[] = [
+        {
+          kind: 'debuff',
+          trigger: 'cast',
+          targetTeam: 'enemy',
+          availableInAbilityDraft: true,
+          verifiedPatch: '7.42a',
+          statusEffects: [status],
+          evidence: evidenceMechanic,
+        },
+      ]
+      const candidates = [
+        {
+          abilityName: `parity_enemy_source_${index}`,
+          displayName: 'Enemy status source',
+          mechanics: sourceMechanics,
+        },
+        {
+          abilityName: 'parity_strong_cleanse',
+          displayName: 'Strong cleanse',
+          mechanics: strongDispel,
+        },
+      ]
+      const legacy = discoverDraftPlanMatches({
+        candidates,
+        draftedAbilityNames: [],
+        enemyAbilityNames: [`parity_enemy_source_${index}`],
+        modelRules: [],
+      })
+      const canonical = composeMechanicPlans({
+        draftedFacts: bindings(`parity_enemy_source_${index}`, sourceMechanics, 'enemy'),
+        candidateFacts: bindings('parity_strong_cleanse', strongDispel),
+        patch: '7.42a',
+      })
+
+      expect(
+        legacy.some(
+          (match) =>
+            match.abilityName === 'parity_strong_cleanse' && match.plan === 'statusCounter',
+        ),
+        `legacy should reject ${dispelClass.label} dispel metadata`,
+      ).toBe(false)
+      expect(
+        canonical.plans.some((plan) =>
+          plan.steps.some((step) => step.abilityName === 'parity_strong_cleanse'),
+        ),
+        `canonical should reject ${dispelClass.label} dispel metadata`,
+      ).toBe(false)
+    }
+  })
+
+  it('keeps cleanse and purge direction aligned and rejects the wrong dispel target side', () => {
+    const enemyBuff: InnateAbilityMechanic[] = [
+      {
+        kind: 'buff',
+        trigger: 'cast',
+        targetTeam: 'ally',
+        availableInAbilityDraft: true,
+        verifiedPatch: '7.42a',
+        statusEffects: [
+          {
+            id: 'parity_enemy_armor_buff',
+            type: 'armor_bonus',
+            disposition: 'buff',
+            targetTeam: 'ally',
+            dispel: 'basic',
+          },
+        ],
+        evidence: evidenceMechanic,
+      },
+    ]
+    const enemyPurge: InnateAbilityMechanic[] = [
+      {
+        kind: 'dispel',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        dispelStrength: 'strong',
+        availableInAbilityDraft: true,
+        verifiedPatch: '7.42a',
+        evidence: evidenceMechanic,
+      },
+    ]
+    const candidates = [
+      { abilityName: 'parity_enemy_buff', displayName: 'Enemy buff', mechanics: enemyBuff },
+      { abilityName: 'parity_purge', displayName: 'Purge', mechanics: enemyPurge },
+    ]
+    const legacy = discoverDraftPlanMatches({
+      candidates,
+      draftedAbilityNames: [],
+      enemyAbilityNames: ['parity_enemy_buff'],
+      modelRules: [],
+    })
+    const canonical = composeMechanicPlans({
+      draftedFacts: bindings('parity_enemy_buff', enemyBuff, 'enemy'),
+      candidateFacts: bindings('parity_purge', enemyPurge),
+      patch: '7.42a',
+    })
+
+    expect(
+      legacy.some(
+        (match) =>
+          match.abilityName === 'parity_purge' &&
+          match.plan === 'statusCounter' &&
+          match.statusCounterKind === 'purge',
+      ),
+    ).toBe(true)
+    expect(
+      canonical.plans.some(
+        (plan) =>
+          plan.steps.some((step) => step.abilityName === 'parity_purge') &&
+          plan.matches.some(
+            (match) =>
+              match.kind === 'dispel_counter' &&
+              match.statusType === 'armor_bonus' &&
+              match.reason.includes('purge'),
+          ),
+      ),
+    ).toBe(true)
+
+    const wrongSideDispel = enemyPurge.map((mechanic) => ({
+      ...mechanic,
+      targetTeam: 'ally' as const,
+    }))
+    const wrongSideLegacy = discoverDraftPlanMatches({
+      candidates: [
+        candidates[0],
+        { abilityName: 'parity_purge', displayName: 'Wrong-side dispel', mechanics: wrongSideDispel },
+      ],
+      draftedAbilityNames: [],
+      enemyAbilityNames: ['parity_enemy_buff'],
+      modelRules: [],
+    })
+    const wrongSideCanonical = composeMechanicPlans({
+      draftedFacts: bindings('parity_enemy_buff', enemyBuff, 'enemy'),
+      candidateFacts: bindings('parity_purge', wrongSideDispel),
+      patch: '7.42a',
+    })
+    expect(
+      wrongSideLegacy.some(
+        (match) => match.abilityName === 'parity_purge' && match.plan === 'statusCounter',
+      ),
+    ).toBe(false)
+    expect(
+      wrongSideCanonical.plans.some((plan) =>
+        plan.steps.some((step) => step.abilityName === 'parity_purge'),
+      ),
+    ).toBe(false)
+  })
+
+  it('matches status type and reviewed family selectors across engines, rejecting type, polarity and side mismatches', () => {
+    const sourceMechanics: InnateAbilityMechanic[] = [
+      {
+        kind: 'debuff',
+        trigger: 'cast',
+        targetTeam: 'enemy',
+        availableInAbilityDraft: true,
+        verifiedPatch: '7.42a',
+        statusEffects: [
+          {
+            id: 'parity_hard_disable',
+            type: 'stun',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+          },
+        ],
+        evidence: evidenceMechanic,
+      },
+    ]
+    const selectorCases: {
+      label: string
+      interaction: NonNullable<InnateAbilityMechanic['targetStatusInteractions']>[number]
+      expected: boolean
+    }[] = [
+      {
+        label: 'matching status type',
+        interaction: {
+          statusType: 'stun',
+          relationship: 'requires',
+          targetTeam: 'enemy',
+          disposition: 'debuff',
+        },
+        expected: true,
+      },
+      {
+        label: 'matching reviewed hard-disable family',
+        interaction: {
+          statusFamily: 'hard_disable',
+          relationship: 'requires',
+          targetTeam: 'enemy',
+          disposition: 'debuff',
+        },
+        expected: true,
+      },
+      {
+        label: 'wrong status type',
+        interaction: {
+          statusType: 'root',
+          relationship: 'requires',
+          targetTeam: 'enemy',
+          disposition: 'debuff',
+        },
+        expected: false,
+      },
+      {
+        label: 'wrong status polarity',
+        interaction: {
+          statusType: 'stun',
+          relationship: 'requires',
+          targetTeam: 'enemy',
+          disposition: 'buff',
+        },
+        expected: false,
+      },
+      {
+        label: 'wrong target side',
+        interaction: {
+          statusType: 'stun',
+          relationship: 'requires',
+          targetTeam: 'ally',
+          disposition: 'debuff',
+        },
+        expected: false,
+      },
+      {
+        label: 'wrong reviewed status family',
+        interaction: {
+          statusFamily: 'mobility_buff',
+          relationship: 'requires',
+          targetTeam: 'enemy',
+          disposition: 'debuff',
+        },
+        expected: false,
+      },
+    ]
+
+    for (const [index, selectorCase] of selectorCases.entries()) {
+      const followUpMechanics: InnateAbilityMechanic[] = [
+        {
+          kind: 'debuff',
+          trigger: 'cast',
+          targetTeam: 'enemy',
+          availableInAbilityDraft: true,
+          verifiedPatch: '7.42a',
+          targetStatusInteractions: [selectorCase.interaction],
+          evidence: evidenceMechanic,
+        },
+      ]
+      const sourceAbilityName = 'parity_status_source'
+      const candidateAbilityName = `parity_follow_up_${index}`
+      const candidates = [
+        {
+          abilityName: sourceAbilityName,
+          displayName: 'Status source',
+          mechanics: sourceMechanics,
+        },
+        {
+          abilityName: candidateAbilityName,
+          displayName: selectorCase.label,
+          mechanics: followUpMechanics,
+        },
+      ]
+      const legacy = discoverDraftPlanMatches({
+        candidates,
+        draftedAbilityNames: [sourceAbilityName],
+        modelRules: [],
+      })
+      const canonical = composeMechanicPlans({
+        draftedFacts: bindings(sourceAbilityName, sourceMechanics),
+        candidateFacts: bindings(candidateAbilityName, followUpMechanics),
+        patch: '7.42a',
+      })
+      expect(
+        legacy.some(
+          (match) =>
+            match.abilityName === candidateAbilityName && match.plan === 'statusFollowup',
+        ),
+        `legacy: ${selectorCase.label}`,
+      ).toBe(selectorCase.expected)
+      expect(
+        canonical.plans.some((plan) =>
+          plan.steps.some((step) => step.abilityName === candidateAbilityName),
+        ),
+        `canonical: ${selectorCase.label}`,
+      ).toBe(selectorCase.expected)
+    }
+  })
+
   it('preserves controlled-summon recipient plans when ownership is explicit', () => {
     const buffMechanics: InnateAbilityMechanic[] = [
       {

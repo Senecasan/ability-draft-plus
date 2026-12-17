@@ -63,6 +63,10 @@ import {
   type RuntimeMechanicDraftContext,
 } from './mechanic-draft-context-provider'
 import {
+  buildMechanicShadowComparison,
+  type MechanicShadowComparisonReport,
+} from './mechanic-shadow-comparison'
+import {
   RESCAN_GUARD_MAX_CONSECUTIVE_REJECTIONS,
   PERSONAL_SCORE_DELTA_EPSILON,
   NEED_SCARCITY_REF,
@@ -148,6 +152,8 @@ export interface ScanProcessorOutput {
   updatedState: DraftSessionState
   /** Internal normalized mechanic context; deliberately not part of the overlay payload. */
   mechanicDraftContext: RuntimeMechanicDraftContext
+  /** Internal legacy/canonical diff; never included in the overlay payload. */
+  mechanicShadowComparison: MechanicShadowComparisonReport
   /**
    * True when a rescan was discarded by the contamination guard (a previously
    * confident pick slot read as unknown — an in-game hover tooltip covered the
@@ -646,15 +652,16 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
 
   // Pair-level interaction rules react to eligible damage events from abilities
   // owned by the drafter. They are separate from model-bound innate rules.
+  const legacyAbilityInteractionMatches = evaluateAbilityInteractions({
+    candidates: innateCandidates,
+    rules: ABILITY_INTERACTION_RULES,
+    draftedAbilityNames: [...myPickNames],
+  })
   const abilityInteractionMatchesByAbility = new Map<
     string,
     ReturnType<typeof evaluateAbilityInteractions>
   >()
-  for (const match of evaluateAbilityInteractions({
-    candidates: innateCandidates,
-    rules: ABILITY_INTERACTION_RULES,
-    draftedAbilityNames: [...myPickNames],
-  })) {
+  for (const match of legacyAbilityInteractionMatches) {
     const existing = abilityInteractionMatchesByAbility.get(match.abilityName) ?? []
     existing.push(match)
     abilityInteractionMatchesByAbility.set(match.abilityName, existing)
@@ -663,22 +670,41 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   // Compose contextual draft plans from recipient/effect mechanics. These are
   // not named pair rules: any eligible summon can match a picked controlled-unit
   // buff, and model innates contribute their own effect sources.
-  const draftPlanMatchesByAbility = new Map<
-    string,
-    ReturnType<typeof discoverDraftPlanMatches>[number][]
-  >()
-  for (const match of discoverDraftPlanMatches({
+  const legacyDraftPlanMatches = discoverDraftPlanMatches({
     candidates: innateCandidates,
     draftedAbilityNames: [...myPickNames],
     enemyAbilityNames: [...enemyPickNames],
     modelHeroName: myModel?.heroName ?? null,
     modelDisplayName: myModel?.heroDisplayName,
     modelRules: INNATE_RULES,
-  })) {
+  })
+  const draftPlanMatchesByAbility = new Map<
+    string,
+    ReturnType<typeof discoverDraftPlanMatches>[number][]
+  >()
+  for (const match of legacyDraftPlanMatches) {
     const existing = draftPlanMatchesByAbility.get(match.abilityName) ?? []
     existing.push(match)
     draftPlanMatchesByAbility.set(match.abilityName, existing)
   }
+
+  // Diagnostic shadow comparison: the report is returned only to the main
+  // process for local logging. It does not feed score, ranking or overlay data.
+  const sourceAbilityNamesByDisplayName = new Map<string, string[]>()
+  for (const candidate of innateCandidates) {
+    const names = sourceAbilityNamesByDisplayName.get(candidate.displayName) ?? []
+    names.push(candidate.abilityName)
+    sourceAbilityNamesByDisplayName.set(candidate.displayName, names)
+  }
+  const mechanicShadowComparison = buildMechanicShadowComparison({
+    legacyDraftPlanMatches,
+    legacyAbilityInteractionMatches,
+    canonicalComposition: mechanicDraftContext.composition,
+    sourceAbilityNamesByDisplayName,
+    legacyDraftedAbilityNames: [...myPickNames],
+    legacyEnemyAbilityNames: [...enemyPickNames],
+    coverage: mechanicDraftContext.coverage,
+  })
 
   // Dependency gate (requires): an ability with requirements is only ever
   // SUGGESTED once one is satisfied — a listed ability among MY drafted picks,
@@ -1133,6 +1159,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     overlayPayload,
     updatedState: state,
     mechanicDraftContext,
+    mechanicShadowComparison,
     rescanRejected,
     rescanRebaselined,
     rescanHasty,

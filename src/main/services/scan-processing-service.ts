@@ -7,6 +7,8 @@ import type { WindowManager } from './window-manager'
 import type { ScanResult } from '@shared/types'
 import type { InitialScanResults } from '@shared/types/ml'
 import { processScanResults } from '@core/domain/scan-processor'
+import { createMechanicShadowMetricsCollector } from '@core/domain/mechanic-shadow-comparison'
+import type { MechanicShadowMetricsSnapshot } from '@core/domain/mechanic-shadow-comparison'
 
 // @DEV-GUIDE: Bridges ML scan results to the overlay UI. After the ML worker returns raw
 // ability/hero detections, this service:
@@ -21,6 +23,7 @@ import { processScanResults } from '@core/domain/scan-processor'
 // and has zero Electron imports. This service is the Electron-aware adapter that feeds it.
 
 const logger = log.scope('scan-processing')
+const mechanicShadowMetrics = createMechanicShadowMetricsCollector()
 
 export interface ScanProcessingService {
   handleScanResults(
@@ -31,6 +34,8 @@ export interface ScanProcessingService {
     playerCardTiles?: import('@core/domain/slot-row-correlation').PlayerCardCapture[],
   ): void
   recomputeFromCache(): void
+  /** In-memory shadow totals for main-process diagnostics; never sent to renderer. */
+  getMechanicShadowMetrics(): MechanicShadowMetricsSnapshot
 }
 
 export function createScanProcessingService(
@@ -122,6 +127,33 @@ export function createScanProcessingService(
         targetResolution: resolution,
         scaleFactor,
       })
+
+      // Record only accepted, fresh scans. Recompute-from-cache, rejected,
+      // hasty and forced-rebaseline scans are not independent shadow samples.
+      if (
+        !preserveGuardFlags &&
+        !output.rescanRejected &&
+        !output.rescanHasty &&
+        !output.rescanRebaselined
+      ) {
+        mechanicShadowMetrics.record(output.mechanicShadowComparison)
+        const shadowTotals = mechanicShadowMetrics.snapshot()
+        logger.debug('Mechanic shadow comparison updated', {
+          scansRecorded: shadowTotals.scansRecorded,
+          categories: Object.fromEntries(
+            Object.entries(shadowTotals.categories).map(([category, totals]) => [
+              category,
+              {
+                evaluatedSamples: totals.evaluatedSamples,
+                skippedSamples: totals.skippedSamples,
+                truePositives: totals.truePositives,
+                falsePositives: totals.falsePositives,
+                falseNegatives: totals.falseNegatives,
+              },
+            ]),
+          ),
+        })
+      }
 
       // Update store with new state
       store.setState({
@@ -243,6 +275,10 @@ export function createScanProcessingService(
         scaleFactor: lastScaleFactor,
         preserveGuardFlags: true,
       })
+    },
+
+    getMechanicShadowMetrics() {
+      return mechanicShadowMetrics.snapshot()
     },
   }
 }

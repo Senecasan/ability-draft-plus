@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getInnateAbilityMechanics } from '@core/domain/innate-ability-mechanics'
 import { adaptLegacyAbilityMechanics } from '@core/domain/legacy-mechanic-adapter'
 import { MECHANIC_FACT_SCHEMA_VERSION } from '@core/domain/mechanic-fact-model'
-import { createMechanicFactsService } from '../../../..//src/main/services/mechanic-facts-service'
+import { createMechanicFactsService } from '../../../../src/main/services/mechanic-facts-service'
 
 vi.mock('electron', () => ({
   app: {

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { processScanResults } from '@core/domain/scan-processor'
+import { createLocalMechanicFactsProvider } from '@core/domain/local-mechanic-fact-dataset'
 import type { ScanProcessorInput } from '@core/domain/scan-processor'
 import type { ScanResult, AbilityDetail, SlotCoordinate } from '@shared/types'
 import type { InitialScanResults } from '@shared/types/ml'
@@ -299,17 +300,36 @@ describe('processScanResults', () => {
       )
     })
 
-    it('exposes normalized mechanic context separately from the overlay payload', () => {
-      const { mechanicDraftContext, overlayPayload } = processScanResults(makeInitialScanInput())
-
-      expect(mechanicDraftContext.context.completeness.self).toBe('unknown')
-      expect(mechanicDraftContext.context.completeness.patch).toBe('unknown')
-      expect(mechanicDraftContext.coverage).toEqual({
-        abilityFacts: 'legacy_curated_subset',
-        heroModelFacts: 'unavailable',
-        patch: 'unknown',
+    it('keeps normalized mechanic facts shadow-only and outside the overlay payload', () => {
+      const baseline = processScanResults(makeInitialScanInput())
+      const input = makeInitialScanInput()
+      const provider = createLocalMechanicFactsProvider({
+        today: '2026-12-17',
+        patchManifest: {
+          schemaVersion: 1,
+          patch: '7.42a',
+          checkedAt: '2026-12-17',
+          staleAfterDays: 7,
+          source: {
+            provider: 'valve_official',
+            url: 'https://www.dota2.com/news/updates/9016',
+            publishedAt: '2026-11-24',
+          },
+        },
       })
-      expect(overlayPayload).not.toHaveProperty('mechanicDraftContext')
+      if (!provider.lookup) throw new Error('Expected validated local mechanic facts lookup.')
+
+      input.deps = { ...input.deps, mechanicFacts: provider.lookup }
+      const injected = processScanResults(input)
+
+      expect(injected.mechanicDraftContext.context.completeness.patch).toBe('known')
+      expect(injected.mechanicDraftContext.coverage).toEqual({
+        abilityFacts: 'injected_with_legacy_fallback',
+        heroModelFacts: 'unavailable',
+        patch: 'known',
+      })
+      expect(injected.overlayPayload).toEqual(baseline.overlayPayload)
+      expect(injected.overlayPayload).not.toHaveProperty('mechanicDraftContext')
     })
 
     it('uses OCR model assignments when building the scan runtime context', () => {

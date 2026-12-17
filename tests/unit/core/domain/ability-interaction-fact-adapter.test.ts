@@ -85,6 +85,52 @@ function composeWithSource(
   })
 }
 
+function composeWithDraftedSource(
+  ruleId: string,
+  sourceAbilityName: string,
+  sourceMechanics: readonly InnateAbilityMechanic[],
+  additionalDraftedAbilityNames: readonly string[] = [],
+) {
+  const rule = interactionRule(ruleId)
+  const draftedAbilityNames = [sourceAbilityName, ...additionalDraftedAbilityNames]
+  const draftedFacts = [
+    ...bindFacts(sourceAbilityName, sourceMechanics),
+    ...additionalDraftedAbilityNames.flatMap((abilityName) =>
+      bindFacts(abilityName, getInnateAbilityMechanics(abilityName)),
+    ),
+  ]
+  const candidateFacts = adaptAbilityInteractionRule(rule).map((fact) => ({
+    fact,
+    ownerSide: 'friendly' as const,
+  }))
+
+  return composeMechanicPlans({
+    draftedFacts,
+    candidateFacts,
+    draftedAbilityNames,
+    patch: '7.42a',
+  })
+}
+
+function composeWithNeitherAbilityDrafted(
+  ruleId: string,
+  sourceAbilityName: string,
+  sourceMechanics: readonly InnateAbilityMechanic[],
+) {
+  const candidateFacts = [
+    ...bindFacts(sourceAbilityName, sourceMechanics),
+    ...adaptAbilityInteractionRule(interactionRule(ruleId)).map((fact) => ({
+      fact,
+      ownerSide: 'friendly' as const,
+    })),
+  ]
+  return composeMechanicPlans({
+    draftedFacts: [],
+    candidateFacts,
+    patch: '7.42a',
+  })
+}
+
 function matchingEvents(
   result: ReturnType<typeof composeWithSource> | ReturnType<typeof composeWithDamageSource>,
   listenerAbilityName: string,
@@ -412,6 +458,126 @@ describe('adaptAbilityInteractionRule', () => {
         },
       }),
     ).toEqual(legacyTorrentPairBothDrafted.map(normalizeLegacyAbilityInteractionResult))
+  })
+
+  it('matches source-only draft orientation for Sticky Napalm and Liquid Frost', () => {
+    const pairCases = [
+      {
+        ruleId: 'batrider-sticky-napalm-owner-damage-events',
+        listenerAbilityName: 'batrider_sticky_napalm',
+        additionalDraftedAbilityNames: [],
+      },
+      {
+        ruleId: 'jakiro-liquid-frost-owner-damage-events',
+        listenerAbilityName: 'jakiro_macropyre',
+        additionalDraftedAbilityNames: ['jakiro_liquid_fire'],
+      },
+    ] as const
+
+    for (const pairCase of pairCases) {
+      const rule = interactionRule(pairCase.ruleId)
+      const candidates = [
+        {
+          abilityName: pairCase.listenerAbilityName,
+          displayName: pairCase.listenerAbilityName,
+          mechanics: getInnateAbilityMechanics(pairCase.listenerAbilityName),
+        },
+        {
+          abilityName: 'kunkka_torrent',
+          displayName: 'Torrent',
+          mechanics: [eligiblePeriodicDamage],
+        },
+        ...pairCase.additionalDraftedAbilityNames.map((abilityName) => ({
+          abilityName,
+          displayName: abilityName,
+          mechanics: getInnateAbilityMechanics(abilityName),
+        })),
+      ]
+      const draftedAbilityNames = ['kunkka_torrent', ...pairCase.additionalDraftedAbilityNames]
+      const legacy = evaluateAbilityInteractions({
+        candidates,
+        rules: [rule],
+        draftedAbilityNames,
+      })
+      const legacyPairResults = legacy.filter(
+        (match) =>
+          match.sourceAbilityName === 'kunkka_torrent' &&
+          match.candidateAbilityName === pairCase.listenerAbilityName,
+      )
+
+      expect(legacyPairResults).toHaveLength(1)
+
+      const canonical = composeWithDraftedSource(
+        pairCase.ruleId,
+        'kunkka_torrent',
+        [eligiblePeriodicDamage],
+        pairCase.additionalDraftedAbilityNames,
+      )
+      const canonicalMatches = matchingEvents(
+        canonical,
+        pairCase.listenerAbilityName,
+      )
+      expect(canonicalMatches).toHaveLength(1)
+      expect(
+        projectCanonicalAbilityInteractionResults({
+          rule,
+          matches: canonicalMatches,
+          draftedAbilityNames,
+          displayNameByAbilityName: {
+            kunkka_torrent: 'Torrent',
+            [pairCase.listenerAbilityName]: pairCase.listenerAbilityName,
+          },
+        }),
+      ).toEqual(legacyPairResults.map(normalizeLegacyAbilityInteractionResult))
+    }
+  })
+
+  it('does not produce pair results when neither source nor listener is drafted', () => {
+    const ruleIds = [
+      'batrider-sticky-napalm-owner-damage-events',
+      'jakiro-liquid-frost-owner-damage-events',
+    ] as const
+
+    for (const ruleId of ruleIds) {
+      const rule = interactionRule(ruleId)
+      const listenerAbilityName = rule.reactorAbilityNames[0]
+      const legacy = evaluateAbilityInteractions({
+        candidates: [
+          {
+            abilityName: listenerAbilityName,
+            displayName: listenerAbilityName,
+            mechanics: getInnateAbilityMechanics(listenerAbilityName),
+          },
+          {
+            abilityName: 'kunkka_torrent',
+            displayName: 'Torrent',
+            mechanics: [eligiblePeriodicDamage],
+          },
+        ],
+        rules: [rule],
+        draftedAbilityNames: [],
+      })
+      expect(legacy).toEqual([])
+
+      const canonical = composeWithNeitherAbilityDrafted(
+        ruleId,
+        'kunkka_torrent',
+        [eligiblePeriodicDamage],
+      )
+      const canonicalMatches = matchingEvents(canonical, listenerAbilityName)
+      expect(canonicalMatches).toEqual([])
+      expect(
+        projectCanonicalAbilityInteractionResults({
+          rule,
+          matches: canonicalMatches,
+          draftedAbilityNames: [],
+          displayNameByAbilityName: {
+            kunkka_torrent: 'Torrent',
+            [listenerAbilityName]: listenerAbilityName,
+          },
+        }),
+      ).toEqual([])
+    }
   })
 
   it('aggregates all matching source damage components into one legacy pair result', () => {

@@ -304,14 +304,16 @@ function matchStatusFollowUps(
   patchUnknown: boolean,
 ): MechanicFactMatch[] {
   const matches: MechanicFactMatch[] = []
-  const sourceStatuses = source.fact.effects.flatMap((effect) =>
-    effect.kind === 'status' && effect.status ? [{ effect, status: effect.status }] : [],
+  const sourceStatuses = source.fact.effects.flatMap((effect, effectIndex) =>
+    effect.kind === 'status' && effect.status
+      ? [{ effect, status: effect.status, effectIndex }]
+      : [],
   )
   const relationships = (candidate.fact.relationships ?? []).filter(
     (relationship) => relationship.kind === 'requires' || relationship.kind === 'benefits_from',
   )
 
-  for (const { effect, status } of sourceStatuses) {
+  for (const { effect, status, effectIndex } of sourceStatuses) {
     for (const relationship of relationships) {
       if (
         !statusMatchesRelationship(
@@ -327,7 +329,7 @@ function matchStatusFollowUps(
       }
       const conditions = collectConditions([source, candidate], relationship.conditions)
       matches.push({
-        id: `status_follow_up:${source.fact.id}:${candidate.fact.id}:${status.id}`,
+        id: `status_follow_up:${source.fact.id}:${candidate.fact.id}:${effectIndex}:${status.id}`,
         kind: 'status_follow_up',
         sourceFactId: source.fact.id,
         candidateFactId: candidate.fact.id,
@@ -364,14 +366,16 @@ function matchDispelCounters(
   patchUnknown: boolean,
 ): MechanicFactMatch[] {
   const matches: MechanicFactMatch[] = []
-  const statuses = source.fact.effects.flatMap((effect) =>
-    effect.kind === 'status' && effect.status ? [{ effect, status: effect.status }] : [],
+  const statuses = source.fact.effects.flatMap((effect, effectIndex) =>
+    effect.kind === 'status' && effect.status
+      ? [{ effect, status: effect.status, effectIndex }]
+      : [],
   )
   const dispels = candidate.fact.effects.flatMap((effect) =>
     effect.kind === 'dispel' && effect.dispel ? [effect] : [],
   )
 
-  for (const { effect: statusEffect, status } of statuses) {
+  for (const { effect: statusEffect, status, effectIndex } of statuses) {
     if (status.dispel !== 'basic' && status.dispel !== 'strong') continue
     for (const dispel of dispels) {
       const strength = dispel.dispel?.strength ?? 'unknown'
@@ -394,7 +398,7 @@ function matchDispelCounters(
 
       const conditions = collectConditions([source, candidate])
       matches.push({
-        id: `dispel_counter:${source.fact.id}:${candidate.fact.id}:${status.id}`,
+        id: `dispel_counter:${source.fact.id}:${candidate.fact.id}:${effectIndex}:${status.id}`,
         kind: 'dispel_counter',
         sourceFactId: source.fact.id,
         candidateFactId: candidate.fact.id,

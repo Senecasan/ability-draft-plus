@@ -201,6 +201,44 @@ describe('full legacy mechanic parity audit', () => {
     })
   })
 
+  it('records both verified directions of Troll Battle Stance as typed sub-effects', () => {
+    const coverage = buildLegacyParityAudit().innateTypedTransformationCoverage
+
+    expect(coverage).toMatchObject({
+      totalRules: 18,
+      rulesWithTypedTransformations: 1,
+      transformationFactCount: 2,
+      fullRuleMappings: 0,
+      scope: 'verified_directional_transformation_subeffects_only_not_full_innate_effect_mapping',
+      mappings: [
+        {
+          ruleId: 'troll-warlord-battle-stance-whirling-axes',
+          sourceAbilityName: 'troll_warlord_whirling_axes_melee',
+          factId: 'troll_warlord_whirling_axes_melee:0:transformation',
+          transformationId: 'battle_stance',
+          transformationState: 'enabled',
+          requiredHeroModel: 'trollwarlord',
+          evidenceUrl: 'https://liquipedia.net/dota2/Troll_Warlord',
+          evidenceState: 'verified',
+          abilityDraftAvailability: 'available',
+          remainsPartial: true,
+        },
+        {
+          ruleId: 'troll-warlord-battle-stance-whirling-axes',
+          sourceAbilityName: 'troll_warlord_whirling_axes_ranged',
+          factId: 'troll_warlord_whirling_axes_ranged:0:transformation',
+          transformationId: 'battle_stance',
+          transformationState: 'disabled',
+          requiredHeroModel: 'trollwarlord',
+          evidenceUrl: 'https://liquipedia.net/dota2/Troll_Warlord',
+          evidenceState: 'verified',
+          abilityDraftAvailability: 'available',
+          remainsPartial: true,
+        },
+      ],
+    })
+  })
+
   it('keeps the attack-carry legacy plan explicitly unsupported', () => {
     const audit = buildLegacyParityAudit()
     const attackCarry = audit.entries.find(

@@ -212,7 +212,6 @@ describe('status producer/consumer and dispel parity', () => {
     { name: 'Bristleback Viscous Nasal Goo', source: 'bristleback_viscous_nasal_goo' },
     { name: 'Tidehunter Gush', source: 'tidehunter_gush' },
     { name: 'Templar Assassin Meld', source: 'templar_assassin_meld' },
-    { name: 'Slardar Corrosive Haze', source: 'slardar_corrosive_haze' },
     { name: 'Vengeful Spirit Wave of Terror', source: 'vengefulspirit_wave_of_terror' },
   ])('$name -> active Quill Spray armor-reduction follow-up', ({ source }) => {
     const producer = INNATE_ABILITY_MECHANICS[source]
@@ -222,6 +221,18 @@ describe('status producer/consumer and dispel parity', () => {
     expect(result.canonical).toBe(true)
     expect(result.statusType).toBe('armor_reduction')
     expect(result.reason).toContain('status type "armor_reduction"')
+  })
+
+  it('does not use catalog-only Slardar Corrosive Haze as an Ability Draft producer', () => {
+    const source = 'slardar_corrosive_haze'
+    const producer = INNATE_ABILITY_MECHANICS[source]
+    const consumer = INNATE_ABILITY_MECHANICS.bristleback_quill_spray.filter(
+      (mechanic) => mechanic.kind === 'damage',
+    )
+    expect(producer.every((mechanic) => mechanic.availableInAbilityDraft === false)).toBe(true)
+    const result = runRegisteredStatusFollowupParity(source, producer, consumer)
+    expect(result.legacy).toBe(false)
+    expect(result.canonical).toBe(false)
   })
 
   it('rejects invalid armor-reduction follow-up sides, polarity, type, status, relation, ownership and gates', () => {

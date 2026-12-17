@@ -11,6 +11,7 @@ import { createScreenshotService } from './services/screenshot-service'
 import { createCachedWindowCaptureService } from './services/cached-window-capture-service'
 import { createScanProcessingService } from './services/scan-processing-service'
 import { loadAbilityTags } from './services/ability-tags-service'
+import { loadMechanicFacts } from './services/mechanic-facts-service'
 import { createStreamServerService } from './services/stream-server-service'
 import { createIconCacheService } from './services/icon-cache-service'
 import { createGsiCfgService } from './services/gsi-cfg-service'
@@ -172,6 +173,8 @@ app.whenReady().then(async () => {
     spotDetectionService,
     slotMappingService,
     loadAbilityTags(),
+    // Shadow-only canonical context; legacy scoring, ranking and UI remain the production path.
+    loadMechanicFacts(),
   )
   const appHandlers = createAppStoreHandlers(appStore)
   const bridge = createZustandBridge(appStore, { handlers: appHandlers })

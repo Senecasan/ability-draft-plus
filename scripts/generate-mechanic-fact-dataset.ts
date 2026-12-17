@@ -24,9 +24,17 @@ if (process.argv.slice(2).some((arg) => arg !== '--check')) {
 }
 
 const abilityEntries = Object.entries(INNATE_ABILITY_MECHANICS)
-const facts = abilityEntries.flatMap(([abilityName, mechanics]) =>
-  adaptLegacyAbilityMechanics(abilityName, mechanics),
-)
+const facts = abilityEntries
+  .flatMap(([abilityName, mechanics]) => adaptLegacyAbilityMechanics(abilityName, mechanics))
+  .map((fact) => ({
+    ...fact,
+    // These records are reviewed as a patch snapshot, not an open-ended
+    // promise that the behavior remains unchanged in future gameplay patches.
+    patch: {
+      ...fact.patch,
+      verifiedThrough: fact.patch.verifiedThrough ?? fact.patch.verifiedFrom,
+    },
+  }))
 const dataset = {
   schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
   facts,
@@ -52,6 +60,7 @@ const manifest = {
   abilityDraftAbilityCount,
   factCount: facts.length,
   verifiedPatches: patches,
+  patchValidityPolicy: 'single_verified_patch_snapshot',
   baselinePatchSource: BASELINE_PATCH_SOURCE,
   heroModelFactsIncluded: false,
   notes:

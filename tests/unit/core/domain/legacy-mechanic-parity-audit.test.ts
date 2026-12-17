@@ -157,6 +157,52 @@ describe('full legacy mechanic parity audit', () => {
     expect(coverage.scope).toBe('candidate_kinds_are_hints_not_typed_fact_mappings')
   })
 
+  it('reports real InnateRule to MechanicalFact links without claiming typed effect parity', () => {
+    const coverage = buildLegacyParityAudit().innateMechanicalFactAdapterCoverage
+
+    expect(coverage).toMatchObject({
+      totalRules: 18,
+      rulesWithCandidateMatches: 15,
+      rulesWithoutCandidateMatches: 3,
+      fullEffectMappings: 0,
+      scope: 'links_existing_mechanical_facts_without_inventing_innate_effects',
+    })
+    expect(coverage.rulesWithMechanicalFactLinks).toBeGreaterThan(0)
+    expect(coverage.rulesWithCandidateOnlyLinks).toBeGreaterThan(0)
+    expect(coverage.candidateMatchCount).toBeGreaterThanOrEqual(15)
+    expect(coverage.matchedFactCount).toBeGreaterThan(0)
+    expect(
+      coverage.rules
+        .filter((rule) => rule.status === 'no_candidate_match')
+        .map((rule) => rule.ruleId)
+        .sort(),
+    ).toEqual([
+      'faceless-void-chronosphere-model-immunity',
+      'lone-druid-summon-spirit-bear-savage-roar',
+      'lone-druid-summon-spirit-bear-spirit-link',
+    ])
+
+    const bane = coverage.rules.find(
+      (rule) => rule.ruleId === 'bane-nightmare-attacks-on-sleeping-units',
+    )
+    expect(bane).toMatchObject({
+      status: 'candidate_only',
+      candidateMatchCount: 1,
+      matchedFactCount: 0,
+      candidateAbilityNames: ['bane_nightmare'],
+      matchedFactIds: [],
+      candidateOnlyAbilityNames: ['bane_nightmare'],
+    })
+
+    const beastmaster = coverage.rules.find(
+      (rule) => rule.ruleId === 'beastmaster-inner-beast-player-controlled-units',
+    )
+    expect(beastmaster?.status).toBe('mechanical_facts_linked')
+    expect(beastmaster?.candidateMatchCount).toBeGreaterThan(0)
+    expect(beastmaster?.matchedFactCount).toBeGreaterThan(0)
+    expect(beastmaster?.matchedFactIds.length).toBeGreaterThan(0)
+  })
+
   it('records only the three verified ability-grant sub-effects as typed', () => {
     const coverage = buildLegacyParityAudit().innateTypedSubeffectCoverage
 

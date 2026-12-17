@@ -13,6 +13,7 @@ import {
   INNATE_ABILITY_MECHANICS,
   type InnateAbilityMechanic,
 } from '@core/domain/innate-ability-mechanics'
+import type { UpgradeKind } from '@core/domain/ability-tags'
 import {
   matchMechanicFactInteractions,
   type MechanicFactBinding,
@@ -108,6 +109,7 @@ function legacyPairResults(
   sourceAbilityName: string,
   sourceMechanic: InnateAbilityMechanic,
   draftedAbilityNames: readonly string[],
+  ownedUpgrades?: readonly UpgradeKind[],
 ) {
   const listenerAbilityName = rule.reactorAbilityNames[0]
   const candidateNames = [
@@ -125,6 +127,7 @@ function legacyPairResults(
     candidates,
     rules: [rule],
     draftedAbilityNames,
+    ...(ownedUpgrades !== undefined ? { ownedUpgrades } : {}),
   }).filter(
     (match) =>
       match.ruleId === rule.id &&
@@ -180,12 +183,14 @@ function projectedCanonicalResults(
   matches: ReturnType<typeof canonicalPairMatches>,
   sourceAbilityName: string,
   draftedAbilityNames: readonly string[],
+  ownedUpgrades?: readonly UpgradeKind[],
 ) {
   const listenerAbilityName = rule.reactorAbilityNames[0]
   return projectCanonicalAbilityInteractionResults({
     rule,
     matches,
     draftedAbilityNames,
+    ...(ownedUpgrades !== undefined ? { ownedUpgrades } : {}),
     displayNameByAbilityName: {
       [sourceAbilityName]: sourceAbilityName,
       [listenerAbilityName]: listenerAbilityName,
@@ -246,6 +251,78 @@ describe('Batrider/Jakiro pair parity matrix', () => {
     // states, less the impossible listener-only case where Liquid Fire itself
     // is the required companion and source.
     expect(verifiedCaseCount).toBe(99)
+  })
+
+
+  it('compares upgrade readiness for unknown, missing and owned inventory snapshots across draft states', () => {
+    const inventoryStates: {
+      label: string
+      ownedUpgrades: readonly UpgradeKind[] | undefined
+    }[] = [
+      { label: 'inventory not supplied', ownedUpgrades: undefined },
+      { label: 'known empty inventory', ownedUpgrades: [] },
+      { label: 'Scepter only', ownedUpgrades: ['scepter'] },
+      { label: 'Shard owned', ownedUpgrades: ['shard'] },
+    ]
+    let verifiedCaseCount = 0
+
+    for (const rule of ABILITY_INTERACTION_RULES) {
+      for (const inventory of inventoryStates) {
+        for (const state of draftStates) {
+          const sourceAbilityName = 'inventory_source_' + rule.id
+          const draftedAbilityNames = draftedNamesForState(rule, sourceAbilityName, state)
+          const legacy = legacyPairResults(
+            rule,
+            sourceAbilityName,
+            eligibleDamage,
+            draftedAbilityNames,
+            inventory.ownedUpgrades,
+          )
+          const canonical = canonicalPairMatches(
+            rule,
+            sourceAbilityName,
+            eligibleDamage,
+            draftedAbilityNames,
+          )
+          const projected = projectedCanonicalResults(
+            rule,
+            canonical,
+            sourceAbilityName,
+            draftedAbilityNames,
+            inventory.ownedUpgrades,
+          )
+
+          expect(
+            projected,
+            rule.id + ' / ' + inventory.label + ' / ' + state,
+          ).toEqual(legacy.map(normalizeLegacyAbilityInteractionResult))
+          expect(projected).toHaveLength(
+            state === 'neither_drafted' ? 0 : state === 'both_drafted' ? 2 : 1,
+          )
+
+          const expectedReadiness =
+            rule.requiredUpgrade === undefined || inventory.ownedUpgrades === undefined
+              ? undefined
+              : inventory.ownedUpgrades.includes(rule.requiredUpgrade)
+                ? 'available'
+                : 'missing'
+          for (const result of projected) {
+            expect(result.conditional).toBe(true)
+            expect(result.draftReady).toBe(
+              rule.requiredUpgrade === undefined || expectedReadiness === 'available',
+            )
+            if (expectedReadiness) {
+              expect(result.upgradeReadiness).toBe(expectedReadiness)
+            } else {
+              expect(result).not.toHaveProperty('upgradeReadiness')
+            }
+          }
+          verifiedCaseCount += 1
+        }
+      }
+    }
+
+    expect(verifiedCaseCount).toBe(32)
   })
 
   it('covers every damage mechanism explicitly accepted by both pair rules', () => {

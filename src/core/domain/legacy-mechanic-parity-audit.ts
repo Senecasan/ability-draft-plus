@@ -83,6 +83,15 @@ export interface LegacyParityAudit {
     }[]
     scope: 'reviewed_damage_facts_compared_across_feasible_draft_states'
   }
+  pairUpgradeReadinessCoverage: {
+    totalPairRules: number
+    rulesWithUpgradeRequirement: number
+    rulesWithoutUpgradeRequirement: number
+    verifiedRuleIds: readonly string[]
+    inventoryStates: readonly ['not_supplied', 'known_empty', 'scepter_only', 'shard_owned']
+    verifiedRuleInventoryStateCases: number
+    scope: 'cross_engine_pair_contract_inventory_states_not_live_inventory_feed'
+  }
   pairEventPropertyCoverage: {
     requiredProperties: readonly AbilityDamageEventProperty[]
     legacyDamageRecordCount: number
@@ -219,6 +228,7 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
       'ability-interaction-fact-adapter.test.ts: missing/true excluded event flags are rejected by both matchers; normalized result projection remains identical for eligible events',
       'ability-interaction-fact-adapter.test.ts: no-pick, source-only, listener-only and both-picked states match the legacy pair-result contract on targeted source fixtures',
       'ability-interaction-parity-matrix.test.ts: all 13 reviewed source damage facts are compared against every feasible draft-state orientation for this listener',
+      'ability-interaction-parity-matrix.test.ts: legacy/canonical results agree across unknown, empty, Scepter-only and Shard-owned inventory snapshots for every draft orientation',
     ],
     knownGaps: [
       'Legacy and canonical candidate selection now both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
@@ -241,10 +251,12 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
       'ability-interaction-fact-adapter.test.ts: the complete normalized result equals legacy output for Shard, same-player companion, target status, evidence, damage and recommendation metadata',
       'ability-interaction-fact-adapter.test.ts: no-pick, source-only, listener-only and both-picked states match legacy with the same-player Liquid Fire dependency preserved',
       'ability-interaction-parity-matrix.test.ts: all 12 reviewed source damage facts other than Macropyre itself are compared across every feasible draft-state orientation; Liquid Fire remains a same-player prerequisite',
+      'ability-interaction-parity-matrix.test.ts: legacy/canonical results agree across unknown, empty, Scepter-only and Shard-owned inventory snapshots for every draft orientation',
     ],
     knownGaps: [
       'Legacy and canonical candidate selection both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
-      'The canonical event matcher retains the required Shard condition; targeted fixtures show the shared projector exposes the same conditional=true and draftReady=false pair contract as legacy.',
+      'The canonical event matcher retains the required Shard condition; an explicit owned-upgrade snapshot distinguishes missing from available while an omitted snapshot remains unknown.',
+      'No production inventory provider currently supplies ownedUpgrades; the new readiness contract remains fixture-tested until runtime code can provide a complete player inventory snapshot.',
       'All currently reviewed source facts and accepted mechanisms are compared across feasible draft states; new abilities and patch changes still require evidence and matching regression coverage.',
       'Canonical ownership regressions now reject mismatched owner IDs/roles; exhaustive identity evidence for every production draft-seat attribution path remains open.',
       'All 13 current curated damage records explicitly annotate the three required properties; any newly introduced or unreviewed source must remain unknown until reviewed.',
@@ -588,6 +600,21 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
     'listener_only',
     'both_drafted',
   ] as const
+  const verifiedPairUpgradeReadinessRuleIds = [
+    'batrider-sticky-napalm-owner-damage-events',
+    'jakiro-liquid-frost-owner-damage-events',
+  ] as const
+  const pairInventoryStates = [
+    'not_supplied',
+    'known_empty',
+    'scepter_only',
+    'shard_owned',
+  ] as const
+  assertExactIds(
+    'pair upgrade-readiness parity fixtures',
+    ABILITY_INTERACTION_RULES.map((rule) => rule.id),
+    verifiedPairUpgradeReadinessRuleIds,
+  )
   assertExactIds(
     'pair draft-state parity fixtures',
     ABILITY_INTERACTION_RULES.map((rule) => rule.id),
@@ -750,6 +777,20 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
         scope: 'reviewed_damage_facts_compared_across_feasible_draft_states' as const,
       }
     })(),
+    pairUpgradeReadinessCoverage: {
+      totalPairRules: abilityInteractions.length,
+      rulesWithUpgradeRequirement: ABILITY_INTERACTION_RULES.filter(
+        (rule) => rule.requiredUpgrade !== undefined,
+      ).length,
+      rulesWithoutUpgradeRequirement: ABILITY_INTERACTION_RULES.filter(
+        (rule) => rule.requiredUpgrade === undefined,
+      ).length,
+      verifiedRuleIds: verifiedPairUpgradeReadinessRuleIds,
+      inventoryStates: pairInventoryStates,
+      verifiedRuleInventoryStateCases:
+        verifiedPairUpgradeReadinessRuleIds.length * pairInventoryStates.length * pairDraftStates.length,
+      scope: 'cross_engine_pair_contract_inventory_states_not_live_inventory_feed',
+    },
     pairEventPropertyCoverage: {
       requiredProperties: requiredEventProperties,
       legacyDamageRecordCount: legacyDamageRecords.length,

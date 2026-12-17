@@ -94,6 +94,30 @@ describe('full legacy mechanic parity audit', () => {
     })
   })
 
+
+  it('records cross-engine upgrade readiness across inventory snapshots and draft states', () => {
+    const audit = buildLegacyParityAudit()
+
+    expect(audit.pairUpgradeReadinessCoverage).toEqual({
+      totalPairRules: 2,
+      rulesWithUpgradeRequirement: 1,
+      rulesWithoutUpgradeRequirement: 1,
+      verifiedRuleIds: [
+        'batrider-sticky-napalm-owner-damage-events',
+        'jakiro-liquid-frost-owner-damage-events',
+      ],
+      inventoryStates: ['not_supplied', 'known_empty', 'scepter_only', 'shard_owned'],
+      verifiedRuleInventoryStateCases: 32,
+      scope: 'cross_engine_pair_contract_inventory_states_not_live_inventory_feed',
+    })
+    expect(audit.summary.abilityInteractionRules).toEqual({
+      total: 2,
+      covered: 0,
+      partial: 2,
+      unsupported: 0,
+    })
+  })
+
   it('keeps audit entries aligned with every source registry ID', () => {
     const audit = buildLegacyParityAudit()
 

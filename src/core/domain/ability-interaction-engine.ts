@@ -58,6 +58,8 @@ export interface AbilityInteractionDamageEvent {
   properties?: AbilityDamageEventProperties
 }
 
+export type AbilityInteractionUpgradeReadiness = 'available' | 'missing'
+
 export interface AbilityInteractionMatch {
   /** Canonical interaction family for cross-engine parity comparisons. */
   kind: 'event_reaction'
@@ -81,8 +83,10 @@ export interface AbilityInteractionMatch {
   verifiedPatch: string
   /** A combat-state or upgrade condition must still be satisfied in the match. */
   conditional: boolean
-  /** All draft-pick gates are met; upgrade gates are false until inventory is known. */
+  /** All draft-pick and required-upgrade gates are met. */
   draftReady: boolean
+  /** Present only when a complete inventory snapshot was supplied for an upgrade-gated rule. */
+  upgradeReadiness?: AbilityInteractionUpgradeReadiness
   targetDebuffRequired?: boolean
   targetStatusIdsRequired?: readonly string[]
   requiredUpgrade?: UpgradeKind
@@ -173,6 +177,8 @@ export function evaluateAbilityInteractions(args: {
   candidates: readonly AbilityInteractionCandidate[]
   rules: readonly AbilityInteractionRule[]
   draftedAbilityNames?: readonly string[]
+  /** Complete owned-upgrade snapshot; omission means the inventory state is unknown. */
+  ownedUpgrades?: readonly UpgradeKind[]
 }): AbilityInteractionMatch[] {
   const candidateByName = new Map<string, AbilityInteractionCandidate>()
   for (const candidate of args.candidates) {
@@ -187,6 +193,13 @@ export function evaluateAbilityInteractions(args: {
 
   for (const rule of args.rules) {
     if (rule.requiredAbilities?.some((name) => !drafted.has(name))) continue
+
+    const upgradeReadiness =
+      rule.requiredUpgrade !== undefined && args.ownedUpgrades !== undefined
+        ? args.ownedUpgrades.includes(rule.requiredUpgrade)
+          ? 'available'
+          : 'missing'
+        : undefined
 
     for (const reactorName of rule.reactorAbilityNames) {
       const reactor = candidateByName.get(reactorName)
@@ -242,7 +255,8 @@ export function evaluateAbilityInteractions(args: {
               rule.requiredUpgrade !== undefined ||
               rule.targetDebuffRequired === true ||
               (rule.targetStatusIdsRequired?.length ?? 0) > 0,
-            draftReady: rule.requiredUpgrade === undefined,
+            draftReady: rule.requiredUpgrade === undefined || upgradeReadiness === 'available',
+            ...(upgradeReadiness ? { upgradeReadiness } : {}),
             targetDebuffRequired: rule.targetDebuffRequired,
             targetStatusIdsRequired: rule.targetStatusIdsRequired,
             requiredUpgrade: rule.requiredUpgrade,

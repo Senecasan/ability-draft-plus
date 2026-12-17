@@ -2,7 +2,9 @@ import type {
   AbilityInteractionDamageEvent,
   AbilityInteractionMatch,
   AbilityInteractionRule,
+  AbilityInteractionUpgradeReadiness,
 } from './ability-interaction-engine'
+import type { UpgradeKind } from './ability-tags'
 import type { MechanicCondition } from './mechanic-fact-model'
 import type { MechanicFactMatch } from './mechanic-fact-matcher'
 
@@ -32,6 +34,7 @@ export interface AbilityInteractionResultContract {
   >[number][]
   conditional: boolean
   draftReady: boolean
+  upgradeReadiness?: AbilityInteractionUpgradeReadiness
   targetDebuffRequired?: boolean
   targetStatusIdsRequired?: readonly string[]
   requiredUpgrade?: NonNullable<AbilityInteractionRule['requiredUpgrade']>
@@ -74,6 +77,7 @@ export function normalizeLegacyAbilityInteractionResult(
     excludedDamageProperties: [...match.excludedDamageProperties],
     conditional: match.conditional,
     draftReady: match.draftReady,
+    ...(match.upgradeReadiness ? { upgradeReadiness: match.upgradeReadiness } : {}),
     ...(match.targetDebuffRequired !== undefined
       ? { targetDebuffRequired: match.targetDebuffRequired }
       : {}),
@@ -96,6 +100,8 @@ export interface ProjectCanonicalAbilityInteractionResultsInput {
   rule: AbilityInteractionRule
   matches: readonly MechanicFactMatch[]
   draftedAbilityNames: readonly string[]
+  /** Complete owned-upgrade snapshot; omission keeps upgrade readiness unknown. */
+  ownedUpgrades?: readonly UpgradeKind[]
   displayNameByAbilityName?: Readonly<Record<string, string>>
 }
 
@@ -109,6 +115,12 @@ export function projectCanonicalAbilityInteractionResults(
 ): AbilityInteractionResultContract[] {
   const drafted = new Set(input.draftedAbilityNames)
   if (input.rule.requiredAbilities?.some((name) => !drafted.has(name))) return []
+  const upgradeReadiness =
+    input.rule.requiredUpgrade !== undefined && input.ownedUpgrades !== undefined
+      ? input.ownedUpgrades.includes(input.rule.requiredUpgrade)
+        ? 'available'
+        : 'missing'
+      : undefined
 
   const groupedMatches = new Map<string, MechanicFactMatch[]>()
   for (const match of input.matches) {
@@ -186,7 +198,8 @@ export function projectCanonicalAbilityInteractionResults(
           input.rule.requiredUpgrade !== undefined ||
           input.rule.targetDebuffRequired === true ||
           (input.rule.targetStatusIdsRequired?.length ?? 0) > 0,
-        draftReady: input.rule.requiredUpgrade === undefined,
+        draftReady: input.rule.requiredUpgrade === undefined || upgradeReadiness === 'available',
+        ...(upgradeReadiness ? { upgradeReadiness } : {}),
         ...(input.rule.targetDebuffRequired !== undefined
           ? { targetDebuffRequired: input.rule.targetDebuffRequired }
           : {}),

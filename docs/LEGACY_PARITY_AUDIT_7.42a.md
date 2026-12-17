@@ -100,7 +100,25 @@ The matrix separately checks all four accepted source mechanisms (`direct`, `per
 
 The machine-readable audit preserves the original `pairDraftStateCoverage` smoke metric and adds `pairSourceDraftStateCoverage`, which reports **99 feasible comparisons across 13 reviewed fact records**. This proves parity for the current curated registry and these modeled conditions; it does not make future or unreviewed source abilities trusted automatically.
 
-Both pair rules remain **partial**, not fully covered: the normalized result projector is still test-only, newly researched sources need explicit evidence and regression fixtures, and production actor attribution plus the broader patch/upgrade/inventory state space remain outside this matrix.
+
+### Pair upgrade inventory readiness
+
+The pair-result contract now accepts an optional `ownedUpgrades` snapshot in both the legacy evaluator and canonical projector. Its semantics are deliberately conservative:
+
+| Input state | `upgradeReadiness` | `draftReady` for a Shard-gated rule |
+|---|---|---:|
+| Argument omitted (inventory unknown) | Omitted | false |
+| Complete snapshot is empty | `missing` | false |
+| Scepter only | `missing` | false |
+| Shard owned | `available` | true |
+
+The property is emitted only when a rule has a required upgrade and the caller supplies an inventory snapshot. Passing an empty list means the inventory is known and contains no supported upgrade; omitting the argument means the inventory is not known. This preserves existing callers: with no inventory provider, a Shard-gated result remains not draft-ready rather than assuming ownership or absence.
+
+`draftReady` describes draft-pick and required-upgrade readiness only. It is not a claim that the proc is currently active: `conditional` remains true while the required target debuff/status is still a combat-state condition. The matrix compares legacy and canonical normalized pair results across both rules, all four draft-state orientations and four inventory snapshots: **32 rule/state cases**. Batrider's rule is the no-upgrade control; Jakiro's rule verifies the Shard gate.
+
+This is contract and regression coverage, not live inventory integration. No production provider currently supplies a complete owned-upgrade snapshot, so both pair rules remain **partial**.
+
+Both pair rules remain **partial**, not fully covered: the normalized result projector is still test-only, newly researched sources need explicit evidence and regression fixtures, and production actor attribution plus live inventory integration and the broader patch/upgrade state space remain outside this matrix.
 
 ### Loss-aware innate-rule bridge
 
@@ -195,7 +213,7 @@ The next work should follow the original roadmap:
 
 1. Define typed innate effects and magnitudes only where patch-reviewed evidence supports them; preserve the current legacy display category until each effect is proven.
 2. Add canonical attack-carry policy or keep that family explicitly unsupported with a documented product decision.
-3. Expand pair-rule cross-engine coverage to the complete source-ability, damage-mechanism, ownership, target-side, exception and draft-state matrix. Keep the 13 reviewed source records under regression coverage and require event-flag evidence for every newly added damage source.
+3. Continue expanding pair-rule cross-engine coverage to the complete source-ability, damage-mechanism, ownership, target-side, exception and patch matrix. The upgrade-readiness slice now covers 32 cross-engine rule/draft/inventory cases; live inventory provision and new source-ability evidence remain open. Keep the 13 reviewed source records under regression coverage and require event-flag evidence for every newly added damage source.
 4. Expand cross-engine plan parity for each unit class and status selector.
 5. Only after these gates, wire the canonical model-fact provider, then move to **3.6 Dataset and patch wiring** and **3.7 Shadow mode**.
 

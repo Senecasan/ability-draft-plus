@@ -11,6 +11,7 @@ import { createScreenshotService } from './services/screenshot-service'
 import { createCachedWindowCaptureService } from './services/cached-window-capture-service'
 import { createScanProcessingService } from './services/scan-processing-service'
 import { loadAbilityTags } from './services/ability-tags-service'
+import { loadMechanicFactsService } from './services/mechanic-facts-service'
 import { createStreamServerService } from './services/stream-server-service'
 import { createIconCacheService } from './services/icon-cache-service'
 import { createGsiCfgService } from './services/gsi-cfg-service'
@@ -163,6 +164,13 @@ app.whenReady().then(async () => {
   const spotDetectionService = createSpotDetectionService(draftStore, windowManager, streamService)
   // GSI slot <-> scan row correlation (spectate/replay name placement)
   const slotMappingService = createSlotMappingService(draftStore, streamService)
+  const mechanicFactsService = loadMechanicFactsService()
+  // Resolve the live patch asynchronously. Until Valve/Steam confirms a gameplay
+  // patch headline, mechanic context retains patch: unknown and lowers confidence.
+  if (mechanicFactsService) {
+    void mechanicFactsService.refreshCurrentPatch()
+  }
+
   const scanProcessingService = createScanProcessingService(
     draftStore,
     dbService,
@@ -172,6 +180,7 @@ app.whenReady().then(async () => {
     spotDetectionService,
     slotMappingService,
     loadAbilityTags(),
+    mechanicFactsService?.lookup,
   )
   const appHandlers = createAppStoreHandlers(appStore)
   const bridge = createZustandBridge(appStore, { handlers: appHandlers })

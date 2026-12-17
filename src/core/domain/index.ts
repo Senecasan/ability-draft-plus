@@ -175,3 +175,18 @@ export type {
   OfficialDotaPatchResolution,
   OfficialDotaPatchState,
 } from './local-mechanic-fact-dataset'
+
+export {
+  buildMechanicShadowComparison,
+  createMechanicShadowMetricsCollector,
+  MECHANIC_SHADOW_CATEGORIES,
+} from './mechanic-shadow-comparison'
+export type {
+  BuildMechanicShadowComparisonInput,
+  MechanicShadowCategory,
+  MechanicShadowCategoryComparison,
+  MechanicShadowComparisonQuality,
+  MechanicShadowComparisonSnapshot,
+  MechanicShadowMetricTotals,
+  MechanicShadowMetricsSnapshot,
+} from './mechanic-shadow-comparison'

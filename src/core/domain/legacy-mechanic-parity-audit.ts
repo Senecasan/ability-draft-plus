@@ -124,6 +124,26 @@ export interface LegacyParityAudit {
     }[]
     scope: 'verified_typed_subeffects_only_not_full_innate_effect_mapping'
   }
+  innateTypedTransformationCoverage: {
+    totalRules: number
+    rulesWithTypedTransformations: number
+    transformationFactCount: number
+    fullRuleMappings: 0
+    mappings: readonly {
+      ruleId: string
+      sourceAbilityName: string
+      factId: string
+      transformationId: string
+      transformationState: 'enabled' | 'disabled'
+      requiredHeroModel: string
+      evidenceUrl: string
+      evidenceState: 'verified'
+      abilityDraftAvailability: 'available'
+      remainsPartial: true
+      remainingGap: string
+    }[]
+    scope: 'verified_directional_transformation_subeffects_only_not_full_innate_effect_mapping'
+  }
   innateHeroCatalogue: {
     activeProfileCount: number
     pendingProfileCount: number
@@ -232,6 +252,27 @@ const VERIFIED_INNATE_ABILITY_GRANT_SUBEFFECTS = [
     grantedAbilityName: 'monkey_king_mischief',
     remainingGap:
       'The ability-grant fact and required Monkey King model condition are typed; the disguise behavior and model-specific tree restriction remain explanatory metadata rather than a complete typed transformation contract.',
+  },
+] as const
+
+const VERIFIED_INNATE_TRANSFORMATION_SUBEFFECTS = [
+  {
+    ruleId: 'troll-warlord-battle-stance-whirling-axes',
+    sourceAbilityName: 'troll_warlord_whirling_axes_melee',
+    transformationId: 'battle_stance',
+    transformationState: 'enabled',
+    requiredHeroModel: 'trollwarlord',
+    remainingGap:
+      'This fact records the on transition only. Battle Stance armor scaling, melee base attack time/range, attack-form side effects and persistence are not yet represented by this innate sub-effect.',
+  },
+  {
+    ruleId: 'troll-warlord-battle-stance-whirling-axes',
+    sourceAbilityName: 'troll_warlord_whirling_axes_ranged',
+    transformationId: 'battle_stance',
+    transformationState: 'disabled',
+    requiredHeroModel: 'trollwarlord',
+    remainingGap:
+      'This fact records the off transition only. Ranged-form attack behavior, the opposite melee transition and shared Battle Stance stat effects are not a complete typed transformation contract.',
   },
 ] as const
 
@@ -652,6 +693,76 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
         }
       }),
       scope: 'verified_typed_subeffects_only_not_full_innate_effect_mapping',
+    },
+    innateTypedTransformationCoverage: {
+      totalRules: INNATE_RULES.length,
+      rulesWithTypedTransformations: new Set(
+        VERIFIED_INNATE_TRANSFORMATION_SUBEFFECTS.map((mapping) => mapping.ruleId),
+      ).size,
+      transformationFactCount: VERIFIED_INNATE_TRANSFORMATION_SUBEFFECTS.length,
+      fullRuleMappings: 0,
+      mappings: VERIFIED_INNATE_TRANSFORMATION_SUBEFFECTS.map((mapping) => {
+        const rule = INNATE_RULES.find((entry) => entry.id === mapping.ruleId)
+        if (!rule || rule.scope === 'ability_granted') {
+          throw new Error(
+            `Typed transformation ${mapping.ruleId} must reference a hero-model rule.`,
+          )
+        }
+        if (!rule.abilityNames?.includes(mapping.sourceAbilityName)) {
+          throw new Error(
+            `Typed transformation ${mapping.sourceAbilityName} is not selected by ${mapping.ruleId}.`,
+          )
+        }
+        const sourceMechanics = INNATE_ABILITY_MECHANICS[mapping.sourceAbilityName]
+        if (!sourceMechanics) {
+          throw new Error(`Missing source mechanics for ${mapping.sourceAbilityName}.`)
+        }
+        const facts = adaptLegacyAbilityMechanics(mapping.sourceAbilityName, sourceMechanics)
+        const matchingFacts = facts.filter((fact) =>
+          fact.effects.some(
+            (effect) =>
+              effect.kind === 'transformation' &&
+              effect.transformation?.id === mapping.transformationId &&
+              effect.transformation.state === mapping.transformationState,
+          ),
+        )
+        if (matchingFacts.length !== 1) {
+          throw new Error(
+            `Expected exactly one ${mapping.transformationState} transformation for ${mapping.ruleId}; found ${matchingFacts.length}.`,
+          )
+        }
+        const fact = matchingFacts[0]
+        const requiredHeroModel = fact.conditions?.find(
+          (condition): condition is Extract<typeof condition, { kind: 'hero_model' }> =>
+            condition.kind === 'hero_model' && condition.state === 'required',
+        )?.heroName
+        if (requiredHeroModel !== mapping.requiredHeroModel) {
+          throw new Error(
+            `Transformation ${mapping.sourceAbilityName} must require model ${mapping.requiredHeroModel}.`,
+          )
+        }
+        if (fact.abilityDraftAvailability !== 'available') {
+          throw new Error(
+            `Transformation source ${mapping.sourceAbilityName} must be confirmed draftable.`,
+          )
+        }
+        if (fact.evidence.state !== 'verified') {
+          throw new Error(`Evidence for transformation ${mapping.sourceAbilityName} is not verified.`)
+        }
+        const evidenceUrl = fact.evidence.sources.find((source) => source.url)?.url
+        if (!evidenceUrl) {
+          throw new Error(`Missing evidence URL for transformation ${mapping.sourceAbilityName}.`)
+        }
+        return {
+          ...mapping,
+          factId: fact.id,
+          evidenceUrl,
+          evidenceState: 'verified' as const,
+          abilityDraftAvailability: 'available' as const,
+          remainsPartial: true as const,
+        }
+      }),
+      scope: 'verified_directional_transformation_subeffects_only_not_full_innate_effect_mapping',
     },
     innateHeroCatalogue: {
       activeProfileCount: INNATE_HERO_CATALOG.length,

@@ -1,4 +1,5 @@
 name: Temporary Format Audit
+# format the new loss-aware mechanical fact adapter
 
 on:
   push:

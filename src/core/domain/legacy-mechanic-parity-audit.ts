@@ -788,7 +788,9 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
       verifiedRuleIds: verifiedPairUpgradeReadinessRuleIds,
       inventoryStates: pairInventoryStates,
       verifiedRuleInventoryStateCases:
-        verifiedPairUpgradeReadinessRuleIds.length * pairInventoryStates.length * pairDraftStates.length,
+        verifiedPairUpgradeReadinessRuleIds.length *
+        pairInventoryStates.length *
+        pairDraftStates.length,
       scope: 'cross_engine_pair_contract_inventory_states_not_live_inventory_feed',
     },
     pairEventPropertyCoverage: {

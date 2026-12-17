@@ -727,6 +727,20 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
           validateDamageDescriptor(effect.damage, `${effectPath}.damage`, issues)
         }
       }
+      if (effect.transformation !== undefined) {
+        if (
+          effect.kind !== 'transformation' ||
+          !isRecord(effect.transformation) ||
+          !isNonEmptyString(effect.transformation.id) ||
+          !['enabled', 'disabled'].includes(String(effect.transformation.state))
+        ) {
+          addError(
+            issues,
+            `${effectPath}.transformation`,
+            'Transformation effect requires a supported ID and enabled/disabled state.',
+          )
+        }
+      }
       if (effect.kind === 'dispel') {
         if (
           !isRecord(effect.dispel) ||

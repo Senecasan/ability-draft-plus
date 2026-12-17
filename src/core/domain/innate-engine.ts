@@ -139,6 +139,8 @@ export function getInnateAbilityMechanicMatchKey(mechanic: InnateAbilityMechanic
     [...(mechanic.damageTickCountByLevel ?? [])].join(','),
     JSON.stringify(mechanic.statusEffects ?? []),
     JSON.stringify(mechanic.targetStatusInteractions ?? []),
+    mechanic.transformationId ?? '',
+    mechanic.transformationState ?? '',
   ].join(':')
 }
 

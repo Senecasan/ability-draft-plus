@@ -136,6 +136,18 @@ export {
   adaptLegacyInnateRuleToBridge,
   LEGACY_INNATE_RULE_BRIDGE_SCHEMA_VERSION,
 } from './legacy-innate-rule-bridge'
+export {
+  adaptLegacyInnateRuleToMechanicalFacts,
+  LEGACY_INNATE_RULE_FACT_ADAPTER_SCHEMA_VERSION,
+} from './legacy-innate-rule-mechanical-fact-adapter'
+export type {
+  AdaptLegacyInnateRuleToMechanicalFactsInput,
+  LegacyInnateRuleFactAdapterLoss,
+  LegacyInnateRuleFactAdapterStatus,
+  LegacyInnateRuleFactLinkKind,
+  LegacyInnateRuleMechanicalFactAdaptation,
+  LegacyInnateRuleMechanicalFactMatch,
+} from './legacy-innate-rule-mechanical-fact-adapter'
 export type {
   LegacyInnateRuleBridge,
   LegacyInnateRuleBridgeRecord,

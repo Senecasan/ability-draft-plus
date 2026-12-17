@@ -116,7 +116,31 @@ describe('createMechanicFactsService', () => {
       heroModelFactsIncluded: false,
     })
     expect(service.lookup.getAbilityFacts?.('bane_nightmare')).toHaveLength(1)
-    expect(service.lookup.getAbilityFacts?.('tinker_rearm')).toHaveLength(1)
+    const tinkerFacts = service.lookup.getAbilityFacts?.('tinker_rearm') ?? []
+    expect(tinkerFacts).toHaveLength(2)
+    expect(tinkerFacts.map((fact) => fact.id)).toEqual([
+      'tinker_rearm:0:ability_grant',
+      'tinker_rearm:1:resource_interaction',
+    ])
+    expect(tinkerFacts[0]).toMatchObject({
+      source: {
+        kind: 'ability_grant',
+        name: 'tinker_rearm',
+        variantId: 'tinker_keen_conveyance',
+      },
+      effects: [
+        { kind: 'ability_grant' },
+        { kind: 'ability_grant', abilityName: 'tinker_keen_conveyance' },
+      ],
+    })
+    expect(tinkerFacts[1]).toMatchObject({
+      source: { kind: 'ability', name: 'tinker_rearm' },
+      trigger: { event: 'channel_completed' },
+      effects: [
+        { kind: 'resource_change' },
+        { kind: 'resource_change', resourceName: 'charge' },
+      ],
+    })
     expect(service.lookup.getAbilityFacts?.('not_in_dataset')).toBeUndefined()
     expect(service.lookup.getHeroModelFacts).toBeUndefined()
     expect(service.lookup.getCurrentPatch?.()).toBeNull()

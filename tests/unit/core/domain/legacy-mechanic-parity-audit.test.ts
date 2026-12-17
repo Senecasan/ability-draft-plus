@@ -249,6 +249,24 @@ describe('full legacy mechanic parity audit', () => {
       parityStatus: 'unsupported',
       canonicalMatchKind: null,
     })
+    expect(audit.attackCarryPolicy).toEqual({
+      disposition: 'legacy_only_approved',
+      canonicalMatchKind: null,
+      legacyConfidence: 'inferred',
+      sourceEffectKinds: ['critical_strike', 'attack_speed', 'attack_damage', 'lifesteal'],
+      candidateSignals: ['steroid_tag', 'attack_modifier_fact'],
+      preservedNegativeGuards: [
+        'spell_steroid_alone',
+        'missing_hero_attack_source',
+        'unavailable_or_wrong_model_fact',
+      ],
+      productionLegacyBehavior: 'unchanged',
+      requiredEvidenceForCanonicalPort: [
+        'A typed relationship proving that the drafted source effect applies to the hero attack recipient, not merely an adjacent spell effect.',
+        'A typed attack-modifier or equivalent candidate contract, including owner, model/ability conditions and Ability Draft availability.',
+        'Positive and negative cross-engine fixtures for attack steroids, spell-only steroids, attack modifiers, target ownership, model restrictions and upgrade gates.',
+      ],
+    })
   })
 
   it('confirms explicit source-event exclusion evidence for every curated damage record', () => {

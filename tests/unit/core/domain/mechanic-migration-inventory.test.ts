@@ -53,8 +53,12 @@ describe('mechanic migration inventory', () => {
   it('reports the current ability-fact registry without treating it as complete coverage', () => {
     expect(inventory.abilityMechanics).toMatchObject({
       registryAbilityCount: 99,
-      abilityDraftAbilityCount: 97,
-      unavailableAbilityNames: ['morphling_morph', 'ringmaster_funhouse_mirror'],
+      abilityDraftAbilityCount: 96,
+      unavailableAbilityNames: [
+        'morphling_morph',
+        'ringmaster_funhouse_mirror',
+        'slardar_corrosive_haze',
+      ],
       factCount: 113,
     })
     expect(inventory.abilityMechanics.countsByKind).toEqual({

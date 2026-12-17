@@ -14,6 +14,9 @@ import {
   type LegacyParityStatus,
 } from './legacy-mechanic-parity-audit'
 
+// @DEV-GUIDE: Build an evidence-first inventory of legacy mechanics and parity.
+// Unknown fields remain unknown; this report never activates canonical matching.
+
 // Keep this closed list aligned with AbilityMechanicKind. Missing fact kinds
 // are research gaps, not assertions that the game has no such mechanics.
 const MECHANIC_KINDS: readonly AbilityMechanicKind[] = [
@@ -369,7 +372,9 @@ function pairRuleDimensions(rule: AbilityInteractionRule): LegacyRuleDimensionCo
       (rule.requiredAbilities ?? []).map((name) => `required companion ability: ${name}`),
       rule.requiredAbilities?.length
         ? []
-        : ['No companion ability is listed; this inventory does not infer that no other gameplay dependency exists.'],
+        : [
+            'No companion ability is listed; this inventory does not infer that no other gameplay dependency exists.',
+          ],
     ),
     upgradeGate: dimension(
       rule.requiredUpgrade ? 'documented' : 'unknown',
@@ -385,8 +390,12 @@ function pairRuleDimensions(rule: AbilityInteractionRule): LegacyRuleDimensionCo
         ? 'partial'
         : 'unknown',
       [
-        ...(rule.excludedDamageProperties ?? []).map((value) => `excluded event property: ${value}`),
-        ...(rule.excludedSourceAbilityNames ?? []).map((value) => `excluded source ability: ${value}`),
+        ...(rule.excludedDamageProperties ?? []).map(
+          (value) => `excluded event property: ${value}`,
+        ),
+        ...(rule.excludedSourceAbilityNames ?? []).map(
+          (value) => `excluded source ability: ${value}`,
+        ),
       ],
       [
         'Only enumerated exclusions are asserted; an absent exclusion is not treated as proof that no other exception exists.',
@@ -395,12 +404,16 @@ function pairRuleDimensions(rule: AbilityInteractionRule): LegacyRuleDimensionCo
     patchMode: dimension(
       'partial',
       [`verified patch: ${rule.verifiedPatch}`, 'registry family: Ability Draft pair interaction'],
-      ['The entry stores one verified patch, not a validity range or a runtime patch/mode predicate.'],
+      [
+        'The entry stores one verified patch, not a validity range or a runtime patch/mode predicate.',
+      ],
     ),
     evidence: dimension(
       evidence.length > 0 && urls.length > 0 ? 'partial' : 'unknown',
       urls,
-      ['Evidence is stored as free text; review date, reviewer, reproduction state and explicit negative evidence are not structured fields.'],
+      [
+        'Evidence is stored as free text; review date, reviewer, reproduction state and explicit negative evidence are not structured fields.',
+      ],
     ),
   }
 }
@@ -408,7 +421,9 @@ function pairRuleDimensions(rule: AbilityInteractionRule): LegacyRuleDimensionCo
 function innateRuleDimensions(rule: InnateRule): LegacyRuleDimensionCoverage {
   const selectors = rule.mechanicSelectors ?? []
   const selectedTriggers = unique(selectors.flatMap((selector) => selector.triggers ?? []))
-  const selectorTriggerCount = selectors.filter((selector) => (selector.triggers?.length ?? 0) > 0).length
+  const selectorTriggerCount = selectors.filter(
+    (selector) => (selector.triggers?.length ?? 0) > 0,
+  ).length
   const targetValues = selectors.flatMap((selector) => [
     ...(selector.unitTypes ?? []).map((value) => `unit type: ${value}`),
     ...(selector.copySources ?? []).map((value) => `copy source: ${value}`),
@@ -447,7 +462,9 @@ function innateRuleDimensions(rule: InnateRule): LegacyRuleDimensionCoverage {
       selectedTriggers,
       selectorTriggerCount === selectors.length && selectors.length > 0
         ? []
-        : ['At least one selector does not declare an explicit trigger; rule-level trigger semantics remain unknown.'],
+        : [
+            'At least one selector does not declare an explicit trigger; rule-level trigger semantics remain unknown.',
+          ],
     ),
     effect: dimension(
       'partial',
@@ -466,7 +483,9 @@ function innateRuleDimensions(rule: InnateRule): LegacyRuleDimensionCoverage {
     attribution: dimension(
       'unknown',
       [],
-      ['InnateRule selectors do not encode a complete event-source attribution or controlled-unit owner contract.'],
+      [
+        'InnateRule selectors do not encode a complete event-source attribution or controlled-unit owner contract.',
+      ],
     ),
     ownership: dimension(
       hasExplicitOwner ? 'documented' : 'unknown',
@@ -485,7 +504,9 @@ function innateRuleDimensions(rule: InnateRule): LegacyRuleDimensionCoverage {
     upgradeGate: dimension(
       'unknown',
       [],
-      ['InnateRule has no per-rule required-upgrade field; no upgrade gate is inferred from its absence.'],
+      [
+        'InnateRule has no per-rule required-upgrade field; no upgrade gate is inferred from its absence.',
+      ],
     ),
     exceptions: dimension(
       (rule.excludedAbilityNames?.length ?? 0) > 0 ? 'documented' : 'unknown',
@@ -503,12 +524,16 @@ function innateRuleDimensions(rule: InnateRule): LegacyRuleDimensionCoverage {
           ? []
           : [`Ability Draft availability: ${rule.availableInAbilityDraft}`]),
       ],
-      ['The entry records a verified patch and legacy scope, not a patch-validity range or complete mode predicate.'],
+      [
+        'The entry records a verified patch and legacy scope, not a patch-validity range or complete mode predicate.',
+      ],
     ),
     evidence: dimension(
       rule.evidence.trim().length > 0 && urls.length > 0 ? 'partial' : 'unknown',
       urls,
-      ['Evidence is free text and is not a structured review record with date, reviewer, reproduction state and negative evidence.'],
+      [
+        'Evidence is free text and is not a structured review record with date, reviewer, reproduction state and negative evidence.',
+      ],
     ),
   }
 }
@@ -687,43 +712,61 @@ function planFamilyDimensions(
     effect: dimension(
       'partial',
       [...family.sourceFacts, ...family.matchSemantics],
-      ['Plan output is a recommendation relationship, not a complete numeric gameplay effect contract.'],
+      [
+        'Plan output is a recommendation relationship, not a complete numeric gameplay effect contract.',
+      ],
     ),
     target: dimension(
       'documented',
       [...family.candidateFacts],
-      ['Only the target/unit/status fields used by this plan are captured; unrelated target exceptions remain outside its contract.'],
+      [
+        'Only the target/unit/status fields used by this plan are captured; unrelated target exceptions remain outside its contract.',
+      ],
     ),
     attribution: dimension(
       'partial',
       [...family.sourceFacts],
-      ['Source sides are represented by drafted/enemy ability sets, but full event-owner and controlled-unit attribution is not modeled by every plan.'],
+      [
+        'Source sides are represented by drafted/enemy ability sets, but full event-owner and controlled-unit attribution is not modeled by every plan.',
+      ],
     ),
     ownership: dimension(
       'partial',
       [...family.gates],
-      ['Model and pick-side gates exist, but owner identity for every recipient class is not fully represented.'],
+      [
+        'Model and pick-side gates exist, but owner identity for every recipient class is not fully represented.',
+      ],
     ),
     dependencies: dimension(
       'documented',
       [...family.gates],
-      ['The plan evaluates declared required-ability/model gates; undocumented game dependencies remain unknown.'],
+      [
+        'The plan evaluates declared required-ability/model gates; undocumented game dependencies remain unknown.',
+      ],
     ),
     upgradeGate: dimension(
       'partial',
-      ['Upgrade-tagged facts are excluded by canUseMechanic when no owned-upgrade inventory is supplied.'],
-      ['The plan does not consume Stage 3.7 owned-upgrade state and cannot resolve owned upgrade readiness.'],
+      [
+        'Upgrade-tagged facts are excluded by canUseMechanic when no owned-upgrade inventory is supplied.',
+      ],
+      [
+        'The plan does not consume Stage 3.7 owned-upgrade state and cannot resolve owned upgrade readiness.',
+      ],
     ),
     exceptions: dimension('partial', [...family.failClosedBehavior, ...family.knownGaps]),
     patchMode: dimension(
       'unknown',
       [],
-      ['The plan API has no current-patch or game-mode argument; fact patch labels are not runtime-validated here.'],
+      [
+        'The plan API has no current-patch or game-mode argument; fact patch labels are not runtime-validated here.',
+      ],
     ),
     evidence: dimension(
       'partial',
       [...family.implementationRefs, ...family.testRefs],
-      ['Code/tests document matching policy; fact-level evidence is not propagated as a structured DraftPlanMatch field.'],
+      [
+        'Code/tests document matching policy; fact-level evidence is not propagated as a structured DraftPlanMatch field.',
+      ],
     ),
   }
 }
@@ -800,7 +843,10 @@ function buildLegacyRuleInventoryMatrix(): LegacyRuleInventoryMatrix {
       dimensions: coverage,
       evidenceRefs: [],
       sourceRefs: [...family.implementationRefs, ...family.testRefs],
-      openQuestions: [...family.knownGaps, ...LEGACY_RULE_DIMENSIONS.flatMap((key) => coverage[key].limitations)],
+      openQuestions: [
+        ...family.knownGaps,
+        ...LEGACY_RULE_DIMENSIONS.flatMap((key) => coverage[key].limitations),
+      ],
     })
   }
 

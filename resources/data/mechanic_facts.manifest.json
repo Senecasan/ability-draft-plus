@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "datasetFile": "mechanic_facts.json",
   "generatedFrom": "src/core/domain/innate-ability-mechanics.ts",
-  "abilityCount": 94,
-  "abilityDraftAbilityCount": 92,
-  "factCount": 107,
+  "abilityCount": 99,
+  "abilityDraftAbilityCount": 97,
+  "factCount": 113,
   "verifiedPatches": [
     "7.42a"
   ],

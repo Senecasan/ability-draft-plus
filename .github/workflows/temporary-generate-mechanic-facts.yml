@@ -1,4 +1,5 @@
 name: Temporary Mechanic Dataset Generation
+# regenerate canonical dataset from current generated source
 
 on:
   push:

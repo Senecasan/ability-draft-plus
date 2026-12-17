@@ -1084,7 +1084,12 @@ describe('mechanic research coverage audit', () => {
     })
     expect(getAbilityMechanicResearchRecord('bristleback_quill_spray')).toMatchObject({
       status: 'partial',
-      documentedDomains: ['ability_dependency', 'upgrade_variant'],
+      documentedDomains: [
+        'ability_dependency',
+        'damage_type_and_delivery',
+        'status_interactions',
+        'upgrade_variant',
+      ],
     })
     expect(getAbilityMechanicResearchRecord('kunkka_torrent')).toMatchObject({
       status: 'partial',

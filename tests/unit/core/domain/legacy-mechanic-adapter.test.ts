@@ -205,7 +205,7 @@ describe('adaptLegacyAbilityMechanics', () => {
     ]
 
     const [fact] = adaptLegacyAbilityMechanics('test_damage', mechanics)
-    expect(fact.abilityDraftAvailability).toBe('available')
+    expect(fact.abilityDraftAvailability).toBe('unknown')
     expect(fact.effects[0].damage?.attribution).toBe('unknown')
     expect(fact.trigger.sourceAttribution).toBeUndefined()
     expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [fact] }).valid).toBe(true)
@@ -391,7 +391,7 @@ describe('adaptLegacyAbilityMechanics', () => {
         heroName: 'trollwarlord',
         state: 'required',
       })
-      expect(fact.abilityDraftAvailability).toBe('unknown')
+      expect(fact.abilityDraftAvailability).toBe('available')
       expect(fact.evidence.state).toBe('verified')
       expect(fact.evidence.sources[0].url).toBe('https://liquipedia.net/dota2/Troll_Warlord')
     }

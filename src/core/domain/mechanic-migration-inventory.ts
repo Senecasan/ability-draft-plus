@@ -3,6 +3,7 @@ import type { AbilityInteractionRule } from './ability-interaction-engine'
 import { DRAFT_PLAN_KINDS, type DraftPlanKind } from './draft-plan-engine'
 import { INNATE_RULES } from './innate-rules'
 import type { InnateRule } from './innate-engine'
+import type { AbilityStatusFact } from './ability-effect-model'
 import {
   INNATE_ABILITY_MECHANICS,
   type AbilityMechanicKind,
@@ -168,6 +169,80 @@ export interface AbilityMechanicFactInventoryItem {
   evidence: string
 }
 
+export type InventorySourceField<T> =
+  | { state: 'present'; value: T }
+  | { state: 'omitted' }
+
+export interface StatusMechanicInventoryItem {
+  abilityName: string
+  factIndex: number
+  factId: string
+  statusIndex: number
+  sourceFactKind: AbilityMechanicKind
+  trigger: InnateAbilityMechanic['trigger']
+  verifiedPatch: string
+  availableInAbilityDraft: boolean | null
+  statusId: string
+  statusType: AbilityStatusFact['type']
+  disposition: AbilityStatusFact['disposition']
+  /** Status-level side; omitted remains distinct from the parent fact's target. */
+  targetTeam: InventorySourceField<NonNullable<AbilityStatusFact['targetTeam']>>
+  /** Parent mechanic side is retained separately and is not copied into targetTeam. */
+  sourceFactTargetTeam: InventorySourceField<
+    NonNullable<InnateAbilityMechanic['targetTeam']>
+  >
+  targetScope: InventorySourceField<NonNullable<AbilityStatusFact['targetScope']>>
+  dispel: InventorySourceField<NonNullable<AbilityStatusFact['dispel']>>
+  debuffImmunity: InventorySourceField<NonNullable<AbilityStatusFact['debuffImmunity']>>
+  statusResistanceAffectsDuration: InventorySourceField<boolean>
+  stacking: InventorySourceField<NonNullable<AbilityStatusFact['stacking']>>
+  durationSecondsByLevel: InventorySourceField<readonly number[]>
+  magnitude: InventorySourceField<NonNullable<AbilityStatusFact['magnitude']>>
+  conditions: InventorySourceField<NonNullable<AbilityStatusFact['conditions']>>
+  evidence: string
+}
+
+export interface StatusRelationshipInventoryItem {
+  abilityName: string
+  factIndex: number
+  factId: string
+  sourceFactKind: AbilityMechanicKind
+  trigger: InnateAbilityMechanic['trigger']
+  selectorKind: 'status_id' | 'status_type' | 'status_family'
+  selectorValue: string
+  relationship: NonNullable<InnateAbilityMechanic['targetStatusInteractions']>[number]['relationship']
+  targetTeam: InventorySourceField<
+    NonNullable<NonNullable<InnateAbilityMechanic['targetStatusInteractions']>[number]['targetTeam']>
+  >
+  disposition: InventorySourceField<
+    NonNullable<NonNullable<InnateAbilityMechanic['targetStatusInteractions']>[number]['disposition']>
+  >
+  evidence: string
+}
+
+export interface DispelMechanicInventoryItem {
+  abilityName: string
+  factIndex: number
+  factId: string
+  trigger: InnateAbilityMechanic['trigger']
+  targetTeam: InventorySourceField<NonNullable<InnateAbilityMechanic['targetTeam']>>
+  dispelStrength: InventorySourceField<NonNullable<InnateAbilityMechanic['dispelStrength']>>
+  verifiedPatch: string
+  availableInAbilityDraft: boolean | null
+  evidence: string
+}
+
+export interface StatusMechanicsInventory {
+  statusBearingFactCount: number
+  statusRecordCount: number
+  uniqueStatusIdCount: number
+  records: readonly StatusMechanicInventoryItem[]
+  relationshipCount: number
+  relationships: readonly StatusRelationshipInventoryItem[]
+  dispelFactCount: number
+  dispelFacts: readonly DispelMechanicInventoryItem[]
+}
+
 export interface DraftPlanFamilyMechanicsInventory {
   id: DraftPlanKind
   title: string
@@ -242,7 +317,128 @@ export interface MechanicMigrationInventory {
     kindsWithoutFacts: readonly AbilityMechanicKind[]
   }
   draftPlanKinds: readonly DraftPlanKind[]
+  statusMechanics: StatusMechanicsInventory
   legacyRuleMatrix: LegacyRuleInventoryMatrix
+}
+
+function sourceField<T>(value: T | undefined): InventorySourceField<T> {
+  return value === undefined ? { state: 'omitted' } : { state: 'present', value }
+}
+
+function buildStatusMechanicsInventory(): StatusMechanicsInventory {
+  const sourceFacts = Object.entries(INNATE_ABILITY_MECHANICS).flatMap(
+    ([abilityName, entries]) =>
+      entries.map((mechanic, factIndex) => ({
+        abilityName,
+        mechanic,
+        factIndex,
+        factId: `${abilityName}:${factIndex}:${mechanic.kind}`,
+      })),
+  )
+  const statusFacts = sourceFacts.filter(({ mechanic }) => mechanic.statusEffects !== undefined)
+  const records = statusFacts.flatMap(({ abilityName, mechanic, factIndex, factId }) =>
+    (mechanic.statusEffects ?? []).map((status, statusIndex) => ({
+      abilityName,
+      factIndex,
+      factId,
+      statusIndex,
+      sourceFactKind: mechanic.kind,
+      trigger: mechanic.trigger,
+      verifiedPatch: mechanic.verifiedPatch,
+      availableInAbilityDraft: mechanic.availableInAbilityDraft ?? null,
+      statusId: status.id,
+      statusType: status.type,
+      disposition: status.disposition,
+      targetTeam: sourceField(status.targetTeam),
+      sourceFactTargetTeam: sourceField(mechanic.targetTeam),
+      targetScope: sourceField(status.targetScope),
+      dispel: sourceField(status.dispel),
+      debuffImmunity: sourceField(status.debuffImmunity),
+      statusResistanceAffectsDuration: sourceField(status.statusResistanceAffectsDuration),
+      stacking: sourceField(status.stacking),
+      durationSecondsByLevel: sourceField(status.durationSecondsByLevel),
+      magnitude: sourceField(status.magnitude),
+      conditions: sourceField(status.conditions),
+      evidence: mechanic.evidence,
+    })),
+  )
+  const relationships = sourceFacts.flatMap(
+    ({ abilityName, mechanic, factIndex, factId }) =>
+      (mechanic.targetStatusInteractions ?? []).map((interaction) => {
+        if (interaction.statusId !== undefined) {
+          return {
+            abilityName,
+            factIndex,
+            factId,
+            sourceFactKind: mechanic.kind,
+            trigger: mechanic.trigger,
+            selectorKind: 'status_id' as const,
+            selectorValue: interaction.statusId,
+            relationship: interaction.relationship,
+            targetTeam: sourceField(interaction.targetTeam),
+            disposition: sourceField(interaction.disposition),
+            evidence: mechanic.evidence,
+          }
+        }
+        if (interaction.statusType !== undefined) {
+          return {
+            abilityName,
+            factIndex,
+            factId,
+            sourceFactKind: mechanic.kind,
+            trigger: mechanic.trigger,
+            selectorKind: 'status_type' as const,
+            selectorValue: interaction.statusType,
+            relationship: interaction.relationship,
+            targetTeam: sourceField(interaction.targetTeam),
+            disposition: sourceField(interaction.disposition),
+            evidence: mechanic.evidence,
+          }
+        }
+        if (interaction.statusFamily !== undefined) {
+          return {
+            abilityName,
+            factIndex,
+            factId,
+            sourceFactKind: mechanic.kind,
+            trigger: mechanic.trigger,
+            selectorKind: 'status_family' as const,
+            selectorValue: interaction.statusFamily,
+            relationship: interaction.relationship,
+            targetTeam: sourceField(interaction.targetTeam),
+            disposition: sourceField(interaction.disposition),
+            evidence: mechanic.evidence,
+          }
+        }
+        throw new Error(
+          `Target-status interaction on ${factId} does not define an exact, type or family selector.`,
+        )
+      }),
+  )
+  const dispelFacts = sourceFacts
+    .filter(({ mechanic }) => mechanic.kind === 'dispel')
+    .map(({ abilityName, mechanic, factIndex, factId }) => ({
+      abilityName,
+      factIndex,
+      factId,
+      trigger: mechanic.trigger,
+      targetTeam: sourceField(mechanic.targetTeam),
+      dispelStrength: sourceField(mechanic.dispelStrength),
+      verifiedPatch: mechanic.verifiedPatch,
+      availableInAbilityDraft: mechanic.availableInAbilityDraft ?? null,
+      evidence: mechanic.evidence,
+    }))
+
+  return {
+    statusBearingFactCount: statusFacts.length,
+    statusRecordCount: records.length,
+    uniqueStatusIdCount: new Set(records.map(({ statusId }) => statusId)).size,
+    records,
+    relationshipCount: relationships.length,
+    relationships,
+    dispelFactCount: dispelFacts.length,
+    dispelFacts,
+  }
 }
 
 function unique<T>(values: readonly T[]): T[] {
@@ -947,6 +1143,7 @@ export function buildMechanicMigrationInventory(): MechanicMigrationInventory {
       kindsWithoutFacts: MECHANIC_KINDS.filter((kind) => countsByKind[kind] === undefined),
     },
     draftPlanKinds: [...DRAFT_PLAN_KINDS],
+    statusMechanics: buildStatusMechanicsInventory(),
     legacyRuleMatrix: buildLegacyRuleInventoryMatrix(),
   }
 }

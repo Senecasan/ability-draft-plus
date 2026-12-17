@@ -416,6 +416,11 @@ export interface MechanicEffect {
       | 'unknown'
     strong?: boolean
   }
+  /** Explicit state transition for a named toggle/form transformation. */
+  transformation?: {
+    id: string
+    state: 'enabled' | 'disabled'
+  }
   abilityName?: string
   resourceName?: string
   cooldownTargetAbilityNames?: readonly string[]

@@ -64,7 +64,7 @@ export interface LegacyParityAudit {
     canonicalMatchKind: null
     legacyConfidence: 'inferred'
     sourceEffectKinds: readonly ['critical_strike', 'attack_speed', 'attack_damage', 'lifesteal']
-    candidateSignals: readonly ['steroid_tag' | 'attack_modifier_fact']
+    candidateSignals: readonly ['steroid_tag', 'attack_modifier_fact']
     preservedNegativeGuards: readonly ['spell_steroid_alone', 'missing_hero_attack_source', 'unavailable_or_wrong_model_fact']
     productionLegacyBehavior: 'unchanged'
     requiredEvidenceForCanonicalPort: readonly string[]

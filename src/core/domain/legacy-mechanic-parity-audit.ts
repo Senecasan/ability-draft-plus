@@ -455,15 +455,16 @@ const DRAFT_PLAN_PARITY: Readonly<Record<DraftPlanKind, ParityDeclaration>> = {
     canonicalMatchKind: 'status_follow_up',
     legacyTestCoverage: [
       'draft-plan-engine.test.ts: exact status, type and family selector semantics',
-      'legacy-mechanic-parity.test.ts: exact status ID and wrong-ID rejection',
+      'legacy-mechanic-parity.test.ts: exact ID, status type/family, polarity, target-side and wrong-ID parity cases',
     ],
     canonicalParityTestCoverage: [
       'legacy-mechanic-parity.test.ts: synthetic exact status follow-up',
       'legacy-mechanic-parity.test.ts: Axe taunt and Troll blind exact-ID links with wrong-ID negatives',
+      'legacy-mechanic-parity.test.ts: type/family selectors with wrong type, family, polarity and target-side negatives',
       'mechanic-fact-matcher.test.ts: exact ID, status type and reviewed status-family matching',
     ],
     knownGaps: [
-      'Direct legacy/canonical parity is strongest for exact status IDs; type/family matching, polarity, target-side overlap and all conditional-state combinations are not exhaustively compared.',
+      'Cross-engine fixtures now cover exact IDs, status type and reviewed family selectors plus wrong type, family, polarity and target-side negatives; exhaustive equivalence for every active family selector and conditional-state combination remains open.',
       'A family match is intentionally broader and lower confidence; every active legacy family selector needs a reviewed equivalence decision.',
     ],
   },
@@ -472,14 +473,15 @@ const DRAFT_PLAN_PARITY: Readonly<Record<DraftPlanKind, ParityDeclaration>> = {
     canonicalMatchKind: 'dispel_counter',
     legacyTestCoverage: [
       'draft-plan-engine.test.ts: dispel strength against enemy-held statuses',
-      'legacy-mechanic-parity.test.ts: strong-dispel counter and basic-dispel rejection',
+      'legacy-mechanic-parity.test.ts: Lion Impale/Hex and Shadow Shaman Hex against strong dispels, basic-strength rejection, fail-closed classes and purge direction',
     ],
     canonicalParityTestCoverage: [
-      'legacy-mechanic-parity.test.ts: Lion Impale to allied Abaddon Aphotic Shield and Legion Commander Press the Attack',
+      'legacy-mechanic-parity.test.ts: Lion Impale and Lion/Shadow Shaman Hex to allied Abaddon Aphotic Shield and Legion Commander Press the Attack',
+      'legacy-mechanic-parity.test.ts: omitted/unknown/death-only/undispellable rejection, target-side mismatch and cleanse/purge direction',
       'mechanic-fact-matcher.test.ts: cleanse/purge, target side, dispel strength, unknown/death-only/undispellable status handling',
     ],
     knownGaps: [
-      'The real cross-engine fixture proves an enemy stun cleaned by two allied strong dispels; it does not exhaustively compare purge direction, basic-only/strong-only status classes, immunity interactions, status resistance, death-only, undispellable and timing exceptions.',
+      'Real cross-engine fixtures now cover enemy stun and Hex cleaned by allied strong dispels, plus Oracle basic-dispel rejection; synthetic parity cases cover omitted/unknown/death-only/undispellable classes, purge direction and wrong target side. Debuff-immunity interactions, status resistance, duration/timing and recipient-ownership exceptions remain incomplete.',
       'Unknown dispel classes must stay unknown; no broad hard-disable-to-dispel inference is permitted.',
     ],
   },

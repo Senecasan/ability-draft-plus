@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { ABILITY_INTERACTION_RULES } from '@core/domain/ability-interaction-rules'
+import { DRAFT_PLAN_KINDS } from '@core/domain/draft-plan-engine'
+import { INNATE_RULES } from '@core/domain/innate-rules'
 import { buildMechanicMigrationInventory } from '@core/domain/mechanic-migration-inventory'
+import { buildLegacyParityAudit } from '@core/domain/legacy-mechanic-parity-audit'
 
 describe('mechanic migration inventory', () => {
   const inventory = buildMechanicMigrationInventory()
@@ -94,6 +98,8 @@ describe('mechanic migration inventory', () => {
       damageMechanism: 13,
       damageAttribution: 13,
       damageEventProperties: 13,
+      transformationId: 2,
+      transformationState: 2,
       eventCounters: 1,
       dispelStrength: 3,
       statusEffects: 14,
@@ -111,5 +117,116 @@ describe('mechanic migration inventory', () => {
       'statusFollowup',
       'statusCounter',
     ])
+  })
+
+  it('builds a complete rule-by-rule matrix from all production registries', () => {
+    const matrix = inventory.legacyRuleMatrix
+
+    expect(matrix.entryCount).toBe(24)
+    expect(matrix.byFamily).toEqual({
+      abilityInteractionRules: 2,
+      innateRules: 18,
+      draftPlanFamilies: 4,
+    })
+    expect(
+      matrix.entries
+        .filter((entry) => entry.family === 'ability_interaction_rule')
+        .map((entry) => entry.id),
+    ).toEqual(ABILITY_INTERACTION_RULES.map((rule) => rule.id))
+    expect(
+      matrix.entries.filter((entry) => entry.family === 'innate_rule').map((entry) => entry.id),
+    ).toEqual(INNATE_RULES.map((rule) => rule.id))
+    expect(
+      matrix.entries
+        .filter((entry) => entry.family === 'draft_plan_family')
+        .map((entry) => entry.id),
+    ).toEqual(DRAFT_PLAN_KINDS)
+
+    expect(
+      matrix.entries
+        .filter((entry) => entry.family === 'ability_interaction_rule')
+        .every((entry) => entry.parityStatus === 'partial'),
+    ).toBe(true)
+    expect(
+      matrix.entries.filter((entry) => entry.family === 'innate_rule').every((entry) => entry.parityStatus === 'partial'),
+    ).toBe(true)
+    expect(
+      matrix.entries.find((entry) => entry.id === 'attackCarry')?.parityStatus,
+    ).toBe('unsupported')
+    expect(
+      matrix.entries.filter((entry) => entry.family === 'draft_plan_family' && entry.id !== 'attackCarry')
+        .every((entry) => entry.parityStatus === 'partial'),
+    ).toBe(true)
+  })
+
+  it('keeps unknown dimensions explicit instead of treating absent fields as negative facts', () => {
+    const sticky = inventory.legacyRuleMatrix.entries.find(
+      (entry) => entry.id === 'batrider-sticky-napalm-owner-damage-events',
+    )
+    const beastmaster = inventory.legacyRuleMatrix.entries.find(
+      (entry) => entry.id === 'beastmaster-inner-beast-player-controlled-units',
+    )
+    const attackCarry = inventory.legacyRuleMatrix.entries.find(
+      (entry) => entry.id === 'attackCarry',
+    )
+
+    expect(sticky?.dimensions).toMatchObject({
+      trigger: { status: 'documented', values: ['damage_dealt'] },
+      attribution: { status: 'documented', values: ['ability_owner'] },
+      dependencies: { status: 'unknown' },
+      upgradeGate: { status: 'unknown' },
+      exceptions: { status: 'partial' },
+      patchMode: { status: 'partial' },
+    })
+    expect(beastmaster?.dimensions).toMatchObject({
+      attribution: { status: 'unknown' },
+      upgradeGate: { status: 'unknown' },
+      effect: { status: 'partial' },
+    })
+    expect(attackCarry?.dimensions).toMatchObject({
+      trigger: { status: 'not_applicable' },
+      patchMode: { status: 'unknown' },
+      evidence: { status: 'partial' },
+    })
+  })
+
+  it('keeps reactive-damage event annotation and the next family decision evidence-backed', () => {
+    const matrix = inventory.legacyRuleMatrix
+    const audit = buildLegacyParityAudit()
+
+    expect(matrix.reactiveDamageSourceCoverage).toEqual({
+      damageFactCount: 13,
+      fullyAnnotatedDamageFactCount: 13,
+      incompleteDamageFactCount: 0,
+      verifiedRuleSourceStateCases: 99,
+      scope: 'current_curated_damage_facts_only_not_all_ability_sources',
+    })
+    expect(audit.pairEventPropertyCoverage).toEqual({
+      requiredProperties: ['hp_removal', 'no_reflection', 'item_source'],
+      legacyDamageRecordCount: 13,
+      fullyAnnotatedRecordCount: 13,
+      incompleteRecordCount: 0,
+    })
+    expect(matrix.nextFamilyCandidate.family).toBe('statusFollowup_and_statusCounter')
+    expect(matrix.nextFamilyCandidate.rationale).toContain('14 status-bearing facts')
+  })
+
+  it('describes all four plan families and their conservative confidence policies', () => {
+    const families = inventory.legacyRuleMatrix.draftPlanFamilies
+    expect(families.map((family) => family.id)).toEqual([...DRAFT_PLAN_KINDS])
+
+    expect(families.find((family) => family.id === 'controlledUnits')).toMatchObject({
+      confidencePolicy: [
+        'verified for typed unit-class overlap.',
+        'possible for tag-only summon fallback.',
+      ],
+    })
+    expect(families.find((family) => family.id === 'attackCarry')).toMatchObject({
+      parityStatus: 'unsupported',
+      confidencePolicy: ['Every emitted attackCarry result is inferred.'],
+    })
+    expect(families.find((family) => family.id === 'statusCounter')?.failClosedBehavior).toContain(
+      'Unknown dispel strength never produces an automatic counter recommendation.',
+    )
   })
 })

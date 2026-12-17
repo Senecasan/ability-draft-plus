@@ -1,0 +1,168 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { getInnateAbilityMechanics } from '@core/domain/innate-ability-mechanics'
+import { adaptLegacyAbilityMechanics } from '@core/domain/legacy-mechanic-adapter'
+import { MECHANIC_FACT_SCHEMA_VERSION } from '@core/domain/mechanic-fact-model'
+import { createMechanicFactsService } from '../../../..//src/main/services/mechanic-facts-service'
+
+vi.mock('electron', () => ({
+  app: {
+    isPackaged: false,
+    getAppPath: () => process.cwd(),
+  },
+}))
+
+vi.mock('electron-log/main', () => ({
+  default: {
+    scope: () => ({
+      info: vi.fn(),
+      warn: vi.fn(),
+    }),
+  },
+}))
+
+describe('createMechanicFactsService', () => {
+  const directories: string[] = []
+
+  afterEach(async () => {
+    await Promise.all(directories.splice(0).map((directory) => rm(directory, { recursive: true, force: true })))
+  })
+
+  async function createDataDirectory() {
+    const directory = await mkdtemp(join(tmpdir(), 'ability-draft-mechanics-'))
+    directories.push(directory)
+
+    const facts = [
+      ...adaptLegacyAbilityMechanics('bane_nightmare', getInnateAbilityMechanics('bane_nightmare')),
+      ...adaptLegacyAbilityMechanics('tinker_rearm', getInnateAbilityMechanics('tinker_rearm')),
+    ]
+    const dataset = {
+      schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
+      facts,
+    }
+    const manifest = {
+      schemaVersion: 1,
+      datasetFile: 'mechanic_facts.json',
+      generatedFrom: 'src/core/domain/innate-ability-mechanics.ts',
+      abilityCount: 2,
+      abilityDraftAbilityCount: 2,
+      factCount: facts.length,
+      verifiedPatches: [...new Set(facts.map((fact) => fact.patch.verifiedFrom))],
+      baselinePatchSource: {
+        provider: 'Valve Dota 2 official gameplay patch notes',
+        url: 'https://www.dota2.com/newsentry/689774670193362169',
+        title: '7.42a Gameplay Patch',
+        publishedAt: '2026-11-24',
+      },
+      heroModelFactsIncluded: false,
+      notes: 'Ability-only fixture dataset.',
+    }
+
+    await writeFile(join(directory, 'mechanic_facts.json'), JSON.stringify(dataset), 'utf8')
+    await writeFile(
+      join(directory, 'mechanic_facts.manifest.json'),
+      JSON.stringify(manifest),
+      'utf8',
+    )
+    return directory
+  }
+
+  it('loads the validated ability dataset and refreshes the current patch independently', async () => {
+    const directory = await createDataDirectory()
+    const service = createMechanicFactsService({
+      dataDirectory: directory,
+      fetchedAt: () => '2026-12-17T11:00:00.000Z',
+      fetcher: async (url, signal) => {
+        expect(signal).toBeInstanceOf(AbortSignal)
+        const request = new URL(url)
+        expect(request.searchParams.get('appid')).toBe('570')
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            appnews: {
+              newsitems: [
+                {
+                  title: 'Dota 2 Update - 12/7/2026',
+                  url: 'https://store.steampowered.com/news/app/570/view/bugfix',
+                  date: 1796688000,
+                },
+                {
+                  title: '7.42a Gameplay Patch',
+                  url: 'https://www.dota2.com/newsentry/689774670193362169',
+                  date: 1795478400,
+                },
+              ],
+            },
+          }),
+        }
+      },
+    })
+
+    expect(service).toBeDefined()
+    if (!service) throw new Error('Expected the valid mechanic dataset to load.')
+    expect(service.getManifest()).toMatchObject({
+      abilityCount: 2,
+      abilityDraftAbilityCount: 2,
+      factCount: service.dataset.factCount,
+      heroModelFactsIncluded: false,
+    })
+    expect(service.lookup.getAbilityFacts?.('bane_nightmare')).toHaveLength(1)
+    expect(service.lookup.getAbilityFacts?.('tinker_rearm')).toHaveLength(1)
+    expect(service.lookup.getAbilityFacts?.('not_in_dataset')).toBeUndefined()
+    expect(service.lookup.getHeroModelFacts).toBeUndefined()
+    expect(service.lookup.getCurrentPatch?.()).toBeNull()
+
+    const patch = await service.refreshCurrentPatch()
+    expect(patch).toMatchObject({ state: 'known', version: '7.42a' })
+    expect(service.lookup.getCurrentPatch?.()).toBe('7.42a')
+  })
+
+  it('refuses a dataset whose manifest counts do not match the shipped facts', async () => {
+    const directory = await createDataDirectory()
+    const manifestPath = join(directory, 'mechanic_facts.manifest.json')
+    await writeFile(
+      manifestPath,
+      JSON.stringify({
+        schemaVersion: 1,
+        datasetFile: 'mechanic_facts.json',
+        generatedFrom: 'src/core/domain/innate-ability-mechanics.ts',
+        abilityCount: 2,
+        abilityDraftAbilityCount: 2,
+        factCount: 999,
+        verifiedPatches: ['7.42a'],
+        baselinePatchSource: {
+          provider: 'Valve Dota 2 official gameplay patch notes',
+          url: 'https://www.dota2.com/newsentry/689774670193362169',
+          title: '7.42a Gameplay Patch',
+          publishedAt: '2026-11-24',
+        },
+        heroModelFactsIncluded: false,
+        notes: 'Invalid count fixture.',
+      }),
+      'utf8',
+    )
+
+    expect(createMechanicFactsService({ dataDirectory: directory })).toBeUndefined()
+  })
+
+  it('keeps patch context unknown when the authoritative source is unavailable', async () => {
+    const directory = await createDataDirectory()
+    const service = createMechanicFactsService({
+      dataDirectory: directory,
+      fetchedAt: () => '2026-12-17T11:00:00.000Z',
+      fetcher: async () => ({
+        ok: false,
+        status: 503,
+        json: async () => ({}),
+      }),
+    })
+    if (!service) throw new Error('Expected the valid mechanic dataset to load.')
+
+    await service.refreshCurrentPatch()
+    expect(service.getCurrentPatchSnapshot()).toMatchObject({ state: 'unknown' })
+    expect(service.lookup.getCurrentPatch?.()).toBeNull()
+  })
+})

@@ -1233,6 +1233,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         requiredHeroModel: 'trollwarlord',
         transformationId: 'battle_stance',
         transformationState: 'enabled',
+        availableInAbilityDraft: true,
         verifiedPatch: '7.42a',
         evidence:
           'https://liquipedia.net/dota2/Troll_Warlord — Whirling Axes (Melee) switches Battle Stance on and changes the Troll Warlord model to melee form; the effect is model-specific.',
@@ -1262,6 +1263,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
         requiredHeroModel: 'trollwarlord',
         transformationId: 'battle_stance',
         transformationState: 'disabled',
+        availableInAbilityDraft: true,
         verifiedPatch: '7.42a',
         evidence:
           'https://liquipedia.net/dota2/Troll_Warlord — Whirling Axes (Ranged) switches Battle Stance off and changes the Troll Warlord model to ranged form; the effect is model-specific.',

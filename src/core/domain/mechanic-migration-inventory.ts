@@ -641,7 +641,7 @@ const PLAN_FAMILY_DEFINITIONS: Readonly<
     ],
     knownGaps: [
       'Stage 3.9 compares exact ID, status type and reviewed family selectors across both engines, including polarity and target-side rejection; conditional-state combinations and equivalence for every active family selector remain incomplete.',
-      'Only two exact producer/consumer relationships are registered, so the current fixtures do not establish exhaustive status follow-up coverage.',
+      'Three producer/consumer selectors are registered: two exact Counter Helix modifier IDs and one type-level armor_reduction relationship into active Quill Spray. This is still a narrow slice and does not establish exhaustive status follow-up coverage.',
     ],
     implementationRefs: [
       'src/core/domain/draft-plan-engine.ts',
@@ -884,7 +884,7 @@ function buildLegacyRuleInventoryMatrix(): LegacyRuleInventoryMatrix {
     nextFamilyCandidate: {
       family: 'statusFollowup_and_statusCounter',
       rationale:
-        'Stage 3.9 inventories 31 status records from 14 status-bearing facts, preserves 2 exact Counter Helix relationships and 3 dispel-source facts, and adds cross-engine selector/dispel matrices. The family remains partial because these records and fixtures do not exhaust producer/consumer links, immunity, resistance, timing or recipient exceptions.',
+        'Stage 3.10 inventories 36 status records from 19 status-bearing facts, preserves 2 exact Counter Helix relationships plus 1 type-level armor_reduction relationship into active Quill Spray, and retains 3 dispel-source facts. The family remains partial because this curated producer set and its fixtures do not exhaust status interactions, immunity, resistance, timing or recipient exceptions.',
       caveat:
         'Registry counts measure current curated data, not the complete Dota Ability Draft mechanic universe; this priority is a repository-gap assessment, not a gameplay-impact ranking.',
     },

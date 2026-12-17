@@ -87,15 +87,17 @@ function parseManifest(value: unknown, dataset: MechanicFactDataset): MechanicFa
       .map((fact) => fact.source.name),
   )
   const actualPatches = [...new Set(dataset.facts.map((fact) => fact.patch.verifiedFrom))].sort()
-  const declaredPatches = value.verifiedPatches.filter(
-    (patch): patch is string => typeof patch === 'string',
-  ).sort()
+  const declaredPatches = value.verifiedPatches
+    .filter((patch): patch is string => typeof patch === 'string')
+    .sort()
 
   const patchBoundedFacts = dataset.facts.every(
     (fact) => fact.patch.verifiedThrough === fact.patch.verifiedFrom,
   )
   if (!patchBoundedFacts) {
-    throw new Error('Mechanic-fact dataset contains facts outside its declared reviewed-patch snapshot.')
+    throw new Error(
+      'Mechanic-fact dataset contains facts outside its declared reviewed-patch snapshot.',
+    )
   }
 
   if (
@@ -129,7 +131,9 @@ export function createMechanicFactsService(
   let datasetValue: unknown
   let manifestValue: unknown
   try {
-    datasetValue = JSON.parse(readFileSync(join(options.dataDirectory, 'mechanic_facts.json'), 'utf8'))
+    datasetValue = JSON.parse(
+      readFileSync(join(options.dataDirectory, 'mechanic_facts.json'), 'utf8'),
+    )
     manifestValue = JSON.parse(
       readFileSync(join(options.dataDirectory, 'mechanic_facts.manifest.json'), 'utf8'),
     )

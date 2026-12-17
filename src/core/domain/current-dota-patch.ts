@@ -27,10 +27,7 @@ export interface SteamNewsResponse {
   json(): Promise<unknown>
 }
 
-export type SteamNewsFetcher = (
-  url: string,
-  signal: AbortSignal,
-) => Promise<SteamNewsResponse>
+export type SteamNewsFetcher = (url: string, signal: AbortSignal) => Promise<SteamNewsResponse>
 
 const STEAM_NEWS_ENDPOINT = 'https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/'
 const GAMEPLAY_PATCH_TITLE = /\bgameplay\s+(?:patch|update)\b/i
@@ -112,7 +109,11 @@ export function resolveCurrentDotaPatch(
 }
 
 function extractSteamNewsItems(payload: unknown): SteamNewsItem[] | null {
-  if (!isRecord(payload) || !isRecord(payload.appnews) || !Array.isArray(payload.appnews.newsitems)) {
+  if (
+    !isRecord(payload) ||
+    !isRecord(payload.appnews) ||
+    !Array.isArray(payload.appnews.newsitems)
+  ) {
     return null
   }
   return payload.appnews.newsitems.filter(isRecord) as SteamNewsItem[]

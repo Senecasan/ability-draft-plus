@@ -131,17 +131,12 @@ export type {
   CanonicalInnateModifierMatch,
 } from './canonical-innate-rule-matcher'
 export { buildLegacyParityAudit } from './legacy-mechanic-parity-audit'
-export {
-  createMechanicFactDatasetLookup,
-} from './mechanic-fact-dataset-provider'
+export { createMechanicFactDatasetLookup } from './mechanic-fact-dataset-provider'
 export type {
   MechanicFactDatasetLookup,
   CurrentPatchSnapshotReader,
 } from './mechanic-fact-dataset-provider'
-export {
-  fetchCurrentDotaPatch,
-  resolveCurrentDotaPatch,
-} from './current-dota-patch'
+export { fetchCurrentDotaPatch, resolveCurrentDotaPatch } from './current-dota-patch'
 export type {
   CurrentDotaPatchSnapshot,
   SteamNewsFetcher,

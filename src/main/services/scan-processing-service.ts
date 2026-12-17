@@ -126,7 +126,7 @@ export function createScanProcessingService(
 
       // Local shadow diagnostics only: never sent to renderer, streamer, score or rank.
       const shadow = output.mechanicShadowComparison
-      if (shadow.summary.discrepancyCount > 0) {
+      if (shadow && shadow.summary.discrepancyCount > 0) {
         const fingerprint = JSON.stringify({
           state: shadow.state,
           coverageBlockers: shadow.coverageBlockers,
@@ -144,7 +144,7 @@ export function createScanProcessingService(
           })
         }
         lastShadowComparisonFingerprint = fingerprint
-      } else {
+      } else if (shadow) {
         if (lastShadowComparisonFingerprint !== null) {
           logger.info('Mechanic shadow comparison discrepancies cleared', {
             state: shadow.state,

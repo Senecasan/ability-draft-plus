@@ -60,6 +60,14 @@ export interface LegacyParityAudit {
     coveredRuleIds: readonly string[]
     scope: 'targeted_cross_engine_fixtures_not_full_behavior_matrix'
   }
+  pairDraftStateCoverage: {
+    totalPairRules: number
+    rulesWithAllDraftStates: number
+    verifiedRuleIds: readonly string[]
+    draftStates: readonly ['neither_drafted', 'source_only', 'listener_only', 'both_drafted']
+    verifiedRuleStateCases: number
+    scope: 'targeted_source_fixtures_not_exhaustive_sources_or_ownership'
+  }
   pairEventPropertyCoverage: {
     requiredProperties: readonly AbilityDamageEventProperty[]
     legacyDamageRecordCount: number
@@ -113,11 +121,12 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
       'ability-interaction-fact-adapter.test.ts: normalized pair-result contract matches across legacy and canonical Sticky Napalm results, including the complete damage-event descriptor and display metadata',
       'ability-interaction-fact-adapter.test.ts: one shared result contract aggregates direct and periodic source events from separate canonical event_reaction matches',
       'ability-interaction-fact-adapter.test.ts: missing/true excluded event flags are rejected by both matchers; normalized result projection remains identical for eligible events',
+      'ability-interaction-fact-adapter.test.ts: no-pick, source-only, listener-only and both-picked states match the legacy pair-result contract on targeted source fixtures',
     ],
     knownGaps: [
       'Legacy and canonical candidate selection now both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
       'A shared result-contract projector produces equal normalized pair results in targeted fixtures; this helper is not wired into the production UI or legacy runtime path.',
-      'Full cross-engine coverage is still required for every accepted source ability, damage mechanism, source ownership case, target side, excluded source and one-picked/two-picked orientation.',
+      'All four draft-state orientations are now compared on targeted sources, but the complete source-ability, damage-mechanism, source-ownership, target-side and excluded-source matrix is still open.',
       'All 13 current curated damage records explicitly annotate the three required properties; any newly introduced or unreviewed source must remain unknown until reviewed.',
     ],
   },
@@ -132,11 +141,12 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
       'ability-interaction-fact-adapter.test.ts: normalized pair-result contract matches for Liquid Frost with same-player Liquid Fire, including Shard gate and display metadata',
       'ability-interaction-fact-adapter.test.ts: missing or teammate-owned Liquid Fire is rejected',
       'ability-interaction-fact-adapter.test.ts: the complete normalized result equals legacy output for Shard, same-player companion, target status, evidence, damage and recommendation metadata',
+      'ability-interaction-fact-adapter.test.ts: no-pick, source-only, listener-only and both-picked states match legacy with the same-player Liquid Fire dependency preserved',
     ],
     knownGaps: [
       'Legacy and canonical candidate selection both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
       'The canonical event matcher retains the required Shard condition; targeted fixtures show the shared projector exposes the same conditional=true and draftReady=false pair contract as legacy.',
-      'The complete source-ability, draft-state and ownership exception matrix has not yet been exhaustively compared.',
+      'All four draft-state orientations are now compared on targeted Kunkka Torrent fixtures with Liquid Fire drafted by the same player; the full source-ability, target ownership and exception matrix remains open.',
       'All 13 current curated damage records explicitly annotate the three required properties; any newly introduced or unreviewed source must remain unknown until reviewed.',
     ],
   },
@@ -275,6 +285,22 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
     normalizedPairResultRuleIds,
   )
 
+  const verifiedPairDraftStateRuleIds = [
+    'batrider-sticky-napalm-owner-damage-events',
+    'jakiro-liquid-frost-owner-damage-events',
+  ] as const
+  const pairDraftStates = [
+    'neither_drafted',
+    'source_only',
+    'listener_only',
+    'both_drafted',
+  ] as const
+  assertExactIds(
+    'pair draft-state parity fixtures',
+    ABILITY_INTERACTION_RULES.map((rule) => rule.id),
+    verifiedPairDraftStateRuleIds,
+  )
+
   const abilityInteractions: LegacyParityAuditEntry[] = ABILITY_INTERACTION_RULES.map((rule) => {
     const declaration = ABILITY_INTERACTION_PARITY[rule.id]
     const canonicalFacts = adaptAbilityInteractionRule(rule)
@@ -373,6 +399,14 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
       normalizedContractCovered: normalizedPairResultRuleIds.length,
       coveredRuleIds: normalizedPairResultRuleIds,
       scope: 'targeted_cross_engine_fixtures_not_full_behavior_matrix',
+    },
+    pairDraftStateCoverage: {
+      totalPairRules: abilityInteractions.length,
+      rulesWithAllDraftStates: verifiedPairDraftStateRuleIds.length,
+      verifiedRuleIds: verifiedPairDraftStateRuleIds,
+      draftStates: pairDraftStates,
+      verifiedRuleStateCases: verifiedPairDraftStateRuleIds.length * pairDraftStates.length,
+      scope: 'targeted_source_fixtures_not_exhaustive_sources_or_ownership',
     },
     pairEventPropertyCoverage: {
       requiredProperties: requiredEventProperties,

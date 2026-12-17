@@ -202,6 +202,20 @@ const INNATE_EFFECT_MAPPING_HINTS: Readonly<
     }
   >
 > = {
+  attack_speed: {
+    possibleCanonicalEffectKinds: ['attack_speed'],
+    requiredEvidence: [
+      'Exact recipient, attack-speed magnitude, level scaling and duration/aura scope.',
+      'Patch-reviewed stacking, caps and any summon/illusion recipient restrictions.',
+    ],
+  },
+  custom: {
+    possibleCanonicalEffectKinds: ['other'],
+    requiredEvidence: [
+      'A rule-specific mechanical description replacing the generic custom label.',
+      'Concrete effect kind, trigger, target/recipient, conditions and magnitude where applicable.',
+    ],
+  },
   illusion_damage: {
     possibleCanonicalEffectKinds: ['damage'],
     requiredEvidence: [

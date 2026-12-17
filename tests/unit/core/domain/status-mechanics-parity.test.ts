@@ -174,7 +174,84 @@ function runStatusFollowupParity(
   }
 }
 
+
+function runRegisteredStatusFollowupParity(
+  sourceAbilityName: string,
+  sourceMechanics: readonly InnateAbilityMechanic[],
+  candidateMechanics: readonly InnateAbilityMechanic[],
+  sourceOwnerSide: MechanicFactBinding['ownerSide'] = 'friendly',
+  candidateOwnerSide: MechanicFactBinding['ownerSide'] = 'friendly',
+): { legacy: boolean; canonical: boolean; statusType?: string } {
+  const followupAbilityName = 'bristleback_quill_spray'
+  const candidates = [
+    { abilityName: sourceAbilityName, displayName: sourceAbilityName, mechanics: sourceMechanics },
+    { abilityName: followupAbilityName, displayName: followupAbilityName, mechanics: candidateMechanics },
+  ]
+  const legacy = discoverDraftPlanMatches({
+    candidates,
+    draftedAbilityNames: sourceOwnerSide === 'friendly' ? [sourceAbilityName] : [],
+    enemyAbilityNames: candidateOwnerSide === 'enemy' ? [followupAbilityName] : [],
+    modelRules: [],
+  })
+  const canonical = composeMechanicPlans({
+    draftedFacts: bindings(sourceAbilityName, sourceMechanics, sourceOwnerSide),
+    candidateFacts: bindings(followupAbilityName, candidateMechanics, candidateOwnerSide),
+    patch: '7.42a',
+  })
+  const statusMatch = canonical.plans.flatMap((plan) => plan.matches).find((match) => match.kind === 'status_follow_up')
+  return {
+    legacy: legacy.some((match) => match.plan === 'statusFollowup' && match.abilityName === followupAbilityName),
+    canonical: statusMatch !== undefined,
+    ...(statusMatch?.statusType ? { statusType: statusMatch.statusType } : {}),
+  }
+}
+
 describe('status producer/consumer and dispel parity', () => {
+  it.each([
+    { name: 'Bristleback Viscous Nasal Goo', source: 'bristleback_viscous_nasal_goo' },
+    { name: 'Tidehunter Gush', source: 'tidehunter_gush' },
+    { name: 'Templar Assassin Meld', source: 'templar_assassin_meld' },
+    { name: 'Slardar Corrosive Haze', source: 'slardar_corrosive_haze' },
+    { name: 'Vengeful Spirit Wave of Terror', source: 'vengefulspirit_wave_of_terror' },
+  ])('$name -> active Quill Spray armor-reduction follow-up', ({ source }) => {
+    const producer = INNATE_ABILITY_MECHANICS[source]
+    const consumer = INNATE_ABILITY_MECHANICS.bristleback_quill_spray.filter((mechanic) => mechanic.kind === 'damage')
+    const result = runRegisteredStatusFollowupParity(source, producer, consumer)
+    expect(result.legacy).toBe(true)
+    expect(result.canonical).toBe(true)
+    expect(result.statusType).toBe('armor_reduction')
+  })
+
+  it('rejects invalid armor-reduction follow-up sides, polarity, type, status, relation, ownership and gates', () => {
+    const source = 'tidehunter_gush'
+    const producer = INNATE_ABILITY_MECHANICS[source]
+    const consumer = INNATE_ABILITY_MECHANICS.bristleback_quill_spray.filter((mechanic) => mechanic.kind === 'damage')
+    const damage = consumer[0]
+    if (!damage) throw new Error('Quill Spray damage fact is missing.')
+    const selector = damage.targetStatusInteractions?.[0]
+    if (!selector) throw new Error('Quill Spray armor-reduction selector is missing.')
+    const cases: Array<{
+      name: string
+      sourceMechanics: readonly InnateAbilityMechanic[]
+      candidateMechanics: readonly InnateAbilityMechanic[]
+      candidateOwnerSide?: MechanicFactBinding['ownerSide']
+    }> = [
+      { name: 'wrong target side', sourceMechanics: producer, candidateMechanics: [{ ...damage, targetStatusInteractions: [{ ...selector, targetTeam: 'ally' }] }] },
+      { name: 'wrong polarity', sourceMechanics: producer, candidateMechanics: [{ ...damage, targetStatusInteractions: [{ ...selector, disposition: 'buff' }] }] },
+      { name: 'wrong status type', sourceMechanics: producer, candidateMechanics: [{ ...damage, targetStatusInteractions: [{ statusType: 'hex', relationship: 'benefits', targetTeam: 'enemy', disposition: 'debuff' }] }] },
+      { name: 'missing status record', sourceMechanics: producer.map((m) => ({ ...m, statusEffects: [] })), candidateMechanics: consumer },
+      { name: 'unknown status recipient side', sourceMechanics: producer.map((m) => ({ ...m, targetTeam: undefined, statusEffects: (m.statusEffects ?? []).map((s) => ({ ...s, targetTeam: undefined })) })), candidateMechanics: consumer },
+      { name: 'unregistered consumer relationship', sourceMechanics: producer, candidateMechanics: [{ ...damage, targetStatusInteractions: undefined }] },
+      { name: 'candidate owned by the opposing side', sourceMechanics: producer, candidateMechanics: consumer, candidateOwnerSide: 'enemy' },
+      { name: 'producer required-ability gate is not satisfied', sourceMechanics: producer.map((m) => ({ ...m, requiredAbilities: ['unpicked_required_ability'] })), candidateMechanics: consumer },
+    ]
+    for (const testCase of cases) {
+      const result = runRegisteredStatusFollowupParity(source, testCase.sourceMechanics, testCase.candidateMechanics, 'friendly', testCase.candidateOwnerSide ?? 'friendly')
+      expect(result.legacy, testCase.name).toBe(false)
+      expect(result.canonical, testCase.name).toBe(false)
+    }
+  })
+
   it.each([
     {
       name: 'real Lion Hex -> Abaddon strong cleanse',

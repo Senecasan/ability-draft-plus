@@ -1,5 +1,5 @@
 name: Temporary Format Audit
-# format the new innate adapter parity audit
+# format the new innate adapter parity audit (retry on current HEAD)
 
 on:
   push:

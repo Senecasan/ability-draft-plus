@@ -205,7 +205,7 @@ describe('adaptLegacyAbilityMechanics', () => {
     ]
 
     const [fact] = adaptLegacyAbilityMechanics('test_damage', mechanics)
-    expect(fact.abilityDraftAvailability).toBe('unknown')
+    expect(fact.abilityDraftAvailability).toBe('available')
     expect(fact.effects[0].damage?.attribution).toBe('unknown')
     expect(fact.trigger.sourceAttribution).toBeUndefined()
     expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [fact] }).valid).toBe(true)

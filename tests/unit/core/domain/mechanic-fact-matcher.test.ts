@@ -173,6 +173,53 @@ describe('matchMechanicFactInteractions', () => {
     expect(purgeMatches[0].reason).toContain('purge')
   })
 
+  it('keeps distinct status effects when one source ability reuses a status ID', () => {
+    const source = fact('multi-status-source', 'multi_status_source', {
+      effects: [
+        {
+          kind: 'status',
+          status: {
+            id: 'shared_status_id',
+            type: 'hex',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            dispel: 'strong',
+          },
+        },
+        {
+          kind: 'status',
+          status: {
+            id: 'shared_status_id',
+            type: 'silence',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            dispel: 'strong',
+          },
+        },
+      ],
+    })
+    const followUp = fact('multi-status-followup', 'multi_status_followup', {
+      relationships: [
+        { kind: 'benefits_from', targetStatusType: 'hex' },
+        { kind: 'benefits_from', targetStatusType: 'silence' },
+      ],
+    })
+    const dispel = fact('multi-status-dispel', 'multi_status_dispel', {
+      effects: [{ kind: 'dispel', dispel: { strength: 'strong' }, target: { team: 'ally' } }],
+    })
+
+    const matches = matchMechanicFactInteractions({
+      sourceFacts: [binding(source, 'enemy')],
+      candidateFacts: [binding(followUp), binding(dispel)],
+    })
+    const followUpMatches = matches.filter((match) => match.kind === 'status_follow_up')
+    const dispelMatches = matches.filter((match) => match.kind === 'dispel_counter')
+
+    expect(followUpMatches.map((match) => match.statusType).sort()).toEqual(['hex', 'silence'])
+    expect(dispelMatches.map((match) => match.statusType).sort()).toEqual(['hex', 'silence'])
+    expect(new Set(matches.map((match) => match.id)).size).toBe(4)
+  })
+
   it('does not auto-suggest dispels for unknown, death-only, or undispellable statuses', () => {
     const invalidDispelClasses: AbilityStatusFact['dispel'][] = [
       'unknown',

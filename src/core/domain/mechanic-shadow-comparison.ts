@@ -42,6 +42,7 @@ export interface MechanicShadowComparisonSummary {
   skippedCanonicalReversePlanMatchCount: number
   skippedCanonicalOwnershipMatchCount: number
   unresolvedLegacyPairMatchCount: number
+  skippedLegacyPairOrientationMatchCount: number
   discrepancyCount: number
 }
 
@@ -169,6 +170,7 @@ export function buildMechanicShadowComparison(
   let skippedCanonicalReversePlanMatchCount = 0
   let skippedCanonicalOwnershipMatchCount = 0
   let unresolvedLegacyPairMatchCount = 0
+  let skippedLegacyPairOrientationMatchCount = 0
 
   for (const match of input.legacyDraftPlanMatches) {
     if (match.plan === 'attackCarry') {
@@ -213,6 +215,17 @@ export function buildMechanicShadowComparison(
   for (const match of input.legacyAbilityInteractionMatches) {
     if (!match.damageEvents.length) {
       unresolvedLegacyPairMatchCount += 1
+      continue
+    }
+    // The canonical event matcher currently supports drafted source -> pool
+    // listener only. A drafted listener reacting to a pool source is a reverse
+    // orientation the legacy engine can emit, but must not count as an FN.
+    if (
+      !legacyDrafted.has(match.sourceAbilityName) ||
+      legacyDrafted.has(match.candidateAbilityName) ||
+      legacyEnemies.has(match.candidateAbilityName)
+    ) {
+      skippedLegacyPairOrientationMatchCount += 1
       continue
     }
     for (const event of match.damageEvents) {
@@ -374,6 +387,7 @@ export function buildMechanicShadowComparison(
     skippedCanonicalReversePlanMatchCount,
     skippedCanonicalOwnershipMatchCount,
     unresolvedLegacyPairMatchCount,
+    skippedLegacyPairOrientationMatchCount,
     discrepancyCount: allDiscrepancies.length,
   }
 

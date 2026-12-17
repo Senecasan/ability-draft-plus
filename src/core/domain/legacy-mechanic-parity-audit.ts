@@ -3,7 +3,7 @@ import type { AbilityDamageEventProperty } from './ability-tags'
 import { adaptAbilityInteractionRule } from './ability-interaction-fact-adapter'
 import { DRAFT_PLAN_KINDS, type DraftPlanKind } from './draft-plan-engine'
 import { validateMechanicFactDataset } from './mechanic-fact-validator'
-import { MECHANIC_FACT_SCHEMA_VERSION } from './mechanic-fact-model'
+import { MECHANIC_FACT_SCHEMA_VERSION, type MechanicEffectKind } from './mechanic-fact-model'
 import { adaptLegacyAbilityMechanics } from './legacy-mechanic-adapter'
 import { INNATE_ABILITY_MECHANICS } from './innate-ability-mechanics'
 import { INNATE_RULES } from './innate-rules'
@@ -92,6 +92,20 @@ export interface LegacyParityAudit {
     noRegistryCandidateRuleIds: readonly string[]
     scope: 'selector_semantics_not_real_ability_evidence'
   }
+  innateEffectMappingCoverage: {
+    totalRules: number
+    uniqueLegacyEffectCategories: number
+    typedEffectMappedRules: 0
+    categories: readonly {
+      legacyEffect: (typeof INNATE_RULES)[number]['effect']
+      ruleCount: number
+      ruleIds: readonly string[]
+      possibleCanonicalEffectKinds: readonly MechanicEffectKind[]
+      mappingStatus: 'category_only_not_mapped'
+      requiredEvidence: readonly string[]
+    }[]
+    scope: 'candidate_kinds_are_hints_not_typed_fact_mappings'
+  }
   innateHeroCatalogue: {
     activeProfileCount: number
     pendingProfileCount: number
@@ -175,6 +189,78 @@ const INNATE_RULE_PARITY: ParityDeclaration = {
     'Bex remains a pending generated hero-model profile; the Bex rule is testable with an explicit model context but is not a production model-selection path.',
     'Three rules have no matching candidate in the current 94-key mechanic registry (both Lone Druid Spirit Bear ability bindings and Faceless Void Chronosphere); their positive selector checks use synthetic fixtures and are not real-ability data evidence. Skywrath Shield of the Scion matches real damage candidates from the current registry when Mystic Flare is included as the activation gate.',
   ],
+}
+
+type InnateLegacyEffectKind = (typeof INNATE_RULES)[number]['effect']
+
+const INNATE_EFFECT_MAPPING_HINTS: Readonly<
+  Record<
+    InnateLegacyEffectKind,
+    {
+      possibleCanonicalEffectKinds: readonly MechanicEffectKind[]
+      requiredEvidence: readonly string[]
+    }
+  >
+> = {
+  illusion_damage: {
+    possibleCanonicalEffectKinds: ['damage'],
+    requiredEvidence: [
+      'Exact damage owner/source attribution and affected unit class (including illusion ownership).',
+      'Damage type, mechanism, target scope, trigger and patch-reviewed magnitude.',
+    ],
+  },
+  mobility: {
+    possibleCanonicalEffectKinds: ['movement_speed', 'forced_movement', 'reposition'],
+    requiredEvidence: [
+      'Whether the effect changes speed, forcibly moves a unit or repositions/transports it.',
+      'Affected unit/team, timing, distance or speed, duration and patch-reviewed values.',
+    ],
+  },
+  spell_damage: {
+    possibleCanonicalEffectKinds: ['damage'],
+    requiredEvidence: [
+      'Damage type, damage mechanism, source attribution and target scope.',
+      'Exact trigger/conditions and patch-reviewed damage magnitude or scaling.',
+    ],
+  },
+  summon_attack_speed: {
+    possibleCanonicalEffectKinds: ['attack_speed'],
+    requiredEvidence: [
+      'Exact recipient unit classes and ownership rules for summons/illusions.',
+      'Attack-speed magnitude, level scaling, duration/aura scope and patch validity.',
+    ],
+  },
+  survivability: {
+    possibleCanonicalEffectKinds: [
+      'survivability',
+      'shield',
+      'armor',
+      'magic_resistance',
+      'status_resistance',
+      'evasion',
+      'damage_reduction',
+      'heal',
+    ],
+    requiredEvidence: [
+      'Which concrete defensive mechanism or combination is granted.',
+      'Recipient, damage/status types affected, conditions, duration and exact magnitudes.',
+    ],
+  },
+  utility: {
+    possibleCanonicalEffectKinds: [
+      'ability_grant',
+      'resource_change',
+      'cooldown_interaction',
+      'unit_creation',
+      'unit_control',
+      'transformation',
+      'other',
+    ],
+    requiredEvidence: [
+      'Concrete effect class and event/trigger, rather than a broad utility label.',
+      'Target/recipient, ownership, ability/resource identity, conditions and any magnitude.',
+    ],
+  },
 }
 
 const DRAFT_PLAN_PARITY: Readonly<Record<DraftPlanKind, ParityDeclaration>> = {
@@ -434,6 +520,26 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
       registryAbilityCount: abilityMechanics.length,
       noRegistryCandidateRuleIds: INNATE_RULES_WITHOUT_REGISTRY_CANDIDATES,
       scope: 'selector_semantics_not_real_ability_evidence',
+    },
+    innateEffectMappingCoverage: {
+      totalRules: INNATE_RULES.length,
+      uniqueLegacyEffectCategories: new Set(INNATE_RULES.map((rule) => rule.effect)).size,
+      typedEffectMappedRules: 0,
+      categories: [...new Set(INNATE_RULES.map((rule) => rule.effect))]
+        .sort()
+        .map((legacyEffect) => {
+          const matchingRules = INNATE_RULES.filter((rule) => rule.effect === legacyEffect)
+          const hint = INNATE_EFFECT_MAPPING_HINTS[legacyEffect]
+          return {
+            legacyEffect,
+            ruleCount: matchingRules.length,
+            ruleIds: matchingRules.map((rule) => rule.id),
+            possibleCanonicalEffectKinds: [...hint.possibleCanonicalEffectKinds],
+            mappingStatus: 'category_only_not_mapped' as const,
+            requiredEvidence: [...hint.requiredEvidence],
+          }
+        }),
+      scope: 'candidate_kinds_are_hints_not_typed_fact_mappings',
     },
     innateHeroCatalogue: {
       activeProfileCount: INNATE_HERO_CATALOG.length,

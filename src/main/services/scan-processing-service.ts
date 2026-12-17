@@ -66,6 +66,7 @@ export function createScanProcessingService(
 
   let lastResolution: string | null = null
   let lastScaleFactor = 1
+  let lastShadowComparisonFingerprint: string | null = null
 
   function runAndPublish(params: {
     rawResults: InitialScanResults | ScanResult[]
@@ -122,6 +123,37 @@ export function createScanProcessingService(
         targetResolution: resolution,
         scaleFactor,
       })
+
+      // Local shadow diagnostics only: never sent to renderer, streamer, score or rank.
+      const shadow = output.mechanicShadowComparison
+      if (shadow.summary.discrepancyCount > 0) {
+        const fingerprint = JSON.stringify({
+          state: shadow.state,
+          coverageBlockers: shadow.coverageBlockers,
+          summary: shadow.summary,
+          discrepancies: shadow.discrepancies,
+        })
+        if (fingerprint !== lastShadowComparisonFingerprint) {
+          logger.info('Mechanic shadow comparison snapshot', {
+            state: shadow.state,
+            interpretation: shadow.interpretation,
+            coverageBlockers: shadow.coverageBlockers,
+            summary: shadow.summary,
+            discrepancies: shadow.discrepancies.slice(0, 20),
+            truncated: shadow.summary.discrepancyCount > shadow.discrepancies.length,
+          })
+        }
+        lastShadowComparisonFingerprint = fingerprint
+      } else {
+        if (lastShadowComparisonFingerprint !== null) {
+          logger.info('Mechanic shadow comparison discrepancies cleared', {
+            state: shadow.state,
+            coverageBlockers: shadow.coverageBlockers,
+            summary: shadow.summary,
+          })
+        }
+        lastShadowComparisonFingerprint = null
+      }
 
       // Update store with new state
       store.setState({

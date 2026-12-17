@@ -599,14 +599,13 @@ function matchEventReactions(
   patchUnknown: boolean,
   draftedAbilityNames?: ReadonlySet<string>,
 ): MechanicFactMatch[] {
-  if (
-    source.fact.trigger.event !== 'damage_dealt' ||
-    candidate.fact.trigger.event !== 'damage_dealt'
-  ) {
-    return []
-  }
+  if (candidate.fact.trigger.event !== 'damage_dealt') return []
   const filter = candidate.fact.trigger.damageEventFilter
   if (filter) {
+    // Pair-rule filters describe the legacy damage_dealt source contract.
+    // Generic event listeners may still react to damage produced by an ability
+    // whose primary trigger is ability_cast.
+    if (source.fact.trigger.event !== 'damage_dealt') return []
     if (
       filter.requiredDraftedAbilityNames?.length &&
       (!draftedAbilityNames ||

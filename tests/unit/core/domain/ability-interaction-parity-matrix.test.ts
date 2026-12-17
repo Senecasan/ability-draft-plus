@@ -282,7 +282,9 @@ describe('Batrider/Jakiro pair parity matrix', () => {
             draftedAbilityNames,
           )
 
-          expect(legacy, rule.id + ' / ' + mechanism + ' / ' + state).toHaveLength(1)
+          expect(legacy, rule.id + ' / ' + mechanism + ' / ' + state).toHaveLength(
+            state === 'both_drafted' ? 2 : 1,
+          )
           expect(projected, rule.id + ' / ' + mechanism + ' / ' + state).toEqual(
             legacy.map(normalizeLegacyAbilityInteractionResult),
           )

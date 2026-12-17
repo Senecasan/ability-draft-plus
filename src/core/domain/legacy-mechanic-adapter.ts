@@ -272,7 +272,24 @@ export function adaptLegacyAbilityMechanics(
         ...(hasLegacyTarget ? { target: legacyTarget } : {}),
       })
     } else if (mappedKind !== null && mechanic.kind !== 'dispel') {
-      effects.push({ kind: mappedKind, ...(hasLegacyTarget ? { target: legacyTarget } : {}) })
+      effects.push({
+        kind: mappedKind,
+        ...(mechanic.kind === 'transformation' &&
+        mechanic.transformationId &&
+        mechanic.transformationState
+          ? {
+              transformation: {
+                id: mechanic.transformationId,
+                state: mechanic.transformationState,
+              },
+            }
+          : {}),
+        ...(hasLegacyTarget ? { target: legacyTarget } : {}),
+        ...(mechanic.kind === 'transformation' &&
+        (!mechanic.transformationId || !mechanic.transformationState)
+          ? { notes: 'Legacy transformation has no explicit target state; direction remains unknown.' }
+          : {}),
+      })
     }
 
     for (const effect of mechanic.effects ?? []) {

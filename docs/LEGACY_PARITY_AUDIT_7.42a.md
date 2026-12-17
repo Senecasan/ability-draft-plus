@@ -101,6 +101,23 @@ This separation prevents a passing result-contract and draft-state suite from be
 
 The bridge reports `canonicalSelectorMatcherReady: true` for every current rule and `canonicalMatcherReady: false` for every rule. Selector comparison is now executable, but the result still carries the legacy effect category as metadata; it is not a typed `MechanicalFact` effect. The remaining work is to define typed innate effects and magnitudes only where patch-reviewed evidence supports them, then wire hero-model fact provision in a later runtime/shadow stage.
 
+### Legacy innate effect-category inventory
+
+The 18 rules currently use six broad `InnateEffectKind` labels:
+
+| Legacy category | Rules | Possible canonical kinds to investigate |
+|---|---:|---|
+| `illusion_damage` | 2 | `damage` |
+| `mobility` | 1 | `movement_speed`, `forced_movement`, `reposition` |
+| `spell_damage` | 4 | `damage` |
+| `summon_attack_speed` | 1 | `attack_speed` |
+| `survivability` | 2 | `survivability`, `shield`, `armor`, `magic_resistance`, `status_resistance`, `evasion`, `damage_reduction`, `heal` |
+| `utility` | 8 | `ability_grant`, `resource_change`, `cooldown_interaction`, `unit_creation`, `unit_control`, `transformation`, `other` |
+
+These canonical kinds are **investigation hints, not mappings**. The machine audit exposes the exact rule IDs per category and the evidence still required. At present, **0 of 18 rules have a typed effect mapping**. A legacy category alone cannot establish the exact effect, target/recipient, ownership, trigger, conditions, magnitude or patch-specific values. For example, `spell_damage` is not enough to construct a damage fact without damage type, mechanism, attribution and magnitude; `utility` and `survivability` are broad categories that may represent multiple distinct effects.
+
+Do not convert any hint into a `MechanicalFact` effect until the rule-specific recipient, event/trigger, conditions and magnitude are supported by reviewed evidence. This inventory is intentionally separate from selector/result parity and does not change recommendation behavior.
+
 ## Legacy draft-plan families
 
 | Legacy family | Canonical mapping | Parity state | What is actually proven | Still missing |

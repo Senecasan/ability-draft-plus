@@ -6286,7 +6286,7 @@
         "verifiedFrom": "7.42a",
         "verifiedThrough": "7.42a"
       },
-      "abilityDraftAvailability": "available",
+      "abilityDraftAvailability": "unavailable",
       "trigger": {
         "event": "ability_cast"
       },

@@ -119,9 +119,7 @@ export function adaptLegacyInnateRuleToMechanicalFacts(
     rules: [bridgeRecord],
     draftedAbilityNames: input.draftedAbilityNames,
   })
-  const matches = canonicalMatches.map((match) =>
-    candidateFactsForMatch(match, input.candidates),
-  )
+  const matches = canonicalMatches.map((match) => candidateFactsForMatch(match, input.candidates))
   const factLinkedMatches = matches.filter((match) => match.matchedFacts.length > 0)
   const candidateOnlyMatches = matches.filter((match) => match.matchedFacts.length === 0)
 

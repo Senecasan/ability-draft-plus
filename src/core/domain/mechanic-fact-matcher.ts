@@ -637,14 +637,7 @@ function matchEventReactions(
       if (!matchesDamageEventFilter(damage, source, candidate, filter)) continue
     } else {
       if (damage.attribution !== candidate.fact.trigger.sourceAttribution) continue
-      if (
-        !sameDamageDescriptor(
-          damage,
-          candidate.fact.trigger.damage,
-          source,
-          candidate,
-        )
-      ) {
+      if (!sameDamageDescriptor(damage, candidate.fact.trigger.damage, source, candidate)) {
         continue
       }
     }

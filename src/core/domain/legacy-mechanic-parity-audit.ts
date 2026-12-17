@@ -695,7 +695,9 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
     ...new Set(ABILITY_INTERACTION_RULES.flatMap((rule) => rule.excludedDamageProperties ?? [])),
   ]
   const legacyDamageRecords = abilityMechanics.flatMap(([, mechanics]) =>
-    mechanics.filter((mechanic) => mechanic.kind === 'damage' && mechanic.trigger === 'damage_dealt'),
+    mechanics.filter(
+      (mechanic) => mechanic.kind === 'damage' && mechanic.trigger === 'damage_dealt',
+    ),
   )
   const fullyAnnotatedDamageRecords = legacyDamageRecords.filter((mechanic) =>
     requiredEventProperties.every(

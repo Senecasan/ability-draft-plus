@@ -157,6 +157,50 @@ describe('full legacy mechanic parity audit', () => {
     expect(coverage.scope).toBe('candidate_kinds_are_hints_not_typed_fact_mappings')
   })
 
+  it('records only the three verified ability-grant sub-effects as typed', () => {
+    const coverage = buildLegacyParityAudit().innateTypedSubeffectCoverage
+
+    expect(coverage).toMatchObject({
+      totalRules: 18,
+      rulesWithTypedSubeffects: 3,
+      fullRuleMappings: 0,
+      scope: 'verified_typed_subeffects_only_not_full_innate_effect_mapping',
+      mappings: [
+        {
+          ruleId: 'tinker-rearm-grants-keen-conveyance',
+          sourceAbilityName: 'tinker_rearm',
+          grantedAbilityName: 'tinker_keen_conveyance',
+          effectKind: 'ability_grant',
+          factId: 'tinker_rearm:0:ability_grant',
+          evidenceUrl: 'https://liquipedia.net/dota2/Tinker',
+          evidenceState: 'verified',
+          remainsPartial: true,
+        },
+        {
+          ruleId: 'earth-spirit-stone-remnant-magnetize-unlock',
+          sourceAbilityName: 'earth_spirit_magnetize',
+          grantedAbilityName: 'earth_spirit_stone_caller',
+          effectKind: 'ability_grant',
+          factId: 'earth_spirit_magnetize:0:ability_grant',
+          evidenceUrl: 'https://liquipedia.net/dota2/Ability_Draft',
+          evidenceState: 'verified',
+          remainsPartial: true,
+        },
+        {
+          ruleId: 'monkey-king-mischief-wukongs-command-unlock',
+          sourceAbilityName: 'monkey_king_wukongs_command',
+          grantedAbilityName: 'monkey_king_mischief',
+          effectKind: 'ability_grant',
+          factId: 'monkey_king_wukongs_command:0:ability_grant',
+          evidenceUrl: 'https://liquipedia.net/dota2/Monkey_King',
+          evidenceState: 'verified',
+          requiredHeroModel: 'monkey_king',
+          remainsPartial: true,
+        },
+      ],
+    })
+  })
+
   it('keeps the attack-carry legacy plan explicitly unsupported', () => {
     const audit = buildLegacyParityAudit()
     const attackCarry = audit.entries.find(

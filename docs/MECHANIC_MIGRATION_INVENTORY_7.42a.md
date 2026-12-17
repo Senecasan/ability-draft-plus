@@ -110,6 +110,8 @@ The registry contains three dispel facts: Abaddon Aphotic Shield (strong, ally),
 
 #### Stage 3.9 parity additions and remaining limits
 
+The canonical matcher now preserves each status effect as a distinct match even when one ability reuses the same status ID for several effect types. Match identity includes the source effect index, preventing deduplication from silently retaining only the last status type. This is a match-identity correction over already curated facts; it does not infer new producer/consumer links or wire canonical matching into the live UI.
+
 Cross-engine fixtures now compare real Lion Impale and Lion/Shadow Shaman Hex statuses against Abaddon's and Legion Commander's strong dispels, and reject Oracle's basic dispel against those strong statuses. Synthetic parity cases compare omitted, explicit unknown, death-only and undispellable statuses; cleanse versus purge direction; wrong recipient side; and status type/family, polarity and target-side selector failures. Unknown or absent status dispel metadata never becomes an automatic counter.
 
 `statusFollowup` and `statusCounter` remain **partial**. The fixtures do not establish exhaustive coverage of every curated status, every active family selector, debuff-immunity interactions, status resistance, all duration/timing exceptions, or recipient ownership. This stage changes the inventory and parity evidence only; it does not activate canonical matching in ranking, recommendation or overlay runtime paths.

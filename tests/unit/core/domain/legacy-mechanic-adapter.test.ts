@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  getInnateAbilityMechanics,
   INNATE_ABILITY_MECHANICS,
   type InnateAbilityMechanic,
 } from '@core/domain/innate-ability-mechanics'
@@ -364,6 +365,81 @@ describe('adaptLegacyAbilityMechanics', () => {
       },
     ])
     expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [adapted] }).valid).toBe(true)
+  })
+
+  it('preserves both directed Troll Battle Stance transitions with the model gate', () => {
+    const meleeFact = adaptLegacyAbilityMechanics(
+      'troll_warlord_whirling_axes_melee',
+      getInnateAbilityMechanics('troll_warlord_whirling_axes_melee'),
+    )[0]
+    const rangedFact = adaptLegacyAbilityMechanics(
+      'troll_warlord_whirling_axes_ranged',
+      getInnateAbilityMechanics('troll_warlord_whirling_axes_ranged'),
+    )[0]
+
+    expect(meleeFact.effects).toContainEqual({
+      kind: 'transformation',
+      transformation: { id: 'battle_stance', state: 'enabled' },
+    })
+    expect(rangedFact.effects).toContainEqual({
+      kind: 'transformation',
+      transformation: { id: 'battle_stance', state: 'disabled' },
+    })
+    for (const fact of [meleeFact, rangedFact]) {
+      expect(fact.conditions).toContainEqual({
+        kind: 'hero_model',
+        heroName: 'trollwarlord',
+        state: 'required',
+      })
+      expect(fact.abilityDraftAvailability).toBe('unknown')
+      expect(fact.evidence.state).toBe('verified')
+      expect(fact.evidence.sources[0].url).toBe('https://liquipedia.net/dota2/Troll_Warlord')
+    }
+    expect(
+      validateMechanicFactDataset({ schemaVersion: 1, facts: [meleeFact, rangedFact] }).valid,
+    ).toBe(true)
+  })
+
+  it('does not infer a transformation direction when legacy metadata is absent', () => {
+    const [fact] = adaptLegacyAbilityMechanics('unknown_toggle', [
+      {
+        kind: 'transformation',
+        trigger: 'cast',
+        verifiedPatch: 'test-fixture',
+        evidence: 'https://liquipedia.net/dota2/Test — transformation direction is unspecified.',
+      },
+    ])
+
+    expect(fact.effects).toEqual([
+      {
+        kind: 'transformation',
+        notes: 'Legacy transformation has no explicit target state; direction remains unknown.',
+      },
+    ])
+    expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [fact] }).valid).toBe(true)
+  })
+
+  it('rejects malformed transformation directions and directions on non-transformation effects', () => {
+    const [fact] = adaptLegacyAbilityMechanics(
+      'troll_warlord_whirling_axes_melee',
+      getInnateAbilityMechanics('troll_warlord_whirling_axes_melee'),
+    )
+    const invalidState = JSON.parse(JSON.stringify(fact)) as typeof fact
+    const invalidTransformation = invalidState.effects.find((effect) => effect.transformation)
+    if (!invalidTransformation?.transformation) throw new Error('Expected typed transformation.')
+    invalidTransformation.transformation.state = 'toggle' as 'enabled'
+
+    const invalidKind = JSON.parse(JSON.stringify(fact)) as typeof fact
+    const wrongKindTransformation = invalidKind.effects.find((effect) => effect.transformation)
+    if (!wrongKindTransformation) throw new Error('Expected typed transformation.')
+    ;(wrongKindTransformation as { kind: string }).kind = 'other'
+
+    expect(
+      validateMechanicFactDataset({ schemaVersion: 1, facts: [invalidState] }).valid,
+    ).toBe(false)
+    expect(
+      validateMechanicFactDataset({ schemaVersion: 1, facts: [invalidKind] }).valid,
+    ).toBe(false)
   })
 
   it('adapts the shipped legacy mechanic registry into a valid version-1 dataset', () => {

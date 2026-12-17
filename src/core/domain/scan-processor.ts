@@ -32,12 +32,7 @@ import {
   type RoleTagInput,
   type ModelStatPercentiles,
 } from './role-scoring'
-import {
-  isInertOnModel,
-  type AbilityTag,
-  type HeroMeta,
-  type UpgradeKind,
-} from './ability-tags'
+import { isInertOnModel, type AbilityTag, type HeroMeta, type UpgradeKind } from './ability-tags'
 import { computeBoardTagProfile, type BoardTagProfile } from './board-tag-profile'
 import { identifyHeroModels } from './hero-identification'
 import {

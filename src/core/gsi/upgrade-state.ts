@@ -17,10 +17,7 @@ export function getLocalOwnedUpgrades(
   if (!connected || !snapshot || gsiSnapshotMode(snapshot) !== 'playing') return undefined
 
   const live = snapshot.localPlayer?.live
-  if (
-    typeof live?.hasShard !== 'boolean' ||
-    typeof live.hasScepter !== 'boolean'
-  ) {
+  if (typeof live?.hasShard !== 'boolean' || typeof live.hasScepter !== 'boolean') {
     return undefined
   }
 

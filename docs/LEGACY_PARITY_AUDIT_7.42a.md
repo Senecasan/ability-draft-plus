@@ -101,6 +101,26 @@ This separation prevents a passing result-contract and draft-state suite from be
 
 The bridge reports `canonicalSelectorMatcherReady: true` for every current rule and `canonicalMatcherReady: false` for every rule. Selector comparison is now executable, but the result still carries the legacy effect category as metadata; it is not a typed `MechanicalFact` effect. The remaining work is to define typed innate effects and magnitudes only where patch-reviewed evidence supports them, then wire hero-model fact provision in a later runtime/shadow stage.
 
+### InnateRule → MechanicalFact adapter (first loss-aware slice)
+
+The new `legacy-innate-rule-mechanical-fact-adapter.ts` links each legacy rule to the existing canonical facts selected by its preserved selector. It does **not** create new `MechanicalFact` records from `InnateEffectKind`, selector text, or explanatory prose.
+
+| Adapter outcome | Meaning |
+|---|---|
+| `mechanical_facts_linked` | A mechanic selector selected one or more existing fact IDs. The adapter returns those exact facts and their candidate provenance. |
+| `candidate_only` | An exact-name/tag selector matched an ability candidate, but did not identify a specific fact. The candidate's facts remain context only. |
+| `no_candidate_match` | No current registry candidate matched the rule in the supplied context. No synthetic fact is manufactured. |
+| `mixed_candidate_and_fact_links` | The rule produced both fact-specific links and candidate-only matches. |
+
+The machine audit evaluates all **18** active rules against the current mechanics registry. **15** currently have at least one candidate match; the same three rules that lack registry candidates remain explicitly unlinked: Faceless Void Chronosphere model immunity and both Lone Druid Spirit Bear adaptations. The audit reports candidate matches, exact linked fact IDs, candidate-only names, and no-candidate rule IDs independently.
+
+Two real fixtures demonstrate why the distinction matters:
+
+- **Bane — Nightmare:** the Ability Draft rule matches the drafted `bane_nightmare` candidate by exact name. The existing `nightmare_sleep` status fact is retained in `candidateFacts`, but `matchedFactIds` is empty because the selector does not select a specific fact. The separate behavior that attacks do not wake Nightmare, including its Fiend's Grip exception, is not represented by this adapter.
+- **Beastmaster — Inner Beast:** the rule links only existing summon/illusion facts from 27 real Ability Draft ability candidates. Familiar, a summon with unknown unit type, and an illusion fact requiring the Grimstroke model are excluded. The candidate facts are not rewritten; the adapter preserves the matched fact IDs.
+
+Every adaptation reports `fullEffectMappingReady: false`. It retains the legacy effect category as metadata and records three semantic/linkage losses where applicable. This is a **selector-to-fact association layer**, not typed innate-effect parity, not a runtime provider, and not a production behavior change. The 18 rules therefore remain `partial`; the count of full typed mappings remains **0**.
+
 ### Legacy innate effect-category inventory
 
 The 18 rules currently use six broad `InnateEffectKind` labels:

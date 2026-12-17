@@ -462,6 +462,7 @@ const DRAFT_PLAN_PARITY: Readonly<Record<DraftPlanKind, ParityDeclaration>> = {
       'legacy-mechanic-parity.test.ts: Axe taunt and Troll blind exact-ID links with wrong-ID negatives',
       'legacy-mechanic-parity.test.ts: type/family selectors with wrong type, family, polarity and target-side negatives',
       'mechanic-fact-matcher.test.ts: exact ID, status type and reviewed status-family matching',
+      'mechanic-fact-matcher.test.ts: preserves distinct status effects when one source ability reuses a status ID',
     ],
     knownGaps: [
       'Cross-engine fixtures now cover exact IDs, status type and reviewed family selectors plus wrong type, family, polarity and target-side negatives; exhaustive equivalence for every active family selector and conditional-state combination remains open.',
@@ -479,6 +480,7 @@ const DRAFT_PLAN_PARITY: Readonly<Record<DraftPlanKind, ParityDeclaration>> = {
       'legacy-mechanic-parity.test.ts: Lion Impale and Lion/Shadow Shaman Hex to allied Abaddon Aphotic Shield and Legion Commander Press the Attack',
       'legacy-mechanic-parity.test.ts: omitted/unknown/death-only/undispellable rejection, target-side mismatch and cleanse/purge direction',
       'mechanic-fact-matcher.test.ts: cleanse/purge, target side, dispel strength, unknown/death-only/undispellable status handling',
+      'mechanic-fact-matcher.test.ts: preserves distinct dispel matches for multiple status effects sharing a source status ID',
     ],
     knownGaps: [
       'Real cross-engine fixtures now cover enemy stun and Hex cleaned by allied strong dispels, plus Oracle basic-dispel rejection; synthetic parity cases cover omitted/unknown/death-only/undispellable classes, purge direction and wrong target side. Debuff-immunity interactions, status resistance, duration/timing and recipient-ownership exceptions remain incomplete.',

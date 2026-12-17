@@ -72,7 +72,7 @@ async function main(): Promise<void> {
     if (CHECK_ONLY) {
       let actual: string
       try {
-        actual = (await readFile(path, 'utf8')).replace(/\\r\\n/g, '\\n')
+        actual = (await readFile(path, 'utf8')).replace(/\r\n/g, '\n')
       } catch {
         throw new Error(`Missing generated file: ${path}`)
       }

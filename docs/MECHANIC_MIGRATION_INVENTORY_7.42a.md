@@ -73,6 +73,47 @@ A second cross-hero relationship is recorded: `troll_warlord_whirling_axes_melee
 
 Counter Helix's output remains pure area damage; its shared event counter requires 7/6/5/4 events by level. Aghanim's Scepter adds Axe's own landed attacks to the same counter. These are reviewed facts, not claims that the Scepter is owned or that the pair is always the best pick.
 
+### Status producer/consumer and dispel inventory (Stage 3.9)
+
+The machine-readable `statusMechanics` section now enumerates every status subrecord in the current curated registry, rather than counting only the parent facts. It contains **14 status-bearing facts, 31 status records and 18 distinct status IDs**.
+
+| Status field | Curated records |
+|---|---:|
+| Debuff | 26 |
+| Buff | 5 |
+| Status-level target team omitted | 6 |
+| Explicit strong dispel | 11 |
+| Explicit unknown dispel class | 6 |
+| Dispel field omitted | 14 |
+| Debuff immunity blocked | 14 |
+| Debuff immunity pierces | 1 |
+| Debuff-immunity field omitted | 16 |
+
+The per-record ledger preserves the source ability/fact/index, status ID and type, polarity, status-level target team, parent-fact target team, target scope, dispel class, debuff-immunity interaction, status-resistance flag, stacking, duration, magnitude, conditions, patch and evidence. Optional source fields use explicit `present` / `omitted` states; an explicit `dispel: 'unknown'` is therefore distinct from an absent `dispel` property. Neither state means death-only or undispellable.
+
+The 31 records are grouped in the source registry as follows: Crystal Maiden Crystal Nova (2) and Frostbite (3); Lion Impale (1), Voodoo (5) and Mana Drain (3); Shadow Shaman Voodoo (5) and Shackles (1); Abaddon Aphotic Shield (1); Oracle Fortune's End (1); Batrider Sticky Napalm (2); Bane Nightmare (4); Troll Warlord Whirling Axes (Melee) (1); and Axe Berserker's Call (2). The five Shadow Shaman Voodoo status components include Break only under the `Hex Breaks` talent condition; Bane's forced-movement component retains its alt-cast-disabled condition.
+
+#### Explicit status consumers
+
+There are still exactly **two authored target-status relationships**, both consumed by `axe_counter_helix`:
+
+| Producer | Exact status ID | Consumer | Relationship |
+|---|---|---|---|
+| Axe Berserker's Call | `berserkers_call_taunt` | Counter Helix | benefits |
+| Troll Warlord Whirling Axes (Melee) | `troll_warlord_whirling_axes_blind` | Counter Helix | benefits |
+
+The relationship inventory is generated only from explicit `targetStatusInteractions`. It does not infer a consumer from shared type, family, text or tags.
+
+#### Explicit dispel sources
+
+The registry contains three dispel facts: Abaddon Aphotic Shield (strong, ally), Legion Commander Press the Attack (strong, ally), and Oracle Fortune's End (basic, ally or enemy). These ability-level dispel facts are separate from status effects the same ability may apply. In particular, Aphotic Shield's cleanse precedes its barrier, while Fortune's End's root remains a separate status record with an explicitly unknown dispel class.
+
+#### Stage 3.9 parity additions and remaining limits
+
+Cross-engine fixtures now compare real Lion Impale and Lion/Shadow Shaman Hex statuses against Abaddon's and Legion Commander's strong dispels, and reject Oracle's basic dispel against those strong statuses. Synthetic parity cases compare omitted, explicit unknown, death-only and undispellable statuses; cleanse versus purge direction; wrong recipient side; and status type/family, polarity and target-side selector failures. Unknown or absent status dispel metadata never becomes an automatic counter.
+
+`statusFollowup` and `statusCounter` remain **partial**. The fixtures do not establish exhaustive coverage of every curated status, every active family selector, debuff-immunity interactions, status resistance, all duration/timing exceptions, or recipient ownership. This stage changes the inventory and parity evidence only; it does not activate canonical matching in ranking, recommendation or overlay runtime paths.
+
 ### Important field coverage
 
 | Fact field | Records carrying the field | Assessment |

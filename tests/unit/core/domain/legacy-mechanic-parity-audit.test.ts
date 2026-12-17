@@ -295,6 +295,14 @@ describe('full legacy mechanic parity audit', () => {
       parityStatus: 'unsupported',
       canonicalMatchKind: null,
     })
+    expect(audit.attackCarryPolicyDecision).toMatchObject({
+      family: 'attackCarry',
+      disposition: 'legacy_only_explicitly_unsupported',
+      legacyHeuristicPreserved: true,
+      canonicalMatcherEnabled: false,
+      outputConfidence: 'inferred',
+    })
+    expect(audit.attackCarryPolicyDecision.reopenCriteria).toHaveLength(3)
   })
 
   it('confirms explicit source-event exclusion evidence for every curated damage record', () => {

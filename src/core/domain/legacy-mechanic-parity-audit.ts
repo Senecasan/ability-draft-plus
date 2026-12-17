@@ -59,6 +59,16 @@ export interface LegacyParityAudit {
     >
     draftPlanFamilies: LegacyParityStatusCounts
   }
+  attackCarryPolicy: {
+    disposition: 'legacy_only_approved'
+    canonicalMatchKind: null
+    legacyConfidence: 'inferred'
+    sourceEffectKinds: readonly ['critical_strike', 'attack_speed', 'attack_damage', 'lifesteal']
+    candidateSignals: readonly ['steroid_tag' | 'attack_modifier_fact']
+    preservedNegativeGuards: readonly ['spell_steroid_alone', 'missing_hero_attack_source', 'unavailable_or_wrong_model_fact']
+    productionLegacyBehavior: 'unchanged'
+    requiredEvidenceForCanonicalPort: readonly string[]
+  }
   pairResultContractCoverage: {
     totalPairRules: number
     normalizedContractCovered: number
@@ -408,8 +418,11 @@ const DRAFT_PLAN_PARITY: Readonly<Record<DraftPlanKind, ParityDeclaration>> = {
     legacyTestCoverage: ['draft-plan-engine.test.ts: right-click source/steroid heuristic'],
     canonicalParityTestCoverage: [],
     knownGaps: [
-      'The canonical matcher has no attack_carry match kind or equivalent plan policy.',
-      'Legacy inference depends on right-click effect sets plus steroid tags or attack_modifier facts; the distinction from spell-only steroids is not represented as a reviewed canonical relationship.',
+      'This is an explicitly accepted legacy-only limitation: preserve the old plan and its inferred confidence, but do not claim canonical attack_carry parity.',
+      'The canonical matcher has no attack_carry match kind or equivalent typed plan policy.',
+      'Legacy inference requires a hero-recipient attack-effect source plus a candidate steroid tag or usable attack_modifier fact. The broad steroid signal is only a heuristic; it is not itself a typed proof of a right-click effect.',
+      'Existing negative guards remain mandatory: spell_steroid alone is insufficient; no match is emitted without a hero attack source; unavailable, upgrade-only or wrong-model attack_modifier facts are not usable.',
+      'Canonical port requires a reviewed typed relationship for recipient, owner, attack-vs-spell classification, model/ability/upgrade gates and explicit positive/negative fixtures.',
     ],
   },
   statusFollowup: {
@@ -663,6 +676,24 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
       innateRules: summarize(innateRules),
       innateRulesByScope: innateScopes,
       draftPlanFamilies: summarize(draftPlanFamilies),
+    },
+    attackCarryPolicy: {
+      disposition: 'legacy_only_approved',
+      canonicalMatchKind: null,
+      legacyConfidence: 'inferred',
+      sourceEffectKinds: ['critical_strike', 'attack_speed', 'attack_damage', 'lifesteal'],
+      candidateSignals: ['steroid_tag', 'attack_modifier_fact'],
+      preservedNegativeGuards: [
+        'spell_steroid_alone',
+        'missing_hero_attack_source',
+        'unavailable_or_wrong_model_fact',
+      ],
+      productionLegacyBehavior: 'unchanged',
+      requiredEvidenceForCanonicalPort: [
+        'A typed relationship proving that the drafted source effect applies to the hero attack recipient, not merely an adjacent spell effect.',
+        'A typed attack-modifier or equivalent candidate contract, including owner, model/ability conditions and Ability Draft availability.',
+        'Positive and negative cross-engine fixtures for attack steroids, spell-only steroids, attack modifiers, target ownership, model restrictions and upgrade gates.',
+      ],
     },
     pairResultContractCoverage: {
       totalPairRules: abilityInteractions.length,

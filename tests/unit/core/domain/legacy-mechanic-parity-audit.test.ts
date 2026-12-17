@@ -66,6 +66,34 @@ describe('full legacy mechanic parity audit', () => {
     })
   })
 
+  it('records source-fact draft-state parity separately from the targeted eight-case smoke matrix', () => {
+    const coverage = buildLegacyParityAudit().pairSourceDraftStateCoverage
+
+    expect(coverage).toEqual({
+      reviewedDamageSourceFactCount: 13,
+      verifiedRuleSourceStateCases: 99,
+      sourceStateCoverageByRule: [
+        {
+          ruleId: 'batrider-sticky-napalm-owner-damage-events',
+          reviewedSourceFactCount: 13,
+          verifiedStateCases: 52,
+        },
+        {
+          ruleId: 'jakiro-liquid-frost-owner-damage-events',
+          reviewedSourceFactCount: 12,
+          verifiedStateCases: 47,
+        },
+      ],
+      scope: 'reviewed_damage_facts_compared_across_feasible_draft_states',
+    })
+    expect(buildLegacyParityAudit().summary.abilityInteractionRules).toEqual({
+      total: 2,
+      covered: 0,
+      partial: 2,
+      unsupported: 0,
+    })
+  })
+
   it('keeps audit entries aligned with every source registry ID', () => {
     const audit = buildLegacyParityAudit()
 

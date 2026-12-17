@@ -84,16 +84,23 @@ Both pair rules now have cross-engine assertions for all four draft-state orient
 | Listener only drafted | Source is recommended |
 | Both drafted | Mirrored results appear for both cards |
 
-That is **8 of 8 rule/state cases** across the two audited pair rules. For Liquid Frost, every positive Jakiro case also includes same-player `Liquid Fire`; its Shard gate remains conditional. The fixtures use targeted source abilities: Kunkka Torrent for the source-only and no-pick cases, Batrider Flamebreak for the Batrider both-picked aggregate case, and the existing candidate fixtures for listener-only. This is not exhaustive source-ability coverage.
+The original targeted fixtures provide **8 of 8 rule/state smoke cases** across the two audited pair rules. For Liquid Frost, every positive Jakiro case includes same-player `Liquid Fire`; its Shard gate remains conditional.
 
-The machine-readable audit exposes this separately as `pairDraftStateCoverage`, with scope `targeted_source_fixtures_not_exhaustive_sources_or_ownership`. It reports:
+The added `ability-interaction-parity-matrix.test.ts` expands this from a few named examples to every currently reviewed source damage fact in the registry:
 
-- 2 of 2 pair rules with all four targeted draft-state orientations;
-- 8 verified rule/state cases;
-- 0 of 2 pair rules marked fully covered at the behavioral-parity level;
-- both pair rules remain `partial` pending exhaustive source-ability, mechanism, ownership, target-side and excluded-source comparisons.
+| Pair rule | Reviewed source damage facts | Feasible source/state comparisons |
+|---|---:|---:|
+| Batrider Sticky Napalm | 13 | 52 |
+| Jakiro Liquid Frost | 12 | 47 |
+| **Total** | **13 reviewed fact records** | **99** |
 
-This separation prevents a passing result-contract and draft-state suite from being confused with full ability-mechanic parity.
+The Jakiro count excludes Macropyre itself as a damage source and excludes the impossible listener-only case where the source is also the required `Liquid Fire` companion. All 13 source facts are checked for each applicable rule in the neither-drafted, source-only, listener-only and both-drafted orientations. Every positive result is compared after normalization against the legacy result contract.
+
+The matrix separately checks all four accepted source mechanisms (`direct`, `periodic`, `attack_modifier`, `conditional`) and negative cases for wrong source trigger, broad `ally_or_enemy` target scope and environment attribution. The canonical matcher now requires exact target-team membership and a `damage_dealt` source trigger; its owner-role/owner-ID guard rejects mismatched actor ownership while allowing a prospective candidate to represent the same player as a drafted source.
+
+The machine-readable audit preserves the original `pairDraftStateCoverage` smoke metric and adds `pairSourceDraftStateCoverage`, which reports **99 feasible comparisons across 13 reviewed fact records**. This proves parity for the current curated registry and these modeled conditions; it does not make future or unreviewed source abilities trusted automatically.
+
+Both pair rules remain **partial**, not fully covered: the normalized result projector is still test-only, newly researched sources need explicit evidence and regression fixtures, and production actor attribution plus the broader patch/upgrade/inventory state space remain outside this matrix.
 
 ### Loss-aware innate-rule bridge
 

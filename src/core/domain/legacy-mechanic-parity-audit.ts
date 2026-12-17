@@ -73,6 +73,16 @@ export interface LegacyParityAudit {
     verifiedRuleStateCases: number
     scope: 'targeted_source_fixtures_not_exhaustive_sources_or_ownership'
   }
+  pairSourceDraftStateCoverage: {
+    reviewedDamageSourceFactCount: number
+    verifiedRuleSourceStateCases: number
+    sourceStateCoverageByRule: readonly {
+      ruleId: string
+      reviewedSourceFactCount: number
+      verifiedStateCases: number
+    }[]
+    scope: 'reviewed_damage_facts_compared_across_feasible_draft_states'
+  }
   pairEventPropertyCoverage: {
     requiredProperties: readonly AbilityDamageEventProperty[]
     legacyDamageRecordCount: number
@@ -208,11 +218,13 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
       'ability-interaction-fact-adapter.test.ts: one shared result contract aggregates direct and periodic source events from separate canonical event_reaction matches',
       'ability-interaction-fact-adapter.test.ts: missing/true excluded event flags are rejected by both matchers; normalized result projection remains identical for eligible events',
       'ability-interaction-fact-adapter.test.ts: no-pick, source-only, listener-only and both-picked states match the legacy pair-result contract on targeted source fixtures',
+      'ability-interaction-parity-matrix.test.ts: all 13 reviewed source damage facts are compared against every feasible draft-state orientation for this listener',
     ],
     knownGaps: [
       'Legacy and canonical candidate selection now both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
       'A shared result-contract projector produces equal normalized pair results in targeted fixtures; this helper is not wired into the production UI or legacy runtime path.',
-      'All four draft-state orientations are now compared on targeted sources, but the complete source-ability, damage-mechanism, source-ownership, target-side and excluded-source matrix is still open.',
+      'All currently reviewed source facts and accepted mechanisms are compared across feasible draft states; new abilities and patch changes still require evidence and matching regression coverage.',
+      'Canonical ownership regressions now reject mismatched owner IDs/roles; exhaustive identity evidence for every production draft-seat attribution path remains open.',
       'All 13 current curated damage records explicitly annotate the three required properties; any newly introduced or unreviewed source must remain unknown until reviewed.',
     ],
   },
@@ -228,11 +240,13 @@ const ABILITY_INTERACTION_PARITY: Readonly<Record<string, ParityDeclaration>> = 
       'ability-interaction-fact-adapter.test.ts: missing or teammate-owned Liquid Fire is rejected',
       'ability-interaction-fact-adapter.test.ts: the complete normalized result equals legacy output for Shard, same-player companion, target status, evidence, damage and recommendation metadata',
       'ability-interaction-fact-adapter.test.ts: no-pick, source-only, listener-only and both-picked states match legacy with the same-player Liquid Fire dependency preserved',
+      'ability-interaction-parity-matrix.test.ts: all 12 reviewed source damage facts other than Macropyre itself are compared across every feasible draft-state orientation; Liquid Fire remains a same-player prerequisite',
     ],
     knownGaps: [
       'Legacy and canonical candidate selection both require every excluded source-event property to be explicitly false; missing or true values reject the event in both engines.',
       'The canonical event matcher retains the required Shard condition; targeted fixtures show the shared projector exposes the same conditional=true and draftReady=false pair contract as legacy.',
-      'All four draft-state orientations are now compared on targeted Kunkka Torrent fixtures with Liquid Fire drafted by the same player; the full source-ability, target ownership and exception matrix remains open.',
+      'All currently reviewed source facts and accepted mechanisms are compared across feasible draft states; new abilities and patch changes still require evidence and matching regression coverage.',
+      'Canonical ownership regressions now reject mismatched owner IDs/roles; exhaustive identity evidence for every production draft-seat attribution path remains open.',
       'All 13 current curated damage records explicitly annotate the three required properties; any newly introduced or unreviewed source must remain unknown until reviewed.',
     ],
   },
@@ -687,6 +701,55 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
       verifiedRuleStateCases: verifiedPairDraftStateRuleIds.length * pairDraftStates.length,
       scope: 'targeted_source_fixtures_not_exhaustive_sources_or_ownership',
     },
+    pairSourceDraftStateCoverage: (() => {
+      const reviewedDamageFacts = abilityMechanics.flatMap(([abilityName, mechanics]) =>
+        mechanics
+          .filter(
+            (mechanic) =>
+              mechanic.kind === 'damage' &&
+              mechanic.trigger === 'damage_dealt' &&
+              mechanic.damageAttribution === 'ability_owner' &&
+              mechanic.targetTeam === 'enemy' &&
+              mechanic.damageType !== undefined &&
+              mechanic.damageMechanism !== undefined &&
+              requiredEventProperties.every(
+                (property) => mechanic.damageEventProperties?.[property] === false,
+              ),
+          )
+          .map((mechanic) => ({ abilityName, mechanic })),
+      )
+      const sourceStateCoverageByRule = ABILITY_INTERACTION_RULES.map((rule) => {
+        const sourceFacts = reviewedDamageFacts.filter(
+          ({ abilityName }) => !rule.reactorAbilityNames.includes(abilityName),
+        )
+        const verifiedStateCases = sourceFacts.reduce(
+          (total, sourceFact) =>
+            total +
+            pairDraftStates.filter(
+              (state) =>
+                !(
+                  state === 'listener_only' &&
+                  rule.requiredAbilities?.includes(sourceFact.abilityName)
+                ),
+            ).length,
+          0,
+        )
+        return {
+          ruleId: rule.id,
+          reviewedSourceFactCount: sourceFacts.length,
+          verifiedStateCases,
+        }
+      })
+      return {
+        reviewedDamageSourceFactCount: reviewedDamageFacts.length,
+        verifiedRuleSourceStateCases: sourceStateCoverageByRule.reduce(
+          (total, coverage) => total + coverage.verifiedStateCases,
+          0,
+        ),
+        sourceStateCoverageByRule,
+        scope: 'reviewed_damage_facts_compared_across_feasible_draft_states' as const,
+      }
+    })(),
     pairEventPropertyCoverage: {
       requiredProperties: requiredEventProperties,
       legacyDamageRecordCount: legacyDamageRecords.length,

@@ -1,0 +1,27 @@
+name: Temporary Format Pair Parity
+
+on:
+  push:
+    branches: ['work/stage-35-pair-parity-matrix']
+    paths:
+      - '.github/workflows/temporary-format-pair-parity.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: work/stage-35-pair-parity-matrix
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Format and print the updated source
+        run: |
+          npx prettier --write src/core/domain/mechanic-fact-matcher.ts
+          node -e "const fs=require('node:fs'); process.stdout.write('FORMATTED_B64=' + fs.readFileSync('src/core/domain/mechanic-fact-matcher.ts').toString('base64') + '\\n')"

@@ -73,13 +73,27 @@ The existing `innate-engine.test.ts` suite continues to protect legacy behavior.
 
 ### Normalized pair-result contract coverage
 
-`normalizeLegacyAbilityInteractionResult()` and `projectCanonicalAbilityInteractionResults()` produce the same typed pair/tile contract for the currently audited positive fixtures. `MechanicFactMatch.damageEvent` retains the full source descriptor so canonical single-event matches can be losslessly aggregated for pair-level display. The audit reports:
+`normalizeLegacyAbilityInteractionResult()` and `projectCanonicalAbilityInteractionResults()` produce the same typed pair/tile contract for the currently audited fixtures. `MechanicFactMatch.damageEvent` retains the full source descriptor so canonical single-event matches can be losslessly aggregated for pair-level display.
 
-- 2 of 2 pair rules with targeted normalized-contract fixtures;
+Both pair rules now have cross-engine assertions for all four draft-state orientations:
+
+| Draft state | Legacy/canonical expectation |
+|---|---|
+| Neither source nor listener drafted | No pair result |
+| Source only drafted | Listener is recommended |
+| Listener only drafted | Source is recommended |
+| Both drafted | Mirrored results appear for both cards |
+
+That is **8 of 8 rule/state cases** across the two audited pair rules. For Liquid Frost, every positive Jakiro case also includes same-player `Liquid Fire`; its Shard gate remains conditional. The fixtures use targeted source abilities: Kunkka Torrent for the source-only and no-pick cases, Batrider Flamebreak for the Batrider both-picked aggregate case, and the existing candidate fixtures for listener-only. This is not exhaustive source-ability coverage.
+
+The machine-readable audit exposes this separately as `pairDraftStateCoverage`, with scope `targeted_source_fixtures_not_exhaustive_sources_or_ownership`. It reports:
+
+- 2 of 2 pair rules with all four targeted draft-state orientations;
+- 8 verified rule/state cases;
 - 0 of 2 pair rules marked fully covered at the behavioral-parity level;
-- both pair rules still `partial` pending the complete source and draft-context matrix.
+- both pair rules remain `partial` pending exhaustive source-ability, mechanism, ownership, target-side and excluded-source comparisons.
 
-This separation prevents a passing presentation-contract test from being confused with full ability-mechanic parity.
+This separation prevents a passing result-contract and draft-state suite from being confused with full ability-mechanic parity.
 
 ### Loss-aware innate-rule bridge
 

@@ -129,6 +129,34 @@ describe('full legacy mechanic parity audit', () => {
     })
   })
 
+  it('inventories legacy innate effect categories without treating candidates as mappings', () => {
+    const audit = buildLegacyParityAudit()
+    const coverage = audit.innateEffectMappingCoverage
+
+    expect(coverage.totalRules).toBe(18)
+    expect(coverage.uniqueLegacyEffectCategories).toBe(6)
+    expect(coverage.typedEffectMappedRules).toBe(0)
+    expect(
+      coverage.categories.map(({ legacyEffect, ruleCount }) => [legacyEffect, ruleCount]),
+    ).toEqual([
+      ['illusion_damage', 2],
+      ['mobility', 1],
+      ['spell_damage', 4],
+      ['summon_attack_speed', 1],
+      ['survivability', 2],
+      ['utility', 8],
+    ])
+    expect(
+      coverage.categories.every(
+        (category) =>
+          category.mappingStatus === 'category_only_not_mapped' &&
+          category.possibleCanonicalEffectKinds.length > 0 &&
+          category.requiredEvidence.length > 0,
+      ),
+    ).toBe(true)
+    expect(coverage.scope).toBe('candidate_kinds_are_hints_not_typed_fact_mappings')
+  })
+
   it('keeps the attack-carry legacy plan explicitly unsupported', () => {
     const audit = buildLegacyParityAudit()
     const attackCarry = audit.entries.find(

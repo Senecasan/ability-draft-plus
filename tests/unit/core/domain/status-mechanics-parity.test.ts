@@ -181,7 +181,7 @@ function runRegisteredStatusFollowupParity(
   candidateMechanics: readonly InnateAbilityMechanic[],
   sourceOwnerSide: MechanicFactBinding['ownerSide'] = 'friendly',
   candidateOwnerSide: MechanicFactBinding['ownerSide'] = 'friendly',
-): { legacy: boolean; canonical: boolean; statusType?: string } {
+): { legacy: boolean; canonical: boolean; statusType?: string; reason?: string } {
   const followupAbilityName = 'bristleback_quill_spray'
   const candidates = [
     { abilityName: sourceAbilityName, displayName: sourceAbilityName, mechanics: sourceMechanics },
@@ -203,6 +203,7 @@ function runRegisteredStatusFollowupParity(
     legacy: legacy.some((match) => match.plan === 'statusFollowup' && match.abilityName === followupAbilityName),
     canonical: statusMatch !== undefined,
     ...(statusMatch?.statusType ? { statusType: statusMatch.statusType } : {}),
+    ...(statusMatch?.reason ? { reason: statusMatch.reason } : {}),
   }
 }
 
@@ -220,6 +221,7 @@ describe('status producer/consumer and dispel parity', () => {
     expect(result.legacy).toBe(true)
     expect(result.canonical).toBe(true)
     expect(result.statusType).toBe('armor_reduction')
+    expect(result.reason).toContain('status type "armor_reduction"')
   })
 
   it('rejects invalid armor-reduction follow-up sides, polarity, type, status, relation, ownership and gates', () => {
@@ -243,7 +245,8 @@ describe('status producer/consumer and dispel parity', () => {
       { name: 'unknown status recipient side', sourceMechanics: producer.map((m) => ({ ...m, targetTeam: undefined, statusEffects: (m.statusEffects ?? []).map((s) => ({ ...s, targetTeam: undefined })) })), candidateMechanics: consumer },
       { name: 'unregistered consumer relationship', sourceMechanics: producer, candidateMechanics: [{ ...damage, targetStatusInteractions: undefined }] },
       { name: 'candidate owned by the opposing side', sourceMechanics: producer, candidateMechanics: consumer, candidateOwnerSide: 'enemy' },
-      { name: 'producer required-ability gate is not satisfied', sourceMechanics: producer.map((m) => ({ ...m, requiredAbilities: ['unpicked_required_ability'] })), candidateMechanics: consumer },
+      { name: 'producer unavailable in Ability Draft', sourceMechanics: producer.map((m) => ({ ...m, availableInAbilityDraft: false })), candidateMechanics: consumer },
+      { name: 'consumer unavailable in Ability Draft', sourceMechanics: producer, candidateMechanics: consumer.map((m) => ({ ...m, availableInAbilityDraft: false })) },
     ]
     for (const testCase of cases) {
       const result = runRegisteredStatusFollowupParity(source, testCase.sourceMechanics, testCase.candidateMechanics, 'friendly', testCase.candidateOwnerSide ?? 'friendly')

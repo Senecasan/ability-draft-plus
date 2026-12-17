@@ -505,21 +505,20 @@ describe('legacy-to-canonical draft-plan parity', () => {
               match.statusTypes?.includes('hex') === true,
           ),
         ).toBe(true)
-        expect(
-          canonical.plans.some(
-            (plan) =>
-              plan.steps.some((step) => step.abilityName === dispelAbilityName) &&
-              plan.matches.some(
-                (match) =>
-                  match.kind === 'dispel_counter' &&
-                  match.statusType === 'hex' &&
-                  match.dispelStrength === 'strong',
-              ),
-          ),
-        ).toBe(
-          true,
-          `${sourceAbilityName} -> ${dispelAbilityName}; canonical matches: ${JSON.stringify(canonical.plans.map((plan) => ({ steps: plan.steps, matches: plan.matches.map((match) => ({ kind: match.kind, statusType: match.statusType, dispelStrength: match.dispelStrength })) })))}`,
+        const hasCanonicalHexCounter = canonical.plans.some(
+          (plan) =>
+            plan.steps.some((step) => step.abilityName === dispelAbilityName) &&
+            plan.matches.some(
+              (match) =>
+                match.kind === 'dispel_counter' &&
+                match.statusType === 'hex' &&
+                match.dispelStrength === 'strong',
+            ),
         )
+        expect(
+          hasCanonicalHexCounter,
+          `${sourceAbilityName} -> ${dispelAbilityName}; canonical plans: ${JSON.stringify(canonical.plans.map((plan) => ({ steps: plan.steps, matches: plan.matches.map((match) => ({ kind: match.kind, statusType: match.statusType, dispelStrength: match.dispelStrength })) })))}`,
+        ).toBe(true)
       }
 
       expect(

@@ -326,6 +326,11 @@ function matchStatusFollowUps(
         continue
       }
       const conditions = collectConditions([source, candidate], relationship.conditions)
+      const selectorDescription = relationship.targetStatusId
+        ? `exact status ID "${status.id}"`
+        : relationship.targetStatusType
+          ? `status type "${status.type}"`
+          : `status family "${relationship.targetStatusFamily}"`
       matches.push({
         id: `status_follow_up:${source.fact.id}:${candidate.fact.id}:${status.id}`,
         kind: 'status_follow_up',
@@ -337,8 +342,8 @@ function matchStatusFollowUps(
         confidence: confidenceFor([source, candidate], conditions, patchUnknown),
         reason:
           relationship.kind === 'requires'
-            ? `Candidate requires the exact target status "${status.id}".`
-            : `Candidate benefits from the exact target status "${status.id}".`,
+            ? `Candidate requires ${selectorDescription}.`
+            : `Candidate benefits from ${selectorDescription}.`,
         evidenceUrls: evidenceUrls([source, candidate]),
         conditions,
         statusId: status.id,

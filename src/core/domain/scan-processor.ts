@@ -63,6 +63,10 @@ import {
   type RuntimeMechanicDraftContext,
 } from './mechanic-draft-context-provider'
 import {
+  buildMechanicShadowComparison,
+  type MechanicShadowComparisonSnapshot,
+} from './mechanic-shadow-comparison'
+import {
   RESCAN_GUARD_MAX_CONSECUTIVE_REJECTIONS,
   PERSONAL_SCORE_DELTA_EPSILON,
   NEED_SCARCITY_REF,
@@ -148,6 +152,8 @@ export interface ScanProcessorOutput {
   updatedState: DraftSessionState
   /** Internal normalized mechanic context; deliberately not part of the overlay payload. */
   mechanicDraftContext: RuntimeMechanicDraftContext
+  /** Internal-only provisional comparison; never copied to OverlayDataPayload. */
+  mechanicShadowComparison: MechanicShadowComparisonSnapshot
   /**
    * True when a rescan was discarded by the contamination guard (a previously
    * confident pick slot read as unknown — an in-game hover tooltip covered the
@@ -680,6 +686,16 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     draftPlanMatchesByAbility.set(match.abilityName, existing)
   }
 
+  // Compare legacy suggestions with canonical matches in shadow only. Incomplete
+  // scan context is skipped, and metrics remain provisional while facts are a
+  // curated subset. This snapshot is internal and never affects scoring/UI.
+  const mechanicShadowComparison = buildMechanicShadowComparison({
+    completeness: mechanicDraftContext.context.completeness,
+    legacyPairMatches: [...abilityInteractionMatchesByAbility.values()].flat(),
+    legacyDraftPlanMatches: [...draftPlanMatchesByAbility.values()].flat(),
+    canonicalMatches: mechanicDraftContext.composition.plans.flatMap((plan) => plan.matches),
+  })
+
   // Dependency gate (requires): an ability with requirements is only ever
   // SUGGESTED once one is satisfied — a listed ability among MY drafted picks,
   // my picked model matching a 'model:<hero>' entry (its innate provides the
@@ -1133,6 +1149,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     overlayPayload,
     updatedState: state,
     mechanicDraftContext,
+    mechanicShadowComparison,
     rescanRejected,
     rescanRebaselined,
     rescanHasty,

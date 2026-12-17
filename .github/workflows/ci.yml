@@ -47,6 +47,7 @@ jobs:
       - run: node .agents/skills/i18n-sync/scripts/check-i18n.mjs
       - run: node .agents/skills/quality-and-release/scripts/audit-seed-data.mjs
       - run: npm run data:damage-profiles:check
+      - run: npm run data:mechanic-facts:check
       - run: npm test
 
   build:

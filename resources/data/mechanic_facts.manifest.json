@@ -3,7 +3,7 @@
   "datasetFile": "mechanic_facts.json",
   "generatedFrom": "src/core/domain/innate-ability-mechanics.ts",
   "abilityCount": 99,
-  "abilityDraftAbilityCount": 97,
+  "abilityDraftAbilityCount": 96,
   "factCount": 113,
   "verifiedPatches": [
     "7.42a"

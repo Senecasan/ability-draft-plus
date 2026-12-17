@@ -162,3 +162,16 @@ export type {
   LegacyParityStatus,
   LegacyParityStatusCounts,
 } from './legacy-mechanic-parity-audit'
+
+export {
+  buildLocalMechanicFactDataset,
+  createLocalMechanicFactsProvider,
+  resolveOfficialDotaPatch,
+  OFFICIAL_DOTA_PATCH_MANIFEST_SCHEMA_VERSION,
+} from './local-mechanic-fact-dataset'
+export type {
+  LocalMechanicFactsProviderResult,
+  OfficialDotaGameplayPatchManifest,
+  OfficialDotaPatchResolution,
+  OfficialDotaPatchState,
+} from './local-mechanic-fact-dataset'

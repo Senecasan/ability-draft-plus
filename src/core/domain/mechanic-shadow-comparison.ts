@@ -2,7 +2,6 @@ import type { AbilityInteractionMatch } from './ability-interaction-engine'
 import type { DraftPlanMatch, DraftPlanKind } from './draft-plan-engine'
 import type { MechanicDraftContextPlanResult, DraftContextCompleteness } from './mechanic-draft-context'
 import type { RuntimeMechanicDraftContextCoverage } from './mechanic-draft-context-provider'
-import type { MechanicPlan } from './mechanic-plan-composer'
 
 export const MECHANIC_SHADOW_COMPARISON_SCHEMA_VERSION = 1 as const
 
@@ -130,7 +129,10 @@ function getCoverageBlockers(
   coverage: RuntimeMechanicDraftContextCoverage,
 ): string[] {
   const blockers: string[] = []
-  if (coverage.abilityFacts !== ('complete' as RuntimeMechanicDraftContextCoverage['abilityFacts'])) {
+  if (
+    coverage.abilityFacts === 'legacy_curated_subset' ||
+    coverage.abilityFacts === 'injected_with_legacy_fallback'
+  ) {
     blockers.push('ability_facts_are_a_curated_subset')
   }
   if (coverage.heroModelFacts !== 'injected') blockers.push('hero_model_facts_unavailable')
@@ -188,7 +190,9 @@ export function buildMechanicShadowComparison(
         family === 'statusCounter'
           ? legacyEnemies.has(sourceAbilityName)
           : legacyDrafted.has(sourceAbilityName)
-      if (!sourceIsValid || !legacyDrafted.has(match.abilityName) && family !== 'statusCounter' && legacyEnemies.has(match.abilityName)) {
+      const candidateIsAvailable =
+        !legacyDrafted.has(match.abilityName) && !legacyEnemies.has(match.abilityName)
+      if (!sourceIsValid || !candidateIsAvailable) {
         unresolvedLegacySourceMatchCount += 1
         continue
       }
@@ -302,10 +306,16 @@ export function buildMechanicShadowComparison(
     legacy: ReadonlyMap<string, EdgeRecord>,
     canonical: ReadonlyMap<string, EdgeRecord>,
   ) => {
-    const keys = new Set([...legacy.keys(), ...canonical.keys()])
+    const legacyForFamily = new Map(
+      [...legacy].filter(([, edge]) => edge.family === family),
+    )
+    const canonicalForFamily = new Map(
+      [...canonical].filter(([, edge]) => edge.family === family),
+    )
+    const keys = new Set([...legacyForFamily.keys(), ...canonicalForFamily.keys()])
     for (const key of keys) {
-      const legacyEdge = legacy.get(key)
-      const canonicalEdge = canonical.get(key)
+      const legacyEdge = legacyForFamily.get(key)
+      const canonicalEdge = canonicalForFamily.get(key)
       if (legacyEdge && canonicalEdge) continue
       const edge = canonicalEdge ?? legacyEdge
       if (!edge) continue
@@ -337,28 +347,28 @@ export function buildMechanicShadowComparison(
   const potentialFalseNegativeDraftPlanCount = [...legacyPlanEdges.keys()].filter(
     (key) => !canonicalPlanEdges.has(key),
   ).length
+  const agreedDraftPlanEdgeCount = [...legacyPlanEdges.keys()].filter((key) =>
+    canonicalPlanEdges.has(key),
+  ).length
   const potentialFalsePositivePairCount = [...canonicalPairEdges.keys()].filter(
     (key) => !legacyPairEdges.has(key),
   ).length
   const potentialFalseNegativePairCount = [...legacyPairEdges.keys()].filter(
     (key) => !canonicalPairEdges.has(key),
   ).length
+  const agreedPairEdgeCount = [...legacyPairEdges.keys()].filter((key) =>
+    canonicalPairEdges.has(key),
+  ).length
   const allDiscrepancies = discrepancies
   const summary: MechanicShadowComparisonSummary = {
     legacyDraftPlanEdgeCount,
     canonicalDraftPlanEdgeCount,
-    agreedDraftPlanEdgeCount:
-      Math.min(legacyDraftPlanEdgeCount, canonicalDraftPlanEdgeCount) -
-      potentialFalsePositiveDraftPlanCount -
-      potentialFalseNegativeDraftPlanCount,
+    agreedDraftPlanEdgeCount,
     potentialFalsePositiveDraftPlanCount,
     potentialFalseNegativeDraftPlanCount,
     legacyPairEdgeCount,
     canonicalPairEdgeCount,
-    agreedPairEdgeCount:
-      Math.min(legacyPairEdgeCount, canonicalPairEdgeCount) -
-      potentialFalsePositivePairCount -
-      potentialFalseNegativePairCount,
+    agreedPairEdgeCount,
     potentialFalsePositivePairCount,
     potentialFalseNegativePairCount,
     unsupportedAttackCarryMatchCount,

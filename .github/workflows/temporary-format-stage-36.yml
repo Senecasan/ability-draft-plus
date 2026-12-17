@@ -1,0 +1,37 @@
+name: Temporary Format Stage 3.6
+
+on:
+  push:
+    branches: ['work/stage-36-dataset-patch-provider']
+    paths:
+      - '.github/workflows/temporary-format-stage-36.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: work/stage-36-dataset-patch-provider
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Format Stage 3.6 files
+        run: |
+          npx prettier --write src/core/domain/current-dota-patch.ts src/core/domain/index.ts src/main/services/mechanic-facts-service.ts tests/unit/main/services/mechanic-facts-service.test.ts scripts/generate-mechanic-fact-dataset.ts
+      - name: Commit formatting
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/core/domain/current-dota-patch.ts src/core/domain/index.ts src/main/services/mechanic-facts-service.ts tests/unit/main/services/mechanic-facts-service.test.ts scripts/generate-mechanic-fact-dataset.ts
+          if git diff --cached --quiet; then
+            echo "No formatting changes."
+            exit 0
+          fi
+          git commit -m "style: format Stage 3.6 patch provider"
+          git push origin HEAD:work/stage-36-dataset-patch-provider

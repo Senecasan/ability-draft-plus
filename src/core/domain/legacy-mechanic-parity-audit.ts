@@ -461,11 +461,12 @@ const DRAFT_PLAN_PARITY: Readonly<Record<DraftPlanKind, ParityDeclaration>> = {
       'legacy-mechanic-parity.test.ts: synthetic exact status follow-up',
       'legacy-mechanic-parity.test.ts: Axe taunt and Troll blind exact-ID links with wrong-ID negatives',
       'status-mechanics-parity.test.ts: exact ID, status type and reviewed family selectors with wrong ID/type/family, polarity and target-side negatives in both engines',
+      'status-mechanics-parity.test.ts: five real armor_reduction producers into active Bristleback Quill Spray, with target/polarity/type/status/relation/ownership/gate negatives in both engines',
       'mechanic-fact-matcher.test.ts: exact ID, status type and reviewed status-family matching',
     ],
     knownGaps: [
       'Stage 3.9 compares exact ID, type and reviewed family selectors plus polarity and target side across both engines; conditional-state combinations and equivalence for every active family selector remain incomplete.',
-      'Only two exact producer/consumer relationships are currently registered, so status follow-up parity remains partial.',
+      'Three producer/consumer selectors are registered: two exact Counter Helix modifier IDs and one type-level armor_reduction link into active Quill Spray. The producer sample and timing/ownership dimensions remain incomplete, so status follow-up parity remains partial.',
     ],
   },
   statusCounter: {
@@ -694,7 +695,7 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
     ...new Set(ABILITY_INTERACTION_RULES.flatMap((rule) => rule.excludedDamageProperties ?? [])),
   ]
   const legacyDamageRecords = abilityMechanics.flatMap(([, mechanics]) =>
-    mechanics.filter((mechanic) => mechanic.kind === 'damage'),
+    mechanics.filter((mechanic) => mechanic.kind === 'damage' && mechanic.trigger === 'damage_dealt'),
   )
   const fullyAnnotatedDamageRecords = legacyDamageRecords.filter((mechanic) =>
     requiredEventProperties.every(

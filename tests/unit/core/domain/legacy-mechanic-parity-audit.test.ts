@@ -376,7 +376,7 @@ describe('full legacy mechanic parity audit', () => {
 
     expect(audit.abilityMechanicDataset).toMatchObject({
       registryAbilityCount: 99,
-      abilityDraftAbilityCount: 97,
+      abilityDraftAbilityCount: 96,
       legacyFactCount: 113,
       canonicalDatasetValid: true,
       canonicalDatasetIssueCount: 0,

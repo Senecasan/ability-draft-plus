@@ -52,17 +52,17 @@ describe('mechanic migration inventory', () => {
 
   it('reports the current ability-fact registry without treating it as complete coverage', () => {
     expect(inventory.abilityMechanics).toMatchObject({
-      registryAbilityCount: 94,
-      abilityDraftAbilityCount: 92,
+      registryAbilityCount: 99,
+      abilityDraftAbilityCount: 97,
       unavailableAbilityNames: ['morphling_morph', 'ringmaster_funhouse_mirror'],
-      factCount: 107,
+      factCount: 113,
     })
     expect(inventory.abilityMechanics.countsByKind).toEqual({
       ability_dependency: 29,
       illusion: 21,
       summon: 14,
-      damage: 13,
-      debuff: 12,
+      damage: 14,
+      debuff: 17,
       resource_interaction: 4,
       ability_grant: 3,
       buff: 2,
@@ -84,26 +84,27 @@ describe('mechanic migration inventory', () => {
     expect(new Set(inventory.abilityMechanics.facts.map((fact) => fact.factId)).size).toBe(107)
     expect(inventory.abilityMechanics.facts.every((fact) => fact.hasEvidence)).toBe(true)
     const damageFacts = inventory.abilityMechanics.facts.filter((fact) => fact.kind === 'damage')
-    expect(damageFacts).toHaveLength(13)
-    expect(damageFacts.every((fact) => fact.populatedFields.includes('damageEventProperties'))).toBe(
-      true,
-    )
+    const reactiveDamageFacts = damageFacts.filter((fact) => fact.trigger === 'damage_dealt')
+    expect(damageFacts).toHaveLength(14)
+    expect(reactiveDamageFacts).toHaveLength(13)
+    expect(reactiveDamageFacts.every((fact) => fact.populatedFields.includes('damageEventProperties'))).toBe(true)
+    expect(damageFacts.find((fact) => fact.abilityName === 'bristleback_quill_spray')).not.toMatchObject({ trigger: 'damage_dealt' })
     expect(
       inventory.abilityMechanics.facts.find(
         (fact) => fact.abilityName === 'ringmaster_funhouse_mirror',
       ),
     ).toMatchObject({ availableInAbilityDraft: false })
     expect(inventory.abilityMechanics.fieldsPresentByFactCount).toMatchObject({
-      damageType: 13,
-      damageMechanism: 13,
-      damageAttribution: 13,
+      damageType: 14,
+      damageMechanism: 14,
+      damageAttribution: 14,
       damageEventProperties: 13,
       transformationId: 2,
       transformationState: 2,
       eventCounters: 1,
       dispelStrength: 3,
-      statusEffects: 14,
-      targetStatusInteractions: 1,
+      statusEffects: 19,
+      targetStatusInteractions: 2,
       requiredAbilities: 30,
       resourceName: 6,
       cooldownResetExclusions: 1,
@@ -208,7 +209,7 @@ describe('mechanic migration inventory', () => {
       incompleteRecordCount: 0,
     })
     expect(matrix.nextFamilyCandidate.family).toBe('statusFollowup_and_statusCounter')
-    expect(matrix.nextFamilyCandidate.rationale).toContain('14 status-bearing facts')
+    expect(matrix.nextFamilyCandidate.rationale).toContain('19 status-bearing facts')
   })
 
   it('describes all four plan families and their conservative confidence policies', () => {

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "patch": "7.42a",
+  "checkedAt": "2026-12-17",
+  "staleAfterDays": 7,
+  "source": {
+    "provider": "valve_official",
+    "url": "https://www.dota2.com/news/updates/9016",
+    "publishedAt": "2026-11-24"
+  }
+}

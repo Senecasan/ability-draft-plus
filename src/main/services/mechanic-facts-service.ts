@@ -23,6 +23,7 @@ export interface MechanicFactDatasetManifest {
   abilityDraftAbilityCount: number
   factCount: number
   verifiedPatches: readonly string[]
+  patchValidityPolicy: 'single_verified_patch_snapshot'
   baselinePatchSource: {
     provider: string
     url: string
@@ -63,6 +64,7 @@ function parseManifest(value: unknown, dataset: MechanicFactDataset): MechanicFa
     !Number.isInteger(value.abilityDraftAbilityCount) ||
     !Number.isInteger(value.factCount) ||
     !Array.isArray(value.verifiedPatches) ||
+    value.patchValidityPolicy !== 'single_verified_patch_snapshot' ||
     !isRecord(value.baselinePatchSource) ||
     typeof value.baselinePatchSource.url !== 'string' ||
     typeof value.baselinePatchSource.provider !== 'string' ||

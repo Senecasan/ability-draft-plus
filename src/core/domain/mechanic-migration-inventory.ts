@@ -169,9 +169,7 @@ export interface AbilityMechanicFactInventoryItem {
   evidence: string
 }
 
-export type InventorySourceField<T> =
-  | { state: 'present'; value: T }
-  | { state: 'omitted' }
+export type InventorySourceField<T> = { state: 'present'; value: T } | { state: 'omitted' }
 
 export interface StatusMechanicInventoryItem {
   abilityName: string
@@ -188,9 +186,7 @@ export interface StatusMechanicInventoryItem {
   /** Status-level side; omitted remains distinct from the parent fact's target. */
   targetTeam: InventorySourceField<NonNullable<AbilityStatusFact['targetTeam']>>
   /** Parent mechanic side is retained separately and is not copied into targetTeam. */
-  sourceFactTargetTeam: InventorySourceField<
-    NonNullable<InnateAbilityMechanic['targetTeam']>
-  >
+  sourceFactTargetTeam: InventorySourceField<NonNullable<InnateAbilityMechanic['targetTeam']>>
   targetScope: InventorySourceField<NonNullable<AbilityStatusFact['targetScope']>>
   dispel: InventorySourceField<NonNullable<AbilityStatusFact['dispel']>>
   debuffImmunity: InventorySourceField<NonNullable<AbilityStatusFact['debuffImmunity']>>
@@ -210,12 +206,18 @@ export interface StatusRelationshipInventoryItem {
   trigger: InnateAbilityMechanic['trigger']
   selectorKind: 'status_id' | 'status_type' | 'status_family'
   selectorValue: string
-  relationship: NonNullable<InnateAbilityMechanic['targetStatusInteractions']>[number]['relationship']
+  relationship: NonNullable<
+    InnateAbilityMechanic['targetStatusInteractions']
+  >[number]['relationship']
   targetTeam: InventorySourceField<
-    NonNullable<NonNullable<InnateAbilityMechanic['targetStatusInteractions']>[number]['targetTeam']>
+    NonNullable<
+      NonNullable<InnateAbilityMechanic['targetStatusInteractions']>[number]['targetTeam']
+    >
   >
   disposition: InventorySourceField<
-    NonNullable<NonNullable<InnateAbilityMechanic['targetStatusInteractions']>[number]['disposition']>
+    NonNullable<
+      NonNullable<InnateAbilityMechanic['targetStatusInteractions']>[number]['disposition']
+    >
   >
   evidence: string
 }
@@ -326,14 +328,13 @@ function sourceField<T>(value: T | undefined): InventorySourceField<T> {
 }
 
 function buildStatusMechanicsInventory(): StatusMechanicsInventory {
-  const sourceFacts = Object.entries(INNATE_ABILITY_MECHANICS).flatMap(
-    ([abilityName, entries]) =>
-      entries.map((mechanic, factIndex) => ({
-        abilityName,
-        mechanic,
-        factIndex,
-        factId: `${abilityName}:${factIndex}:${mechanic.kind}`,
-      })),
+  const sourceFacts = Object.entries(INNATE_ABILITY_MECHANICS).flatMap(([abilityName, entries]) =>
+    entries.map((mechanic, factIndex) => ({
+      abilityName,
+      mechanic,
+      factIndex,
+      factId: `${abilityName}:${factIndex}:${mechanic.kind}`,
+    })),
   )
   const statusFacts = sourceFacts.filter(({ mechanic }) => mechanic.statusEffects !== undefined)
   const records = statusFacts.flatMap(({ abilityName, mechanic, factIndex, factId }) =>
@@ -362,9 +363,8 @@ function buildStatusMechanicsInventory(): StatusMechanicsInventory {
       evidence: mechanic.evidence,
     })),
   )
-  const relationships = sourceFacts.flatMap(
-    ({ abilityName, mechanic, factIndex, factId }) =>
-      (mechanic.targetStatusInteractions ?? []).map((interaction) => {
+  const relationships = sourceFacts.flatMap(({ abilityName, mechanic, factIndex, factId }) =>
+    (mechanic.targetStatusInteractions ?? []).map((interaction) => {
         if (interaction.statusId !== undefined) {
           return {
             abilityName,
@@ -413,7 +413,7 @@ function buildStatusMechanicsInventory(): StatusMechanicsInventory {
         throw new Error(
           `Target-status interaction on ${factId} does not define an exact, type or family selector.`,
         )
-      }),
+    }),
   )
   const dispelFacts = sourceFacts
     .filter(({ mechanic }) => mechanic.kind === 'dispel')

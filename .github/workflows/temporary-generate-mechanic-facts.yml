@@ -1,4 +1,5 @@
 name: Temporary Mechanic Dataset Generation
+# regenerate patch-bounded snapshot after manifest policy update
 
 on:
   push:

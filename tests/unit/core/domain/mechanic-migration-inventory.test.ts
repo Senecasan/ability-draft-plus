@@ -110,6 +110,100 @@ describe('mechanic migration inventory', () => {
     })
   })
 
+  it('inventories every status component without collapsing omitted and unknown fields', () => {
+    const statusInventory = inventory.statusMechanics
+
+    expect(statusInventory).toMatchObject({
+      statusBearingFactCount: 14,
+      statusRecordCount: 31,
+      uniqueStatusIdCount: 18,
+      relationshipCount: 2,
+      dispelFactCount: 3,
+    })
+    expect(statusInventory.records).toHaveLength(31)
+    expect(new Set(statusInventory.records.map((record) => record.statusId)).size).toBe(18)
+    expect(statusInventory.records.filter((record) => record.dispel.state === 'omitted')).toHaveLength(
+      14,
+    )
+    expect(
+      statusInventory.records.filter(
+        (record) => record.dispel.state === 'present' && record.dispel.value === 'unknown',
+      ),
+    ).toHaveLength(6)
+    expect(
+      statusInventory.records.filter(
+        (record) => record.dispel.state === 'present' && record.dispel.value === 'strong',
+      ),
+    ).toHaveLength(11)
+
+    const sticky = statusInventory.records.find((record) => record.statusId === 'sticky_napalm')
+    expect(sticky).toMatchObject({
+      targetTeam: { state: 'omitted' },
+      sourceFactTargetTeam: { state: 'present', value: 'enemy' },
+      dispel: { state: 'omitted' },
+    })
+    const frostbiteRoot = statusInventory.records.find(
+      (record) => record.abilityName === 'crystal_maiden_frostbite' && record.statusType === 'root',
+    )
+    expect(frostbiteRoot?.dispel).toEqual({ state: 'present', value: 'unknown' })
+  })
+
+  it('preserves only the two explicitly authored Counter Helix status relationships', () => {
+    expect(
+      inventory.statusMechanics.relationships.map((relationship) => ({
+        abilityName: relationship.abilityName,
+        selectorKind: relationship.selectorKind,
+        selectorValue: relationship.selectorValue,
+        relationship: relationship.relationship,
+        targetTeam: relationship.targetTeam,
+        disposition: relationship.disposition,
+      })),
+    ).toEqual([
+      {
+        abilityName: 'axe_counter_helix',
+        selectorKind: 'status_id',
+        selectorValue: 'berserkers_call_taunt',
+        relationship: 'benefits',
+        targetTeam: { state: 'present', value: 'enemy' },
+        disposition: { state: 'present', value: 'debuff' },
+      },
+      {
+        abilityName: 'axe_counter_helix',
+        selectorKind: 'status_id',
+        selectorValue: 'troll_warlord_whirling_axes_blind',
+        relationship: 'benefits',
+        targetTeam: { state: 'present', value: 'enemy' },
+        disposition: { state: 'present', value: 'debuff' },
+      },
+    ])
+  })
+
+  it('inventories the three explicit dispel sources and their actual target sides', () => {
+    expect(
+      inventory.statusMechanics.dispelFacts.map((fact) => ({
+        abilityName: fact.abilityName,
+        targetTeam: fact.targetTeam,
+        dispelStrength: fact.dispelStrength,
+      })),
+    ).toEqual([
+      {
+        abilityName: 'abaddon_aphotic_shield',
+        targetTeam: { state: 'present', value: 'ally' },
+        dispelStrength: { state: 'present', value: 'strong' },
+      },
+      {
+        abilityName: 'oracle_fortunes_end',
+        targetTeam: { state: 'present', value: 'ally_or_enemy' },
+        dispelStrength: { state: 'present', value: 'basic' },
+      },
+      {
+        abilityName: 'legion_commander_press_the_attack',
+        targetTeam: { state: 'present', value: 'ally' },
+        dispelStrength: { state: 'present', value: 'strong' },
+      },
+    ])
+  })
+
   it('keeps every legacy draft-plan family represented in the audit', () => {
     expect(inventory.draftPlanKinds).toEqual([
       'controlledUnits',

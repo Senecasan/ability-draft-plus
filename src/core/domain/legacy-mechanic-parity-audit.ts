@@ -461,7 +461,7 @@ const DRAFT_PLAN_PARITY: Readonly<Record<DraftPlanKind, ParityDeclaration>> = {
       'legacy-mechanic-parity.test.ts: synthetic exact status follow-up',
       'legacy-mechanic-parity.test.ts: Axe taunt and Troll blind exact-ID links with wrong-ID negatives',
       'status-mechanics-parity.test.ts: exact ID, status type and reviewed family selectors with wrong ID/type/family, polarity and target-side negatives in both engines',
-      'status-mechanics-parity.test.ts: five real armor_reduction producers into active Bristleback Quill Spray, with target/polarity/type/status/relation/ownership/gate negatives in both engines',
+      'status-mechanics-parity.test.ts: four draftable armor_reduction producers into active Bristleback Quill Spray plus explicit rejection of catalog-only Slardar, with target/polarity/type/status/relation/ownership/gate negatives in both engines',
       'mechanic-fact-matcher.test.ts: exact ID, status type and reviewed status-family matching',
     ],
     knownGaps: [

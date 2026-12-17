@@ -1,4 +1,5 @@
 name: Temporary Mechanic Dataset Generation
+# generate source-derived local dataset
 
 on:
   push:

@@ -44,6 +44,28 @@ describe('full legacy mechanic parity audit', () => {
     })
   })
 
+  it('records all four targeted draft-state orientations for both pair rules', () => {
+    const audit = buildLegacyParityAudit()
+
+    expect(audit.pairDraftStateCoverage).toEqual({
+      totalPairRules: 2,
+      rulesWithAllDraftStates: 2,
+      verifiedRuleIds: [
+        'batrider-sticky-napalm-owner-damage-events',
+        'jakiro-liquid-frost-owner-damage-events',
+      ],
+      draftStates: ['neither_drafted', 'source_only', 'listener_only', 'both_drafted'],
+      verifiedRuleStateCases: 8,
+      scope: 'targeted_source_fixtures_not_exhaustive_sources_or_ownership',
+    })
+    expect(audit.summary.abilityInteractionRules).toEqual({
+      total: 2,
+      covered: 0,
+      partial: 2,
+      unsupported: 0,
+    })
+  })
+
   it('keeps audit entries aligned with every source registry ID', () => {
     const audit = buildLegacyParityAudit()
 

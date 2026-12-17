@@ -174,7 +174,7 @@ describe('full legacy mechanic parity audit', () => {
       registryRuleCount: 18,
       selectorPositiveFixtureCount: 18,
       positiveFixtureSource: 'selector_derived_synthetic',
-      registryAbilityCount: 94,
+      registryAbilityCount: 99,
       noRegistryCandidateRuleIds: [
         'lone-druid-summon-spirit-bear-savage-roar',
         'lone-druid-summon-spirit-bear-spirit-link',
@@ -375,14 +375,14 @@ describe('full legacy mechanic parity audit', () => {
     const audit = buildLegacyParityAudit()
 
     expect(audit.abilityMechanicDataset).toMatchObject({
-      registryAbilityCount: 94,
-      abilityDraftAbilityCount: 92,
-      legacyFactCount: 107,
+      registryAbilityCount: 99,
+      abilityDraftAbilityCount: 97,
+      legacyFactCount: 113,
       canonicalDatasetValid: true,
       canonicalDatasetIssueCount: 0,
       behaviorParity: 'schema_adapter_validated_not_exhaustively_behavioral',
     })
-    expect(audit.abilityMechanicDataset.canonicalFactCount).toBeGreaterThanOrEqual(107)
+    expect(audit.abilityMechanicDataset.canonicalFactCount).toBeGreaterThanOrEqual(113)
   })
 
   it('records the innate catalogue separately from mechanical parity', () => {

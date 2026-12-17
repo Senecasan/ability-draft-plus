@@ -477,7 +477,7 @@ const DRAFT_PLAN_PARITY: Readonly<Record<DraftPlanKind, ParityDeclaration>> = {
     ],
     canonicalParityTestCoverage: [
       'legacy-mechanic-parity.test.ts: Lion Impale to allied Abaddon Aphotic Shield and Legion Commander Press the Attack',
-      'status-mechanics-parity.test.ts: real Lion Hex and Shadow Shaman Hex strong-dispel fixtures; basic Fortune\'s End rejection',
+      "status-mechanics-parity.test.ts: real Lion Hex and Shadow Shaman Hex strong-dispel fixtures; basic Fortune's End rejection",
       'status-mechanics-parity.test.ts: basic/strong coverage, wrong recipient side, purge direction, unknown/omitted/death-only/undispellable statuses in both engines',
       'mechanic-fact-matcher.test.ts: cleanse/purge, target side, dispel strength, unknown/death-only/undispellable status handling',
     ],

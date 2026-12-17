@@ -78,13 +78,12 @@ function getSelectorKind(
  * Fact/status indexes are zero-based and refer to their source arrays.
  */
 export function buildStatusMechanicsInventory(): StatusMechanicsInventory {
-  const sourceFacts = Object.entries(INNATE_ABILITY_MECHANICS).flatMap(
-    ([abilityName, mechanics]) =>
-      mechanics.map((mechanic, sourceFactIndex) => ({
-        abilityName,
-        mechanic,
-        sourceFactIndex,
-      })),
+  const sourceFacts = Object.entries(INNATE_ABILITY_MECHANICS).flatMap(([abilityName, mechanics]) =>
+    mechanics.map((mechanic, sourceFactIndex) => ({
+      abilityName,
+      mechanic,
+      sourceFactIndex,
+    })),
   )
 
   const statusFacts = sourceFacts.filter(
@@ -121,21 +120,20 @@ export function buildStatusMechanicsInventory(): StatusMechanicsInventory {
     })),
   )
 
-  const dispelMechanics = sourceFacts.flatMap(
-    ({ abilityName, mechanic, sourceFactIndex }) =>
-      mechanic.kind === 'dispel'
-        ? [
-            {
-              abilityName,
-              sourceFactIndex,
-              sourceTrigger: mechanic.trigger,
-              targetTeam: mechanic.targetTeam ?? ('omitted' as const),
-              strength: mechanic.dispelStrength ?? ('omitted' as const),
-              verifiedPatch: mechanic.verifiedPatch,
-              evidence: mechanic.evidence,
-            },
-          ]
-        : [],
+  const dispelMechanics = sourceFacts.flatMap(({ abilityName, mechanic, sourceFactIndex }) =>
+    mechanic.kind === 'dispel'
+      ? [
+          {
+            abilityName,
+            sourceFactIndex,
+            sourceTrigger: mechanic.trigger,
+            targetTeam: mechanic.targetTeam ?? ('omitted' as const),
+            strength: mechanic.dispelStrength ?? ('omitted' as const),
+            verifiedPatch: mechanic.verifiedPatch,
+            evidence: mechanic.evidence,
+          },
+        ]
+      : [],
   )
 
   return {

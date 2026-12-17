@@ -1,7 +1,7 @@
 # Mechanic migration inventory — 7.42a
 
 **Branch baseline:** Stage 3.7, `work/stage-37-gsi-owned-upgrade-state`  
-**Inventory stage:** Stage 3.9  
+**Inventory stage:** Stage 3.10  
 **Generated from:** `buildMechanicMigrationInventory()` and the current legacy registries.
 
 This inventory reports what is encoded in the repository. It is not proof that the listed abilities, innates, plan families or gameplay mechanics have been exhaustively researched. An absent field is unknown, not evidence that an interaction does not exist.
@@ -14,12 +14,12 @@ This inventory reports what is encoded in the repository. It is not proof that t
 | Hero innate / Ability Draft adaptation rules | 18 | 11 model-bound innate rules, 6 ability-granted adaptations, 1 model adaptation. |
 | Legacy draft-plan families | 4 | `controlledUnits`, `attackCarry`, `statusFollowup`, `statusCounter`. |
 | Rule-by-rule matrix entries | 24 | Every pair rule, innate rule and draft-plan family has 10 dimension states. |
-| Ability mechanic registry keys | 94 | Two keys are explicitly unavailable in Ability Draft; 92 keys map to the pool. |
-| Atomic legacy ability mechanic records | 107 | These are partial facts, not 107 complete ability dossiers. |
+| Ability mechanic registry keys | 99 | Two keys are explicitly unavailable in Ability Draft; 97 keys map to the pool. |
+| Atomic legacy ability mechanic records | 113 | These are partial facts, not 113 complete ability dossiers. |
 | Hero innate catalogue | 127 | Existing coverage ledger reports 13 catalogued innate identities with registered rules and 114 without. |
-| Ability tag dataset | 513 | Existing coverage ledger reports 92 abilities with partial facts (17.9%) and 421 without curated facts. |
+| Ability tag dataset | 513 | Existing coverage ledger reports 97 abilities with partial facts (18.9%) and 416 without curated facts. |
 
-The ability-mechanic registry's 94 keys include `morphling_morph` and `ringmaster_funhouse_mirror`, both explicitly marked `availableInAbilityDraft: false`. Removing those two gives 92 pool-aligned ability keys. The 92 means “has at least one partial fact,” not “fully researched.”
+The ability-mechanic registry's 99 keys include `morphling_morph` and `ringmaster_funhouse_mirror`, both explicitly marked `availableInAbilityDraft: false`. Removing those two gives 97 pool-aligned ability keys. The 97 means “has at least one partial fact,” not “fully researched.”
 
 ## 1. Ability-to-ability rules
 
@@ -38,14 +38,14 @@ The current effect-category mapping remains incomplete: all 18 innate rules are 
 
 ## 3. Ability mechanic fact distribution
 
-The 107 existing facts are distributed as follows:
+The 113 curated facts are distributed as follows:
 
 | Mechanic kind | Fact records |
 |---|---:|
 | Ability dependency | 29 |
 | Illusion creation | 21 |
 | Summon creation | 14 |
-| Damage event | 13 |
+| Damage mechanics | 14 |
 | Debuff | 12 |
 | Resource interaction | 4 |
 | Ability grant | 3 |
@@ -61,11 +61,11 @@ The declared mechanic vocabulary also includes `clone`, `aura`, `heal`, `reposit
 
 ### Reactive-damage source annotation
 
-All 13 currently curated damage facts explicitly declare all three required event-exclusion properties as `false`: `hp_removal`, `no_reflection` and `item_source`. The legacy parity audit reports 13 fully annotated records and zero incomplete records. The pair source/draft-state matrix covers 99 feasible rule/source/state cases (52 for Sticky Napalm and 47 for Liquid Frost).
+All 13 curated reactive `damage_dealt` facts explicitly declare all three required event-exclusion properties as `false`: `hp_removal`, `no_reflection` and `item_source`. Stage 3.10 adds one separate active-cast Quill Spray physical-damage fact (`trigger: cast`); it is deliberately outside this reactive event-source audit because Bristleback's passive can release reflected Quill Sprays through a different source. The legacy parity audit therefore still reports 13 fully annotated reactive records and zero incomplete records. The pair source/draft-state matrix covers 99 feasible rule/source/state cases (52 for Sticky Napalm and 47 for Liquid Frost).
 
 This closes the event-flag gap for the **current curated damage facts only**. It does not prove that the 13 facts exhaust all Ability Draft damage sources, nor does it justify copying these flags to unreviewed sources. The wider ability registry contains 92 pool-aligned keys, many with no curated mechanic facts.
 
-### Two real target-status relationships into Counter Helix
+### Three registered producer/consumer selectors
 
 `axe_berserkers_call` applies the exact `berserkers_call_taunt` debuff to enemy units. `axe_counter_helix` benefits from that exact status because taunted enemies are forced to attack the Axe holding Counter Helix.
 
@@ -78,13 +78,13 @@ Counter Helix's output remains pure area damage; its shared event counter requir
 | Fact field | Records carrying the field | Assessment |
 |---|---:|---|
 | Trigger | 107 | Present on every atomic record |
-| Damage type | 13 | Only damage records |
-| Damage mechanism | 13 | Only damage records |
-| Damage attribution | 13 | Present for the current damage-event slice |
-| Damage event exclusion flags | 13 | All three flags are explicitly `false` on all 13 curated damage facts |
-| Status effects | 14 | Partial status coverage |
+| Damage type | 14 | Typed damage facts; includes the active Quill Spray cast |
+| Damage mechanism | 14 | Typed damage facts; includes the active Quill Spray cast |
+| Damage attribution | 14 | Present for the current typed damage facts |
+| Damage event exclusion flags | 13 | All three flags are explicitly `false` on the 13 reactive `damage_dealt` facts |
+| Status effects | 19 | Partial status coverage, expanded in Stage 3.10 |
 | Dispel strength | 3 | Abaddon Aphotic Shield, Oracle Fortune's End, and Legion Commander Press the Attack specify dispel strength |
-| Target-status interactions | 1 fact / 2 exact selectors | The Counter Helix fact stores `berserkers_call_taunt` and `troll_warlord_whirling_axes_blind` |
+| Target-status interactions | 2 facts / 3 selectors | Counter Helix stores two exact modifier IDs; Quill Spray declares one type-level `armor_reduction` selector |
 | Event-counter gates | 1 | Counter Helix keeps the shared incoming-attack counter, exact counted miss causes and Scepter-gated owner attacks |
 | Required ability dependencies | 30 | Substantial but still partial |
 | Upgrade gates | 12 | Some Shard/Scepter variants are represented |
@@ -95,20 +95,30 @@ Counter Helix's output remains pure area damage; its shared event counter requir
 The field counts are non-exclusive: one record may contribute to several rows. Optional field absence remains unknown; do not fill it with assumed defaults. The Stage 3.8 inventory also adds `transformationId` and `transformationState` to the enumerated fact-field list so directional transformation facts are counted explicitly.
 
 
-### Status producer/consumer and dispel inventory (Stage 3.9)
+### Status producer/consumer and dispel inventory (Stage 3.10)
 
 The central machine-readable report exposes this slice as buildMechanicMigrationInventory().statusMechanics. It is flattened per status record and retains source ability/fact indexes, status indexes, source trigger, patch/evidence, status-level and parent-mechanic target teams separately, and the original status payload (including duration, conditions and magnitude).
 
 | Status field | Records | Stored interpretation |
 |---|---:|---|
-| Status records | 31 | 14 status-bearing ability facts; 18 distinct status IDs |
-| Polarity | 26 debuffs / 5 buffs | Affected-unit perspective |
-| Status-level target team | 21 enemy / 4 ally / 6 omitted | Omitted remains distinct; parent mechanic target is stored separately |
-| Dispel class | 11 strong / 6 explicit unknown / 14 omitted | Unknown and omitted are not treated as dispellable |
-| Debuff immunity | 14 blocked / 1 pierces / 16 omitted | No immunity behavior is inferred |
-| Target scope | 19 primary target / 6 enemies in area / 1 units in path / 1 self / 4 omitted | Omitted scope stays unknown |
+| Status records | 36 | 19 status-bearing ability facts; 23 distinct status IDs |
+| Polarity | 31 debuffs / 5 buffs | Affected-unit perspective |
+| Status-level target team | 26 enemy / 4 ally / 6 omitted | Omitted remains distinct; parent mechanic target is stored separately |
+| Dispel class | 11 strong / 6 explicit unknown / 1 death-only / 18 omitted | Unknown and omitted are not treated as dispellable |
+| Debuff immunity | 15 blocked / 2 pierces / 19 omitted | No immunity behavior is inferred |
+| Target scope | 23 primary target / 7 enemies in area / 1 units in path / 1 self / 4 omitted | Omitted scope stays unknown |
 
-Only two exact producer/consumer selectors are registered, both consumed by Axe Counter Helix: Berserker's Call taunt and Troll Whirling Axes blind. The registry does not currently declare type- or family-based consumer links; the Stage 3.9 fixtures use those selectors only as controlled parity semantics, not as new gameplay facts.
+Stage 3.10 adds five armor-reduction producers and one type-level consumer selector into active Bristleback Quill Spray. The two existing exact Counter Helix modifier-ID relationships remain intact. The new selector is intentionally type-level: these spells use different modifier IDs, but each applies an enemy armor-reduction debuff, and a normal Quill Spray cast deals physical spell damage to that enemy. The link applies to a later active Quill Spray cast against a target already carrying the debuff. Hairball's own sequence casts Quill Spray before applying Goo and is not represented as a self-benefiting same-event interaction.
+
+| Producer | Status ID | Recorded base behavior |
+|---|---|---|
+| Bristleback — Viscous Nasal Goo | `bristleback_viscous_nasal_goo` | Enemy primary target; 5 s; additive stacks up to 6; 1/2/3/4 armor reduction per stack; blocked by debuff immunity. Dispel strength is omitted. |
+| Tidehunter — Gush | `tidehunter_gush` | Enemy primary target; 4 s; 3/4/5/6 armor reduction; reapplication refreshes duration. Dispel and immunity fields are omitted. |
+| Templar Assassin — Meld | `templar_assassin_meld_armor` | Enemy primary target; applied on the Meld attack; 6 s; 2/4/6/8 armor reduction; independent modifier instances. Talent bonuses are excluded from base values. |
+| Slardar — Corrosive Haze | `slardar_amplify_damage` | Enemy primary target; 18 s; 8/14/20 armor reduction; pierces debuff immunity; death-only dispel. |
+| Vengeful Spirit — Wave of Terror | `vengefulspirit_wave_of_terror` | Enemy units in area; 8 s; 3/4/5/6 armor reduction; reapplication refreshes duration and reduction. |
+
+The active Quill Spray fact is typed as direct physical damage with a cast trigger. Passive-triggered reflected Quill Sprays are deliberately outside that fact and outside the reactive-damage event audit.
 
 The three explicit dispel ability facts remain distinct from statuses those abilities may apply: Abaddon Aphotic Shield (strong, ally), Legion Commander Press the Attack (strong, ally), and Oracle Fortune's End (basic, ally or enemy). Aphotic Shield's dispel is separate from its barrier status; Fortune's End's basic dispel is separate from its root status, whose dispel class is explicitly unknown.
 
@@ -147,11 +157,11 @@ Plan families are draft-time composition heuristics, not runtime event listeners
 
 Each dimension is one of `documented`, `partial`, `unknown` or `not_applicable`. The matrix carries legacy parity status from `buildLegacyParityAudit()`: all 2 pair rules remain partial, all 18 innate rules remain partial, three plan families remain partial and `attackCarry` remains unsupported. A candidate-name match or a selector fixture does not promote a rule to covered.
 
-## 6. Stage 3.9 status parity remains partial
+## 6. Stage 3.10 status parity remains partial
 
-Stage 3.9 converts the current 31 status records into a loss-aware machine inventory and adds focused legacy/canonical comparisons. The two exact Counter Helix links and three dispel ability facts remain the only registered source/consumer and dispel records in this curated slice. The statusFollowup and statusCounter parity declarations therefore remain **partial**.
+Stage 3.10 expands the loss-aware inventory to 36 status records and adds five real armor-reduction producers feeding one type-level active Quill Spray consumer selector, while retaining the two exact Counter Helix links and three explicit dispel ability facts. The statusFollowup and statusCounter parity declarations therefore remain **partial**.
 
-Remaining gaps include the sparse producer/consumer relationship registry, debuff-immunity interactions, status resistance, timing, recipient ownership, and coverage outside the currently curated 14 status-bearing facts. Do not infer dispelability from status type or promote family-selector tests into undocumented game relationships.
+Remaining gaps include the sparse producer/consumer relationship registry, status resistance, timing, recipient ownership, and coverage outside the currently curated 19 status-bearing facts. Immunity and dispel values remain omitted when not directly established for a status. Do not infer dispelability from status type or promote family-selector tests into undocumented game relationships.
 
 This is a repository-coverage statement, not a ranking of gameplay impact. Counts describe the current curated registry, not the full game mechanic universe.
 

@@ -365,54 +365,54 @@ function buildStatusMechanicsInventory(): StatusMechanicsInventory {
   )
   const relationships = sourceFacts.flatMap(({ abilityName, mechanic, factIndex, factId }) =>
     (mechanic.targetStatusInteractions ?? []).map((interaction) => {
-        if (interaction.statusId !== undefined) {
-          return {
-            abilityName,
-            factIndex,
-            factId,
-            sourceFactKind: mechanic.kind,
-            trigger: mechanic.trigger,
-            selectorKind: 'status_id' as const,
-            selectorValue: interaction.statusId,
-            relationship: interaction.relationship,
-            targetTeam: sourceField(interaction.targetTeam),
-            disposition: sourceField(interaction.disposition),
-            evidence: mechanic.evidence,
-          }
+      if (interaction.statusId !== undefined) {
+        return {
+          abilityName,
+          factIndex,
+          factId,
+          sourceFactKind: mechanic.kind,
+          trigger: mechanic.trigger,
+          selectorKind: 'status_id' as const,
+          selectorValue: interaction.statusId,
+          relationship: interaction.relationship,
+          targetTeam: sourceField(interaction.targetTeam),
+          disposition: sourceField(interaction.disposition),
+          evidence: mechanic.evidence,
         }
-        if (interaction.statusType !== undefined) {
-          return {
-            abilityName,
-            factIndex,
-            factId,
-            sourceFactKind: mechanic.kind,
-            trigger: mechanic.trigger,
-            selectorKind: 'status_type' as const,
-            selectorValue: interaction.statusType,
-            relationship: interaction.relationship,
-            targetTeam: sourceField(interaction.targetTeam),
-            disposition: sourceField(interaction.disposition),
-            evidence: mechanic.evidence,
-          }
+      }
+      if (interaction.statusType !== undefined) {
+        return {
+          abilityName,
+          factIndex,
+          factId,
+          sourceFactKind: mechanic.kind,
+          trigger: mechanic.trigger,
+          selectorKind: 'status_type' as const,
+          selectorValue: interaction.statusType,
+          relationship: interaction.relationship,
+          targetTeam: sourceField(interaction.targetTeam),
+          disposition: sourceField(interaction.disposition),
+          evidence: mechanic.evidence,
         }
-        if (interaction.statusFamily !== undefined) {
-          return {
-            abilityName,
-            factIndex,
-            factId,
-            sourceFactKind: mechanic.kind,
-            trigger: mechanic.trigger,
-            selectorKind: 'status_family' as const,
-            selectorValue: interaction.statusFamily,
-            relationship: interaction.relationship,
-            targetTeam: sourceField(interaction.targetTeam),
-            disposition: sourceField(interaction.disposition),
-            evidence: mechanic.evidence,
-          }
+      }
+      if (interaction.statusFamily !== undefined) {
+        return {
+          abilityName,
+          factIndex,
+          factId,
+          sourceFactKind: mechanic.kind,
+          trigger: mechanic.trigger,
+          selectorKind: 'status_family' as const,
+          selectorValue: interaction.statusFamily,
+          relationship: interaction.relationship,
+          targetTeam: sourceField(interaction.targetTeam),
+          disposition: sourceField(interaction.disposition),
+          evidence: mechanic.evidence,
         }
-        throw new Error(
-          `Target-status interaction on ${factId} does not define an exact, type or family selector.`,
-        )
+      }
+      throw new Error(
+        `Target-status interaction on ${factId} does not define an exact, type or family selector.`,
+      )
     }),
   )
   const dispelFacts = sourceFacts

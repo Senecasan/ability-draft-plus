@@ -13,17 +13,17 @@ describe('status mechanics inventory', () => {
   it('flattens every current status record while retaining fact-level provenance', () => {
     const inventory = buildStatusMechanicsInventory()
 
-    expect(inventory.statusBearingFactCount).toBe(14)
-    expect(inventory.statusCount).toBe(31)
-    expect(inventory.distinctStatusIdCount).toBe(18)
-    expect(inventory.statuses).toHaveLength(31)
+    expect(inventory.statusBearingFactCount).toBe(19)
+    expect(inventory.statusCount).toBe(36)
+    expect(inventory.distinctStatusIdCount).toBe(23)
+    expect(inventory.statuses).toHaveLength(36)
 
     expect(countBy(inventory.statuses.map(({ status }) => status.disposition))).toEqual({
-      debuff: 26,
+      debuff: 31,
       buff: 5,
     })
     expect(countBy(inventory.statuses.map(({ statusTargetTeam }) => statusTargetTeam))).toEqual({
-      enemy: 21,
+      enemy: 26,
       ally: 4,
       omitted: 6,
     })
@@ -35,13 +35,13 @@ describe('status mechanics inventory', () => {
     expect(
       countBy(inventory.statuses.map(({ debuffImmunity }) => debuffImmunity)),
     ).toEqual({
-      blocked: 14,
-      pierces: 1,
-      omitted: 16,
+      blocked: 15,
+      pierces: 2,
+      omitted: 19,
     })
     expect(countBy(inventory.statuses.map(({ targetScope }) => targetScope))).toEqual({
-      enemies_in_area: 6,
-      primary_target: 19,
+      enemies_in_area: 7,
+      primary_target: 23,
       units_in_path: 1,
       omitted: 4,
       self: 1,
@@ -70,24 +70,18 @@ describe('status mechanics inventory', () => {
   it('records only the two exact status consumers that exist in the source registry', () => {
     const inventory = buildStatusMechanicsInventory()
 
-    expect(inventory.relationshipCount).toBe(2)
+    expect(inventory.relationshipCount).toBe(3)
     expect(
       inventory.relationships.map(({ abilityName, selectorKind, interaction }) => ({
         abilityName,
         selectorKind,
         statusId: 'statusId' in interaction ? interaction.statusId : null,
+        statusType: 'statusType' in interaction ? interaction.statusType : null,
       })),
     ).toEqual([
-      {
-        abilityName: 'axe_counter_helix',
-        selectorKind: 'id',
-        statusId: 'berserkers_call_taunt',
-      },
-      {
-        abilityName: 'axe_counter_helix',
-        selectorKind: 'id',
-        statusId: 'troll_warlord_whirling_axes_blind',
-      },
+      { abilityName: 'axe_counter_helix', selectorKind: 'id', statusId: 'berserkers_call_taunt', statusType: null },
+      { abilityName: 'axe_counter_helix', selectorKind: 'id', statusId: 'troll_warlord_whirling_axes_blind', statusType: null },
+      { abilityName: 'bristleback_quill_spray', selectorKind: 'type', statusId: null, statusType: 'armor_reduction' },
     ])
   })
 
@@ -123,8 +117,8 @@ describe('status mechanics inventory', () => {
   it('exposes the detailed status inventory through the central migration report', () => {
     const inventory = buildMechanicMigrationInventory()
 
-    expect(inventory.statusMechanics.statusCount).toBe(31)
-    expect(inventory.statusMechanics.relationshipCount).toBe(2)
+    expect(inventory.statusMechanics.statusCount).toBe(36)
+    expect(inventory.statusMechanics.relationshipCount).toBe(3)
     expect(inventory.statusMechanics.dispelFactCount).toBe(3)
   })
 })

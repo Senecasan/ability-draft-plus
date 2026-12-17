@@ -247,6 +247,23 @@ describe('buildMechanicShadowComparison', () => {
     expect(report.discrepancies).toHaveLength(2)
   })
 
+  it('skips reverse legacy pair orientations that the canonical matcher cannot emit', () => {
+    const report = compare({
+      legacyAbilityInteractionMatches: [
+        legacyPair('batrider_flamebreak', 'batrider_sticky_napalm'),
+      ],
+      legacyDraftedAbilityNames: ['batrider_sticky_napalm'],
+    })
+
+    expect(report.summary).toMatchObject({
+      legacyPairEdgeCount: 0,
+      canonicalPairEdgeCount: 0,
+      potentialFalseNegativePairCount: 0,
+      skippedLegacyPairOrientationMatchCount: 1,
+      discrepancyCount: 0,
+    })
+  })
+
   it('keeps inferred attackCarry hints outside canonical false-negative counts', () => {
     const report = compare({
       legacyDraftPlanMatches: [

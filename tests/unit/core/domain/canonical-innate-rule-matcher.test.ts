@@ -460,9 +460,12 @@ describe('canonical innate rule selector parity', () => {
     expect(familiar.canonical).toEqual([])
 
     const skeletonKingReincarnation = getInnateAbilityMechanics('skeleton_king_reincarnation')
-    expect(skeletonKingReincarnation).toEqual(
-      expect.arrayContaining([expect.objectContaining({ kind: 'summon', unitType: undefined })]),
-    )
+    expect(skeletonKingReincarnation).toHaveLength(1)
+    expect(skeletonKingReincarnation[0]).toMatchObject({
+      kind: 'summon',
+      requiredHeroModel: 'skeletonking',
+    })
+    expect(skeletonKingReincarnation[0].unitType).toBeUndefined()
     const unknownSummonType = evaluateBoth(rule, {
       legacy: [
         {

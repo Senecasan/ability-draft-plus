@@ -708,7 +708,12 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
             `Typed transformation ${mapping.ruleId} must reference a hero-model rule.`,
           )
         }
-        if (!rule.abilityNames?.includes(mapping.sourceAbilityName)) {
+        const abilityNameSelected =
+          rule.abilityNames?.includes(mapping.sourceAbilityName) ||
+          rule.mechanicSelectors?.some((selector) =>
+            selector.abilityNames?.includes(mapping.sourceAbilityName),
+          )
+        if (!abilityNameSelected) {
           throw new Error(
             `Typed transformation ${mapping.sourceAbilityName} is not selected by ${mapping.ruleId}.`,
           )

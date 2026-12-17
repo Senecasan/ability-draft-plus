@@ -1,0 +1,36 @@
+name: Temporary Format Shadow Comparison
+
+on:
+  push:
+    branches: ['work/stage-37-shadow-comparison']
+    paths:
+      - '.github/workflows/temporary-format-shadow-comparison.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: work/stage-37-shadow-comparison
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Format shadow comparison
+        run: npx prettier --write src/core/domain/mechanic-shadow-comparison.ts tests/unit/core/domain/mechanic-shadow-comparison.test.ts
+      - name: Commit formatting
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/core/domain/mechanic-shadow-comparison.ts tests/unit/core/domain/mechanic-shadow-comparison.test.ts
+          if git diff --cached --quiet; then
+            echo "No formatting changes."
+            exit 0
+          fi
+          git commit -m "style: format shadow comparison"
+          git push origin HEAD:work/stage-37-shadow-comparison

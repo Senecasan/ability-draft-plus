@@ -176,6 +176,15 @@ export interface LegacyParityAudit {
     legacyRuleHeroNames: readonly string[]
     legacyRuleHeroesPendingInCatalogue: readonly string[]
   }
+  attackCarryPolicyDecision: {
+    family: 'attackCarry'
+    disposition: 'legacy_only_explicitly_unsupported'
+    legacyHeuristicPreserved: true
+    canonicalMatcherEnabled: false
+    outputConfidence: 'inferred'
+    reason: string
+    reopenCriteria: readonly string[]
+  }
 }
 
 interface ParityDeclaration {
@@ -867,6 +876,20 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
       legacyRuleHeroesPendingInCatalogue: legacyRuleHeroNames.filter((name) =>
         pendingSet.has(name),
       ),
+    },
+    attackCarryPolicyDecision: {
+      family: 'attackCarry',
+      disposition: 'legacy_only_explicitly_unsupported',
+      legacyHeuristicPreserved: true,
+      canonicalMatcherEnabled: false,
+      outputConfidence: 'inferred',
+      reason:
+        'The legacy plan is a strategy heuristic that combines right-click-relevant source effects with a steroid tag or attack_modifier hint. It does not define a reviewed typed relationship, effect recipient, or reliable separation of mixed spell/attack steroids. Preserve the legacy suggestion without claiming canonical parity.',
+      reopenCriteria: [
+        'A typed attack-modifier contract identifies the affected unit, owner, attack event and concrete effect.',
+        'Mixed steroid tags and spell-only steroids are distinguished by reviewed ability facts rather than broad tags alone.',
+        'Positive and negative cross-engine fixtures cover source effects, candidate classes, model ownership and spell-only/mixed-steroid exclusions.',
+      ],
     },
   }
 }

@@ -460,11 +460,12 @@ const DRAFT_PLAN_PARITY: Readonly<Record<DraftPlanKind, ParityDeclaration>> = {
     canonicalParityTestCoverage: [
       'legacy-mechanic-parity.test.ts: synthetic exact status follow-up',
       'legacy-mechanic-parity.test.ts: Axe taunt and Troll blind exact-ID links with wrong-ID negatives',
+      'status-mechanics-parity.test.ts: exact ID, status type and reviewed family selectors with wrong ID/type/family, polarity and target-side negatives in both engines',
       'mechanic-fact-matcher.test.ts: exact ID, status type and reviewed status-family matching',
     ],
     knownGaps: [
-      'Direct legacy/canonical parity is strongest for exact status IDs; type/family matching, polarity, target-side overlap and all conditional-state combinations are not exhaustively compared.',
-      'A family match is intentionally broader and lower confidence; every active legacy family selector needs a reviewed equivalence decision.',
+      'Stage 3.9 compares exact ID, type and reviewed family selectors plus polarity and target side across both engines; conditional-state combinations and equivalence for every active family selector remain incomplete.',
+      'Only two exact producer/consumer relationships are currently registered, so status follow-up parity remains partial.',
     ],
   },
   statusCounter: {
@@ -476,11 +477,13 @@ const DRAFT_PLAN_PARITY: Readonly<Record<DraftPlanKind, ParityDeclaration>> = {
     ],
     canonicalParityTestCoverage: [
       'legacy-mechanic-parity.test.ts: Lion Impale to allied Abaddon Aphotic Shield and Legion Commander Press the Attack',
+      'status-mechanics-parity.test.ts: real Lion Hex and Shadow Shaman Hex strong-dispel fixtures; basic Fortune\'s End rejection',
+      'status-mechanics-parity.test.ts: basic/strong coverage, wrong recipient side, purge direction, unknown/omitted/death-only/undispellable statuses in both engines',
       'mechanic-fact-matcher.test.ts: cleanse/purge, target side, dispel strength, unknown/death-only/undispellable status handling',
     ],
     knownGaps: [
-      'The real cross-engine fixture proves an enemy stun cleaned by two allied strong dispels; it does not exhaustively compare purge direction, basic-only/strong-only status classes, immunity interactions, status resistance, death-only, undispellable and timing exceptions.',
-      'Unknown dispel classes must stay unknown; no broad hard-disable-to-dispel inference is permitted.',
+      'Stage 3.9 compares real Hex cleanses and a synthetic positive/negative matrix, but immunity interactions, status resistance, timing and every recipient/ownership exception remain incomplete.',
+      'Only three dispel-source facts are registered; unknown or omitted status dispel data must stay fail-closed and must never be inferred from status type.',
     ],
   },
 }

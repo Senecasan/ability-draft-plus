@@ -1,7 +1,7 @@
 # Mechanic migration inventory — 7.42a
 
 **Branch baseline:** Stage 3.7, `work/stage-37-gsi-owned-upgrade-state`  
-**Inventory stage:** Stage 3.8  
+**Inventory stage:** Stage 3.9  
 **Generated from:** `buildMechanicMigrationInventory()` and the current legacy registries.
 
 This inventory reports what is encoded in the repository. It is not proof that the listed abilities, innates, plan families or gameplay mechanics have been exhaustively researched. An absent field is unknown, not evidence that an interaction does not exist.
@@ -94,6 +94,27 @@ Counter Helix's output remains pure area damage; its shared event counter requir
 
 The field counts are non-exclusive: one record may contribute to several rows. Optional field absence remains unknown; do not fill it with assumed defaults. The Stage 3.8 inventory also adds `transformationId` and `transformationState` to the enumerated fact-field list so directional transformation facts are counted explicitly.
 
+
+### Status producer/consumer and dispel inventory (Stage 3.9)
+
+The central machine-readable report exposes this slice as buildMechanicMigrationInventory().statusMechanics. It is flattened per status record and retains source ability/fact indexes, status indexes, source trigger, patch/evidence, status-level and parent-mechanic target teams separately, and the original status payload (including duration, conditions and magnitude).
+
+| Status field | Records | Stored interpretation |
+|---|---:|---|
+| Status records | 31 | 14 status-bearing ability facts; 18 distinct status IDs |
+| Polarity | 26 debuffs / 5 buffs | Affected-unit perspective |
+| Status-level target team | 21 enemy / 4 ally / 6 omitted | Omitted remains distinct; parent mechanic target is stored separately |
+| Dispel class | 11 strong / 6 explicit unknown / 14 omitted | Unknown and omitted are not treated as dispellable |
+| Debuff immunity | 14 blocked / 1 pierces / 16 omitted | No immunity behavior is inferred |
+| Target scope | 19 primary target / 6 enemies in area / 1 units in path / 1 self / 4 omitted | Omitted scope stays unknown |
+
+Only two exact producer/consumer selectors are registered, both consumed by Axe Counter Helix: Berserker's Call taunt and Troll Whirling Axes blind. The registry does not currently declare type- or family-based consumer links; the Stage 3.9 fixtures use those selectors only as controlled parity semantics, not as new gameplay facts.
+
+The three explicit dispel ability facts remain distinct from statuses those abilities may apply: Abaddon Aphotic Shield (strong, ally), Legion Commander Press the Attack (strong, ally), and Oracle Fortune's End (basic, ally or enemy). Aphotic Shield's dispel is separate from its barrier status; Fortune's End's basic dispel is separate from its root status, whose dispel class is explicitly unknown.
+
+Cross-engine fixtures now include real Lion Hex and Shadow Shaman Hex sources, allied strong-dispel candidates, and basic Fortune's End rejection. A synthetic matrix compares basic/strong coverage, cleanse versus purge direction, wrong recipient side, unknown/omitted/death-only/undispellable status classes, missing dispel strength, and exact/type/family follow-up selector positives and negatives. These tests do not establish complete parity.
+
+
 ## 4. Legacy draft-plan families
 
 The machine-readable matrix contains a behavior contract for each plan family:
@@ -126,11 +147,13 @@ Plan families are draft-time composition heuristics, not runtime event listeners
 
 Each dimension is one of `documented`, `partial`, `unknown` or `not_applicable`. The matrix carries legacy parity status from `buildLegacyParityAudit()`: all 2 pair rules remain partial, all 18 innate rules remain partial, three plan families remain partial and `attackCarry` remains unsupported. A candidate-name match or a selector fixture does not promote a rule to covered.
 
-## 6. Next family recommendation
+## 6. Stage 3.9 status parity remains partial
 
-**Next candidate: status follow-up and status counter.** The current reactive-damage source slice has complete event-exclusion annotation and 99 source/draft-state parity cases. By contrast, the registry contains 14 status-bearing facts but only two exact target-status relationships, plus three explicit dispel-strength facts. The next useful inventory/research step is to expand reviewed status producer/consumer relationships, polarity, target side, dispel class, immunity/death-only exceptions and ownership without generalizing from broad status types.
+Stage 3.9 converts the current 31 status records into a loss-aware machine inventory and adds focused legacy/canonical comparisons. The two exact Counter Helix links and three dispel ability facts remain the only registered source/consumer and dispel records in this curated slice. The statusFollowup and statusCounter parity declarations therefore remain **partial**.
 
-This is a repository-gap recommendation, not a ranking of gameplay impact. Counts describe the current curated registry, not the full game mechanic universe.
+Remaining gaps include the sparse producer/consumer relationship registry, debuff-immunity interactions, status resistance, timing, recipient ownership, and coverage outside the currently curated 14 status-bearing facts. Do not infer dispelability from status type or promote family-selector tests into undocumented game relationships.
+
+This is a repository-coverage statement, not a ranking of gameplay impact. Counts describe the current curated registry, not the full game mechanic universe.
 
 ## 7. Guardrails and definition of done
 

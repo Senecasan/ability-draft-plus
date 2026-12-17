@@ -9,6 +9,10 @@ import {
   type InnateAbilityMechanic,
 } from './innate-ability-mechanics'
 import {
+  buildStatusMechanicsInventory,
+  type StatusMechanicsInventory,
+} from './status-mechanics-inventory'
+import {
   buildLegacyParityAudit,
   type LegacyParitySourceFamily,
   type LegacyParityStatus,
@@ -241,6 +245,7 @@ export interface MechanicMigrationInventory {
     facts: readonly AbilityMechanicFactInventoryItem[]
     kindsWithoutFacts: readonly AbilityMechanicKind[]
   }
+  statusMechanics: StatusMechanicsInventory
   draftPlanKinds: readonly DraftPlanKind[]
   legacyRuleMatrix: LegacyRuleInventoryMatrix
 }
@@ -635,13 +640,18 @@ const PLAN_FAMILY_DEFINITIONS: Readonly<
       'A different exact status ID is not treated as equivalent.',
     ],
     knownGaps: [
-      'Direct legacy/canonical parity is strongest for exact status IDs; type/family, polarity, target-side overlap and all conditional-state combinations are not exhaustive.',
-      'Every active family selector still needs a reviewed equivalence decision.',
+      'Stage 3.9 compares exact ID, status type and reviewed family selectors across both engines, including polarity and target-side rejection; conditional-state combinations and equivalence for every active family selector remain incomplete.',
+      'Only two exact producer/consumer relationships are registered, so the current fixtures do not establish exhaustive status follow-up coverage.',
     ],
-    implementationRefs: ['src/core/domain/draft-plan-engine.ts'],
+    implementationRefs: [
+      'src/core/domain/draft-plan-engine.ts',
+      'src/core/domain/status-mechanics-inventory.ts',
+    ],
     testRefs: [
       'tests/unit/core/domain/draft-plan-engine.test.ts',
       'tests/unit/core/domain/legacy-mechanic-parity.test.ts',
+      'tests/unit/core/domain/status-mechanics-parity.test.ts',
+      'tests/unit/core/domain/status-mechanics-inventory.test.ts',
     ],
   },
   statusCounter: {
@@ -675,13 +685,18 @@ const PLAN_FAMILY_DEFINITIONS: Readonly<
       'Wrong-team recipients and insufficient dispel strength are rejected.',
     ],
     knownGaps: [
-      'Current real parity fixtures cover an enemy stun cleaned by two allied strong dispels, not every purge/basic/strong/immunity/death-only/undispellable/timing combination.',
-      'Status resistance and all recipient/ownership exceptions are not exhaustively compared.',
+      'Stage 3.9 adds real Lion Hex and Shadow Shaman Hex cross-engine fixtures plus synthetic basic/strong, cleanse/purge, wrong-side, unknown, omitted, death-only and undispellable cases; the wider status inventory still has only three explicit dispel-source facts.',
+      'Debuff-immunity interactions, status resistance, timing, all recipient/ownership exceptions and the full game status universe are not exhaustively compared.',
     ],
-    implementationRefs: ['src/core/domain/draft-plan-engine.ts'],
+    implementationRefs: [
+      'src/core/domain/draft-plan-engine.ts',
+      'src/core/domain/status-mechanics-inventory.ts',
+    ],
     testRefs: [
       'tests/unit/core/domain/draft-plan-engine.test.ts',
       'tests/unit/core/domain/legacy-mechanic-parity.test.ts',
+      'tests/unit/core/domain/status-mechanics-parity.test.ts',
+      'tests/unit/core/domain/status-mechanics-inventory.test.ts',
     ],
   },
 }
@@ -869,7 +884,7 @@ function buildLegacyRuleInventoryMatrix(): LegacyRuleInventoryMatrix {
     nextFamilyCandidate: {
       family: 'statusFollowup_and_statusCounter',
       rationale:
-        'The current curated reactive-damage slice has all 13/13 damage facts explicitly annotated for hp_removal, no_reflection and item_source, with 99 rule/source/draft-state parity cases. The status registry has 14 status-bearing facts but only two exact target-status relationships (stored in one Counter Helix fact), so producer/consumer and counter relationships are the next concrete coverage gap.',
+        'Stage 3.9 inventories 31 status records across 14 facts, preserves 2 exact Counter Helix relationships and 3 dispel-source facts, and adds cross-engine selector/dispel matrices. The family remains partial because these records and fixtures do not exhaust producer/consumer links, immunity, resistance, timing or recipient exceptions.',
       caveat:
         'Registry counts measure current curated data, not the complete Dota Ability Draft mechanic universe; this priority is a repository-gap assessment, not a gameplay-impact ranking.',
     },
@@ -946,6 +961,7 @@ export function buildMechanicMigrationInventory(): MechanicMigrationInventory {
       facts,
       kindsWithoutFacts: MECHANIC_KINDS.filter((kind) => countsByKind[kind] === undefined),
     },
+    statusMechanics: buildStatusMechanicsInventory(),
     draftPlanKinds: [...DRAFT_PLAN_KINDS],
     legacyRuleMatrix: buildLegacyRuleInventoryMatrix(),
   }

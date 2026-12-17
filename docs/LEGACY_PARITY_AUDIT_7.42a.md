@@ -46,7 +46,7 @@ The shared `AbilityInteractionResultContract` normalizes the legacy pair result 
 
 All 18 current `INNATE_RULES` entries now have **partial selector/result parity** through `evaluateCanonicalInnateModifiers()`. The new matcher consumes the loss-aware records from `buildLegacyInnateRuleBridge()` and compares its result with `evaluateInnateModifiers` for every registry rule. The 18 positive selector checks use synthetic mechanics derived from each rule's declared predicates; these fixtures prove matcher equivalence but are not evidence that the underlying ability exists in the live Ability Draft catalogue. A separate real-registry pass checks all 94 mechanic keys: 15 rules produce at least one result and three do not. It preserves model/ability-granted scope, grant gates, exact-name and tag selectors, exclusions, copy-source and target-team filters, trigger/damage filters, unit-type/resource selectors, per-selector explanation and conditionality, exact source trigger labels, and per-mechanic gates. These are selector/result semantics only: `canonicalSelectorMatcherReady` is true, while `canonicalMatcherReady` remains false because `InnateEffectKind` is still a legacy display category rather than a concrete typed `MechanicalFact` effect and magnitude. The matcher is not wired into production recommendations.
 
-The selector matcher is currently a testable migration component, not a production recommendation path. The runtime model-fact path remains only an extension point: `MechanicFactsLookup.getHeroModelFacts` is optional, and `buildRuntimeMechanicDraftContext` reports `heroModelFacts: 'unavailable'` when no lookup is injected. The production composition in `src/main/index.ts` currently passes `loadAbilityTags()` to scan processing but no `MechanicFactsLookup`. Thus none of these matches are surfaced by the live runtime yet.
+The selector matcher remains a testable migration component, not a production recommendation path. Stage 3.6 now injects the local ability-fact dataset and current-patch snapshot into the internal shadow context through `MechanicFactsLookup`. However, `getHeroModelFacts` is still not supplied, so `buildRuntimeMechanicDraftContext` correctly reports `heroModelFacts: 'unavailable'`. The loss-aware InnateRule selector/fact links are not surfaced as live recommendations.
 
 | Legacy rule ID | Hero / scope | Selectors or gates | Canonical disposition |
 |---|---|---|---|
@@ -119,7 +119,7 @@ Two real fixtures demonstrate why the distinction matters:
 - **Bane — Nightmare:** the Ability Draft rule matches the drafted `bane_nightmare` candidate by exact name. The existing `nightmare_sleep` status fact is retained in `candidateFacts`, but `matchedFactIds` is empty because the selector does not select a specific fact. The separate behavior that attacks do not wake Nightmare, including its Fiend's Grip exception, is not represented by this adapter.
 - **Beastmaster — Inner Beast:** the rule links only existing summon/illusion facts from 27 real Ability Draft ability candidates. Familiar, a summon with unknown unit type, and an illusion fact requiring the Grimstroke model are excluded. The candidate facts are not rewritten; the adapter preserves the matched fact IDs.
 
-Every adaptation reports `fullEffectMappingReady: false`. It retains the legacy effect category as metadata and records three semantic/linkage losses where applicable. This is a **selector-to-fact association layer**, not typed innate-effect parity, not a runtime provider, and not a production behavior change. The 18 rules therefore remain `partial`; the count of full typed mappings remains **0**.
+Every adaptation reports `fullEffectMappingReady: false`. It retains the legacy effect category as metadata and records three semantic/linkage losses where applicable. This is a **selector-to-fact association layer**, not typed innate-effect parity. The associated facts are available to the internal shadow context, but the adapter does not generate innate-effect behavior or alter the production recommendation path. The 18 rules therefore remain `partial`; the count of full typed mappings remains **0**.
 
 ### Legacy innate effect-category inventory
 
@@ -158,6 +158,18 @@ A fourth rule now has a pair of **directional transformation sub-effects**:
 Both Whirling Axes abilities are independently draftable. The canonical transformation payload records only the direction of the toggle; it does not yet model Battle Stance's melee attack-time/range changes, armor scaling, attack-form side effects or persistence. A transformation without an explicit target ID and state remains untyped. The adapter does not infer a direction from `kind: transformation` alone. [Liquipedia](https://liquipedia.net/dota2/Troll_Warlord) · [official Troll Warlord page](https://www.dota2.com/hero/trollwarlord)
 
 The separate `innateTypedTransformationCoverage` audit field asserts both fact IDs, the on/off state, the Troll model condition, Ability Draft availability and verified evidence URL. In total, **4 of 18 rules have at least one typed sub-effect (5 facts across the ability-grant and transformation mappings), while 0 of 18 rules are fully mapped**. All 18 remain `partial`; this does not change `canonicalMatcherReady`, nor does it wire the matcher into production.
+
+## Stage 3.6 — local dataset and official patch provider
+
+The local provider is implemented in `local-mechanic-fact-dataset.ts` and loaded by `src/main/services/mechanic-facts-service.ts`.
+
+- It builds a versioned `MechanicalFactDataset` from the checked-in curated `INNATE_ABILITY_MECHANICS` registry (94 ability keys, 107 source mechanic records) using `adaptLegacyAbilityMechanics`, then validates the complete dataset before exposing the lookup.
+- `resources/data/dota_patch.json` records the latest Valve-announced gameplay patch snapshot: **7.42a**, checked on **2026-12-17**, with a seven-day freshness window. The official Valve update page identifies 7.42a as the gameplay patch; the separate December 7 update is a maintenance/hotfix entry, not a new numbered gameplay patch. [Valve patch/update feed](https://www.dota2.com/news/updates/9016) · [Valve December 7 update](https://www.dota2.com/news/updates/8659)
+- The application makes no network call at startup. When the snapshot expires, is missing or is invalid, `getCurrentPatch()` returns `null`; ability facts can still be used, but patch-aware comparison is marked unknown.
+- The provider is injected into the existing scan processor's `MechanicFactsLookup`. The resulting `mechanicDraftContext` remains internal and is not included in the overlay payload. A regression test compares the full legacy overlay payload with and without the provider and requires exact equality.
+- `getHeroModelFacts` remains unimplemented. This provider does not fabricate hero-model facts from `INNATE_RULES`; those need separate evidence and typed-effect mapping.
+
+This closes the **local ability-fact dataset and current-patch injection seam** for shadow analysis, not the research completeness of the dataset. The 107 source facts are an adapted curated subset, not an exhaustive Dota mechanics dataset. The patch manifest is a checked-in snapshot with a hard expiry, not an automatically refreshed remote service.
 
 ## Legacy draft-plan families
 

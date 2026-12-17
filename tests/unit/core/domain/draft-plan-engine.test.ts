@@ -87,6 +87,69 @@ describe('discoverDraftPlanMatches', () => {
     expect(matches.some((match) => match.abilityName === 'queenofpain_scream_of_pain')).toBe(false)
   })
 
+  it('does not infer attackCarry from a steroid tag without a hero attack source', () => {
+    const steroidOnly = {
+      abilityName: 'steroid_without_attack_source',
+      displayName: 'Steroid Without Attack Source',
+      tags: new Set(['steroid']),
+      mechanics: [],
+    }
+    const matches = discoverDraftPlanMatches({
+      candidates: [steroidOnly],
+      draftedAbilityNames: ['steroid_without_attack_source'],
+      modelRules: [],
+    })
+
+    expect(matches.filter((match) => match.plan === 'attackCarry')).toEqual([])
+  })
+
+  it('rejects wrong-model and upgrade-only attack_modifier facts as legacy attackCarry signals', () => {
+    const wrongModelModifier = {
+      kind: 'attack_modifier' as const,
+      trigger: 'attack' as const,
+      requiredHeroModel: 'trollwarlord',
+      verifiedPatch: 'test',
+      evidence: 'Test fixture: model-restricted attack modifier.',
+    }
+    const upgradeOnlyModifier = {
+      kind: 'attack_modifier' as const,
+      trigger: 'attack' as const,
+      upgrade: 'shard' as const,
+      verifiedPatch: 'test',
+      evidence: 'Test fixture: upgrade-only attack modifier.',
+    }
+    const source = candidate('lycan_shapeshift', 'Shapeshift')
+    const wrongModelCandidate = {
+      abilityName: 'wrong_model_attack_modifier',
+      displayName: 'Wrong Model Attack Modifier',
+      tags: new Set<string>(),
+      mechanics: [wrongModelModifier],
+    }
+    const upgradeOnlyCandidate = {
+      abilityName: 'upgrade_only_attack_modifier',
+      displayName: 'Upgrade Only Attack Modifier',
+      tags: new Set<string>(),
+      mechanics: [upgradeOnlyModifier],
+    }
+
+    for (const candidateWithInvalidSignal of [wrongModelCandidate, upgradeOnlyCandidate]) {
+      const matches = discoverDraftPlanMatches({
+        candidates: [source, candidateWithInvalidSignal],
+        draftedAbilityNames: ['lycan_shapeshift', candidateWithInvalidSignal.abilityName],
+        modelHeroName: 'beastmaster',
+        modelRules: [],
+      })
+
+      expect(
+        matches.filter(
+          (match) =>
+            match.plan === 'attackCarry' &&
+            match.abilityName === candidateWithInvalidSignal.abilityName,
+        ),
+      ).toEqual([])
+    }
+  })
+
   it('uses the Beastmaster model innate as an attack-speed source for the hero itself', () => {
     const matches = discoverDraftPlanMatches({
       candidates,

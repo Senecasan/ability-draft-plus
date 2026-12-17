@@ -884,7 +884,7 @@ function buildLegacyRuleInventoryMatrix(): LegacyRuleInventoryMatrix {
     nextFamilyCandidate: {
       family: 'statusFollowup_and_statusCounter',
       rationale:
-        'Stage 3.9 inventories 31 status records across 14 facts, preserves 2 exact Counter Helix relationships and 3 dispel-source facts, and adds cross-engine selector/dispel matrices. The family remains partial because these records and fixtures do not exhaust producer/consumer links, immunity, resistance, timing or recipient exceptions.',
+        'Stage 3.9 inventories 31 status records from 14 status-bearing facts, preserves 2 exact Counter Helix relationships and 3 dispel-source facts, and adds cross-engine selector/dispel matrices. The family remains partial because these records and fixtures do not exhaust producer/consumer links, immunity, resistance, timing or recipient exceptions.',
       caveat:
         'Registry counts measure current curated data, not the complete Dota Ability Draft mechanic universe; this priority is a repository-gap assessment, not a gameplay-impact ranking.',
     },

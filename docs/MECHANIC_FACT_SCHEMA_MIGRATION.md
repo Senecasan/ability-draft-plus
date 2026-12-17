@@ -35,7 +35,7 @@ The adapter is a compatibility boundary. It does not replace existing runtime be
 | `innate-ability-mechanics.ts` — `verifiedPatch`, `evidence` | Patch and source notes | `patch`, `evidence` | Legacy reviewed facts are marked verified only when both the patch and evidence text exist. Source text is retained verbatim in notes. |
 | `ability-tags.ts` — `AbilityTag` and `TAG_VOCABULARY` | Broad role/search hints | Remains a separate discovery/index layer | Tags are not promoted to mechanical facts. They may help find candidates for research but cannot prove interactions. |
 | `ability-tags.ts` — `AbilityDamageProfile` | Paired damage type/mechanism, optional attribution/target, source and patch | `MechanicDamageDescriptor` and evidence metadata | Preserve paired components. No cross-product inference between damage types and mechanisms. |
-| `innate-rules.ts` / `innate-engine.ts` | Hero-model innate effects, AD adaptations, model/ability conditions | `source.kind = hero_innate` or `hero_model_adaptation`, plus canonical effects/conditions | This is a separate adapter/migration slice; do not reinterpret a hero innate as an ability-native effect. |
+| `innate-rules.ts` / `innate-engine.ts` | Hero-model innate effects, AD adaptations, model/ability conditions | `source.kind = hero_innate` or `hero_model_adaptation`, plus canonical effects/conditions | `legacy-innate-rule-mechanical-fact-adapter.ts` now links selectors to existing ability facts without inventing an innate effect; `getHeroModelFacts` remains unavailable until rule-specific effect evidence is reviewed. |
 
 The first loss-aware link layer is implemented in `legacy-innate-rule-mechanical-fact-adapter.ts`. It runs the canonical selector matcher for each supplied legacy rule/candidate context and returns the actual existing `MechanicalFact` objects identified by `matchedFactIds`. Exact-name/tag matches remain candidate-only when no specific fact was selected. It never synthesizes a trigger, effect, target, or magnitude from the broad legacy display category. All 18 rules have an explicit adapter disposition; rules without current registry candidates remain unlinked. Full innate-effect mapping and runtime wiring remain open.
 | `ability-interaction-rules.ts` / `ability-interaction-engine.ts` | Specific event-reactive pair rules | Trigger + effect + relationship facts | Current engine remains in place. General event matching is Phase 2, not Phase 1. |
@@ -93,6 +93,14 @@ The canonical v1 contract is now implemented and exported from the domain barrel
 The tests cover canonical validation, invalid vocabularies, status duration/magnitude/conditions, effect magnitudes, required evidence, source confidence, target-unit composition, exact status identity and status relationships, typed dispel strength, upgrade/model/ability gates, and conversion of the shipped legacy mechanic registry into a valid v1 dataset.
 
 The adapter is intentionally not wired into the live scan or used to replace the current mechanic stores yet. Phase 2 must first prove generic matching parity against the current engine tests. The canonical data format and validator are available now, while runtime migration remains incremental.
+
+## Stage 3.6 local dataset and patch source
+
+`local-mechanic-fact-dataset.ts` builds a schema-v1 `MechanicalFactDataset` from the curated local ability-mechanics registry, runs the canonical validator, and exposes the validated facts through `MechanicFactsLookup.getAbilityFacts`. The loader in `src/main/services/mechanic-facts-service.ts` injects this lookup into the scan processor.
+
+The current gameplay patch is supplied from `resources/data/dota_patch.json`, a checked-in Valve-source snapshot. The application does not fetch patch data at runtime. The snapshot is valid for seven days from its `checkedAt` date; missing, invalid or expired metadata yields `getCurrentPatch() === null` while keeping the ability facts available. Unknown patch state must lower confidence rather than silently accepting an old patch.
+
+This integration feeds only the internal `mechanicDraftContext`. The scan-processor regression test requires the serialized overlay payload to remain byte-for-byte equivalent (deep equality) with and without the injected provider. No score, ranking, overlay marker or production recommendation is switched to the canonical engine. Hero-model facts remain unavailable and must be added only through separately reviewed typed evidence.
 
 ## Phase 1 exit criteria
 

@@ -112,8 +112,7 @@ function compareCategory(args: {
     truePositiveCount: truePositiveKeys.length,
     falsePositiveCount: falsePositiveKeys.length,
     falseNegativeCount: falseNegativeKeys.length,
-    precision:
-      precisionDenominator === 0 ? null : truePositiveKeys.length / precisionDenominator,
+    precision: precisionDenominator === 0 ? null : truePositiveKeys.length / precisionDenominator,
     recall: recallDenominator === 0 ? null : truePositiveKeys.length / recallDenominator,
     legacyOnlyKeys: falseNegativeKeys,
     canonicalOnlyKeys: falsePositiveKeys,
@@ -188,7 +187,9 @@ export function buildMechanicShadowComparison(
         category: 'unit_recipient',
         keyGranularity: 'candidate',
         legacyKeys: legacyPlansFor('unit_recipient'),
-        canonicalKeys: canonicalUnitRecipients.map((match) => candidateKey(match.candidateAbilityName)),
+        canonicalKeys: canonicalUnitRecipients.map((match) =>
+          candidateKey(match.candidateAbilityName),
+        ),
         missingContext,
       }),
     ],

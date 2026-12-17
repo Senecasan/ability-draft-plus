@@ -1,5 +1,5 @@
 name: Temporary Mechanic Dataset Generation
-# generate source-derived local dataset
+# generate source-derived local dataset after async runner fix
 
 on:
   push:

@@ -1,0 +1,5883 @@
+{
+  "schemaVersion": 1,
+  "facts": [
+    {
+      "id": "naga_siren_mirror_image:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "naga_siren_mirror_image"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "cast",
+      "legacyCopySource": "caster",
+      "legacySelectorIdentity": "illusion:caster:cast:::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "caster"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Naga_Siren",
+            "notes": "https://liquipedia.net/dota2/Naga_Siren — Mirror Image creates controlled images of the caster."
+          }
+        ]
+      }
+    },
+    {
+      "id": "chaos_knight_phantasm:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "chaos_knight_phantasm"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "cast",
+      "legacyStrong": true,
+      "legacyCopySource": "caster",
+      "legacySelectorIdentity": "illusion:caster:cast:::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "strong_illusion",
+            "ownership": "caster_controlled",
+            "copySource": "caster",
+            "strong": true
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Chaos_Knight",
+            "notes": "https://liquipedia.net/dota2/Chaos_Knight — Phantasm creates strong illusions of the caster."
+          }
+        ]
+      }
+    },
+    {
+      "id": "chaos_knight_phantasm:1:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "chaos_knight_phantasm",
+        "variantId": "chaos_knight_phantasm"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "cast",
+      "legacyVariantDisplayName": "Allied hero illusions",
+      "legacyCopySource": "ally_heroes",
+      "legacyUpgrade": "scepter",
+      "legacyVariantAbilityName": "chaos_knight_phantasm",
+      "legacySelectorIdentity": "illusion:ally_heroes:cast:::::::::scepter:chaos_knight_phantasm::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "ally_heroes"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "upgrade",
+          "upgrade": "scepter",
+          "state": "required"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Chaos_Knight",
+            "notes": "https://liquipedia.net/dota2/Chaos_Knight — Scepter creates an illusion of each allied hero."
+          }
+        ]
+      }
+    },
+    {
+      "id": "chaos_knight_chaos_bolt:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "chaos_knight_chaos_bolt"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "on_hit",
+      "legacyStrong": true,
+      "legacyCopySource": "caster",
+      "legacyUpgrade": "shard",
+      "legacyRequiredAbilities": [
+        "chaos_knight_phantasm"
+      ],
+      "legacySelectorIdentity": "illusion:caster:on_hit:::::::::shard::chaos_knight_phantasm:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "on_hit_proc"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "strong_illusion",
+            "ownership": "caster_controlled",
+            "copySource": "caster",
+            "strong": true
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "chaos_knight_phantasm",
+          "state": "required"
+        },
+        {
+          "kind": "upgrade",
+          "upgrade": "shard",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "chaos_knight_phantasm"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Chaos_Knight",
+            "notes": "https://liquipedia.net/dota2/Chaos_Knight — Shard creates a Phantasm-based illusion on impact; Phantasm must also be drafted."
+          }
+        ]
+      }
+    },
+    {
+      "id": "phantom_lancer_spirit_lance:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "phantom_lancer_spirit_lance"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "on_hit",
+      "legacyCopySource": "caster",
+      "legacySelectorIdentity": "illusion:caster:on_hit:::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "on_hit_proc"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "caster"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "official_game_data",
+            "url": "https://www.dota2.com/hero/phantomlancer",
+            "notes": "https://www.dota2.com/hero/phantomlancer — Spirit Lance summons an illusory phantom of the caster."
+          }
+        ]
+      }
+    },
+    {
+      "id": "phantom_lancer_doppelwalk:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "phantom_lancer_doppelwalk"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "cast",
+      "legacyCopySource": "caster",
+      "legacySelectorIdentity": "illusion:caster:cast:::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "caster"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "official_game_data",
+            "url": "https://www.dota2.com/hero/phantomlancer",
+            "notes": "https://www.dota2.com/hero/phantomlancer — Doppelganger creates additional doppelgangers of Phantom Lancer."
+          }
+        ]
+      }
+    },
+    {
+      "id": "phantom_lancer_juxtapose:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "phantom_lancer_juxtapose"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "attack",
+      "legacyCopySource": "caster",
+      "legacySelectorIdentity": "illusion:caster:attack:::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "attack_landed"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "caster"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "official_game_data",
+            "url": "https://www.dota2.com/hero/phantomlancer",
+            "notes": "https://www.dota2.com/hero/phantomlancer — Juxtapose creates illusions of Phantom Lancer on attacks."
+          }
+        ]
+      }
+    },
+    {
+      "id": "shadow_demon_disruption:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "shadow_demon_disruption"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "cast",
+      "legacyCopySource": "target",
+      "legacyTargetTeam": "ally_or_enemy",
+      "legacySelectorIdentity": "illusion:target:cast:::::::ally_or_enemy::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "ally_or_enemy"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "target"
+          },
+          "target": {
+            "team": "ally_or_enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Shadow_Demon",
+            "notes": "https://liquipedia.net/dota2/Shadow_Demon — Disruption creates illusions of the banished target."
+          }
+        ]
+      }
+    },
+    {
+      "id": "spectre_shadow_step:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "spectre_shadow_step"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "cast",
+      "legacyCopySource": "target",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "illusion:target:cast:::::::enemy::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "target"
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Spectre",
+            "notes": "https://liquipedia.net/dota2/Spectre — Shadow Step sends an illusion to the targeted enemy hero."
+          }
+        ]
+      }
+    },
+    {
+      "id": "spectre_shadow_step:1:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "spectre_shadow_step",
+        "variantId": "spectre_haunt"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "cast",
+      "legacyVariantDisplayName": "Haunt",
+      "legacyCopySource": "enemy_heroes",
+      "legacyTargetTeam": "enemy",
+      "legacyUpgrade": "scepter",
+      "legacyVariantAbilityName": "spectre_haunt",
+      "legacySelectorIdentity": "illusion:enemy_heroes:cast:::::::enemy::scepter:spectre_haunt::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "enemy_heroes"
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "upgrade",
+          "upgrade": "scepter",
+          "state": "required"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://dota2.fandom.com/wiki/Spectre",
+            "notes": "https://dota2.fandom.com/wiki/Spectre — Ability Draft unlocks Haunt from Shadow Step with Aghanim’s Scepter."
+          }
+        ]
+      }
+    },
+    {
+      "id": "spectre_shadow_step:2:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "spectre_shadow_step"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "spectre_spectral_dagger"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::spectre_spectral_dagger:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "spectre_spectral_dagger",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "spectre_spectral_dagger"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — Shadow Step requires Spectral Dagger for its dependent component."
+          }
+        ]
+      }
+    },
+    {
+      "id": "terrorblade_conjure_image:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "terrorblade_conjure_image"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "cast",
+      "legacyCopySource": "caster",
+      "legacySelectorIdentity": "illusion:caster:cast:::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "caster"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "official_game_data",
+            "url": "https://www.dota2.com/hero/terrorblade",
+            "notes": "https://www.dota2.com/hero/terrorblade — Conjure Image creates an illusion of Terrorblade."
+          }
+        ]
+      }
+    },
+    {
+      "id": "terrorblade_reflection:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "terrorblade_reflection"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "cast",
+      "legacyCopySource": "enemy_heroes",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "illusion:enemy_heroes:cast:::::::enemy::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "enemy_heroes"
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "official_game_data",
+            "url": "https://www.dota2.com/hero/terrorblade",
+            "notes": "https://www.dota2.com/hero/terrorblade — Reflection creates a copy of each enemy hero; these are affected by Dark Unity."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dark_seer_wall_of_replica:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "dark_seer_wall_of_replica"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "crossing_wall",
+      "legacyCopySource": "enemy_heroes_crossing_wall",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "illusion:enemy_heroes_crossing_wall:crossing_wall:::::::enemy::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "unit_crossed_terrain"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "enemy_heroes_crossing_wall"
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Dark_Seer",
+            "notes": "https://liquipedia.net/dota2/Dark_Seer — Wall of Replica creates copies of enemy heroes who cross the wall."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dark_seer_wall_of_replica:1:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "dark_seer_wall_of_replica",
+        "variantId": "dark_seer_normal_punch"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "attack",
+      "legacyVariantDisplayName": "Normal Punch",
+      "legacyRequiredHeroModel": "darkseer",
+      "legacyCopySource": "target",
+      "legacyTargetTeam": "enemy",
+      "legacyUpgrade": "shard",
+      "legacyVariantAbilityName": "dark_seer_normal_punch",
+      "legacySelectorIdentity": "illusion:target:attack:::::::enemy::shard:dark_seer_normal_punch::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "attack_landed"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "target"
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "hero_model",
+          "heroName": "darkseer",
+          "state": "required"
+        },
+        {
+          "kind": "upgrade",
+          "upgrade": "shard",
+          "state": "required"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2gameru/Dark_Seer",
+            "notes": "https://liquipedia.net/dota2gameru/Dark_Seer — Shard grants Normal Punch, which creates an illusion of the struck enemy hero."
+          }
+        ]
+      }
+    },
+    {
+      "id": "grimstroke_soul_chain:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "grimstroke_soul_chain",
+        "variantId": "grimstroke_dark_portrait"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "cast",
+      "legacyVariantDisplayName": "Dark Portrait",
+      "legacyRequiredHeroModel": "grimstroke",
+      "legacyStrong": true,
+      "legacyCopySource": "target",
+      "legacyTargetTeam": "enemy",
+      "legacyUpgrade": "scepter",
+      "legacyVariantAbilityName": "grimstroke_dark_portrait",
+      "legacySelectorIdentity": "illusion:target:cast:::::::enemy::scepter:grimstroke_dark_portrait::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "strong_illusion",
+            "ownership": "caster_controlled",
+            "copySource": "target",
+            "strong": true
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "hero_model",
+          "heroName": "grimstroke",
+          "state": "required"
+        },
+        {
+          "kind": "upgrade",
+          "upgrade": "scepter",
+          "state": "required"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Grimstroke",
+            "notes": "https://liquipedia.net/dota2/Grimstroke — Ability Draft unlocks strong Dark Portrait from Soulbind with Grimstroke’s model and Aghanim’s Scepter."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bane_fiends_grip:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "bane_fiends_grip",
+        "variantId": "bane_fiends_grip"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "cast",
+      "legacyVariantDisplayName": "Fiend's Grip illusions",
+      "legacyCopySource": "caster",
+      "legacyUpgrade": "scepter",
+      "legacyVariantAbilityName": "bane_fiends_grip",
+      "legacySelectorIdentity": "illusion:caster:cast:::::::::scepter:bane_fiends_grip::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "caster"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "upgrade",
+          "upgrade": "scepter",
+          "state": "required"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Bane",
+            "notes": "https://liquipedia.net/dota2/Bane — Scepter creates two caster illusions that channel Fiend’s Grip on the same target."
+          }
+        ]
+      }
+    },
+    {
+      "id": "antimage_counterspell:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "antimage_counterspell",
+        "variantId": "antimage_counterspell_ally"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "on_hit",
+      "legacyVariantDisplayName": "Counterspell Ally",
+      "legacyCopySource": "caster",
+      "legacyUpgrade": "shard",
+      "legacyVariantAbilityName": "antimage_counterspell_ally",
+      "legacySelectorIdentity": "illusion:caster:on_hit:::::::::shard:antimage_counterspell_ally::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "on_hit_proc"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "caster"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "upgrade",
+          "upgrade": "shard",
+          "state": "required"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Anti-Mage",
+            "notes": "https://liquipedia.net/dota2/Anti-Mage — Counterspell creates an illusion when reflecting a unit-targeted spell; Shard also grants Counterspell Ally, which creates the same caster illusion."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hoodwink_sharpshooter:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "hoodwink_sharpshooter",
+        "variantId": "hoodwink_decoy"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "cast",
+      "legacyVariantDisplayName": "Decoy",
+      "legacyCopySource": "caster",
+      "legacyUpgrade": "scepter",
+      "legacyVariantAbilityName": "hoodwink_decoy",
+      "legacySelectorIdentity": "illusion:caster:cast:::::::::scepter:hoodwink_decoy::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "caster"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "upgrade",
+          "upgrade": "scepter",
+          "state": "required"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Hoodwink",
+            "notes": "https://liquipedia.net/dota2/Hoodwink — Ability Draft requires Sharpshooter; Aghanim’s Scepter unlocks Decoy, which creates an illusion of the casting hero."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ringmaster_funhouse_mirror:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "ringmaster_funhouse_mirror"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "cast",
+      "legacyCopySource": "caster",
+      "legacySelectorIdentity": "illusion:caster:cast:::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unavailable",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "illusion",
+            "copySource": "caster"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ringmaster",
+            "notes": "https://liquipedia.net/dota2/Ringmaster — Funhouse Mirror is a Ringmaster innate souvenir, not a draft-pool ability."
+          }
+        ]
+      }
+    },
+    {
+      "id": "vengefulspirit_command_aura:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "vengefulspirit_command_aura",
+        "variantId": "vengefulspirit_command_aura"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "on_death",
+      "legacyStrong": true,
+      "legacyCopySource": "caster",
+      "legacyUpgrade": "scepter",
+      "legacyVariantAbilityName": "vengefulspirit_command_aura",
+      "legacySelectorIdentity": "illusion:caster:on_death:::::::::scepter:vengefulspirit_command_aura::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "unit_died"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "strong_illusion",
+            "ownership": "caster_controlled",
+            "copySource": "caster",
+            "strong": true
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "upgrade",
+          "upgrade": "scepter",
+          "state": "required"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Vengeful_Spirit",
+            "notes": "https://liquipedia.net/dota2/Vengeful_Spirit — Scepter creates a strong Vengeance illusion when the aura owner dies."
+          }
+        ]
+      }
+    },
+    {
+      "id": "batrider_firefly:0:damage",
+      "source": {
+        "kind": "ability",
+        "name": "batrider_firefly"
+      },
+      "legacyKind": "damage",
+      "legacyTrigger": "damage_dealt",
+      "legacyTargetTeam": "enemy",
+      "legacyDamageType": "magical",
+      "legacyDamageMechanism": "periodic",
+      "legacyDamageTickIntervalSeconds": 0.5,
+      "legacyDamageTickCountByLevel": [
+        31,
+        31,
+        31,
+        31
+      ],
+      "legacySelectorIdentity": "damage::damage_dealt::::magical:periodic::enemy::base:::0.5:31,31,31,31:[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "damage_dealt",
+        "sourceAttribution": "ability_owner",
+        "damage": {
+          "type": "magical",
+          "mechanism": "periodic",
+          "attribution": "ability_owner",
+          "targetTeam": "enemy",
+          "properties": {
+            "hp_removal": false,
+            "no_reflection": false,
+            "item_source": false
+          }
+        },
+        "damageTickIntervalSeconds": 0.5,
+        "damageTickFirstIntervalSeconds": 0.4,
+        "damageTickCountByLevel": [
+          31,
+          31,
+          31,
+          31
+        ]
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "damage",
+          "damage": {
+            "type": "magical",
+            "mechanism": "periodic",
+            "attribution": "ability_owner",
+            "targetTeam": "enemy",
+            "properties": {
+              "hp_removal": false,
+              "no_reflection": false,
+              "item_source": false
+            }
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Batrider",
+            "notes": "https://liquipedia.net/dota2/Batrider — Firefly deals magical spell damage in repeated intervals; the first interval is 0.4 seconds and subsequent intervals are 0.5 seconds, for 31 events over the full duration. https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc."
+          }
+        ]
+      }
+    },
+    {
+      "id": "batrider_flamebreak:0:damage",
+      "source": {
+        "kind": "ability",
+        "name": "batrider_flamebreak"
+      },
+      "legacyKind": "damage",
+      "legacyTrigger": "damage_dealt",
+      "legacyTargetTeam": "enemy",
+      "legacyDamageType": "magical",
+      "legacyDamageMechanism": "direct",
+      "legacySelectorIdentity": "damage::damage_dealt::::magical:direct::enemy::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "damage_dealt",
+        "sourceAttribution": "ability_owner",
+        "damage": {
+          "type": "magical",
+          "mechanism": "direct",
+          "attribution": "ability_owner",
+          "targetTeam": "enemy",
+          "properties": {
+            "hp_removal": false,
+            "no_reflection": false,
+            "item_source": false
+          }
+        }
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "damage",
+          "damage": {
+            "type": "magical",
+            "mechanism": "direct",
+            "attribution": "ability_owner",
+            "targetTeam": "enemy",
+            "properties": {
+              "hp_removal": false,
+              "no_reflection": false,
+              "item_source": false
+            }
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Batrider",
+            "notes": "https://liquipedia.net/dota2/Batrider — Flamebreak applies an initial magical spell damage event to enemies. https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc."
+          }
+        ]
+      }
+    },
+    {
+      "id": "batrider_flamebreak:1:damage",
+      "source": {
+        "kind": "ability",
+        "name": "batrider_flamebreak"
+      },
+      "legacyKind": "damage",
+      "legacyTrigger": "damage_dealt",
+      "legacyTargetTeam": "enemy",
+      "legacyDamageType": "magical",
+      "legacyDamageMechanism": "periodic",
+      "legacyDamageTickIntervalSeconds": 1,
+      "legacyDamageTickCountByLevel": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "legacySelectorIdentity": "damage::damage_dealt::::magical:periodic::enemy::base:::1:2,3,4,5:[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "damage_dealt",
+        "sourceAttribution": "ability_owner",
+        "damage": {
+          "type": "magical",
+          "mechanism": "periodic",
+          "attribution": "ability_owner",
+          "targetTeam": "enemy",
+          "properties": {
+            "hp_removal": false,
+            "no_reflection": false,
+            "item_source": false
+          }
+        },
+        "damageTickIntervalSeconds": 1,
+        "damageTickCountByLevel": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "damage",
+          "damage": {
+            "type": "magical",
+            "mechanism": "periodic",
+            "attribution": "ability_owner",
+            "targetTeam": "enemy",
+            "properties": {
+              "hp_removal": false,
+              "no_reflection": false,
+              "item_source": false
+            }
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Batrider",
+            "notes": "https://liquipedia.net/dota2/Batrider — Flamebreak deals magical spell damage in 1-second intervals, starting 1 second after the debuff is applied; duration is 2/3/4/5 seconds by ability level. https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc."
+          }
+        ]
+      }
+    },
+    {
+      "id": "batrider_flamebreak:2:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "batrider_flamebreak"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "batrider_sticky_napalm"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::batrider_sticky_napalm:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "batrider_sticky_napalm",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "batrider_sticky_napalm"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — Flamebreak requires Sticky Napalm to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "beastmaster_summon_razorback:0:summon",
+      "source": {
+        "kind": "ability",
+        "name": "beastmaster_summon_razorback"
+      },
+      "legacyKind": "summon",
+      "legacyTrigger": "cast",
+      "legacyUnitType": "controlled_summon",
+      "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "controlled_summon",
+            "ownership": "caster_controlled"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Beastmaster",
+            "notes": "https://liquipedia.net/dota2/Beastmaster — Summon Razorback creates a player-controlled summoned creep that attacks for Beastmaster."
+          }
+        ]
+      }
+    },
+    {
+      "id": "brewmaster_primal_split:0:summon",
+      "source": {
+        "kind": "ability",
+        "name": "brewmaster_primal_split"
+      },
+      "legacyKind": "summon",
+      "legacyTrigger": "cast",
+      "legacyUnitType": "controlled_summon",
+      "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "controlled_summon",
+            "ownership": "caster_controlled"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Brewmaster",
+            "notes": "https://liquipedia.net/dota2/Brewmaster — Primal Split creates player-controlled elemental spirits that fight for Brewmaster."
+          }
+        ]
+      }
+    },
+    {
+      "id": "broodmother_spawn_spiderlings:0:summon",
+      "source": {
+        "kind": "ability",
+        "name": "broodmother_spawn_spiderlings"
+      },
+      "legacyKind": "summon",
+      "legacyTrigger": "on_death",
+      "legacyUnitType": "controlled_summon",
+      "legacySelectorIdentity": "summon::on_death:controlled_summon::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "unit_died"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "controlled_summon",
+            "ownership": "caster_controlled"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Broodmother",
+            "notes": "https://liquipedia.net/dota2/Broodmother — Spawn Spiderlings creates player-owned Spiderlings when the debuffed target dies."
+          }
+        ]
+      }
+    },
+    {
+      "id": "chen_holy_persuasion:0:summon",
+      "source": {
+        "kind": "ability",
+        "name": "chen_holy_persuasion"
+      },
+      "legacyKind": "summon",
+      "legacyTrigger": "cast",
+      "legacyUnitType": "controlled_creep",
+      "legacySelectorIdentity": "summon::cast:controlled_creep::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "controlled_creep",
+            "ownership": "caster_controlled"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Chen",
+            "notes": "https://liquipedia.net/dota2/Chen — Holy Persuasion converts a neutral or enemy creep into a unit under Chen’s control."
+          }
+        ]
+      }
+    },
+    {
+      "id": "enchantress_enchant:0:summon",
+      "source": {
+        "kind": "ability",
+        "name": "enchantress_enchant"
+      },
+      "legacyKind": "summon",
+      "legacyTrigger": "cast",
+      "legacyUnitType": "controlled_creep",
+      "legacySelectorIdentity": "summon::cast:controlled_creep::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "controlled_creep",
+            "ownership": "caster_controlled"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Enchantress",
+            "notes": "https://liquipedia.net/dota2/Enchantress — Enchant converts a neutral creep into an allied controlled unit."
+          }
+        ]
+      }
+    },
+    {
+      "id": "enigma_demonic_conversion:0:summon",
+      "source": {
+        "kind": "ability",
+        "name": "enigma_demonic_conversion"
+      },
+      "legacyKind": "summon",
+      "legacyTrigger": "cast",
+      "legacyUnitType": "controlled_summon",
+      "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "controlled_summon",
+            "ownership": "caster_controlled"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Enigma",
+            "notes": "https://liquipedia.net/dota2/Enigma — Demonic Conversion summons Eidolons that are under Enigma’s control."
+          }
+        ]
+      }
+    },
+    {
+      "id": "furion_force_of_nature:0:summon",
+      "source": {
+        "kind": "ability",
+        "name": "furion_force_of_nature"
+      },
+      "legacyKind": "summon",
+      "legacyTrigger": "cast",
+      "legacyUnitType": "controlled_summon",
+      "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "controlled_summon",
+            "ownership": "caster_controlled"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Nature%27s_Prophet",
+            "notes": "https://liquipedia.net/dota2/Nature%27s_Prophet — Nature’s Call creates Treants under the Prophet’s command."
+          }
+        ]
+      }
+    },
+    {
+      "id": "invoker_forge_spirit_ad:0:summon",
+      "source": {
+        "kind": "ability",
+        "name": "invoker_forge_spirit_ad"
+      },
+      "legacyKind": "summon",
+      "legacyTrigger": "cast",
+      "legacyUnitType": "controlled_summon",
+      "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "controlled_summon",
+            "ownership": "caster_controlled"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Invoker",
+            "notes": "https://liquipedia.net/dota2/Invoker — Forge Spirits are player-controlled summoned units."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lycan_shapeshift:0:buff",
+      "source": {
+        "kind": "ability",
+        "name": "lycan_shapeshift"
+      },
+      "legacyKind": "buff",
+      "legacyTrigger": "cast",
+      "legacySelectorIdentity": "buff::cast::controlled_creep,controlled_summon,familiar,hero,hero_clone,hero_illusion:critical_strike,movement_speed::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "unitTypes": [
+          "hero",
+          "hero_illusion",
+          "hero_clone",
+          "controlled_summon",
+          "controlled_creep",
+          "familiar"
+        ]
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy effect group: movement_speed, critical_strike",
+          "target": {
+            "unitTypes": [
+              "hero",
+              "hero_illusion",
+              "hero_clone",
+              "controlled_summon",
+              "controlled_creep",
+              "familiar"
+            ]
+          }
+        },
+        {
+          "kind": "movement_speed",
+          "target": {
+            "unitTypes": [
+              "hero",
+              "hero_illusion",
+              "hero_clone",
+              "controlled_summon",
+              "controlled_creep",
+              "familiar"
+            ]
+          }
+        },
+        {
+          "kind": "critical_strike",
+          "target": {
+            "unitTypes": [
+              "hero",
+              "hero_illusion",
+              "hero_clone",
+              "controlled_summon",
+              "controlled_creep",
+              "familiar"
+            ]
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "official_game_data",
+            "url": "https://www.dota2.com/hero/lycan",
+            "notes": "https://www.dota2.com/hero/lycan — Shapeshift grants Lycan and all player-controlled units movement-speed and critical-strike bonuses. The separate slow-immunity wording is not generalized to every controlled unit."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lycan_summon_wolves:0:summon",
+      "source": {
+        "kind": "ability",
+        "name": "lycan_summon_wolves"
+      },
+      "legacyKind": "summon",
+      "legacyTrigger": "cast",
+      "legacyUnitType": "controlled_summon",
+      "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "controlled_summon",
+            "ownership": "caster_controlled"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Lycan",
+            "notes": "https://liquipedia.net/dota2/Lycan — Summon Wolves creates allied wolf summons that fight for Lycan."
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton_king_bone_guard:0:summon",
+      "source": {
+        "kind": "ability",
+        "name": "skeleton_king_bone_guard"
+      },
+      "legacyKind": "summon",
+      "legacyTrigger": "cast",
+      "legacyUnitType": "controlled_summon",
+      "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "controlled_summon",
+            "ownership": "caster_controlled"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Wraith_King",
+            "notes": "https://liquipedia.net/dota2/Wraith_King — Bone Guard creates skeleton warriors that fight for Wraith King."
+          }
+        ]
+      }
+    },
+    {
+      "id": "undying_tombstone:0:summon",
+      "source": {
+        "kind": "ability",
+        "name": "undying_tombstone"
+      },
+      "legacyKind": "summon",
+      "legacyTrigger": "on_death",
+      "legacyUnitType": "controlled_summon",
+      "legacySelectorIdentity": "summon::on_death:controlled_summon::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "unit_died"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "controlled_summon",
+            "ownership": "caster_controlled"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Undying",
+            "notes": "https://liquipedia.net/dota2/Undying — Tombstone creates allied Zombies from enemy deaths within its effect."
+          }
+        ]
+      }
+    },
+    {
+      "id": "visage_summon_familiars:0:summon",
+      "source": {
+        "kind": "ability",
+        "name": "visage_summon_familiars"
+      },
+      "legacyKind": "summon",
+      "legacyTrigger": "cast",
+      "legacyUnitType": "familiar",
+      "legacySelectorIdentity": "summon::cast:familiar::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "familiar",
+            "ownership": "caster_controlled"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Visage",
+            "notes": "https://liquipedia.net/dota2/Visage — Summon Familiars creates controllable Familiar units; the Ability Draft notes distinguish their special interactions from ordinary player-controlled units."
+          }
+        ]
+      }
+    },
+    {
+      "id": "warlock_rain_of_chaos:0:summon",
+      "source": {
+        "kind": "ability",
+        "name": "warlock_rain_of_chaos"
+      },
+      "legacyKind": "summon",
+      "legacyTrigger": "cast",
+      "legacyUnitType": "controlled_summon",
+      "legacySelectorIdentity": "summon::cast:controlled_summon::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "controlled_summon",
+            "ownership": "caster_controlled"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Warlock",
+            "notes": "https://liquipedia.net/dota2/Warlock — Rain of Chaos summons a controllable Golem that fights for Warlock."
+          }
+        ]
+      }
+    },
+    {
+      "id": "crystal_maiden_crystal_nova:0:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "crystal_maiden_crystal_nova"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"crystal_maiden_crystal_nova\",\"type\":\"movement_slow\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"enemies_in_area\",\"stacking\":\"refresh\",\"durationSecondsByLevel\":[4,4,4,4],\"magnitude\":{\"valuesByLevel\":[20,30,40,50],\"unit\":\"percent\",\"operation\":\"add\"}},{\"id\":\"crystal_maiden_crystal_nova\",\"type\":\"attack_speed_slow\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"enemies_in_area\",\"stacking\":\"refresh\",\"durationSecondsByLevel\":[4,4,4,4],\"magnitude\":{\"valuesByLevel\":[30,45,60,75],\"unit\":\"flat\",\"operation\":\"add\"}}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "crystal_maiden_crystal_nova",
+            "type": "movement_slow",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "enemies_in_area",
+            "stacking": "refresh",
+            "durationSecondsByLevel": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                20,
+                30,
+                40,
+                50
+              ],
+              "unit": "percent",
+              "operation": "add"
+            }
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "enemies_in_area"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "crystal_maiden_crystal_nova",
+            "type": "attack_speed_slow",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "enemies_in_area",
+            "stacking": "refresh",
+            "durationSecondsByLevel": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                30,
+                45,
+                60,
+                75
+              ],
+              "unit": "flat",
+              "operation": "add"
+            }
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "enemies_in_area"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Crystal_Maiden",
+            "notes": "https://liquipedia.net/dota2/Crystal_Maiden — Crystal Nova applies separate movement-speed and attack-speed slow modifiers for 4 seconds; values are 20/30/40/50% and 30/45/60/75 respectively."
+          }
+        ]
+      }
+    },
+    {
+      "id": "crystal_maiden_frostbite:0:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "crystal_maiden_frostbite"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"crystal_maiden_frostbite\",\"type\":\"root\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"unknown\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[1.5,2,2.5,3]},{\"id\":\"crystal_maiden_frostbite\",\"type\":\"disarm\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"unknown\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[1.5,2,2.5,3]},{\"id\":\"crystal_maiden_frostbite\",\"type\":\"true_sight\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"unknown\",\"debuffImmunity\":\"pierces\",\"durationSecondsByLevel\":[1.5,2,2.5,3]}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "crystal_maiden_frostbite",
+            "type": "root",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "unknown",
+            "debuffImmunity": "blocked",
+            "durationSecondsByLevel": [
+              1.5,
+              2,
+              2.5,
+              3
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "crystal_maiden_frostbite",
+            "type": "disarm",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "unknown",
+            "debuffImmunity": "blocked",
+            "durationSecondsByLevel": [
+              1.5,
+              2,
+              2.5,
+              3
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "crystal_maiden_frostbite",
+            "type": "true_sight",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "unknown",
+            "debuffImmunity": "pierces",
+            "durationSecondsByLevel": [
+              1.5,
+              2,
+              2.5,
+              3
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Crystal_Maiden",
+            "notes": "https://liquipedia.net/dota2/Crystal_Maiden — Frostbite applies Root and Disarm to the target and grants True Sight over it; the True Sight component affects debuff-immune units. The source labels it dispellable but does not state the exact dispel class, so that remains unknown."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lion_impale:0:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "lion_impale"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"lion_impale\",\"type\":\"stun\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"units_in_path\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[1.3,1.6,1.9,2.2]}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "lion_impale",
+            "type": "stun",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "units_in_path",
+            "dispel": "strong",
+            "debuffImmunity": "blocked",
+            "durationSecondsByLevel": [
+              1.3,
+              1.6,
+              1.9,
+              2.2
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "units_in_path"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Lion",
+            "notes": "https://liquipedia.net/dota2/Lion — Earth Spike (Ability Draft ability name: Lion Impale) stuns enemy units hit by the spike for 1.3/1.6/1.9/2.2 seconds."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lion_voodoo:0:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "lion_voodoo"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"lion_voodoo\",\"type\":\"hex\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.4,2.8,3.2]},{\"id\":\"lion_voodoo\",\"type\":\"silence\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.4,2.8,3.2]},{\"id\":\"lion_voodoo\",\"type\":\"mute\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.4,2.8,3.2]},{\"id\":\"lion_voodoo\",\"type\":\"disarm\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.4,2.8,3.2]},{\"id\":\"lion_voodoo\",\"type\":\"movement_speed_set\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.4,2.8,3.2],\"magnitude\":{\"valuesByLevel\":[120,120,120,120],\"unit\":\"units\",\"operation\":\"set_base\"}}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "lion_voodoo",
+            "type": "hex",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "strong",
+            "debuffImmunity": "blocked",
+            "durationSecondsByLevel": [
+              2,
+              2.4,
+              2.8,
+              3.2
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "lion_voodoo",
+            "type": "silence",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "strong",
+            "debuffImmunity": "blocked",
+            "durationSecondsByLevel": [
+              2,
+              2.4,
+              2.8,
+              3.2
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "lion_voodoo",
+            "type": "mute",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "strong",
+            "debuffImmunity": "blocked",
+            "durationSecondsByLevel": [
+              2,
+              2.4,
+              2.8,
+              3.2
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "lion_voodoo",
+            "type": "disarm",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "strong",
+            "debuffImmunity": "blocked",
+            "durationSecondsByLevel": [
+              2,
+              2.4,
+              2.8,
+              3.2
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "lion_voodoo",
+            "type": "movement_speed_set",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "strong",
+            "debuffImmunity": "blocked",
+            "durationSecondsByLevel": [
+              2,
+              2.4,
+              2.8,
+              3.2
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                120,
+                120,
+                120,
+                120
+              ],
+              "unit": "units",
+              "operation": "set_base"
+            }
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Lion",
+            "notes": "https://liquipedia.net/dota2/Lion — Hex applies Hex, Silence, Mute and Disarm, sets base movement speed to 120, and is a strong-dispellable debuff."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lion_mana_drain:0:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "lion_mana_drain"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "channel_tick",
+      "legacyTargetTeam": "enemy",
+      "legacyResourceName": "mana",
+      "legacySelectorIdentity": "debuff::channel_tick::::::mana:enemy::base:::::[{\"id\":\"lion_mana_drain_enemy\",\"type\":\"movement_slow\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"unknown\",\"durationSecondsByLevel\":[5,5,5,5],\"magnitude\":{\"valuesByLevel\":[15,20,25,30],\"unit\":\"percent\",\"operation\":\"add\"}}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "channel_tick"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "lion_mana_drain_enemy",
+            "type": "movement_slow",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "unknown",
+            "durationSecondsByLevel": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                15,
+                20,
+                25,
+                30
+              ],
+              "unit": "percent",
+              "operation": "add"
+            }
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        },
+        {
+          "kind": "resource_change",
+          "resourceName": "mana"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Lion",
+            "notes": "https://liquipedia.net/dota2/Lion — Mana Drain slows enemy targets by 15/20/25/30% while channeling; slow increases by 15% when the target has no mana. Exact dispel class is not stated in the source."
+          }
+        ]
+      }
+    },
+    {
+      "id": "lion_mana_drain:1:buff",
+      "source": {
+        "kind": "ability",
+        "name": "lion_mana_drain"
+      },
+      "legacyKind": "buff",
+      "legacyTrigger": "channel_tick",
+      "legacyTargetTeam": "ally",
+      "legacyResourceName": "mana",
+      "legacySelectorIdentity": "buff::channel_tick::::::mana:ally::base:::::[{\"id\":\"lion_mana_drain_ally\",\"type\":\"movement_speed_bonus\",\"disposition\":\"buff\",\"targetTeam\":\"ally\",\"targetScope\":\"primary_target\",\"durationSecondsByLevel\":[5,5,5,5],\"magnitude\":{\"valuesByLevel\":[7.5,10,12.5,15],\"unit\":\"percent\",\"operation\":\"add\"}},{\"id\":\"lion_mana_drain_ally\",\"type\":\"mana_restoration\",\"disposition\":\"buff\",\"targetTeam\":\"ally\",\"targetScope\":\"primary_target\",\"durationSecondsByLevel\":[5,5,5,5],\"magnitude\":{\"valuesByLevel\":[10,20,30,60],\"unit\":\"mana_per_second\",\"operation\":\"add\"}}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "channel_tick"
+      },
+      "target": {
+        "team": "ally"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy buff fact has no more specific typed output.",
+          "target": {
+            "team": "ally"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "lion_mana_drain_ally",
+            "type": "movement_speed_bonus",
+            "disposition": "buff",
+            "targetTeam": "ally",
+            "targetScope": "primary_target",
+            "durationSecondsByLevel": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                7.5,
+                10,
+                12.5,
+                15
+              ],
+              "unit": "percent",
+              "operation": "add"
+            }
+          },
+          "target": {
+            "team": "ally",
+            "scope": "primary_target"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "lion_mana_drain_ally",
+            "type": "mana_restoration",
+            "disposition": "buff",
+            "targetTeam": "ally",
+            "targetScope": "primary_target",
+            "durationSecondsByLevel": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                10,
+                20,
+                30,
+                60
+              ],
+              "unit": "mana_per_second",
+              "operation": "add"
+            }
+          },
+          "target": {
+            "team": "ally",
+            "scope": "primary_target"
+          }
+        },
+        {
+          "kind": "resource_change",
+          "resourceName": "mana"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Lion",
+            "notes": "https://liquipedia.net/dota2/Lion — Mana Drain can target an allied unit, restoring mana and granting movement-speed bonus at half of the enemy-target values."
+          }
+        ]
+      }
+    },
+    {
+      "id": "shadow_shaman_voodoo:0:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "shadow_shaman_voodoo"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"shadow_shaman_voodoo\",\"type\":\"hex\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.3,2.6,2.9],\"magnitude\":{\"valuesByLevel\":[100,100,100,100],\"unit\":\"units\",\"operation\":\"set_base\"}},{\"id\":\"shadow_shaman_voodoo\",\"type\":\"silence\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.3,2.6,2.9]},{\"id\":\"shadow_shaman_voodoo\",\"type\":\"mute\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.3,2.6,2.9]},{\"id\":\"shadow_shaman_voodoo\",\"type\":\"disarm\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.3,2.6,2.9]},{\"id\":\"shadow_shaman_voodoo\",\"type\":\"break\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"strong\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2,2.3,2.6,2.9],\"conditions\":[{\"kind\":\"talent\",\"talentName\":\"Hex Breaks\",\"descriptionKey\":\"tooltip.innateConditional\"}]}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "shadow_shaman_voodoo",
+            "type": "hex",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "strong",
+            "debuffImmunity": "blocked",
+            "durationSecondsByLevel": [
+              2,
+              2.3,
+              2.6,
+              2.9
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                100,
+                100,
+                100,
+                100
+              ],
+              "unit": "units",
+              "operation": "set_base"
+            }
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "shadow_shaman_voodoo",
+            "type": "silence",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "strong",
+            "debuffImmunity": "blocked",
+            "durationSecondsByLevel": [
+              2,
+              2.3,
+              2.6,
+              2.9
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "shadow_shaman_voodoo",
+            "type": "mute",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "strong",
+            "debuffImmunity": "blocked",
+            "durationSecondsByLevel": [
+              2,
+              2.3,
+              2.6,
+              2.9
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "shadow_shaman_voodoo",
+            "type": "disarm",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "strong",
+            "debuffImmunity": "blocked",
+            "durationSecondsByLevel": [
+              2,
+              2.3,
+              2.6,
+              2.9
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "shadow_shaman_voodoo",
+            "type": "break",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "strong",
+            "debuffImmunity": "blocked",
+            "durationSecondsByLevel": [
+              2,
+              2.3,
+              2.6,
+              2.9
+            ],
+            "conditions": [
+              {
+                "kind": "talent",
+                "talentName": "Hex Breaks",
+                "descriptionKey": "tooltip.innateConditional"
+              }
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Shadow_Shaman",
+            "notes": "https://liquipedia.net/dota2/Shadow_Shaman — Hex applies Silence, Mute, Disarm and a base movement-speed set of 100; it is strong-dispellable. The Break component is conditional on the level-15 Hex Breaks talent."
+          }
+        ]
+      }
+    },
+    {
+      "id": "abaddon_aphotic_shield:0:dispel",
+      "source": {
+        "kind": "ability",
+        "name": "abaddon_aphotic_shield"
+      },
+      "legacyKind": "dispel",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "ally",
+      "legacySelectorIdentity": "dispel::cast:::::::ally::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "ally"
+      },
+      "effects": [
+        {
+          "kind": "dispel",
+          "dispel": {
+            "strength": "strong"
+          },
+          "target": {
+            "team": "ally"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Abaddon",
+            "notes": "https://liquipedia.net/dota2/Abaddon — Aphotic Shield applies a strong dispel to its allied target before placing the damage barrier."
+          }
+        ]
+      }
+    },
+    {
+      "id": "abaddon_aphotic_shield:1:shield",
+      "source": {
+        "kind": "ability",
+        "name": "abaddon_aphotic_shield"
+      },
+      "legacyKind": "shield",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "ally",
+      "legacySelectorIdentity": "shield::cast:::::::ally::base:::::[{\"id\":\"abaddon_aphotic_shield\",\"type\":\"barrier\",\"disposition\":\"buff\",\"targetTeam\":\"ally\",\"targetScope\":\"primary_target\",\"durationSecondsByLevel\":[12,12,12,12],\"magnitude\":{\"valuesByLevel\":[120,150,180,210],\"unit\":\"damage_absorbed\",\"operation\":\"add\"}}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "ally"
+      },
+      "effects": [
+        {
+          "kind": "shield",
+          "target": {
+            "team": "ally"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "abaddon_aphotic_shield",
+            "type": "barrier",
+            "disposition": "buff",
+            "targetTeam": "ally",
+            "targetScope": "primary_target",
+            "durationSecondsByLevel": [
+              12,
+              12,
+              12,
+              12
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                120,
+                150,
+                180,
+                210
+              ],
+              "unit": "damage_absorbed",
+              "operation": "add"
+            }
+          },
+          "target": {
+            "team": "ally",
+            "scope": "primary_target"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Abaddon",
+            "notes": "https://liquipedia.net/dota2/Abaddon — Aphotic Shield places an allied damage barrier absorbing 120/150/180/210 damage for 12 seconds."
+          }
+        ]
+      }
+    },
+    {
+      "id": "oracle_fortunes_end:0:dispel",
+      "source": {
+        "kind": "ability",
+        "name": "oracle_fortunes_end"
+      },
+      "legacyKind": "dispel",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "ally_or_enemy",
+      "legacySelectorIdentity": "dispel::cast:::::::ally_or_enemy::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "ally_or_enemy"
+      },
+      "effects": [
+        {
+          "kind": "dispel",
+          "dispel": {
+            "strength": "basic"
+          },
+          "target": {
+            "team": "ally_or_enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Oracle",
+            "notes": "https://liquipedia.net/dota2/Oracle — Fortune’s End applies a basic dispel to the allied target and a basic purge to the enemy target."
+          }
+        ]
+      }
+    },
+    {
+      "id": "oracle_fortunes_end:1:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "oracle_fortunes_end"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"oracle_fortunes_end\",\"type\":\"root\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"unknown\",\"durationSecondsByLevel\":[0.5,1,1.5,2]}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "oracle_fortunes_end",
+            "type": "root",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "unknown",
+            "durationSecondsByLevel": [
+              0.5,
+              1,
+              1.5,
+              2
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Oracle",
+            "notes": "https://liquipedia.net/dota2/Oracle — Fortune’s End roots enemy units in its area for 0.5/1/1.5/2 seconds; this is separate from the dispel applied by the ability."
+          }
+        ]
+      }
+    },
+    {
+      "id": "batrider_sticky_napalm:0:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "batrider_sticky_napalm"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"sticky_napalm\",\"type\":\"movement_slow\",\"disposition\":\"debuff\",\"targetScope\":\"enemies_in_area\",\"stacking\":\"additive\",\"durationSecondsByLevel\":[7,7,7,7],\"magnitude\":{\"valuesByLevel\":[2,4,6,8],\"unit\":\"percent\",\"operation\":\"add\",\"perStack\":true,\"maximumStacks\":10}},{\"id\":\"sticky_napalm\",\"type\":\"turn_rate_slow\",\"disposition\":\"debuff\",\"targetScope\":\"enemies_in_area\",\"stacking\":\"refresh\",\"durationSecondsByLevel\":[7,7,7,7],\"magnitude\":{\"valuesByLevel\":[10,25,40,55],\"unit\":\"percent\",\"operation\":\"add\"}}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "sticky_napalm",
+            "type": "movement_slow",
+            "disposition": "debuff",
+            "targetScope": "enemies_in_area",
+            "stacking": "additive",
+            "durationSecondsByLevel": [
+              7,
+              7,
+              7,
+              7
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                2,
+                4,
+                6,
+                8
+              ],
+              "unit": "percent",
+              "operation": "add",
+              "perStack": true,
+              "maximumStacks": 10
+            }
+          },
+          "target": {
+            "scope": "enemies_in_area"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "sticky_napalm",
+            "type": "turn_rate_slow",
+            "disposition": "debuff",
+            "targetScope": "enemies_in_area",
+            "stacking": "refresh",
+            "durationSecondsByLevel": [
+              7,
+              7,
+              7,
+              7
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                10,
+                25,
+                40,
+                55
+              ],
+              "unit": "percent",
+              "operation": "add"
+            }
+          },
+          "target": {
+            "scope": "enemies_in_area"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "official_game_data",
+            "url": "https://www.dota2.com/patches/7.42",
+            "notes": "https://www.dota2.com/patches/7.42 and https://www.dota2.com/hero/batrider — 7.42 sets Sticky Napalm to a 7-second duration and 10 maximum stacks; movement slow is 2/4/6/8% per stack and turn-rate slow is a separate 10/25/40/55% component. The official hero page says only Dispellable: Yes, so the exact dispel class is left unknown."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bane_nightmare:0:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "bane_nightmare"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"nightmare_sleep\",\"type\":\"sleep\",\"disposition\":\"debuff\",\"durationSecondsByLevel\":[3,4,5,6]},{\"id\":\"nightmare_forced_movement\",\"type\":\"forced_movement\",\"disposition\":\"debuff\",\"durationSecondsByLevel\":[3,4,5,6],\"conditions\":[{\"kind\":\"alt_cast\",\"state\":\"disabled\",\"descriptionKey\":\"tooltip.statusConditions.nightmareAltCast\"}]},{\"id\":\"nightmare_vision\",\"type\":\"vision_reduction\",\"disposition\":\"debuff\",\"durationSecondsByLevel\":[3,4,5,6]},{\"id\":\"nightmare_invulnerability\",\"type\":\"invulnerability\",\"disposition\":\"buff\",\"durationSecondsByLevel\":[1,1,1,1]}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "nightmare_sleep",
+            "type": "sleep",
+            "disposition": "debuff",
+            "durationSecondsByLevel": [
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "target": {}
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "nightmare_forced_movement",
+            "type": "forced_movement",
+            "disposition": "debuff",
+            "durationSecondsByLevel": [
+              3,
+              4,
+              5,
+              6
+            ],
+            "conditions": [
+              {
+                "kind": "alt_cast",
+                "state": "disabled",
+                "descriptionKey": "tooltip.statusConditions.nightmareAltCast"
+              }
+            ]
+          },
+          "target": {}
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "nightmare_vision",
+            "type": "vision_reduction",
+            "disposition": "debuff",
+            "durationSecondsByLevel": [
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "target": {}
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "nightmare_invulnerability",
+            "type": "invulnerability",
+            "disposition": "buff",
+            "durationSecondsByLevel": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "target": {}
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Bane",
+            "notes": "https://liquipedia.net/dota2/Bane — Nightmare applies sleep, a forced-movement component (unless alt-cast disables it), and a brief invulnerability moment to the affected unit."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tinker_rearm:0:ability_grant",
+      "source": {
+        "kind": "ability_grant",
+        "name": "tinker_rearm",
+        "variantId": "tinker_keen_conveyance"
+      },
+      "legacyKind": "ability_grant",
+      "legacyTrigger": "cast",
+      "legacyVariantDisplayName": "Keen Conveyance",
+      "legacyVariantAbilityName": "tinker_keen_conveyance",
+      "legacySelectorIdentity": "ability_grant::cast:::::::::base:tinker_keen_conveyance::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "ability_grant"
+        },
+        {
+          "kind": "ability_grant",
+          "abilityName": "tinker_keen_conveyance"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Tinker",
+            "notes": "https://liquipedia.net/dota2/Tinker — Keen Conveyance is granted in Ability Draft when Rearm is drafted."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tinker_rearm:1:resource_interaction",
+      "source": {
+        "kind": "ability",
+        "name": "tinker_rearm"
+      },
+      "legacyKind": "resource_interaction",
+      "legacyTrigger": "channel_complete",
+      "legacyResourceName": "charge",
+      "legacySelectorIdentity": "resource_interaction::channel_complete::::::charge:::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "channel_completed"
+      },
+      "effects": [
+        {
+          "kind": "resource_change"
+        },
+        {
+          "kind": "resource_change",
+          "resourceName": "charge"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Tinker",
+            "notes": "https://liquipedia.net/dota2/Tinker — Rearm replenishes one charge to charge-based abilities when its channel completes in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "earth_spirit_boulder_smash:0:resource_interaction",
+      "source": {
+        "kind": "ability",
+        "name": "earth_spirit_boulder_smash"
+      },
+      "legacyKind": "resource_interaction",
+      "legacyTrigger": "cast",
+      "legacyResourceName": "stone_remnant",
+      "legacySelectorIdentity": "resource_interaction::cast::::::stone_remnant:::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "resource_change"
+        },
+        {
+          "kind": "resource_change",
+          "resourceName": "stone_remnant"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Earth_Spirit",
+            "notes": "https://liquipedia.net/dota2/Earth_Spirit — Boulder Smash can target a Stone Remnant and launch it in the chosen direction."
+          }
+        ]
+      }
+    },
+    {
+      "id": "earth_spirit_geomagnetic_grip:0:resource_interaction",
+      "source": {
+        "kind": "ability",
+        "name": "earth_spirit_geomagnetic_grip"
+      },
+      "legacyKind": "resource_interaction",
+      "legacyTrigger": "cast",
+      "legacyResourceName": "stone_remnant",
+      "legacySelectorIdentity": "resource_interaction::cast::::::stone_remnant:::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "resource_change"
+        },
+        {
+          "kind": "resource_change",
+          "resourceName": "stone_remnant"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Earth_Spirit",
+            "notes": "https://liquipedia.net/dota2/Earth_Spirit — Geomagnetic Grip can target and pull a Stone Remnant toward Earth Spirit."
+          }
+        ]
+      }
+    },
+    {
+      "id": "earth_spirit_rolling_boulder:0:resource_interaction",
+      "source": {
+        "kind": "ability",
+        "name": "earth_spirit_rolling_boulder"
+      },
+      "legacyKind": "resource_interaction",
+      "legacyTrigger": "cast",
+      "legacyResourceName": "stone_remnant",
+      "legacySelectorIdentity": "resource_interaction::cast::::::stone_remnant:::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "resource_change"
+        },
+        {
+          "kind": "resource_change",
+          "resourceName": "stone_remnant"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Earth_Spirit",
+            "notes": "https://liquipedia.net/dota2/Earth_Spirit — Rolling Boulder consumes a Stone Remnant to extend the roll and improve its effect."
+          }
+        ]
+      }
+    },
+    {
+      "id": "earth_spirit_magnetize:0:ability_grant",
+      "source": {
+        "kind": "ability_grant",
+        "name": "earth_spirit_magnetize",
+        "variantId": "earth_spirit_stone_caller"
+      },
+      "legacyKind": "ability_grant",
+      "legacyTrigger": "cast",
+      "legacyVariantDisplayName": "Stone Remnant",
+      "legacyVariantAbilityName": "earth_spirit_stone_caller",
+      "legacySelectorIdentity": "ability_grant::cast:::::::::base:earth_spirit_stone_caller::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "ability_grant"
+        },
+        {
+          "kind": "ability_grant",
+          "abilityName": "earth_spirit_stone_caller"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — Stone Remnant is bound to Magnetize in Ability Draft; it is granted to the drafter, and Earth Spirit abilities can use the shared remnant."
+          }
+        ]
+      }
+    },
+    {
+      "id": "monkey_king_wukongs_command:0:ability_grant",
+      "source": {
+        "kind": "ability_grant",
+        "name": "monkey_king_wukongs_command",
+        "variantId": "monkey_king_mischief"
+      },
+      "legacyKind": "ability_grant",
+      "legacyTrigger": "cast",
+      "legacyVariantDisplayName": "Mischief",
+      "legacyVariantAbilityName": "monkey_king_mischief",
+      "legacySelectorIdentity": "ability_grant::cast:::::::::base:monkey_king_mischief::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "ability_grant"
+        },
+        {
+          "kind": "ability_grant",
+          "abilityName": "monkey_king_mischief"
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "hero_model",
+          "heroName": "monkey_king",
+          "state": "required"
+        }
+      ],
+      "notes": "Only the Monkey King model can disguise as trees in Ability Draft.",
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Monkey_King",
+            "notes": "https://liquipedia.net/dota2/Monkey_King — in Ability Draft, Wukong's Command unlocks Mischief; only the Monkey King model can disguise as trees."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sandking_burrowstrike:0:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "sandking_burrowstrike"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "cast",
+      "legacyRequiredHeroModel": "sandking",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "hero_model",
+          "heroName": "sandking",
+          "state": "required"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Sand_King",
+            "notes": "https://liquipedia.net/dota2/Sand_King — Burrowstrike applies a Caustic Finale debuff to affected enemy units; Caustic Finale is Sand King’s innate in this patch."
+          }
+        ]
+      }
+    },
+    {
+      "id": "venomancer_plague_ward:0:attack_modifier",
+      "source": {
+        "kind": "ability",
+        "name": "venomancer_plague_ward"
+      },
+      "legacyKind": "attack_modifier",
+      "legacyTrigger": "attack",
+      "legacyUnitType": "ward",
+      "legacyRequiredHeroModel": "venomancer",
+      "legacySelectorIdentity": "attack_modifier::attack:ward::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "attack_landed"
+      },
+      "effects": [
+        {
+          "kind": "attack_modifier"
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "hero_model",
+          "heroName": "venomancer",
+          "state": "required"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Venomancer",
+            "notes": "https://liquipedia.net/dota2/Venomancer — Plague Ward attacks apply Venomancer’s Poison Sting; in Ability Draft this effect requires drafting Venomancer."
+          }
+        ]
+      }
+    },
+    {
+      "id": "skeleton_king_reincarnation:0:summon",
+      "source": {
+        "kind": "ability",
+        "name": "skeleton_king_reincarnation"
+      },
+      "legacyKind": "summon",
+      "legacyTrigger": "on_death",
+      "legacyRequiredHeroModel": "skeletonking",
+      "legacySelectorIdentity": "summon::on_death:::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "unit_died"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy unit-creation mechanic does not identify the created unit type."
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "hero_model",
+          "heroName": "skeletonking",
+          "state": "required"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Wraith_King",
+            "notes": "https://liquipedia.net/dota2/Wraith_King — Reincarnation summons Wraith King Skeletons on proc; the Ability Draft interaction depends on Wraith King’s Vampiric Spirit innate."
+          }
+        ]
+      }
+    },
+    {
+      "id": "morphling_morph:0:illusion",
+      "source": {
+        "kind": "ability",
+        "name": "morphling_morph"
+      },
+      "legacyKind": "illusion",
+      "legacyTrigger": "cast",
+      "legacyStrong": true,
+      "legacyCopySource": "target",
+      "legacyTargetTeam": "ally_or_enemy",
+      "legacyUpgrade": "scepter",
+      "legacySelectorIdentity": "illusion:target:cast:::::::ally_or_enemy::scepter:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unavailable",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "ally_or_enemy"
+      },
+      "effects": [
+        {
+          "kind": "unit_creation",
+          "unitCreation": {
+            "unitType": "strong_illusion",
+            "ownership": "caster_controlled",
+            "copySource": "target",
+            "strong": true
+          },
+          "target": {
+            "team": "ally_or_enemy"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "upgrade",
+          "upgrade": "scepter",
+          "state": "required"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://dota2.fandom.com/wiki/Morphling",
+            "notes": "https://dota2.fandom.com/wiki/Morphling — Scepter alt-cast creates a strong target illusion; page explicitly says Morph is unavailable in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "troll_warlord_whirling_axes_melee:0:transformation",
+      "source": {
+        "kind": "ability",
+        "name": "troll_warlord_whirling_axes_melee"
+      },
+      "legacyKind": "transformation",
+      "legacyTrigger": "cast",
+      "legacyRequiredHeroModel": "trollwarlord",
+      "legacySelectorIdentity": "transformation::cast:::::::::base:::::[]:[]:battle_stance:enabled",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "available",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "transformation",
+          "transformation": {
+            "id": "battle_stance",
+            "state": "enabled"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "hero_model",
+          "heroName": "trollwarlord",
+          "state": "required"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Troll_Warlord",
+            "notes": "https://liquipedia.net/dota2/Troll_Warlord — Whirling Axes (Melee) switches Battle Stance on and changes the Troll Warlord model to melee form; the effect is model-specific."
+          }
+        ]
+      }
+    },
+    {
+      "id": "troll_warlord_whirling_axes_melee:1:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "troll_warlord_whirling_axes_melee"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "status_applied",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::status_applied:::::::enemy::base:::::[{\"id\":\"troll_warlord_whirling_axes_blind\",\"type\":\"blind\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"enemies_in_area\"}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "status_applied"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "troll_warlord_whirling_axes_blind",
+            "type": "blind",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "enemies_in_area"
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "enemies_in_area"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Troll_Warlord",
+            "notes": "https://liquipedia.net/dota2/Troll_Warlord — Whirling Axes (Melee) applies the exact troll_warlord_whirling_axes_blind status to enemies and causes attacks against blinded units to miss."
+          }
+        ]
+      }
+    },
+    {
+      "id": "troll_warlord_whirling_axes_ranged:0:transformation",
+      "source": {
+        "kind": "ability",
+        "name": "troll_warlord_whirling_axes_ranged"
+      },
+      "legacyKind": "transformation",
+      "legacyTrigger": "cast",
+      "legacyRequiredHeroModel": "trollwarlord",
+      "legacySelectorIdentity": "transformation::cast:::::::::base:::::[]:[]:battle_stance:disabled",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "available",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "transformation",
+          "transformation": {
+            "id": "battle_stance",
+            "state": "disabled"
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "hero_model",
+          "heroName": "trollwarlord",
+          "state": "required"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Troll_Warlord",
+            "notes": "https://liquipedia.net/dota2/Troll_Warlord — Whirling Axes (Ranged) switches Battle Stance off and changes the Troll Warlord model to ranged form; the effect is model-specific."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bounty_hunter_shuriken_toss:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "bounty_hunter_shuriken_toss"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "bounty_hunter_jinada"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::bounty_hunter_jinada:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "bounty_hunter_jinada",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "bounty_hunter_jinada"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — bounty hunter shuriken toss requires bounty hunter jinada to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "faceless_void_time_walk:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "faceless_void_time_walk"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyUpgrade": "scepter",
+      "legacyRequiredAbilities": [
+        "faceless_void_time_lock"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::scepter::faceless_void_time_lock:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "faceless_void_time_lock",
+          "state": "required"
+        },
+        {
+          "kind": "upgrade",
+          "upgrade": "scepter",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "faceless_void_time_lock"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — faceless void time walk requires faceless void time lock to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "gyrocopter_homing_missile:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "gyrocopter_homing_missile"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "gyrocopter_rocket_barrage"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::gyrocopter_rocket_barrage:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "gyrocopter_rocket_barrage",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "gyrocopter_rocket_barrage"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — gyrocopter homing missile requires gyrocopter rocket barrage to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "legion_commander_press_the_attack:0:dispel",
+      "source": {
+        "kind": "ability",
+        "name": "legion_commander_press_the_attack"
+      },
+      "legacyKind": "dispel",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "ally",
+      "legacySelectorIdentity": "dispel::cast:::::::ally::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "available",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "ally"
+      },
+      "effects": [
+        {
+          "kind": "dispel",
+          "dispel": {
+            "strength": "strong"
+          },
+          "target": {
+            "team": "ally"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Legion_Commander",
+            "notes": "https://liquipedia.net/dota2/Legion_Commander — Press the Attack applies a strong dispel to its unit-targeted allied target. https://dotapractice.com/abilities/legion-commander-press-the-attack — current ability snapshot confirms strong dispel."
+          }
+        ]
+      }
+    },
+    {
+      "id": "legion_commander_duel:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "legion_commander_duel"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "legion_commander_press_the_attack"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::legion_commander_press_the_attack:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "legion_commander_press_the_attack",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "legion_commander_press_the_attack"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — legion commander duel requires legion commander press the attack to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "medusa_mystic_snake:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "medusa_mystic_snake"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "medusa_stone_gaze"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::medusa_stone_gaze:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "medusa_stone_gaze",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "medusa_stone_gaze"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — medusa mystic snake requires medusa stone gaze to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "mirana_arrow:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "mirana_arrow"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "mirana_starfall"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::mirana_starfall:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "mirana_starfall",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "mirana_starfall"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — mirana arrow requires mirana starfall to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "pangolier_shield_crash:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "pangolier_shield_crash"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "pangolier_swashbuckle"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::pangolier_swashbuckle:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "pangolier_swashbuckle",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "pangolier_swashbuckle"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — pangolier shield crash requires pangolier swashbuckle to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "slardar_slithereen_crush:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "slardar_slithereen_crush"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "slardar_amplify_damage"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::slardar_amplify_damage:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "slardar_amplify_damage",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "slardar_amplify_damage"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — slardar slithereen crush requires slardar amplify damage to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "spectre_dispersion:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "spectre_dispersion"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "spectre_spectral_dagger"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::spectre_spectral_dagger:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "spectre_spectral_dagger",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "spectre_spectral_dagger"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — spectre dispersion requires spectre spectral dagger to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "ursa_earthshock:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "ursa_earthshock"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "ursa_enrage"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::ursa_enrage:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "ursa_enrage",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "ursa_enrage"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — ursa earthshock requires ursa enrage to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "venomancer_venomous_gale:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "venomancer_venomous_gale"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "venomancer_plague_ward"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::venomancer_plague_ward:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "venomancer_plague_ward",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "venomancer_plague_ward"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — venomancer venomous gale requires venomancer plague ward to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "winter_wyvern_cold_embrace:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "winter_wyvern_cold_embrace"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "winter_wyvern_splinter_blast"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::winter_wyvern_splinter_blast:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "winter_wyvern_splinter_blast",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "winter_wyvern_splinter_blast"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — winter wyvern cold embrace requires winter wyvern splinter blast to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "abaddon_borrowed_time:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "abaddon_borrowed_time"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "abaddon_death_coil"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::abaddon_death_coil:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "abaddon_death_coil",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "abaddon_death_coil"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — abaddon borrowed time requires abaddon death coil to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "axe_berserkers_call:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "axe_berserkers_call"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "axe_battle_hunger"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::axe_battle_hunger:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "axe_battle_hunger",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "axe_battle_hunger"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — Axe Berserker's Call requires Battle Hunger to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "axe_berserkers_call:1:debuff",
+      "source": {
+        "kind": "ability",
+        "name": "axe_berserkers_call"
+      },
+      "legacyKind": "debuff",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "debuff::cast:::::::enemy::base:::::[{\"id\":\"berserkers_call_taunt\",\"type\":\"taunt\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"enemies_in_area\",\"durationSecondsByLevel\":[2.1,2.4,2.7,3]},{\"id\":\"berserkers_call_armor\",\"type\":\"armor_bonus\",\"disposition\":\"buff\",\"targetTeam\":\"ally\",\"targetScope\":\"self\",\"durationSecondsByLevel\":[2.1,2.4,2.7,3],\"magnitude\":{\"valuesByLevel\":[12,13,14,15],\"unit\":\"flat\",\"operation\":\"add\"}}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "other",
+          "notes": "Legacy debuff fact has no more specific typed output.",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "berserkers_call_taunt",
+            "type": "taunt",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "enemies_in_area",
+            "durationSecondsByLevel": [
+              2.1,
+              2.4,
+              2.7,
+              3
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "enemies_in_area"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "berserkers_call_armor",
+            "type": "armor_bonus",
+            "disposition": "buff",
+            "targetTeam": "ally",
+            "targetScope": "self",
+            "durationSecondsByLevel": [
+              2.1,
+              2.4,
+              2.7,
+              3
+            ],
+            "magnitude": {
+              "valuesByLevel": [
+                12,
+                13,
+                14,
+                15
+              ],
+              "unit": "flat",
+              "operation": "add"
+            }
+          },
+          "target": {
+            "team": "ally",
+            "scope": "self"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Axe",
+            "notes": "https://liquipedia.net/dota2/Axe — Berserker's Call taunts nearby enemy units and grants bonus armor to Axe for the same duration."
+          }
+        ]
+      }
+    },
+    {
+      "id": "axe_counter_helix:0:damage",
+      "source": {
+        "kind": "ability",
+        "name": "axe_counter_helix"
+      },
+      "legacyKind": "damage",
+      "legacyTrigger": "damage_dealt",
+      "legacyTargetTeam": "enemy",
+      "legacyDamageType": "pure",
+      "legacyDamageMechanism": "conditional",
+      "legacySelectorIdentity": "damage::damage_dealt::::pure:conditional::enemy::base:::::[]:[{\"statusId\":\"berserkers_call_taunt\",\"relationship\":\"benefits\",\"targetTeam\":\"enemy\",\"disposition\":\"debuff\"},{\"statusId\":\"troll_warlord_whirling_axes_blind\",\"relationship\":\"benefits\",\"targetTeam\":\"enemy\",\"disposition\":\"debuff\"}]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "damage_dealt",
+        "sourceAttribution": "ability_owner",
+        "damage": {
+          "type": "pure",
+          "mechanism": "conditional",
+          "attribution": "ability_owner",
+          "targetTeam": "enemy",
+          "properties": {
+            "hp_removal": false,
+            "no_reflection": false,
+            "item_source": false
+          }
+        },
+        "eventCounters": [
+          {
+            "events": [
+              {
+                "event": "incoming_attack_counted",
+                "sourceAttribution": "target",
+                "countedMissReasons": [
+                  "evasion",
+                  "blind",
+                  "uphill_disadvantage"
+                ]
+              },
+              {
+                "event": "attack_landed",
+                "sourceAttribution": "ability_owner",
+                "requiredUpgrade": "scepter"
+              }
+            ],
+            "requiredCountByLevel": [
+              7,
+              6,
+              5,
+              4
+            ],
+            "resetsAfterTrigger": true
+          }
+        ]
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "damage",
+          "damage": {
+            "type": "pure",
+            "mechanism": "conditional",
+            "attribution": "ability_owner",
+            "targetTeam": "enemy",
+            "properties": {
+              "hp_removal": false,
+              "no_reflection": false,
+              "item_source": false
+            }
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "benefits_from",
+          "targetStatusId": "berserkers_call_taunt",
+          "targetStatusDisposition": "debuff",
+          "targetStatusTeam": "enemy"
+        },
+        {
+          "kind": "benefits_from",
+          "targetStatusId": "troll_warlord_whirling_axes_blind",
+          "targetStatusDisposition": "debuff",
+          "targetStatusTeam": "enemy"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Axe",
+            "notes": "https://liquipedia.net/dota2/Axe — Counter Helix deals pure area damage after a level-dependent count of incoming attacks; the Aghanim Scepter attack counter advances simultaneously with incoming attacks. The 7.42 changelog states that incoming attacks which miss Axe due to evasion, blind, or uphill disadvantage still count. https://liquipedia.net/dota2/Taunt — taunted units are forced to attack the taunt source. Therefore the exact Berserker’s Call taunt status is a same-owner enabler for Counter Helix. https://dotapractice.com/abilities/axe-counter-helix — pure damage description and ability values. https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bristleback_bristleback:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "bristleback_bristleback"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "bristleback_quill_spray"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::bristleback_quill_spray:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "bristleback_quill_spray",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "bristleback_quill_spray"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — bristleback bristleback requires bristleback quill spray to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "crystal_maiden_freezing_field:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "crystal_maiden_freezing_field"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "crystal_maiden_frostbite"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::crystal_maiden_frostbite:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "crystal_maiden_frostbite",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "crystal_maiden_frostbite"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — crystal maiden freezing field requires crystal maiden frostbite to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "dark_willow_cursed_crown:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "dark_willow_cursed_crown"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "dark_willow_bramble_maze"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::dark_willow_bramble_maze:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "dark_willow_bramble_maze",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "dark_willow_bramble_maze"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — dark willow cursed crown requires dark willow bramble maze to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "drow_ranger_multishot:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "drow_ranger_multishot"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "drow_ranger_frost_arrows"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::drow_ranger_frost_arrows:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "drow_ranger_frost_arrows",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "drow_ranger_frost_arrows"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — drow ranger multishot requires drow ranger frost arrows to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "earthshaker_fissure:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "earthshaker_fissure"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "earthshaker_aftershock"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::earthshaker_aftershock:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "earthshaker_aftershock",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "earthshaker_aftershock"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — earthshaker fissure requires earthshaker aftershock to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "elder_titan_natural_order:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "elder_titan_natural_order"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "elder_titan_ancestral_spirit"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::elder_titan_ancestral_spirit:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "elder_titan_ancestral_spirit",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "elder_titan_ancestral_spirit"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — elder titan natural order requires elder titan ancestral spirit to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "luna_eclipse:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "luna_eclipse"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "luna_lucent_beam"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::luna_lucent_beam:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "luna_lucent_beam",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "luna_lucent_beam"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — luna eclipse requires luna lucent beam to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "furion_sprout:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "furion_sprout"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "furion_force_of_nature"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::furion_force_of_nature:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "furion_force_of_nature",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "furion_force_of_nature"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — furion sprout requires furion force of nature to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "shadow_shaman_shackles:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "shadow_shaman_shackles"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "shadow_shaman_mass_serpent_ward"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::shadow_shaman_mass_serpent_ward:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "shadow_shaman_mass_serpent_ward",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "shadow_shaman_mass_serpent_ward"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — shadow shaman shackles requires shadow shaman mass serpent ward to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "shadow_shaman_shackles:1:channel",
+      "source": {
+        "kind": "ability",
+        "name": "shadow_shaman_shackles"
+      },
+      "legacyKind": "channel",
+      "legacyTrigger": "cast",
+      "legacyTargetTeam": "enemy",
+      "legacySelectorIdentity": "channel::cast:::::::enemy::base:::::[{\"id\":\"shadow_shaman_shackles\",\"type\":\"shackle\",\"disposition\":\"debuff\",\"targetTeam\":\"enemy\",\"targetScope\":\"primary_target\",\"dispel\":\"unknown\",\"debuffImmunity\":\"blocked\",\"durationSecondsByLevel\":[2.4,3,3.6,4.2]}]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "channel",
+          "target": {
+            "team": "enemy"
+          }
+        },
+        {
+          "kind": "status",
+          "status": {
+            "id": "shadow_shaman_shackles",
+            "type": "shackle",
+            "disposition": "debuff",
+            "targetTeam": "enemy",
+            "targetScope": "primary_target",
+            "dispel": "unknown",
+            "debuffImmunity": "blocked",
+            "durationSecondsByLevel": [
+              2.4,
+              3,
+              3.6,
+              4.2
+            ]
+          },
+          "target": {
+            "team": "enemy",
+            "scope": "primary_target"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "reviewed",
+        "confidence": "unknown",
+        "sources": [
+          {
+            "sourceType": "internal_note",
+            "url": "https://dotapractice.com/abilities/shadow-shaman-shackles",
+            "notes": "https://dotapractice.com/abilities/shadow-shaman-shackles — Shackles is a channeled bind that prevents the enemy target from moving or attacking for 2.4/3/3.6/4.2 seconds. Exact dispel class is not stated."
+          }
+        ]
+      }
+    },
+    {
+      "id": "spirit_breaker_charge_of_darkness:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "spirit_breaker_charge_of_darkness"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "spirit_breaker_greater_bash"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::spirit_breaker_greater_bash:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "spirit_breaker_greater_bash",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "spirit_breaker_greater_bash"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — spirit breaker charge of darkness requires spirit breaker greater bash to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "spirit_breaker_nether_strike:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "spirit_breaker_nether_strike"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "spirit_breaker_greater_bash"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::spirit_breaker_greater_bash:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "spirit_breaker_greater_bash",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "spirit_breaker_greater_bash"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — spirit breaker nether strike requires spirit breaker greater bash to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "undying_flesh_golem:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "undying_flesh_golem"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyRequiredAbilities": [
+        "undying_tombstone"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast:::::::::base::undying_tombstone:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "undying_tombstone",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "undying_tombstone"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — undying flesh golem requires undying tombstone to apply its dependent component in Ability Draft."
+          }
+        ]
+      }
+    },
+    {
+      "id": "jakiro_dual_breath:0:damage",
+      "source": {
+        "kind": "ability",
+        "name": "jakiro_dual_breath"
+      },
+      "legacyKind": "damage",
+      "legacyTrigger": "damage_dealt",
+      "legacyTargetTeam": "enemy",
+      "legacyDamageType": "magical",
+      "legacyDamageMechanism": "periodic",
+      "legacyDamageTickIntervalSeconds": 0.5,
+      "legacyDamageTickCountByLevel": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "legacySelectorIdentity": "damage::damage_dealt::::magical:periodic::enemy::base:::0.5:10,10,10,10:[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "damage_dealt",
+        "sourceAttribution": "ability_owner",
+        "damage": {
+          "type": "magical",
+          "mechanism": "periodic",
+          "attribution": "ability_owner",
+          "targetTeam": "enemy",
+          "properties": {
+            "hp_removal": false,
+            "no_reflection": false,
+            "item_source": false
+          }
+        },
+        "damageTickIntervalSeconds": 0.5,
+        "damageTickCountByLevel": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "damage",
+          "damage": {
+            "type": "magical",
+            "mechanism": "periodic",
+            "attribution": "ability_owner",
+            "targetTeam": "enemy",
+            "properties": {
+              "hp_removal": false,
+              "no_reflection": false,
+              "item_source": false
+            }
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Jakiro",
+            "notes": "https://liquipedia.net/dota2/Jakiro — Dual Breath deals magical spell damage in 0.5-second intervals, for 10 repeated damage instances. https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc."
+          }
+        ]
+      }
+    },
+    {
+      "id": "jakiro_liquid_fire:0:damage",
+      "source": {
+        "kind": "ability",
+        "name": "jakiro_liquid_fire"
+      },
+      "legacyKind": "damage",
+      "legacyTrigger": "damage_dealt",
+      "legacyTargetTeam": "enemy",
+      "legacyDamageType": "magical",
+      "legacyDamageMechanism": "periodic",
+      "legacyDamageTickIntervalSeconds": 0.5,
+      "legacyDamageTickCountByLevel": [
+        10,
+        10,
+        10,
+        10
+      ],
+      "legacySelectorIdentity": "damage::damage_dealt::::magical:periodic::enemy::base:::0.5:10,10,10,10:[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "damage_dealt",
+        "sourceAttribution": "ability_owner",
+        "damage": {
+          "type": "magical",
+          "mechanism": "periodic",
+          "attribution": "ability_owner",
+          "targetTeam": "enemy",
+          "properties": {
+            "hp_removal": false,
+            "no_reflection": false,
+            "item_source": false
+          }
+        },
+        "damageTickIntervalSeconds": 0.5,
+        "damageTickCountByLevel": [
+          10,
+          10,
+          10,
+          10
+        ]
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "damage",
+          "damage": {
+            "type": "magical",
+            "mechanism": "periodic",
+            "attribution": "ability_owner",
+            "targetTeam": "enemy",
+            "properties": {
+              "hp_removal": false,
+              "no_reflection": false,
+              "item_source": false
+            }
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Jakiro",
+            "notes": "https://liquipedia.net/dota2/Jakiro — Liquid Fire burn deals magical spell damage in 0.5-second intervals, for 10 events over a full debuff duration. https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc."
+          }
+        ]
+      }
+    },
+    {
+      "id": "jakiro_macropyre:0:damage",
+      "source": {
+        "kind": "ability",
+        "name": "jakiro_macropyre"
+      },
+      "legacyKind": "damage",
+      "legacyTrigger": "damage_dealt",
+      "legacyTargetTeam": "enemy",
+      "legacyDamageType": "magical",
+      "legacyDamageMechanism": "periodic",
+      "legacyDamageTickIntervalSeconds": 0.5,
+      "legacyDamageTickCountByLevel": [
+        21,
+        21,
+        21
+      ],
+      "legacySelectorIdentity": "damage::damage_dealt::::magical:periodic::enemy::base:::0.5:21,21,21:[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "damage_dealt",
+        "sourceAttribution": "ability_owner",
+        "damage": {
+          "type": "magical",
+          "mechanism": "periodic",
+          "attribution": "ability_owner",
+          "targetTeam": "enemy",
+          "properties": {
+            "hp_removal": false,
+            "no_reflection": false,
+            "item_source": false
+          }
+        },
+        "damageTickIntervalSeconds": 0.5,
+        "damageTickCountByLevel": [
+          21,
+          21,
+          21
+        ]
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "damage",
+          "damage": {
+            "type": "magical",
+            "mechanism": "periodic",
+            "attribution": "ability_owner",
+            "targetTeam": "enemy",
+            "properties": {
+              "hp_removal": false,
+              "no_reflection": false,
+              "item_source": false
+            }
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Jakiro",
+            "notes": "https://liquipedia.net/dota2/Jakiro — Macropyre deals magical spell damage in 0.5-second intervals, starting immediately upon debuff application, over 21 instances. https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc."
+          }
+        ]
+      }
+    },
+    {
+      "id": "kunkka_torrent:0:damage",
+      "source": {
+        "kind": "ability",
+        "name": "kunkka_torrent"
+      },
+      "legacyKind": "damage",
+      "legacyTrigger": "damage_dealt",
+      "legacyTargetTeam": "enemy",
+      "legacyDamageType": "magical",
+      "legacyDamageMechanism": "periodic",
+      "legacyDamageTickIntervalSeconds": 0.2,
+      "legacySelectorIdentity": "damage::damage_dealt::::magical:periodic::enemy::base:::0.2::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "damage_dealt",
+        "sourceAttribution": "ability_owner",
+        "damage": {
+          "type": "magical",
+          "mechanism": "periodic",
+          "attribution": "ability_owner",
+          "targetTeam": "enemy",
+          "properties": {
+            "hp_removal": false,
+            "no_reflection": false,
+            "item_source": false
+          }
+        },
+        "damageTickIntervalSeconds": 0.2
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "damage",
+          "damage": {
+            "type": "magical",
+            "mechanism": "periodic",
+            "attribution": "ability_owner",
+            "targetTeam": "enemy",
+            "properties": {
+              "hp_removal": false,
+              "no_reflection": false,
+              "item_source": false
+            }
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Kunkka",
+            "notes": "https://liquipedia.net/dota2/Kunkka — Torrent deals magical spell damage in repeated 0.2-second intervals; Liquipedia documents 7 (8 with talent) damage instances. https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sandking_sand_storm:0:damage",
+      "source": {
+        "kind": "ability",
+        "name": "sandking_sand_storm"
+      },
+      "legacyKind": "damage",
+      "legacyTrigger": "damage_dealt",
+      "legacyTargetTeam": "enemy",
+      "legacyDamageType": "magical",
+      "legacyDamageMechanism": "periodic",
+      "legacyDamageTickIntervalSeconds": 0.2,
+      "legacyDamageTickCountByLevel": [
+        80,
+        100,
+        120,
+        140
+      ],
+      "legacySelectorIdentity": "damage::damage_dealt::::magical:periodic::enemy::base:::0.2:80,100,120,140:[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "damage_dealt",
+        "sourceAttribution": "ability_owner",
+        "damage": {
+          "type": "magical",
+          "mechanism": "periodic",
+          "attribution": "ability_owner",
+          "targetTeam": "enemy",
+          "properties": {
+            "hp_removal": false,
+            "no_reflection": false,
+            "item_source": false
+          }
+        },
+        "damageTickIntervalSeconds": 0.2,
+        "damageTickCountByLevel": [
+          80,
+          100,
+          120,
+          140
+        ]
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "damage",
+          "damage": {
+            "type": "magical",
+            "mechanism": "periodic",
+            "attribution": "ability_owner",
+            "targetTeam": "enemy",
+            "properties": {
+              "hp_removal": false,
+              "no_reflection": false,
+              "item_source": false
+            }
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Sand_King",
+            "notes": "https://liquipedia.net/dota2/Sand_King and https://liquipedia.net/dota2/Sand_King/Changelogs — Sand Storm deals magical spell damage every 0.2 seconds; the 7.37e duration change set durations to 16/20/24/28 seconds, producing 80/100/120/140 events by ability level. https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc."
+          }
+        ]
+      }
+    },
+    {
+      "id": "zuus_arc_lightning:0:damage",
+      "source": {
+        "kind": "ability",
+        "name": "zuus_arc_lightning"
+      },
+      "legacyKind": "damage",
+      "legacyTrigger": "damage_dealt",
+      "legacyTargetTeam": "enemy",
+      "legacyTriggersOnCastEffect": true,
+      "legacyDamageType": "magical",
+      "legacyDamageMechanism": "direct",
+      "legacySelectorIdentity": "damage::damage_dealt::::magical:direct::enemy:true:base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "damage_dealt",
+        "sourceAttribution": "ability_owner",
+        "damage": {
+          "type": "magical",
+          "mechanism": "direct",
+          "attribution": "ability_owner",
+          "targetTeam": "enemy",
+          "properties": {
+            "hp_removal": false,
+            "no_reflection": false,
+            "item_source": false
+          }
+        },
+        "triggersOnCastEffect": true
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "damage",
+          "damage": {
+            "type": "magical",
+            "mechanism": "direct",
+            "attribution": "ability_owner",
+            "targetTeam": "enemy",
+            "properties": {
+              "hp_removal": false,
+              "no_reflection": false,
+              "item_source": false
+            }
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Zeus",
+            "notes": "https://liquipedia.net/dota2/Zeus — Arc Lightning deals direct magical spell damage to enemy units; Static Field applies its additional damage after each bounce. Arc Lightning is listed as Ability Draft-compatible. https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc."
+          }
+        ]
+      }
+    },
+    {
+      "id": "zuus_heavenly_jump:0:damage",
+      "source": {
+        "kind": "ability",
+        "name": "zuus_heavenly_jump"
+      },
+      "legacyKind": "damage",
+      "legacyTrigger": "damage_dealt",
+      "legacyTargetTeam": "enemy",
+      "legacyTriggersOnCastEffect": true,
+      "legacyDamageType": "magical",
+      "legacyDamageMechanism": "direct",
+      "legacySelectorIdentity": "damage::damage_dealt::::magical:direct::enemy:true:base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "damage_dealt",
+        "sourceAttribution": "ability_owner",
+        "damage": {
+          "type": "magical",
+          "mechanism": "direct",
+          "attribution": "ability_owner",
+          "targetTeam": "enemy",
+          "properties": {
+            "hp_removal": false,
+            "no_reflection": false,
+            "item_source": false
+          }
+        },
+        "triggersOnCastEffect": true
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "damage",
+          "damage": {
+            "type": "magical",
+            "mechanism": "direct",
+            "attribution": "ability_owner",
+            "targetTeam": "enemy",
+            "properties": {
+              "hp_removal": false,
+              "no_reflection": false,
+              "item_source": false
+            }
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Zeus",
+            "notes": "https://liquipedia.net/dota2/Zeus — Heavenly Jump deals direct magical spell damage to its enemy target, then applies Static Field. The Zeus page explicitly lists Heavenly Jump as Ability Draft-compatible. https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc."
+          }
+        ]
+      }
+    },
+    {
+      "id": "zuus_lightning_bolt:0:damage",
+      "source": {
+        "kind": "ability",
+        "name": "zuus_lightning_bolt"
+      },
+      "legacyKind": "damage",
+      "legacyTrigger": "damage_dealt",
+      "legacyTargetTeam": "enemy",
+      "legacyTriggersOnCastEffect": true,
+      "legacyDamageType": "magical",
+      "legacyDamageMechanism": "direct",
+      "legacySelectorIdentity": "damage::damage_dealt::::magical:direct::enemy:true:base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "damage_dealt",
+        "sourceAttribution": "ability_owner",
+        "damage": {
+          "type": "magical",
+          "mechanism": "direct",
+          "attribution": "ability_owner",
+          "targetTeam": "enemy",
+          "properties": {
+            "hp_removal": false,
+            "no_reflection": false,
+            "item_source": false
+          }
+        },
+        "triggersOnCastEffect": true
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "damage",
+          "damage": {
+            "type": "magical",
+            "mechanism": "direct",
+            "attribution": "ability_owner",
+            "targetTeam": "enemy",
+            "properties": {
+              "hp_removal": false,
+              "no_reflection": false,
+              "item_source": false
+            }
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Zeus",
+            "notes": "https://liquipedia.net/dota2/Zeus — Lightning Bolt deals direct magical spell damage to enemy units; Static Field applies after the hit. Nimbus uses Lightning Bolt values. https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc."
+          }
+        ]
+      }
+    },
+    {
+      "id": "zuus_thundergods_wrath:0:damage",
+      "source": {
+        "kind": "ability",
+        "name": "zuus_thundergods_wrath"
+      },
+      "legacyKind": "damage",
+      "legacyTrigger": "damage_dealt",
+      "legacyTargetTeam": "enemy",
+      "legacyTriggersOnCastEffect": true,
+      "legacyDamageType": "magical",
+      "legacyDamageMechanism": "direct",
+      "legacySelectorIdentity": "damage::damage_dealt::::magical:direct::enemy:true:base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "damage_dealt",
+        "sourceAttribution": "ability_owner",
+        "damage": {
+          "type": "magical",
+          "mechanism": "direct",
+          "attribution": "ability_owner",
+          "targetTeam": "enemy",
+          "properties": {
+            "hp_removal": false,
+            "no_reflection": false,
+            "item_source": false
+          }
+        },
+        "triggersOnCastEffect": true
+      },
+      "target": {
+        "team": "enemy"
+      },
+      "effects": [
+        {
+          "kind": "damage",
+          "damage": {
+            "type": "magical",
+            "mechanism": "direct",
+            "attribution": "ability_owner",
+            "targetTeam": "enemy",
+            "properties": {
+              "hp_removal": false,
+              "no_reflection": false,
+              "item_source": false
+            }
+          },
+          "target": {
+            "team": "enemy"
+          }
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Zeus",
+            "notes": "https://liquipedia.net/dota2/Zeus — Thundergod’s Wrath deals direct magical spell damage to enemy heroes and triggers Static Field. Nimbus is its Scepter-granted Lightning Bolt component. https://liquipedia.net/dota2/Damage_types — reviewed against the current positive HP Removal and No-reflection source lists; this named ability is not listed as either flagged source. The event is damage from the named ability, not an item proc."
+          }
+        ]
+      }
+    },
+    {
+      "id": "doom_bringer_devour:0:cooldown_interaction",
+      "source": {
+        "kind": "ability",
+        "name": "doom_bringer_devour"
+      },
+      "legacyKind": "cooldown_interaction",
+      "legacyTrigger": "cast",
+      "legacySelectorIdentity": "cooldown_interaction::cast:::::::::base:::::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast"
+      },
+      "effects": [
+        {
+          "kind": "cooldown_interaction"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "excludes_reset",
+          "targetAbilityName": "tinker_rearm"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Ability_Draft",
+            "notes": "https://liquipedia.net/dota2/Ability_Draft — Devour cooldown explicitly cannot be reset with Rearm in Ability Draft. https://liquipedia.net/dota2/Doom."
+          }
+        ]
+      }
+    },
+    {
+      "id": "bristleback_quill_spray:0:ability_dependency",
+      "source": {
+        "kind": "ability",
+        "name": "bristleback_quill_spray",
+        "variantId": "bristleback_hairball"
+      },
+      "legacyKind": "ability_dependency",
+      "legacyTrigger": "cast",
+      "legacyVariantDisplayName": "Hairball",
+      "legacyTriggersOnCastEffect": false,
+      "legacyUpgrade": "shard",
+      "legacyVariantAbilityName": "bristleback_hairball",
+      "legacyRequiredAbilities": [
+        "bristleback_viscous_nasal_goo"
+      ],
+      "legacySelectorIdentity": "ability_dependency::cast::::::::false:shard:bristleback_hairball:bristleback_viscous_nasal_goo:::[]:[]::",
+      "patch": {
+        "verifiedFrom": "7.42a"
+      },
+      "abilityDraftAvailability": "unknown",
+      "trigger": {
+        "event": "ability_cast",
+        "triggersOnCastEffect": false
+      },
+      "effects": [],
+      "conditions": [
+        {
+          "kind": "ability",
+          "abilityName": "bristleback_viscous_nasal_goo",
+          "state": "required"
+        },
+        {
+          "kind": "upgrade",
+          "upgrade": "shard",
+          "state": "required"
+        }
+      ],
+      "relationships": [
+        {
+          "kind": "requires",
+          "targetAbilityName": "bristleback_viscous_nasal_goo"
+        }
+      ],
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Bristleback",
+            "notes": "https://liquipedia.net/dota2/Bristleback — Hairball is the Shard-granted variant unlocked from Quill Spray; Ability Draft also requires Viscous Nasal Goo for the Goo component. Hairball does not trigger on-cast effects."
+          }
+        ]
+      }
+    }
+  ]
+}

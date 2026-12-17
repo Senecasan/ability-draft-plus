@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "datasetFile": "mechanic_facts.json",
+  "generatedFrom": "src/core/domain/innate-ability-mechanics.ts",
+  "abilityCount": 94,
+  "abilityDraftAbilityCount": 92,
+  "factCount": 107,
+  "verifiedPatches": [
+    "7.42a"
+  ],
+  "baselinePatchSource": {
+    "provider": "Valve Dota 2 official gameplay patch notes",
+    "url": "https://www.dota2.com/newsentry/689774670193362169",
+    "title": "7.42a Gameplay Patch",
+    "publishedAt": "2026-11-24"
+  },
+  "heroModelFactsIncluded": false,
+  "notes": "This dataset contains only adapted ability mechanics. It does not contain hero-model innate effect facts. Legacy InnateRule links are a separate loss-aware adapter layer."
+}

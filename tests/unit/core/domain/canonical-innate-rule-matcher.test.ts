@@ -237,6 +237,62 @@ describe('canonical innate rule selector parity', () => {
     }
   })
 
+  it('preserves both directed Battle Stance transitions and Troll model ownership', () => {
+    const rule = INNATE_RULES.find(
+      (entry) => entry.id === 'troll-warlord-battle-stance-whirling-axes',
+    )
+    if (!rule) throw new Error('Missing Troll Battle Stance innate rule.')
+
+    const legacy = evaluateInnateModifiers({
+      heroName: 'trollwarlord',
+      candidates: legacyCandidates,
+      rules: [rule],
+      draftedAbilityNames,
+    })
+    const canonical = evaluateCanonicalInnateModifiers({
+      heroName: 'trollwarlord',
+      candidates: canonicalCandidates,
+      rules: buildLegacyInnateRuleBridge([rule]).records,
+      draftedAbilityNames,
+    })
+
+    expect(canonical.map(comparableCanonical)).toEqual(legacy.map(comparableLegacy))
+    expect(canonical.map((match) => match.abilityName)).toEqual([
+      'troll_warlord_whirling_axes_melee',
+      'troll_warlord_whirling_axes_ranged',
+    ])
+
+    const meleeFact = canonicalCandidates
+      .find((candidate) => candidate.abilityName === 'troll_warlord_whirling_axes_melee')
+      ?.facts.find((fact) => fact.legacyKind === 'transformation')
+    const rangedFact = canonicalCandidates
+      .find((candidate) => candidate.abilityName === 'troll_warlord_whirling_axes_ranged')
+      ?.facts.find((fact) => fact.legacyKind === 'transformation')
+    expect(meleeFact?.effects).toContainEqual({
+      kind: 'transformation',
+      transformation: { id: 'battle_stance', state: 'enabled' },
+    })
+    expect(rangedFact?.effects).toContainEqual({
+      kind: 'transformation',
+      transformation: { id: 'battle_stance', state: 'disabled' },
+    })
+
+    const wrongModelLegacy = evaluateInnateModifiers({
+      heroName: 'not_trollwarlord',
+      candidates: legacyCandidates,
+      rules: [rule],
+      draftedAbilityNames,
+    })
+    const wrongModelCanonical = evaluateCanonicalInnateModifiers({
+      heroName: 'not_trollwarlord',
+      candidates: canonicalCandidates,
+      rules: buildLegacyInnateRuleBridge([rule]).records,
+      draftedAbilityNames,
+    })
+    expect(wrongModelLegacy).toEqual([])
+    expect(wrongModelCanonical).toEqual([])
+  })
+
   it('keeps the three real-registry candidate gaps explicit', () => {
     const missingCandidateRuleIds = [
       'lone-druid-summon-spirit-bear-savage-roar',

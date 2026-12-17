@@ -287,7 +287,10 @@ export function adaptLegacyAbilityMechanics(
         ...(hasLegacyTarget ? { target: legacyTarget } : {}),
         ...(mechanic.kind === 'transformation' &&
         (!mechanic.transformationId || !mechanic.transformationState)
-          ? { notes: 'Legacy transformation has no explicit target state; direction remains unknown.' }
+          ? {
+              notes:
+                'Legacy transformation has no explicit target state; direction remains unknown.',
+            }
           : {}),
       })
     }

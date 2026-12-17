@@ -747,7 +747,9 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
           )
         }
         if (fact.evidence.state !== 'verified') {
-          throw new Error(`Evidence for transformation ${mapping.sourceAbilityName} is not verified.`)
+          throw new Error(
+            `Evidence for transformation ${mapping.sourceAbilityName} is not verified.`,
+          )
         }
         const evidenceUrl = fact.evidence.sources.find((source) => source.url)?.url
         if (!evidenceUrl) {

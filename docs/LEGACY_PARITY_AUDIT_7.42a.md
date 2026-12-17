@@ -164,11 +164,13 @@ The separate `innateTypedTransformationCoverage` audit field asserts both fact I
 | Legacy family | Canonical mapping | Parity state | What is actually proven | Still missing |
 |---|---|---|---|---|
 | `controlledUnits` | `unit_recipient` | Partial | One explicit `controlled_summon` recipient case with ownership is compared in both engines | Other unit classes, caster/self ownership, model-innate recipient sources, generic/unknown ownership and tag-only possible leads |
-| `attackCarry` | None | **Unsupported** | Legacy tests cover the heuristic based on attack effects plus steroid/attack-modifier hints | No canonical match kind or policy for attack-carry recommendations |
+| `attackCarry` | None | **Legacy-only / unsupported for canonical parity** | The legacy heuristic is preserved with `inferred` confidence; the explicit decision is recorded in [ADR: attackCarry legacy-only](decisions/ADR-2026-12-17-attack-carry-legacy-only.md) | No canonical attack-carry kind; reopen only after a typed attack-modifier contract and positive/negative cross-engine fixtures exist |
 | `statusFollowup` | `status_follow_up` | Partial | Exact status follow-up, two real Counter Helix links and wrong-status negatives; canonical matcher separately covers type/family selectors | Full cross-engine matrix for exact/type/family matching, polarity, target side, overlapping families and conditional statuses |
 | `statusCounter` | `dispel_counter` | Partial | Enemy Lion Impale stun to two allied strong dispels; Fortune's End basic-dispel rejection and wrong-team target rejection | Exhaustive purge direction, basic-only/strong-only status classes, immunity, status resistance, death-only, undispellable and timing exceptions |
 
 The canonical composer is not a one-to-one translation of legacy plan labels. It builds generic plans from typed interactions; the mappings above describe the current closest canonical match family, not a promise of identical ranking, order, confidence or explanation.
+
+The `attackCarry` limitation is an explicit scoped policy decision, not an accidental gap: legacy inferred hints remain available and unchanged, while canonical parity is deliberately unsupported until a typed attack-modifier contract and its negative exception matrix are evidenced.
 
 ## Explicit non-goals during this audit
 

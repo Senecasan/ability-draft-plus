@@ -127,8 +127,8 @@ export interface StreamServerService {
   onSessionReset(): void
   /** Re-push current state to clients (e.g. after a language change). */
   refresh(): void
-  /** Subscribe to parsed GSI snapshots (auto-rescan service). */
-  onGsiSnapshot(listener: (snapshot: GsiSnapshot) => void): void
+  /** Subscribe to parsed GSI snapshots and connection liveness. */
+  onGsiSnapshot(listener: (snapshot: GsiSnapshot, connected: boolean) => void): void
   /** Latest parsed GSI snapshot + liveness (null before the first POST). */
   getGsiState(): { snapshot: GsiSnapshot | null; connected: boolean }
   /** Register a secondary state consumer; returns an unsubscribe function. */
@@ -222,7 +222,7 @@ export function createStreamServerService(
   let gsiLastAt: number | null = null
   let gsiStaleTimer: NodeJS.Timeout | null = null
   let gsiBroadcastTimer: NodeJS.Timeout | null = null
-  const gsiListeners: Array<(snapshot: GsiSnapshot) => void> = []
+  const gsiListeners: Array<(snapshot: GsiSnapshot, connected: boolean) => void> = []
   const stateSubscribers = new Set<StreamStateSubscriber>()
   // Raw-payload capture for empirical validation (slot ordering, phase names,
   // AD turn timings): latest payload per mode+game_state, overwritten, throttled.
@@ -242,6 +242,26 @@ export function createStreamServerService(
 
   function gsiConnected(): boolean {
     return gsiLastAt !== null && Date.now() - gsiLastAt < GSI_STALE_MS
+  }
+
+  function notifyGsiListener(
+    listener: (snapshot: GsiSnapshot, connected: boolean) => void,
+    snapshot: GsiSnapshot,
+    connected: boolean,
+  ): void {
+    try {
+      listener(snapshot, connected)
+    } catch (error) {
+      logger.warn('GSI listener threw', {
+        error: error instanceof Error ? error.message : String(error),
+      })
+    }
+  }
+
+  function notifyGsiListeners(snapshot: GsiSnapshot, connected: boolean): void {
+    for (const listener of gsiListeners) {
+      notifyGsiListener(listener, snapshot, connected)
+    }
   }
 
   // Hero display names, cached: this runs on EVERY GSI broadcast (up to 2/s,
@@ -811,15 +831,7 @@ export function createStreamServerService(
           appStore.setState({ gsiConnected: true })
           logger.info('GSI connected')
         }
-        for (const listener of gsiListeners) {
-          try {
-            listener(gsiSnapshot)
-          } catch (error) {
-            logger.warn('GSI listener threw', {
-              error: error instanceof Error ? error.message : String(error),
-            })
-          }
-        }
+        notifyGsiListeners(gsiSnapshot, true)
         scheduleGsiBroadcast()
       } catch {
         logger.warn('Dropped malformed GSI payload')
@@ -1021,6 +1033,7 @@ export function createStreamServerService(
           gsiStaleTimer = setInterval(() => {
             if (appStore.getState().gsiConnected && !gsiConnected()) {
               appStore.setState({ gsiConnected: false })
+              if (gsiSnapshot) notifyGsiListeners(gsiSnapshot, false)
               logger.info('GSI connection stale')
               broadcast()
             }
@@ -1034,6 +1047,10 @@ export function createStreamServerService(
 
     stop(): Promise<void> {
       if (!server) {
+        const wasConnected = appStore.getState().gsiConnected || gsiConnected()
+        gsiLastAt = null
+        if (appStore.getState().gsiConnected) appStore.setState({ gsiConnected: false })
+        if (wasConnected && gsiSnapshot) notifyGsiListeners(gsiSnapshot, false)
         errorKey = null
         syncStoreStatus()
         return Promise.resolve()
@@ -1053,9 +1070,12 @@ export function createStreamServerService(
         clearTimeout(gsiBroadcastTimer)
         gsiBroadcastTimer = null
       }
+      const wasConnected = appStore.getState().gsiConnected || gsiConnected()
+      gsiLastAt = null
       if (appStore.getState().gsiConnected) {
         appStore.setState({ gsiConnected: false })
       }
+      if (wasConnected && gsiSnapshot) notifyGsiListeners(gsiSnapshot, false)
       for (const client of [...sseClients, ...picksSseClients]) {
         try {
           client.end()
@@ -1121,6 +1141,7 @@ export function createStreamServerService(
 
     onGsiSnapshot(listener): void {
       gsiListeners.push(listener)
+      if (gsiSnapshot) notifyGsiListener(listener, gsiSnapshot, gsiConnected())
     },
 
     getGsiState(): { snapshot: GsiSnapshot | null; connected: boolean } {

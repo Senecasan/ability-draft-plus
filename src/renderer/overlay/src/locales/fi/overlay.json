@@ -159,6 +159,7 @@
     },
     "innateConditional": "Ehdollinen yhteisvaikutus",
     "innateUpgradeRequired": "Vaatii: {{upgrade}}",
+    "abilityInteractionUpgradeOwned": "Päivitys käytössä: {{upgrade}}",
     "innateScepter": "Aghanimin valtikka",
     "innateShard": "Aghanimin sirpale",
     "innateNeedsAbility": "Vaatii lisäksi: {{abilities}}",

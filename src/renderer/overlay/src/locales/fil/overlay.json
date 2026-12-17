@@ -159,6 +159,7 @@
     },
     "innateConditional": "May kundisyong interaksiyon",
     "innateUpgradeRequired": "Kailangan ang {{upgrade}}",
+    "abilityInteractionUpgradeOwned": "Aktibo ang upgrade: {{upgrade}}",
     "innateScepter": "Aghanim's Scepter",
     "innateShard": "Aghanim's Shard",
     "innateNeedsAbility": "Kailangan din ang: {{abilities}}",

@@ -159,6 +159,7 @@
     },
     "innateConditional": "Условное взаимодействие",
     "innateUpgradeRequired": "Требуется {{upgrade}}",
+    "abilityInteractionUpgradeOwned": "Апгрейд уже получен: {{upgrade}}",
     "innateScepter": "Aghanim's Scepter",
     "innateShard": "Aghanim's Shard",
     "innateNeedsAbility": "Дополнительно требуется: {{abilities}}",

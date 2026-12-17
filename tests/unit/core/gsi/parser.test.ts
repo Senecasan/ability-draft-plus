@@ -134,7 +134,13 @@ const PLAYING_PAYLOAD = {
     player_slot: 0,
     team_slot: 0,
   },
-  hero: { facet: 0, id: 56, name: 'npc_dota_hero_clinkz' },
+  hero: {
+    facet: 0,
+    id: 56,
+    name: 'npc_dota_hero_clinkz',
+    aghanims_scepter: false,
+    aghanims_shard: true,
+  },
 }
 
 describe('parseGsiPayload', () => {
@@ -160,9 +166,23 @@ describe('parseGsiPayload', () => {
       name: 'LocalHero',
       accountId: '40000001',
       slotIndex: 0,
+      live: { hasScepter: false, hasShard: true },
     })
     expect(snapshot.gamePhase).toBe('DOTA_GAMERULES_STATE_GAME_IN_PROGRESS')
     expect(snapshot.clockTime).toBe(42)
+  })
+
+  it('keeps only explicit booleans when one local upgrade flag is omitted', () => {
+    const snapshot = parseGsiPayload({
+      player: PLAYING_PAYLOAD.player,
+      hero: {
+        facet: 0,
+        id: 56,
+        name: 'npc_dota_hero_clinkz',
+        aghanims_scepter: false,
+      },
+    })
+    expect(snapshot.localPlayer?.live).toEqual({ hasScepter: false })
   })
 
   it('maps the local dire player to scan slots 5-9', () => {

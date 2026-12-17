@@ -11,6 +11,8 @@ vi.mock('../../../../src/core/domain/scan-processor', () => ({
 }))
 
 import { processScanResults } from '../../../../src/core/domain/scan-processor'
+import { parseGsiPayload } from '../../../../src/core/gsi/parser'
+import type { GsiSnapshot } from '../../../../src/core/gsi/types'
 import { createScanProcessingService } from '../../../../src/main/services/scan-processing-service'
 
 const processMock = vi.mocked(processScanResults)
@@ -38,7 +40,7 @@ describe('ScanProcessingService.recomputeFromCache', () => {
     processMock.mockReturnValue(makeOutput())
   })
 
-  function createService(state: Record<string, unknown>) {
+  function createService(state: Record<string, unknown>, streamService?: unknown) {
     const store = {
       getState: vi.fn(() => state),
       setState: vi.fn(),
@@ -61,6 +63,7 @@ describe('ScanProcessingService.recomputeFromCache', () => {
       {} as never,
       layoutService as never,
       windowManager as never,
+      streamService as never,
     )
     return { service, store }
   }
@@ -84,6 +87,70 @@ describe('ScanProcessingService.recomputeFromCache', () => {
     expect(processMock).toHaveBeenCalledOnce()
     expect(processMock).toHaveBeenCalledWith(
       expect.objectContaining({ isInitialScan: false, rawResults: [] }),
+    )
+  })
+
+  it('uses local GSI upgrade flags and recomputes only when readiness changes', () => {
+    let gsiState: { snapshot: GsiSnapshot | null; connected: boolean } = {
+      snapshot: parseGsiPayload({
+        player: { name: 'LocalHero' },
+        hero: { aghanims_shard: true, aghanims_scepter: false },
+      }),
+      connected: true,
+    }
+    let gsiListener:
+      | ((snapshot: GsiSnapshot, connected: boolean) => void)
+      | undefined
+    const streamService = {
+      onScanProcessed: vi.fn(),
+      getGsiState: vi.fn(() => gsiState),
+      onGsiSnapshot: vi.fn(
+        (listener: (snapshot: GsiSnapshot, connected: boolean) => void) => {
+          gsiListener = listener
+        },
+      ),
+    }
+    const { service } = createService(
+      {
+        initialPoolAbilitiesCache: { ultimates: [{}], standard: [] },
+        selectedAbilitiesCache: [],
+      },
+      streamService,
+    )
+
+    service.handleScanResults(
+      { ultimates: [], standard: [], selectedAbilities: [], heroDefiningAbilities: [] },
+      true,
+      '1920x1080',
+      1,
+    )
+    expect(processMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ ownedUpgrades: ['shard'] }),
+    )
+    processMock.mockClear()
+
+    gsiState = {
+      snapshot: parseGsiPayload({
+        player: { name: 'LocalHero' },
+        hero: { aghanims_shard: true, aghanims_scepter: true },
+      }),
+      connected: true,
+    }
+    gsiListener?.(gsiState.snapshot!, true)
+    expect(processMock).toHaveBeenCalledOnce()
+    expect(processMock).toHaveBeenCalledWith(
+      expect.objectContaining({ ownedUpgrades: ['shard', 'scepter'] }),
+    )
+    processMock.mockClear()
+
+    gsiListener?.(gsiState.snapshot!, true)
+    expect(processMock).not.toHaveBeenCalled()
+
+    gsiState = { ...gsiState, connected: false }
+    gsiListener?.(gsiState.snapshot!, false)
+    expect(processMock).toHaveBeenCalledOnce()
+    expect(processMock).toHaveBeenCalledWith(
+      expect.objectContaining({ ownedUpgrades: undefined }),
     )
   })
 

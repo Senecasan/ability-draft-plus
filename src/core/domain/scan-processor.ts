@@ -32,7 +32,12 @@ import {
   type RoleTagInput,
   type ModelStatPercentiles,
 } from './role-scoring'
-import { isInertOnModel, type AbilityTag, type HeroMeta } from './ability-tags'
+import {
+  isInertOnModel,
+  type AbilityTag,
+  type HeroMeta,
+  type UpgradeKind,
+} from './ability-tags'
 import { computeBoardTagProfile, type BoardTagProfile } from './board-tag-profile'
 import { identifyHeroModels } from './hero-identification'
 import {
@@ -135,6 +140,8 @@ export interface ScanProcessorInput {
   isInitialScan: boolean
   state: DraftSessionState
   deps: ScanProcessorDeps
+  /** Complete local-player GSI upgrade snapshot; omission means unknown. */
+  ownedUpgrades?: readonly UpgradeKind[]
   /** OCR-derived pool model to player-seat assignments, when available. */
   modelAssignments?: readonly ModelAssignment[]
   modelCoords: SlotCoordinate[]
@@ -656,6 +663,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     candidates: innateCandidates,
     rules: ABILITY_INTERACTION_RULES,
     draftedAbilityNames: [...myPickNames],
+    ownedUpgrades: input.ownedUpgrades,
   })
   const abilityInteractionMatchesByAbility = new Map<
     string,
@@ -1923,6 +1931,7 @@ function enrichSlots(
           targetDebuffRequired: match.targetDebuffRequired,
           targetStatusIdsRequired: match.targetStatusIdsRequired,
           requiredUpgrade: match.requiredUpgrade,
+          upgradeReadiness: match.upgradeReadiness,
           requiredAbilities: match.requiredAbilities,
         })),
       draftPlanMatches: draftPlanMatchesByAbility.get(slot.name)?.map((match) => ({

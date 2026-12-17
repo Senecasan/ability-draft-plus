@@ -143,6 +143,20 @@ function parsePlayerLive(player: Record<string, unknown>): GsiPlayerLive {
   return live
 }
 
+/** Only trust Aghanim upgrade state when GSI supplied an explicit boolean. */
+function parseHeroUpgradeState(
+  hero: Record<string, unknown>,
+): Pick<GsiPlayerLive, 'hasScepter' | 'hasShard'> {
+  const upgrades: Pick<GsiPlayerLive, 'hasScepter' | 'hasShard'> = {}
+  if (typeof hero['aghanims_scepter'] === 'boolean') {
+    upgrades.hasScepter = hero['aghanims_scepter']
+  }
+  if (typeof hero['aghanims_shard'] === 'boolean') {
+    upgrades.hasShard = hero['aghanims_shard']
+  }
+  return upgrades
+}
+
 /** Spectator hero block team: per-key hero state (level, buyback, Aghanim's). */
 function parseTeamHeroStats(team: unknown): Map<number, GsiPlayerLive> {
   const stats = new Map<number, GsiPlayerLive>()
@@ -162,12 +176,9 @@ function parseTeamHeroStats(team: unknown): Map<number, GsiPlayerLive> {
     if (buybackCost !== null) live.buybackCost = buybackCost
     const buybackCooldown = asNumber(hero['buyback_cooldown'])
     if (buybackCooldown !== null) live.buybackCooldown = buybackCooldown
-    if (typeof hero['aghanims_scepter'] === 'boolean') {
-      live.hasScepter = hero['aghanims_scepter']
-    }
-    if (typeof hero['aghanims_shard'] === 'boolean') {
-      live.hasShard = hero['aghanims_shard']
-    }
+    const upgrades = parseHeroUpgradeState(hero)
+    if (upgrades.hasScepter !== undefined) live.hasScepter = upgrades.hasScepter
+    if (upgrades.hasShard !== undefined) live.hasShard = upgrades.hasShard
     stats.set(keyIndex, live)
   }
   return stats
@@ -291,10 +302,12 @@ export function parseGsiPayload(json: unknown): GsiSnapshot {
     } else {
       const name = asString(playerBlock['name'])
       if (name) {
+        const upgrades = heroBlock ? parseHeroUpgradeState(heroBlock) : {}
         localPlayer = {
           name,
           accountId: asString(playerBlock['accountid']),
           slotIndex: localSlotIndex(playerBlock),
+          ...(Object.keys(upgrades).length > 0 ? { live: upgrades } : {}),
         }
       }
       // Playing: the hero block is the local player's own model

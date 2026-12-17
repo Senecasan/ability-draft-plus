@@ -159,6 +159,7 @@
     },
     "innateConditional": "Interacción condicional",
     "innateUpgradeRequired": "Requiere {{upgrade}}",
+    "abilityInteractionUpgradeOwned": "Mejora activa: {{upgrade}}",
     "innateScepter": "Cetro de Aghanim",
     "innateShard": "Fragmento de Aghanim",
     "innateNeedsAbility": "También requiere: {{abilities}}",

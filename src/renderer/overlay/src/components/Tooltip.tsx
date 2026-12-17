@@ -556,13 +556,21 @@ function AbilityTooltipContent({
           {match.requiredUpgrade && (
             <span>
               {' · '}
-              {t('tooltip.innateUpgradeRequired', {
-                upgrade: t(
-                  match.requiredUpgrade === 'scepter'
-                    ? 'tooltip.innateScepter'
-                    : 'tooltip.innateShard',
-                ),
-              })}
+              {match.upgradeReadiness === 'available'
+                ? t('tooltip.abilityInteractionUpgradeOwned', {
+                    upgrade: t(
+                      match.requiredUpgrade === 'scepter'
+                        ? 'tooltip.innateScepter'
+                        : 'tooltip.innateShard',
+                    ),
+                  })
+                : t('tooltip.innateUpgradeRequired', {
+                    upgrade: t(
+                      match.requiredUpgrade === 'scepter'
+                        ? 'tooltip.innateScepter'
+                        : 'tooltip.innateShard',
+                    ),
+                  })}
             </span>
           )}
           {match.conditional && <span> · {t('tooltip.innateConditional')}</span>}

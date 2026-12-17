@@ -159,6 +159,7 @@
     },
     "innateConditional": "条件性互动",
     "innateUpgradeRequired": "需要{{upgrade}}",
+    "abilityInteractionUpgradeOwned": "已拥有升级：{{upgrade}}",
     "innateScepter": "阿哈利姆神杖",
     "innateShard": "阿哈利姆魔晶",
     "innateNeedsAbility": "还需要：{{abilities}}",

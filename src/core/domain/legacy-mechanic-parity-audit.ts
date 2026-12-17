@@ -90,7 +90,10 @@ export interface LegacyParityAudit {
     verifiedRuleIds: readonly string[]
     inventoryStates: readonly ['not_supplied', 'known_empty', 'scepter_only', 'shard_owned']
     verifiedRuleInventoryStateCases: number
-    scope: 'cross_engine_pair_contract_inventory_states_not_live_inventory_feed'
+    runtimeSource: 'playing_mode_local_hero_upgrade_flags'
+    completeSnapshotRequires: readonly ['aghanims_shard', 'aghanims_scepter']
+    unknownWhen: readonly ['disconnected', 'spectating', 'incomplete_upgrade_flags']
+    scope: 'cross_engine_matrix_with_playing_mode_local_gsi_feed_not_spectator_row_attribution'
   }
   pairEventPropertyCoverage: {
     requiredProperties: readonly AbilityDamageEventProperty[]
@@ -791,7 +794,10 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
         verifiedPairUpgradeReadinessRuleIds.length *
         pairInventoryStates.length *
         pairDraftStates.length,
-      scope: 'cross_engine_pair_contract_inventory_states_not_live_inventory_feed',
+      runtimeSource: 'playing_mode_local_hero_upgrade_flags',
+      completeSnapshotRequires: ['aghanims_shard', 'aghanims_scepter'],
+      unknownWhen: ['disconnected', 'spectating', 'incomplete_upgrade_flags'],
+      scope: 'cross_engine_matrix_with_playing_mode_local_gsi_feed_not_spectator_row_attribution',
     },
     pairEventPropertyCoverage: {
       requiredProperties: requiredEventProperties,

@@ -7,6 +7,8 @@ import type { WindowManager } from './window-manager'
 import type { ScanResult } from '@shared/types'
 import type { InitialScanResults } from '@shared/types/ml'
 import { processScanResults } from '@core/domain/scan-processor'
+import { getLocalOwnedUpgrades } from '@core/gsi/upgrade-state'
+import type { UpgradeKind } from '@core/domain/ability-tags'
 
 // @DEV-GUIDE: Bridges ML scan results to the overlay UI. After the ML worker returns raw
 // ability/hero detections, this service:
@@ -40,7 +42,7 @@ export function createScanProcessingService(
   windowManager: WindowManager,
   streamService?: Pick<
     import('./stream-server-service').StreamServerService,
-    'onScanProcessed' | 'getGsiState'
+    'onScanProcessed' | 'getGsiState' | 'onGsiSnapshot'
   >,
   spotDetection?: Pick<
     import('./spot-detection-service').SpotDetectionService,
@@ -68,6 +70,15 @@ export function createScanProcessingService(
   let lastScaleFactor = 1
   let lastShadowComparisonFingerprint: string | null = null
 
+  function upgradeStateKey(upgrades: readonly UpgradeKind[] | undefined): string {
+    return upgrades === undefined ? 'unknown' : `known:${[...upgrades].sort().join(',')}`
+  }
+
+  const initialGsiState = streamService?.getGsiState()
+  let lastUpgradeStateKey = upgradeStateKey(
+    getLocalOwnedUpgrades(initialGsiState?.snapshot ?? null, initialGsiState?.connected ?? false),
+  )
+
   function runAndPublish(params: {
     rawResults: InitialScanResults | ScanResult[]
     isInitialScan: boolean
@@ -80,6 +91,12 @@ export function createScanProcessingService(
 
     try {
       const state = store.getState()
+      const gsiState = streamService?.getGsiState()
+      const ownedUpgrades = getLocalOwnedUpgrades(
+        gsiState?.snapshot ?? null,
+        gsiState?.connected ?? false,
+      )
+      lastUpgradeStateKey = upgradeStateKey(ownedUpgrades)
 
       const coords = layoutService.getLayout(resolution)
       if (!coords) {
@@ -93,6 +110,7 @@ export function createScanProcessingService(
       const output = processScanResults({
         rawResults,
         isInitialScan,
+        ownedUpgrades,
         modelAssignments: isInitialScan ? [] : state.modelAssignments,
         state: {
           initialPoolAbilitiesCache: state.initialPoolAbilitiesCache,
@@ -237,6 +255,36 @@ export function createScanProcessingService(
     }
   }
 
+  function recomputeFromCache(): void {
+    if (!lastResolution) return
+    const state = store.getState()
+    // A fully drafted pool can still have selected abilities whose
+    // model-dependent metadata must be refreshed (e.g. the user chooses or
+    // corrects My Model late). Only skip when there is no scan payload to
+    // rebuild at all.
+    if (
+      state.initialPoolAbilitiesCache.ultimates.length === 0 &&
+      state.initialPoolAbilitiesCache.standard.length === 0 &&
+      state.selectedAbilitiesCache.length === 0
+    ) {
+      return
+    }
+    runAndPublish({
+      rawResults: [],
+      isInitialScan: false,
+      resolution: lastResolution,
+      scaleFactor: lastScaleFactor,
+      preserveGuardFlags: true,
+    })
+  }
+
+  streamService?.onGsiSnapshot((snapshot, connected) => {
+    const nextKey = upgradeStateKey(getLocalOwnedUpgrades(snapshot, connected))
+    if (nextKey === lastUpgradeStateKey) return
+    lastUpgradeStateKey = nextKey
+    recomputeFromCache()
+  })
+
   return {
     handleScanResults(results, isInitialScan, resolution, scaleFactor, playerCardTiles) {
       lastResolution = resolution
@@ -254,27 +302,6 @@ export function createScanProcessingService(
       })
     },
 
-    recomputeFromCache() {
-      if (!lastResolution) return
-      const state = store.getState()
-      // A fully drafted pool can still have selected abilities whose
-      // model-dependent metadata must be refreshed (e.g. the user chooses or
-      // corrects My Model late). Only skip when there is no scan payload to
-      // rebuild at all.
-      if (
-        state.initialPoolAbilitiesCache.ultimates.length === 0 &&
-        state.initialPoolAbilitiesCache.standard.length === 0 &&
-        state.selectedAbilitiesCache.length === 0
-      ) {
-        return
-      }
-      runAndPublish({
-        rawResults: [],
-        isInitialScan: false,
-        resolution: lastResolution,
-        scaleFactor: lastScaleFactor,
-        preserveGuardFlags: true,
-      })
-    },
+    recomputeFromCache,
   }
 }

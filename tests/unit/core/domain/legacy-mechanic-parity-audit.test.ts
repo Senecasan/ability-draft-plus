@@ -108,7 +108,10 @@ describe('full legacy mechanic parity audit', () => {
       ],
       inventoryStates: ['not_supplied', 'known_empty', 'scepter_only', 'shard_owned'],
       verifiedRuleInventoryStateCases: 32,
-      scope: 'cross_engine_pair_contract_inventory_states_not_live_inventory_feed',
+      runtimeSource: 'playing_mode_local_hero_upgrade_flags',
+      completeSnapshotRequires: ['aghanims_shard', 'aghanims_scepter'],
+      unknownWhen: ['disconnected', 'spectating', 'incomplete_upgrade_flags'],
+      scope: 'cross_engine_matrix_with_playing_mode_local_gsi_feed_not_spectator_row_attribution',
     })
     expect(audit.summary.abilityInteractionRules).toEqual({
       total: 2,

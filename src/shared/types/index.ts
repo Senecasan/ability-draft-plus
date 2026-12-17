@@ -253,6 +253,7 @@ export interface EnrichedScanSlot extends ScanResult {
     targetDebuffRequired?: boolean
     targetStatusIdsRequired?: readonly string[]
     requiredUpgrade?: 'shard' | 'scepter'
+    upgradeReadiness?: 'available' | 'missing'
     requiredAbilities?: readonly string[]
   }[]
   /** Contextual build-plan matches composed from typed mechanics, model innates and broad tags. */

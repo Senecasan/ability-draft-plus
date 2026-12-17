@@ -116,9 +116,11 @@ The property is emitted only when a rule has a required upgrade and the caller s
 
 `draftReady` describes draft-pick and required-upgrade readiness only. It is not a claim that the proc is currently active: `conditional` remains true while the required target debuff/status is still a combat-state condition. The matrix compares legacy and canonical normalized pair results across both rules, all four draft-state orientations and four inventory snapshots: **32 rule/state cases**. Batrider's rule is the no-upgrade control; Jakiro's rule verifies the Shard gate.
 
-This is contract and regression coverage, not live inventory integration. No production provider currently supplies a complete owned-upgrade snapshot, so both pair rules remain **partial**.
+This matrix remains contract and regression coverage; Stage 3.7 adds a narrow production source for the local player's upgrade state. In playing mode, GSI's local `hero` block supplies `aghanims_shard` and `aghanims_scepter`. The runtime treats the snapshot as complete only when both values are explicit booleans; `false` is known absence, while either missing flag, a disconnected/stale feed, or spectating mode makes ownership unknown. The source is intentionally local-player-only: spectator rows are not attributed to the drafter and do not feed `ownedUpgrades`. The scan cache is recomputed when this state changes and returns to unknown when GSI disconnects.
 
-Both pair rules remain **partial**, not fully covered: the normalized result projector is still test-only, newly researched sources need explicit evidence and regression fixtures, and production actor attribution plus live inventory integration and the broader patch/upgrade state space remain outside this matrix.
+Both pair rules remain **partial**.
+
+Both pair rules remain **partial**, not fully covered: the normalized result projector is still test-only, newly researched sources need explicit evidence and regression fixtures, and production actor attribution, spectator-row upgrade ownership, and the broader patch/upgrade state space remain outside this matrix.
 
 ### Loss-aware innate-rule bridge
 
@@ -213,7 +215,7 @@ The next work should follow the original roadmap:
 
 1. Define typed innate effects and magnitudes only where patch-reviewed evidence supports them; preserve the current legacy display category until each effect is proven.
 2. Add canonical attack-carry policy or keep that family explicitly unsupported with a documented product decision.
-3. Continue expanding pair-rule cross-engine coverage to the complete source-ability, damage-mechanism, ownership, target-side, exception and patch matrix. The upgrade-readiness slice now covers 32 cross-engine rule/draft/inventory cases; live inventory provision and new source-ability evidence remain open. Keep the 13 reviewed source records under regression coverage and require event-flag evidence for every newly added damage source.
+3. Continue expanding pair-rule cross-engine coverage to the complete source-ability, damage-mechanism, ownership, target-side, exception and patch matrix. The upgrade-readiness slice covers 32 cross-engine rule/draft/inventory cases and now consumes local playing-mode GSI flags; spectator-row ownership and new source-ability evidence remain open. Keep the 13 reviewed source records under regression coverage and require event-flag evidence for every newly added damage source.
 4. Expand cross-engine plan parity for each unit class and status selector.
 5. Only after these gates, wire the canonical model-fact provider, then move to **3.6 Dataset and patch wiring** and **3.7 Shadow mode**.
 

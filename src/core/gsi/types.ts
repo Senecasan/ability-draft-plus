@@ -12,12 +12,10 @@
 // The parser normalizes both into GsiSnapshot.
 
 /**
- * Live in-game stats for one player — the caster-edition telemetry. SPECTATOR
- * ONLY: a playing client receives its own numbers and nothing else, which is why
- * this whole surface is gated on spectating rather than merged into the board.
- * Every field is optional: Dota omits blocks by phase (nothing here exists
- * during hero selection), older cfgs lack the `items` block entirely, and the
- * parser must never throw on a shape it has not seen.
+ * Live in-game stats for one player. The broad caster telemetry is spectator-only:
+ * a playing client receives its own numbers and nothing else. The two Aghanim upgrade
+ * flags are also exposed on the local player's hero block while playing. Every field
+ * is optional because Dota omits blocks by phase and older cfgs may lack sections.
  */
 export interface GsiPlayerLive {
   netWorth?: number
@@ -82,6 +80,8 @@ export interface GsiSnapshot {
     name: string
     accountId: string | null
     slotIndex: number | null
+    /** Explicit local-hero upgrade flags; only present when GSI reports booleans. */
+    live?: Pick<GsiPlayerLive, 'hasScepter' | 'hasShard'>
   } | null
   /** The local player's picked hero model (playing only); npc short name. */
   localHeroNpcName: string | null

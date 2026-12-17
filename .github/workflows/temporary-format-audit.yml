@@ -1,4 +1,5 @@
 name: Temporary Format Audit
+# format the mechanic audit and shadow comparator
 
 on:
   push:

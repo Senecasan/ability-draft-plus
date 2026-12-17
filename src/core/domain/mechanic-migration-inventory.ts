@@ -884,7 +884,7 @@ function buildLegacyRuleInventoryMatrix(): LegacyRuleInventoryMatrix {
     nextFamilyCandidate: {
       family: 'statusFollowup_and_statusCounter',
       rationale:
-        'Stage 3.10 inventories 36 status records from 19 status-bearing facts, preserves 2 exact Counter Helix relationships plus 1 type-level armor_reduction relationship into active Quill Spray, and retains 3 dispel-source facts. The family remains partial because this curated producer set and its fixtures do not exhaust status interactions, immunity, resistance, timing or recipient exceptions.',
+        'Stage 3.10 inventories 36 status records from 19 status-bearing facts, preserves 2 exact Counter Helix relationships plus 1 type-level armor_reduction relationship into active Quill Spray, and retains 3 dispel-source facts. Four reviewed armor-reduction producers are Ability Draft eligible; Slardar Corrosive Haze remains a catalog-only status record because it is outside the shipped pool. The family remains partial because this curated producer set and its fixtures do not exhaust status interactions, immunity, resistance, timing or recipient exceptions.',
       caveat:
         'Registry counts measure current curated data, not the complete Dota Ability Draft mechanic universe; this priority is a repository-gap assessment, not a gameplay-impact ranking.',
     },

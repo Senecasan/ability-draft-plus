@@ -37,7 +37,10 @@ describe('createMechanicFactsService', () => {
     const facts = [
       ...adaptLegacyAbilityMechanics('bane_nightmare', getInnateAbilityMechanics('bane_nightmare')),
       ...adaptLegacyAbilityMechanics('tinker_rearm', getInnateAbilityMechanics('tinker_rearm')),
-    ]
+    ].map((fact) => ({
+      ...fact,
+      patch: { ...fact.patch, verifiedThrough: fact.patch.verifiedFrom },
+    }))
     const dataset = {
       schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
       facts,
@@ -50,6 +53,7 @@ describe('createMechanicFactsService', () => {
       abilityDraftAbilityCount: 2,
       factCount: facts.length,
       verifiedPatches: [...new Set(facts.map((fact) => fact.patch.verifiedFrom))],
+      patchValidityPolicy: 'single_verified_patch_snapshot',
       baselinePatchSource: {
         provider: 'Valve Dota 2 official gameplay patch notes',
         url: 'https://www.dota2.com/newsentry/689774670193362169',
@@ -133,6 +137,7 @@ describe('createMechanicFactsService', () => {
         abilityDraftAbilityCount: 2,
         factCount: 999,
         verifiedPatches: ['7.42a'],
+        patchValidityPolicy: 'single_verified_patch_snapshot',
         baselinePatchSource: {
           provider: 'Valve Dota 2 official gameplay patch notes',
           url: 'https://www.dota2.com/newsentry/689774670193362169',

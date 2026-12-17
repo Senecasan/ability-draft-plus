@@ -132,6 +132,23 @@ export type {
 } from './canonical-innate-rule-matcher'
 export { buildLegacyParityAudit } from './legacy-mechanic-parity-audit'
 export {
+  createMechanicFactDatasetLookup,
+} from './mechanic-fact-dataset-provider'
+export type {
+  MechanicFactDatasetLookup,
+  CurrentPatchSnapshotReader,
+} from './mechanic-fact-dataset-provider'
+export {
+  fetchCurrentDotaPatch,
+  resolveCurrentDotaPatch,
+} from './current-dota-patch'
+export type {
+  CurrentDotaPatchSnapshot,
+  SteamNewsFetcher,
+  SteamNewsItem,
+  SteamNewsResponse,
+} from './current-dota-patch'
+export {
   buildLegacyInnateRuleBridge,
   adaptLegacyInnateRuleToBridge,
   LEGACY_INNATE_RULE_BRIDGE_SCHEMA_VERSION,

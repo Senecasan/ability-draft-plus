@@ -126,6 +126,7 @@ export function resolveOfficialDotaPatch(
     }
   }
 
+  const staleAfterDays = manifest.staleAfterDays as number
   const checkedAtMs = Date.parse(`${manifest.checkedAt}T00:00:00.000Z`)
   const todayMs = Date.parse(`${today}T00:00:00.000Z`)
   const ageDays = Math.floor((todayMs - checkedAtMs) / 86_400_000)
@@ -140,14 +141,14 @@ export function resolveOfficialDotaPatch(
     }
   }
 
-  if (ageDays > manifest.staleAfterDays) {
+  if (ageDays > staleAfterDays) {
     return {
       state: 'stale',
       currentPatch: null,
       checkedAt: manifest.checkedAt,
       sourceUrl: manifest.source.url,
       ageDays,
-      reason: `Patch snapshot is ${ageDays} days old; the configured freshness limit is ${manifest.staleAfterDays} days.`,
+      reason: `Patch snapshot is ${ageDays} days old; the configured freshness limit is ${staleAfterDays} days.`,
     }
   }
 

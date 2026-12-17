@@ -5,6 +5,11 @@ import { DRAFT_PLAN_KINDS, type DraftPlanKind } from './draft-plan-engine'
 import { validateMechanicFactDataset } from './mechanic-fact-validator'
 import { MECHANIC_FACT_SCHEMA_VERSION, type MechanicEffectKind } from './mechanic-fact-model'
 import { adaptLegacyAbilityMechanics } from './legacy-mechanic-adapter'
+import {
+  adaptLegacyInnateRuleToMechanicalFacts,
+  type LegacyInnateRuleMechanicalFactAdaptation,
+} from './legacy-innate-rule-mechanical-fact-adapter'
+import type { CanonicalInnateAbilityCandidate } from './canonical-innate-rule-matcher'
 import { INNATE_ABILITY_MECHANICS } from './innate-ability-mechanics'
 import { INNATE_RULES } from './innate-rules'
 import {
@@ -91,6 +96,26 @@ export interface LegacyParityAudit {
     registryAbilityCount: number
     noRegistryCandidateRuleIds: readonly string[]
     scope: 'selector_semantics_not_real_ability_evidence'
+  }
+  innateMechanicalFactAdapterCoverage: {
+    totalRules: number
+    rulesWithCandidateMatches: number
+    rulesWithMechanicalFactLinks: number
+    rulesWithCandidateOnlyLinks: number
+    rulesWithoutCandidateMatches: number
+    candidateMatchCount: number
+    matchedFactCount: number
+    fullEffectMappings: 0
+    rules: readonly {
+      ruleId: string
+      status: LegacyInnateRuleMechanicalFactAdaptation['status']
+      candidateMatchCount: number
+      matchedFactCount: number
+      candidateAbilityNames: readonly string[]
+      matchedFactIds: readonly string[]
+      candidateOnlyAbilityNames: readonly string[]
+    }[]
+    scope: 'links_existing_mechanical_facts_without_inventing_innate_effects'
   }
   innateEffectMappingCoverage: {
     totalRules: number
@@ -451,6 +476,68 @@ function summarize(entries: readonly LegacyParityAuditEntry[]): LegacyParityStat
  * entire legacy output contract is equivalent. "Unsupported" is explicit and
  * fail-closed: it must not be presented as canonical parity.
  */
+function buildInnateMechanicalFactAdapterCoverage(): LegacyParityAudit['innateMechanicalFactAdapterCoverage'] {
+  const candidates: CanonicalInnateAbilityCandidate[] = Object.entries(
+    INNATE_ABILITY_MECHANICS,
+  ).map(([abilityName, mechanics]) => ({
+    abilityName,
+    displayName: abilityName,
+    facts: adaptLegacyAbilityMechanics(abilityName, mechanics),
+  }))
+  const draftedAbilityNames = [
+    ...Object.keys(INNATE_ABILITY_MECHANICS),
+    ...INNATE_RULES.flatMap((rule) => rule.grantedByAbilityNames ?? []),
+  ]
+  const adaptations = INNATE_RULES.map((rule) =>
+    adaptLegacyInnateRuleToMechanicalFacts({
+      rule,
+      candidates,
+      heroName: rule.scope === 'ability_granted' ? null : rule.heroName,
+      draftedAbilityNames,
+    }),
+  )
+  const candidateOnly = (adaptation: LegacyInnateRuleMechanicalFactAdaptation) =>
+    adaptation.matches.filter((match) => match.matchedFacts.length === 0)
+  const factLinked = (adaptation: LegacyInnateRuleMechanicalFactAdaptation) =>
+    adaptation.matches.filter((match) => match.matchedFacts.length > 0)
+
+  return {
+    totalRules: adaptations.length,
+    rulesWithCandidateMatches: adaptations.filter((adaptation) => adaptation.matches.length > 0)
+      .length,
+    rulesWithMechanicalFactLinks: adaptations.filter(
+      (adaptation) => factLinked(adaptation).length > 0,
+    ).length,
+    rulesWithCandidateOnlyLinks: adaptations.filter(
+      (adaptation) => candidateOnly(adaptation).length > 0,
+    ).length,
+    rulesWithoutCandidateMatches: adaptations.filter(
+      (adaptation) => adaptation.matches.length === 0,
+    ).length,
+    candidateMatchCount: adaptations.reduce(
+      (total, adaptation) => total + adaptation.candidateMatchCount,
+      0,
+    ),
+    matchedFactCount: adaptations.reduce(
+      (total, adaptation) => total + adaptation.matchedFactCount,
+      0,
+    ),
+    fullEffectMappings: 0,
+    rules: adaptations.map((adaptation) => ({
+      ruleId: adaptation.ruleId,
+      status: adaptation.status,
+      candidateMatchCount: adaptation.candidateMatchCount,
+      matchedFactCount: adaptation.matchedFactCount,
+      candidateAbilityNames: adaptation.matches.map((match) => match.candidateAbilityName),
+      matchedFactIds: adaptation.matches.flatMap((match) => match.matchedFactIds),
+      candidateOnlyAbilityNames: candidateOnly(adaptation).map(
+        (match) => match.candidateAbilityName,
+      ),
+    })),
+    scope: 'links_existing_mechanical_facts_without_inventing_innate_effects',
+  }
+}
+
 export function buildLegacyParityAudit(): LegacyParityAudit {
   assertExactIds(
     'ABILITY_INTERACTION_RULES',
@@ -618,6 +705,7 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
       noRegistryCandidateRuleIds: INNATE_RULES_WITHOUT_REGISTRY_CANDIDATES,
       scope: 'selector_semantics_not_real_ability_evidence',
     },
+    innateMechanicalFactAdapterCoverage: buildInnateMechanicalFactAdapterCoverage(),
     innateEffectMappingCoverage: {
       totalRules: INNATE_RULES.length,
       uniqueLegacyEffectCategories: new Set(INNATE_RULES.map((rule) => rule.effect)).size,

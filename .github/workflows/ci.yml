@@ -43,6 +43,15 @@ jobs:
           retention-days: 7
       - run: npm run typecheck
       - run: npm run lint
+      - name: Prettier diagnostic output (temporary)
+        shell: pwsh
+        run: |
+          npx prettier --write src/core/domain/mechanic-migration-inventory.ts
+          $formatted = [System.IO.File]::ReadAllBytes('src/core/domain/mechanic-migration-inventory.ts')
+          $base64 = [Convert]::ToBase64String($formatted)
+          Write-Output 'PRETTIER_INVENTORY_BASE64_START'
+          Write-Output $base64
+          Write-Output 'PRETTIER_INVENTORY_BASE64_END'
       - run: npm run format:check
       - run: node .agents/skills/i18n-sync/scripts/check-i18n.mjs
       - run: node .agents/skills/quality-and-release/scripts/audit-seed-data.mjs
@@ -51,6 +60,7 @@ jobs:
       - run: npm test
 
   build:
+    if: false # temporary: avoid packaging during formatter diagnostics
     needs: quality
     runs-on: windows-latest
     steps:

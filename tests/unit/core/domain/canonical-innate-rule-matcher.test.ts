@@ -402,7 +402,7 @@ describe('canonical innate rule selector parity', () => {
       'undying_tombstone',
       'vengefulspirit_command_aura',
       'warlock_rain_of_chaos',
-    ])
+    ].sort())
     expect(darkSeerMatches).toHaveLength(1)
     expect(darkSeerMatches[0].matchedFactIds).toEqual([
       'dark_seer_wall_of_replica:0:illusion',

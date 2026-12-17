@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { AbilityInteractionMatch } from '@core/domain/ability-interaction-engine'
 import type { DraftPlanMatch } from '@core/domain/draft-plan-engine'
-import type { MechanicDraftContextPlanResult, DraftContextCompleteness } from '@core/domain/mechanic-draft-context'
+import type {
+  MechanicDraftContextPlanResult,
+  DraftContextCompleteness,
+} from '@core/domain/mechanic-draft-context'
 import type { MechanicFactMatch } from '@core/domain/mechanic-fact-matcher'
 import type { MechanicPlan } from '@core/domain/mechanic-plan-composer'
 import {
@@ -76,7 +79,8 @@ function composition(
 }
 
 function legacyPlan(
-  overrides: Partial<DraftPlanMatch> & Pick<DraftPlanMatch, 'matchId' | 'abilityName' | 'plan' | 'sourceNames'>,
+  overrides: Partial<DraftPlanMatch> &
+    Pick<DraftPlanMatch, 'matchId' | 'abilityName' | 'plan' | 'sourceNames'>,
 ): DraftPlanMatch {
   return {
     effects: [],
@@ -118,9 +122,7 @@ function legacyPair(
   } as unknown as AbilityInteractionMatch
 }
 
-function compare(
-  overrides: Partial<BuildMechanicShadowComparisonInput> = {},
-) {
+function compare(overrides: Partial<BuildMechanicShadowComparisonInput> = {}) {
   return buildMechanicShadowComparison({
     legacyDraftPlanMatches: [],
     legacyAbilityInteractionMatches: [],
@@ -144,7 +146,9 @@ describe('buildMechanicShadowComparison', () => {
           sourceNames: ['Shapeshift'],
         }),
       ],
-      legacyAbilityInteractionMatches: [legacyPair('batrider_flamebreak', 'batrider_sticky_napalm')],
+      legacyAbilityInteractionMatches: [
+        legacyPair('batrider_flamebreak', 'batrider_sticky_napalm'),
+      ],
       canonicalComposition: composition([
         canonicalPlan([
           canonicalMatch({

@@ -1,6 +1,9 @@
 import type { AbilityInteractionMatch } from './ability-interaction-engine'
 import type { DraftPlanMatch, DraftPlanKind } from './draft-plan-engine'
-import type { MechanicDraftContextPlanResult, DraftContextCompleteness } from './mechanic-draft-context'
+import type {
+  MechanicDraftContextPlanResult,
+  DraftContextCompleteness,
+} from './mechanic-draft-context'
 import type { RuntimeMechanicDraftContextCoverage } from './mechanic-draft-context-provider'
 
 export const MECHANIC_SHADOW_COMPARISON_SCHEMA_VERSION = 1 as const
@@ -81,7 +84,10 @@ const LEGACY_PLAN_TO_CANONICAL: Partial<
 }
 
 const CANONICAL_MATCH_TO_LEGACY: Readonly<
-  Record<'unit_recipient' | 'status_follow_up' | 'dispel_counter', Exclude<DraftPlanKind, 'attackCarry'>>
+  Record<
+    'unit_recipient' | 'status_follow_up' | 'dispel_counter',
+    Exclude<DraftPlanKind, 'attackCarry'>
+  >
 > = {
   unit_recipient: 'controlledUnits',
   status_follow_up: 'statusFollowup',
@@ -97,11 +103,7 @@ function edgeKey(
   return [family, sourceAbilityName, candidateAbilityName, detail].join('::')
 }
 
-function addEdge(
-  edges: Map<string, EdgeRecord>,
-  key: string,
-  edge: EdgeRecord,
-): void {
+function addEdge(edges: Map<string, EdgeRecord>, key: string, edge: EdgeRecord): void {
   const existing = edges.get(key)
   if (existing) {
     existing.matchIds.push(...edge.matchIds)
@@ -306,12 +308,8 @@ export function buildMechanicShadowComparison(
     legacy: ReadonlyMap<string, EdgeRecord>,
     canonical: ReadonlyMap<string, EdgeRecord>,
   ) => {
-    const legacyForFamily = new Map(
-      [...legacy].filter(([, edge]) => edge.family === family),
-    )
-    const canonicalForFamily = new Map(
-      [...canonical].filter(([, edge]) => edge.family === family),
-    )
+    const legacyForFamily = new Map([...legacy].filter(([, edge]) => edge.family === family))
+    const canonicalForFamily = new Map([...canonical].filter(([, edge]) => edge.family === family))
     const keys = new Set([...legacyForFamily.keys(), ...canonicalForFamily.keys()])
     for (const key of keys) {
       const legacyEdge = legacyForFamily.get(key)

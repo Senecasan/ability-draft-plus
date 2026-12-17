@@ -235,7 +235,6 @@ const VERIFIED_INNATE_ABILITY_GRANT_SUBEFFECTS = [
   },
 ] as const
 
-
 const INNATE_EFFECT_MAPPING_HINTS: Readonly<
   Record<
     InnateLegacyEffectKind,
@@ -605,7 +604,9 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
       mappings: VERIFIED_INNATE_ABILITY_GRANT_SUBEFFECTS.map((mapping) => {
         const rule = INNATE_RULES.find((entry) => entry.id === mapping.ruleId)
         if (!rule || rule.scope !== 'ability_granted') {
-          throw new Error(`Typed innate sub-effect ${mapping.ruleId} must reference an ability-granted rule.`)
+          throw new Error(
+            `Typed innate sub-effect ${mapping.ruleId} must reference an ability-granted rule.`,
+          )
         }
         if (!rule.grantedByAbilityNames?.includes(mapping.sourceAbilityName)) {
           throw new Error(

@@ -9,7 +9,12 @@ import {
 import { adaptLegacyAbilityMechanics } from '@core/domain/legacy-mechanic-adapter'
 import { composeMechanicPlans } from '@core/domain/mechanic-plan-composer'
 import { validateMechanicFactDataset } from '@core/domain/mechanic-fact-validator'
-import { getInnateAbilityMechanics, type InnateAbilityMechanic } from '@core/domain/innate-ability-mechanics'
+import {
+  getInnateAbilityMechanics,
+  INNATE_ABILITY_MECHANICS,
+  type InnateAbilityMechanic,
+} from '@core/domain/innate-ability-mechanics'
+import abilityTags from '../../../../resources/data/ability_tags.json'
 import type { MechanicFactBinding } from '@core/domain/mechanic-fact-matcher'
 
 const excludedProperties = {
@@ -529,6 +534,249 @@ describe('adaptAbilityInteractionRule', () => {
           },
         }),
       ).toEqual(legacyPairResults.map(normalizeLegacyAbilityInteractionResult))
+    }
+  })
+
+  it('compares every reviewed Ability Draft damage fact against both pair listeners', () => {
+    const expectedSourceFactCounts = [
+      ['axe_counter_helix', 1],
+      ['batrider_firefly', 1],
+      ['batrider_flamebreak', 2],
+      ['jakiro_dual_breath', 1],
+      ['jakiro_liquid_fire', 1],
+      ['jakiro_macropyre', 1],
+      ['kunkka_torrent', 1],
+      ['sandking_sand_storm', 1],
+      ['zuus_arc_lightning', 1],
+      ['zuus_heavenly_jump', 1],
+      ['zuus_lightning_bolt', 1],
+      ['zuus_thundergods_wrath', 1],
+    ] as const
+    const damageRecords = Object.entries(INNATE_ABILITY_MECHANICS).flatMap(
+      ([abilityName, mechanics]) =>
+        mechanics
+          .filter(
+            (mechanic) =>
+              mechanic.kind === 'damage' &&
+              mechanic.trigger === 'damage_dealt' &&
+              mechanic.damageAttribution === 'ability_owner' &&
+              mechanic.targetTeam === 'enemy' &&
+              mechanic.damageType !== undefined &&
+              mechanic.damageMechanism !== undefined &&
+              mechanic.damageEventProperties?.hp_removal === false &&
+              mechanic.damageEventProperties?.no_reflection === false &&
+              mechanic.damageEventProperties?.item_source === false,
+          )
+          .map((mechanic) => ({ abilityName, mechanic })),
+    )
+    const actualSourceFactCounts = expectedSourceFactCounts.map(([abilityName]) => [
+      abilityName,
+      damageRecords.filter((record) => record.abilityName === abilityName).length,
+    ])
+    expect(actualSourceFactCounts).toEqual(expectedSourceFactCounts)
+    expect(damageRecords).toHaveLength(13)
+    for (const [abilityName] of expectedSourceFactCounts) {
+      expect(abilityTags.abilities[abilityName]).toBeDefined()
+    }
+
+    const pairCases = [
+      {
+        ruleId: 'batrider-sticky-napalm-owner-damage-events',
+        listenerAbilityName: 'batrider_sticky_napalm',
+      },
+      {
+        ruleId: 'jakiro-liquid-frost-owner-damage-events',
+        listenerAbilityName: 'jakiro_macropyre',
+      },
+    ] as const
+
+    for (const pairCase of pairCases) {
+      const rule = interactionRule(pairCase.ruleId)
+      for (const { abilityName: sourceAbilityName, mechanic } of damageRecords) {
+        if (sourceAbilityName === pairCase.listenerAbilityName) continue
+
+        const additionalDraftedAbilityNames = (rule.requiredAbilities ?? []).filter(
+          (requiredAbility) => requiredAbility !== sourceAbilityName,
+        )
+        const draftedAbilityNames = [...new Set([
+          sourceAbilityName,
+          ...additionalDraftedAbilityNames,
+        ])]
+        const candidateAbilityNames = [...new Set([
+          pairCase.listenerAbilityName,
+          sourceAbilityName,
+          ...additionalDraftedAbilityNames,
+        ])]
+        const legacyCandidates = candidateAbilityNames.map((abilityName) => ({
+          abilityName,
+          displayName: abilityName,
+          mechanics:
+            abilityName === sourceAbilityName
+              ? [mechanic]
+              : getInnateAbilityMechanics(abilityName),
+        }))
+        const legacy = evaluateAbilityInteractions({
+          candidates: legacyCandidates,
+          rules: [rule],
+          draftedAbilityNames,
+        })
+        const legacyMatches = legacy.filter(
+          (match) =>
+            match.sourceAbilityName === sourceAbilityName &&
+            match.candidateAbilityName === pairCase.listenerAbilityName,
+        )
+        expect(
+          legacyMatches,
+          `legacy ${pairCase.ruleId} from ${sourceAbilityName}`,
+        ).toHaveLength(1)
+        expect(legacyMatches[0].damageEvents).toHaveLength(1)
+
+        const canonical = composeWithDraftedSource(
+          pairCase.ruleId,
+          sourceAbilityName,
+          [mechanic],
+          additionalDraftedAbilityNames,
+        )
+        const canonicalMatches = matchingEvents(
+          canonical,
+          pairCase.listenerAbilityName,
+          sourceAbilityName,
+        )
+        expect(
+          canonicalMatches,
+          `canonical ${pairCase.ruleId} from ${sourceAbilityName}`,
+        ).toHaveLength(1)
+        expect(canonicalMatches[0].excludedDamageProperties).toEqual([
+          'hp_removal',
+          'no_reflection',
+          'item_source',
+        ])
+        expect(canonicalMatches[0].damageMechanism).toBe(mechanic.damageMechanism)
+
+        const displayNameByAbilityName = Object.fromEntries(
+          candidateAbilityNames.map((abilityName) => [abilityName, abilityName]),
+        )
+        expect(
+          projectCanonicalAbilityInteractionResults({
+            rule,
+            matches: canonicalMatches,
+            draftedAbilityNames,
+            displayNameByAbilityName,
+          }),
+        ).toEqual(legacyMatches.map(normalizeLegacyAbilityInteractionResult))
+      }
+    }
+  })
+
+  it('rejects excluded source-event variants for every reviewed pair damage fact', () => {
+    const damageRecords = Object.entries(INNATE_ABILITY_MECHANICS).flatMap(
+      ([abilityName, mechanics]) =>
+        mechanics
+          .filter(
+            (mechanic) =>
+              mechanic.kind === 'damage' &&
+              mechanic.trigger === 'damage_dealt' &&
+              mechanic.damageAttribution === 'ability_owner' &&
+              mechanic.targetTeam === 'enemy' &&
+              mechanic.damageEventProperties?.hp_removal === false &&
+              mechanic.damageEventProperties?.no_reflection === false &&
+              mechanic.damageEventProperties?.item_source === false,
+          )
+          .map((mechanic) => ({ abilityName, mechanic })),
+    )
+    const pairCases = [
+      {
+        ruleId: 'batrider-sticky-napalm-owner-damage-events',
+        listenerAbilityName: 'batrider_sticky_napalm',
+      },
+      {
+        ruleId: 'jakiro-liquid-frost-owner-damage-events',
+        listenerAbilityName: 'jakiro_macropyre',
+      },
+    ] as const
+    const excludedProperties = ['hp_removal', 'no_reflection', 'item_source'] as const
+
+    for (const pairCase of pairCases) {
+      const rule = interactionRule(pairCase.ruleId)
+      for (const { abilityName: sourceAbilityName, mechanic } of damageRecords) {
+        if (sourceAbilityName === pairCase.listenerAbilityName) continue
+        const additionalDraftedAbilityNames = (rule.requiredAbilities ?? []).filter(
+          (requiredAbility) => requiredAbility !== sourceAbilityName,
+        )
+        const draftedAbilityNames = [...new Set([
+          sourceAbilityName,
+          ...additionalDraftedAbilityNames,
+        ])]
+        const candidateAbilityNames = [...new Set([
+          pairCase.listenerAbilityName,
+          sourceAbilityName,
+          ...additionalDraftedAbilityNames,
+        ])]
+
+        const variants: Array<{ label: string; mechanic: InnateAbilityMechanic }> = [
+          {
+            label: 'controlled-unit attribution',
+            mechanic: { ...mechanic, damageAttribution: 'controlled_unit' },
+          },
+          { label: 'ally target', mechanic: { ...mechanic, targetTeam: 'ally' } },
+          { label: 'unsupported mechanism', mechanic: { ...mechanic, damageMechanism: 'summon' } },
+          ...excludedProperties.flatMap((property) => {
+            const properties = { ...mechanic.damageEventProperties }
+            delete properties[property]
+            return [
+              {
+                label: `unknown ${property}`,
+                mechanic: {
+                  ...mechanic,
+                  damageEventProperties: properties,
+                } as InnateAbilityMechanic,
+              },
+              {
+                label: `excluded ${property}`,
+                mechanic: {
+                  ...mechanic,
+                  damageEventProperties: { ...mechanic.damageEventProperties, [property]: true },
+                } as InnateAbilityMechanic,
+              },
+            ]
+          }),
+        ]
+
+        for (const variant of variants) {
+          const legacyCandidates = candidateAbilityNames.map((abilityName) => ({
+            abilityName,
+            displayName: abilityName,
+            mechanics:
+              abilityName === sourceAbilityName
+                ? [variant.mechanic]
+                : getInnateAbilityMechanics(abilityName),
+          }))
+          const legacy = evaluateAbilityInteractions({
+            candidates: legacyCandidates,
+            rules: [rule],
+            draftedAbilityNames,
+          })
+          expect(
+            legacy.filter(
+              (match) =>
+                match.sourceAbilityName === sourceAbilityName &&
+                match.candidateAbilityName === pairCase.listenerAbilityName,
+            ),
+            `legacy rejects ${variant.label} for ${pairCase.ruleId} from ${sourceAbilityName}`,
+          ).toEqual([])
+
+          const canonical = composeWithDraftedSource(
+            pairCase.ruleId,
+            sourceAbilityName,
+            [variant.mechanic],
+            additionalDraftedAbilityNames,
+          )
+          expect(
+            matchingEvents(canonical, pairCase.listenerAbilityName, sourceAbilityName),
+            `canonical rejects ${variant.label} for ${pairCase.ruleId} from ${sourceAbilityName}`,
+          ).toEqual([])
+        }
+      }
     }
   })
 

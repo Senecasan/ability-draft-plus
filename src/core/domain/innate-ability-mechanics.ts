@@ -1979,7 +1979,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
             },
           },
         ],
-        availableInAbilityDraft: true,
+        availableInAbilityDraft: false,
         verifiedPatch: '7.42a',
         evidence:
           'https://liquipedia.net/dota2/Slardar — Corrosive Haze reduces the primary enemy target’s armor by 8/14/20 for 18 seconds, pierces debuff immunity, and is only removed by death.',

@@ -1,0 +1,36 @@
+name: Temporary Mechanic Dataset Generation
+
+on:
+  push:
+    branches: ['work/stage-36-dataset-patch-provider']
+    paths:
+      - '.github/workflows/temporary-generate-mechanic-facts.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: work/stage-36-dataset-patch-provider
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Generate and validate local mechanic fact dataset
+        run: npm run data:mechanic-facts
+      - name: Commit generated dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add resources/data/mechanic_facts.json resources/data/mechanic_facts.manifest.json
+          if git diff --cached --quiet; then
+            echo "Generated dataset is already current."
+            exit 0
+          fi
+          git commit -m "data: bound mechanic facts to reviewed patch snapshot"
+          git push origin HEAD:work/stage-36-dataset-patch-provider

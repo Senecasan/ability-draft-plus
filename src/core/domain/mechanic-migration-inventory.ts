@@ -75,11 +75,7 @@ const FACT_FIELDS = [
 export type MechanicFactField = (typeof FACT_FIELDS)[number]
 export type InnateRuleScope = NonNullable<InnateRule['scope']> | 'hero_model'
 
-export type MechanicCoverageStatus =
-  | 'documented'
-  | 'partial'
-  | 'unknown'
-  | 'not_applicable'
+export type MechanicCoverageStatus = 'documented' | 'partial' | 'unknown' | 'not_applicable'
 
 export const LEGACY_RULE_DIMENSIONS = [
   'trigger',
@@ -379,9 +375,7 @@ function pairRuleDimensions(rule: AbilityInteractionRule): LegacyRuleDimensionCo
     upgradeGate: dimension(
       rule.requiredUpgrade ? 'documented' : 'unknown',
       rule.requiredUpgrade ? [`required upgrade: ${rule.requiredUpgrade}`] : [],
-      rule.requiredUpgrade
-        ? []
-        : ['No requiredUpgrade value is recorded on this rule.'],
+      rule.requiredUpgrade ? [] : ['No requiredUpgrade value is recorded on this rule.'],
     ),
     exceptions: dimension(
       (rule.excludedDamageProperties?.length ?? 0) +
@@ -408,13 +402,9 @@ function pairRuleDimensions(rule: AbilityInteractionRule): LegacyRuleDimensionCo
         'The entry stores one verified patch, not a validity range or a runtime patch/mode predicate.',
       ],
     ),
-    evidence: dimension(
-      evidence.length > 0 && urls.length > 0 ? 'partial' : 'unknown',
-      urls,
-      [
-        'Evidence is stored as free text; review date, reviewer, reproduction state and explicit negative evidence are not structured fields.',
-      ],
-    ),
+    evidence: dimension(evidence.length > 0 && urls.length > 0 ? 'partial' : 'unknown', urls, [
+      'Evidence is stored as free text; review date, reviewer, reproduction state and explicit negative evidence are not structured fields.',
+    ]),
   }
 }
 
@@ -494,13 +484,9 @@ function innateRuleDimensions(rule: InnateRule): LegacyRuleDimensionCoverage {
         ? []
         : ['Ability-granted scope has no explicit granting ability in this rule.'],
     ),
-    dependencies: dimension(
-      dependencyValues.length > 0 ? 'partial' : 'unknown',
-      dependencyValues,
-      [
-        'Selectors and granting abilities describe match gates, but tag-only selectors remain discovery hints and do not establish verified mechanical dependencies.',
-      ],
-    ),
+    dependencies: dimension(dependencyValues.length > 0 ? 'partial' : 'unknown', dependencyValues, [
+      'Selectors and granting abilities describe match gates, but tag-only selectors remain discovery hints and do not establish verified mechanical dependencies.',
+    ]),
     upgradeGate: dimension(
       'unknown',
       [],

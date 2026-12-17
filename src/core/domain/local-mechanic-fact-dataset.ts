@@ -1,4 +1,5 @@
 import type { MechanicFactsLookup } from './types'
+import type { MechanicalFact } from './mechanic-fact-model'
 import {
   MECHANIC_FACT_SCHEMA_VERSION,
   type MechanicFactDataset,
@@ -186,7 +187,7 @@ export function createLocalMechanicFactsProvider(args: {
     }
   }
 
-  const factsByAbility = new Map<string, typeof dataset.facts[number][]>()
+  const factsByAbility = new Map<string, MechanicalFact[]>()
   for (const fact of dataset.facts) {
     if (fact.source.kind !== 'ability') continue
     const entries = factsByAbility.get(fact.source.name) ?? []

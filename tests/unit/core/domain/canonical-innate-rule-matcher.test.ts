@@ -13,6 +13,7 @@ import {
   type InnateAbilityMechanic,
 } from '@core/domain/innate-ability-mechanics'
 import { adaptLegacyAbilityMechanics } from '@core/domain/legacy-mechanic-adapter'
+import abilityTags from '../../../../resources/data/ability_tags.json'
 import { buildLegacyInnateRuleBridge } from '@core/domain/legacy-innate-rule-bridge'
 import {
   evaluateCanonicalInnateModifiers,
@@ -235,6 +236,275 @@ describe('canonical innate rule selector parity', () => {
         result.legacy.map(comparableLegacy),
       )
     }
+  })
+
+  it('covers the Bane Nightmare Ability Draft adaptation with a real sleep fact', () => {
+    const rule = INNATE_RULES.find(
+      (entry) => entry.id === 'bane-nightmare-attacks-on-sleeping-units',
+    )
+    if (!rule) throw new Error('Missing Bane Nightmare Ability Draft rule.')
+
+    expect(abilityTags.abilities.bane_nightmare).toBeDefined()
+    const mechanics = getInnateAbilityMechanics('bane_nightmare')
+    const [nightmareFact] = adaptLegacyAbilityMechanics('bane_nightmare', mechanics)
+    expect(nightmareFact.effects).toContainEqual(
+      expect.objectContaining({
+        kind: 'status',
+        status: expect.objectContaining({
+          id: 'nightmare_sleep',
+          type: 'sleep',
+          disposition: 'debuff',
+        }),
+      }),
+    )
+    expect(nightmareFact.evidence.state).toBe('verified')
+    expect(nightmareFact.evidence.sources[0].url).toBe('https://liquipedia.net/dota2/Bane')
+
+    const nightmareCandidate = {
+      legacy: {
+        abilityName: 'bane_nightmare',
+        displayName: 'Nightmare',
+        mechanics,
+      },
+      canonical: {
+        abilityName: 'bane_nightmare',
+        displayName: 'Nightmare',
+        facts: adaptLegacyAbilityMechanics('bane_nightmare', mechanics),
+      },
+    }
+    const drafted = ['bane_nightmare']
+
+    const unrelatedHero = evaluateBoth(rule, {
+      legacy: [nightmareCandidate.legacy],
+      canonical: [nightmareCandidate.canonical],
+      heroName: 'unrelated_draft_model',
+      drafted,
+    })
+    expect(unrelatedHero.legacy).toHaveLength(1)
+    expect(unrelatedHero.canonical.map(comparableCanonical)).toEqual(
+      unrelatedHero.legacy.map(comparableLegacy),
+    )
+    expect(unrelatedHero.canonical[0]).toMatchObject({
+      scope: 'ability_granted',
+      selectorKind: 'ability',
+      matchedFactIds: [],
+    })
+
+    const unknownHero = evaluateBoth(rule, {
+      legacy: [nightmareCandidate.legacy],
+      canonical: [nightmareCandidate.canonical],
+      heroName: null,
+      drafted,
+    })
+    expect(unknownHero.canonical.map(comparableCanonical)).toEqual(
+      unknownHero.legacy.map(comparableLegacy),
+    )
+    expect(unknownHero.canonical).toHaveLength(1)
+
+    const missingGrant = evaluateBoth(rule, {
+      legacy: [nightmareCandidate.legacy],
+      canonical: [nightmareCandidate.canonical],
+      heroName: 'unrelated_draft_model',
+      drafted: [],
+    })
+    expect(missingGrant.legacy).toEqual([])
+    expect(missingGrant.canonical).toEqual([])
+
+    const otherBaneAbility = 'bane_fiends_grip'
+    expect(abilityTags.abilities[otherBaneAbility]).toBeDefined()
+    const wrongAbilityMechanics = getInnateAbilityMechanics(otherBaneAbility)
+    const wrongAbility = evaluateBoth(rule, {
+      legacy: [
+        {
+          abilityName: otherBaneAbility,
+          displayName: otherBaneAbility,
+          mechanics: wrongAbilityMechanics,
+        },
+      ],
+      canonical: [
+        {
+          abilityName: otherBaneAbility,
+          displayName: otherBaneAbility,
+          facts: adaptLegacyAbilityMechanics(otherBaneAbility, wrongAbilityMechanics),
+        },
+      ],
+      heroName: 'unrelated_draft_model',
+      drafted,
+    })
+    expect(wrongAbility.legacy).toEqual([])
+    expect(wrongAbility.canonical).toEqual([])
+  })
+
+  it('covers Beastmaster Inner Beast against real draft-pool summon and illusion facts', () => {
+    const rule = INNATE_RULES.find(
+      (entry) => entry.id === 'beastmaster-inner-beast-player-controlled-units',
+    )
+    if (!rule) throw new Error('Missing Beastmaster Inner Beast rule.')
+
+    const poolCandidates = legacyCandidates.filter(
+      (candidate) => abilityTags.abilities[candidate.abilityName] !== undefined,
+    )
+    const canonicalByAbility = new Map(
+      canonicalCandidates.map((candidate) => [candidate.abilityName, candidate]),
+    )
+    const matchedAbilityNames = new Set<string>()
+    const darkSeerMatches: CanonicalInnateModifierMatch[] = []
+
+    for (const legacyCandidate of poolCandidates) {
+      const canonicalCandidate = canonicalByAbility.get(legacyCandidate.abilityName)
+      if (!canonicalCandidate) {
+        throw new Error(`Missing canonical facts for ${legacyCandidate.abilityName}.`)
+      }
+      const requiredDraftedAbilities = [
+        ...new Set((legacyCandidate.mechanics ?? []).flatMap((mechanic) => mechanic.requiredAbilities ?? [])),
+      ]
+      const result = evaluateBoth(rule, {
+        legacy: [legacyCandidate],
+        canonical: [canonicalCandidate],
+        heroName: 'beastmaster',
+        drafted: requiredDraftedAbilities,
+      })
+
+      expect(result.canonical.map(comparableCanonical), legacyCandidate.abilityName).toEqual(
+        result.legacy.map(comparableLegacy),
+      )
+      for (const match of result.legacy) matchedAbilityNames.add(match.abilityName)
+      if (legacyCandidate.abilityName === 'dark_seer_wall_of_replica') {
+        darkSeerMatches.push(...result.canonical)
+      }
+    }
+
+    expect([...matchedAbilityNames].sort()).toEqual([
+      'antimage_counterspell',
+      'bane_fiends_grip',
+      'beastmaster_summon_razorback',
+      'broodmother_spawn_spiderlings',
+      'brewmaster_primal_split',
+      'chaos_knight_chaos_bolt',
+      'chaos_knight_phantasm',
+      'chen_holy_persuasion',
+      'dark_seer_wall_of_replica',
+      'enchantress_enchant',
+      'enigma_demonic_conversion',
+      'furion_force_of_nature',
+      'hoodwink_sharpshooter',
+      'invoker_forge_spirit_ad',
+      'lycan_summon_wolves',
+      'naga_siren_mirror_image',
+      'phantom_lancer_doppelwalk',
+      'phantom_lancer_juxtapose',
+      'phantom_lancer_spirit_lance',
+      'shadow_demon_disruption',
+      'skeleton_king_bone_guard',
+      'spectre_shadow_step',
+      'terrorblade_conjure_image',
+      'terrorblade_reflection',
+      'undying_tombstone',
+      'vengefulspirit_command_aura',
+      'warlock_rain_of_chaos',
+    ])
+    expect(darkSeerMatches).toHaveLength(1)
+    expect(darkSeerMatches[0].matchedFactIds).toEqual([
+      'dark_seer_wall_of_replica:0:illusion',
+    ])
+
+    const wrongModel = evaluateBoth(rule, {
+      legacy: [
+        {
+          abilityName: 'beastmaster_summon_razorback',
+          displayName: 'Summon Razorback',
+          mechanics: getInnateAbilityMechanics('beastmaster_summon_razorback'),
+        },
+      ],
+      canonical: [
+        {
+          abilityName: 'beastmaster_summon_razorback',
+          displayName: 'Summon Razorback',
+          facts: adaptLegacyAbilityMechanics(
+            'beastmaster_summon_razorback',
+            getInnateAbilityMechanics('beastmaster_summon_razorback'),
+          ),
+        },
+      ],
+      heroName: 'not_beastmaster',
+      drafted: [],
+    })
+    expect(wrongModel.legacy).toEqual([])
+    expect(wrongModel.canonical).toEqual([])
+
+    const familiarAbilityName = 'visage_summon_familiars'
+    expect(abilityTags.abilities[familiarAbilityName]).toBeDefined()
+    const familiarMechanics = getInnateAbilityMechanics(familiarAbilityName)
+    expect(familiarMechanics).toEqual(
+      expect.arrayContaining([expect.objectContaining({ kind: 'summon', unitType: 'familiar' })]),
+    )
+    const familiar = evaluateBoth(rule, {
+      legacy: [
+        {
+          abilityName: familiarAbilityName,
+          displayName: familiarAbilityName,
+          mechanics: familiarMechanics,
+        },
+      ],
+      canonical: [
+        {
+          abilityName: familiarAbilityName,
+          displayName: familiarAbilityName,
+          facts: adaptLegacyAbilityMechanics(familiarAbilityName, familiarMechanics),
+        },
+      ],
+      heroName: 'beastmaster',
+      drafted: [],
+    })
+    expect(familiar.legacy).toEqual([])
+    expect(familiar.canonical).toEqual([])
+
+    const skeletonKingReincarnation = getInnateAbilityMechanics('skeleton_king_reincarnation')
+    expect(skeletonKingReincarnation).toEqual(
+      expect.arrayContaining([expect.objectContaining({ kind: 'summon', unitType: undefined })]),
+    )
+    const unknownSummonType = evaluateBoth(rule, {
+      legacy: [
+        {
+          abilityName: 'skeleton_king_reincarnation',
+          displayName: 'Reincarnation',
+          mechanics: skeletonKingReincarnation,
+        },
+      ],
+      canonical: [
+        {
+          abilityName: 'skeleton_king_reincarnation',
+          displayName: 'Reincarnation',
+          facts: adaptLegacyAbilityMechanics('skeleton_king_reincarnation', skeletonKingReincarnation),
+        },
+      ],
+      heroName: 'beastmaster',
+      drafted: [],
+    })
+    expect(unknownSummonType.legacy).toEqual([])
+    expect(unknownSummonType.canonical).toEqual([])
+
+    const modelRestrictedIllusion = getInnateAbilityMechanics('grimstroke_soul_chain')
+    const wrongOwnerIllusion = evaluateBoth(rule, {
+      legacy: [
+        {
+          abilityName: 'grimstroke_soul_chain',
+          displayName: 'Soulbind',
+          mechanics: modelRestrictedIllusion,
+        },
+      ],
+      canonical: [
+        {
+          abilityName: 'grimstroke_soul_chain',
+          displayName: 'Soulbind',
+          facts: adaptLegacyAbilityMechanics('grimstroke_soul_chain', modelRestrictedIllusion),
+        },
+      ],
+      heroName: 'beastmaster',
+      drafted: [],
+    })
+    expect(wrongOwnerIllusion.legacy).toEqual([])
+    expect(wrongOwnerIllusion.canonical).toEqual([])
   })
 
   it('preserves both directed Battle Stance transitions and Troll model ownership', () => {

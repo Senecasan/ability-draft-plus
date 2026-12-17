@@ -1,7 +1,7 @@
 import type { DraftPlanMatch } from './draft-plan-engine'
 import type { MechanicFactMatch } from './mechanic-fact-matcher'
 import type { DraftContextCompleteness } from './mechanic-draft-context'
-import type { AbilityInteractionResult } from './ability-interaction-engine'
+import type { AbilityInteractionMatch } from './ability-interaction-engine'
 
 export const MECHANIC_SHADOW_CATEGORIES = [
   'event_reaction',
@@ -40,7 +40,7 @@ export interface MechanicShadowComparisonSnapshot {
 export interface BuildMechanicShadowComparisonInput {
   completeness: DraftContextCompleteness
   legacyPairMatches: readonly Pick<
-    AbilityInteractionResult,
+    AbilityInteractionMatch,
     'sourceAbilityName' | 'candidateAbilityName'
   >[]
   legacyDraftPlanMatches: readonly Pick<DraftPlanMatch, 'plan' | 'abilityName'>[]

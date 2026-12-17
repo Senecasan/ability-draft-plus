@@ -128,6 +128,17 @@ Three rules do have a **narrow, directly typed sub-effect** already represented 
 
 This yields **3 rules with verified typed sub-effects, 0 fully mapped innate rules**. The new `innateTypedSubeffectCoverage` field reports the exact fact IDs, evidence URLs and residual gaps. It deliberately does not raise `canonicalMatcherReady` or change the 18-rule `partial` disposition. The remaining five utility rules and all other legacy effect categories still require rule-specific effect evidence.
 
+A fourth rule now has a pair of **directional transformation sub-effects**:
+
+| Innate rule | Drafted source ability | Typed transition | Condition |
+|---|---|---|---|
+| `troll-warlord-battle-stance-whirling-axes` | `troll_warlord_whirling_axes_melee` | `battle_stance: enabled` | Hero model `trollwarlord` |
+| `troll-warlord-battle-stance-whirling-axes` | `troll_warlord_whirling_axes_ranged` | `battle_stance: disabled` | Hero model `trollwarlord` |
+
+Both Whirling Axes abilities are independently draftable. The canonical transformation payload records only the direction of the toggle; it does not yet model Battle Stance's melee attack-time/range changes, armor scaling, attack-form side effects or persistence. A transformation without an explicit target ID and state remains untyped. The adapter does not infer a direction from `kind: transformation` alone. [Liquipedia](https://liquipedia.net/dota2/Troll_Warlord) · [official Troll Warlord page](https://www.dota2.com/hero/trollwarlord)
+
+The separate `innateTypedTransformationCoverage` audit field asserts both fact IDs, the on/off state, the Troll model condition, Ability Draft availability and verified evidence URL. In total, **4 of 18 rules have at least one typed sub-effect (5 facts across the ability-grant and transformation mappings), while 0 of 18 rules are fully mapped**. All 18 remain `partial`; this does not change `canonicalMatcherReady`, nor does it wire the matcher into production.
+
 ## Legacy draft-plan families
 
 | Legacy family | Canonical mapping | Parity state | What is actually proven | Still missing |

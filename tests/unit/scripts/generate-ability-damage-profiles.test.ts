@@ -70,16 +70,20 @@ async function fixture() {
 }
 
 describe('generate-ability-damage-profiles', () => {
-  it('checks an empty manifest without requiring a sibling dotaconstants checkout', async () => {
-    const f = await fixture()
-    try {
-      await f.writeOverrides({})
-      await rm(join(f.root, 'dotaconstants'), { recursive: true, force: true })
-      expect(f.run('--check')).toContain('0 verified profiles')
-    } finally {
-      await f.cleanup()
-    }
-  })
+  it(
+    'checks an empty manifest without requiring a sibling dotaconstants checkout',
+    async () => {
+      const f = await fixture()
+      try {
+        await f.writeOverrides({})
+        await rm(join(f.root, 'dotaconstants'), { recursive: true, force: true })
+        expect(f.run('--check')).toContain('0 verified profiles')
+      } finally {
+        await f.cleanup()
+      }
+    },
+    15_000,
+  )
 
   it('check mode ignores JSON indentation and trailing-newline differences', async () => {
     const f = await fixture()

@@ -30,7 +30,8 @@ describe('status mechanics inventory', () => {
     expect(countBy(inventory.statuses.map(({ dispel }) => dispel))).toEqual({
       strong: 11,
       unknown: 6,
-      omitted: 14,
+      death_only: 1,
+      omitted: 18,
     })
     expect(
       countBy(inventory.statuses.map(({ debuffImmunity }) => debuffImmunity)),
@@ -67,7 +68,7 @@ describe('status mechanics inventory', () => {
     expect(stickyNapalmSlow?.effectiveTargetTeam).toBe('enemy')
   })
 
-  it('records only the two exact status consumers that exist in the source registry', () => {
+  it('records all exact and type-level status consumer selectors in the source registry', () => {
     const inventory = buildStatusMechanicsInventory()
 
     expect(inventory.relationshipCount).toBe(3)

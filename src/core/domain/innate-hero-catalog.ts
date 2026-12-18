@@ -13,6 +13,16 @@ export interface InnateHeroProfile {
   verifiedPatch: '7.42a'
   /** Provenance for the innate name and current patch review. */
   evidence: string
+  /** Ability Draft abilities confirmed for a pending hero model; informational until runtime data ships. */
+  draftableAbilityNames?: readonly string[]
+  /** Generated/runtime assets that still prevent end-to-end support. */
+  blockingArtifacts?: readonly (
+    | 'hero_metadata'
+    | 'hero_database'
+    | 'ability_classifier'
+    | 'ability_tags'
+    | 'hero_model_templates'
+  )[]
 }
 
 const SENSEOS_CATALOG_EVIDENCE =
@@ -793,7 +803,20 @@ export const PENDING_INNATE_HERO_PROFILES: readonly InnateHeroProfile[] = [
     heroName: 'bex',
     innateName: 'Mouth of Madness',
     verifiedPatch: '7.42a',
+    draftableAbilityNames: [
+      'bex_cosmic_horrors',
+      'bex_eldritch_grasp',
+      'bex_shriek',
+      'bex_howling_mass',
+    ],
+    blockingArtifacts: [
+      'hero_metadata',
+      'hero_database',
+      'ability_classifier',
+      'ability_tags',
+      'hero_model_templates',
+    ],
     evidence:
-      'https://www.dota2.com/bex — Valve identifies Mouth of Madness as Bex & Bogg’s innate; generated hero metadata/classifier refresh is still pending.',
+      'https://www.dota2.com/bex — Valve identifies Mouth of Madness as Bex & Bogg’s innate. https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability_draft_updates_in_last_patch/ — December 10 community report says Bex & Bogg and its draftable abilities entered Ability Draft. Generated hero metadata, ability database/tags, model assets and classifier still require refresh before end-to-end support.',
   },
 ]

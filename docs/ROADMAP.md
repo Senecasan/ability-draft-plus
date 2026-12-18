@@ -4,6 +4,21 @@ Baseline: `main` at `e92f71e` (v3.3.0), audited across Electron Main, `src/core/
 
 > **Branch note:** Local unmerged branch `claude/stream-performance-optimization-b8e5b3` holds two unmerged commits (`f137b04` GSI ability-bar identity mapping for spectated players; `e988649` [MID_STREAM_RUNBOOK.md](../docs/MID_STREAM_RUNBOOK.md) + hotfix scripts investigating first-rescan template & model-tile stalls). Review and cherry-pick/discard intentionally before cutting the next release.
 
+## Stage 3.11 — Current-patch catalogue & runtime readiness
+
+- [x] **Record the December 10, 2026 Ability Draft compatibility changes**
+  - Bex & Bogg's four core Q/W/E/R abilities and Ogre Magi Multicast are recorded as community-reported draft-pool additions; the three documented Aghanim side-grants (Zombie Bite, Minefield Sign and Burning Army) are recorded separately.
+  - Community-sourced entries remain `needs_retest`; they are not presented as Valve patch notes or wired into production recommendations.
+- [ ] **Ship end-to-end Bex support**
+  - Refresh the generated hero roster, hero/ability seed DB, ability tags, ML classifier/classes and model-template path together. Keep Mouth of Madness pending until those runtime artifacts are present and validated.
+- [ ] **Restore role-shift seed readiness**
+  - Resolve the current seed audit result (0/513 abilities and 0/127 heroes with populated shift rows); document the first-run degraded state or refresh the seed after a verified Windrun import.
+- [ ] **Close runtime reliability and security debt**
+  - Review fatal exception shutdown/recovery semantics and triage the 22 moderate npm audit advisories by production reachability.
+- [ ] **Exercise the real draft lifecycle in E2E**
+  - Cover overlay click-through, pool scan, OCR/GSI pick attribution, My Spot/My Model recomputation, rescan, and multi-monitor/DPI behavior before release promotion.
+
+
 ---
 
 ## Phase 1 — P0 Correctness, Type Safety & Seed DB Integrity

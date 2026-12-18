@@ -5,7 +5,7 @@
  * it records draft-pool additions, granted abilities, mutual exclusions and
  * historical fixes. It is informational until a consumer explicitly opts in.
  *
- * Source: Valve Summer Scrub 2026.
+ * Evidence sources: Valve patch notes plus explicitly labeled community patch reports.
  */
 
 export type AbilityDraftCompatibilityKind =
@@ -15,7 +15,9 @@ export type AbilityDraftCompatibilityKind =
   | 'mutual_exclusion'
   | 'fixed_bug'
 
-export type AbilityDraftCompatibilityConfidence = 'official_patch_note'
+export type AbilityDraftCompatibilityConfidence =
+  | 'official_patch_note'
+  | 'community_patch_report'
 
 export interface AbilityDraftCompatibilityRecord {
   id: string
@@ -33,13 +35,15 @@ export interface AbilityDraftCompatibilityRecord {
   /** Whether this behavior has been rechecked after its source patch. */
   verificationStatus: 'needs_retest' | 'historical_fix'
   confidence: AbilityDraftCompatibilityConfidence
-  sourcePatch: 'Summer Scrub 2026' | '7.41d'
+  sourcePatch: 'Summer Scrub 2026' | '7.41d' | 'December 2026 Ability Draft update'
   sourceUrl: string
   note: string
 }
 
 const VALVE_SUMMER_SCRUB_SOURCE = 'https://www.dota2.com/summerscrub2026'
 const VALVE_741D_SOURCE = 'https://www.dota2.com/news/updates/80190?l=english'
+const REDDIT_DECEMBER_ABILITY_DRAFT_SOURCE =
+  'https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability_draft_updates_in_last_patch/'
 
 export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityRecord[] = [
   {
@@ -185,4 +189,89 @@ export const ABILITY_DRAFT_COMPATIBILITY: readonly AbilityDraftCompatibilityReco
     sourceUrl: VALVE_SUMMER_SCRUB_SOURCE,
     note: 'Valve fixed an unintended side-grant or draft dependency involving this ability.',
   })),
+
+  // December 10 Ability Draft changes reported by the community. These records
+  // are intentionally marked for retest and are not represented as Valve patch
+  // notes. Bex's innate, Engorge sub-ability and Scepter-only Tendril are not
+  // independent draft-pool additions.
+  ...[
+    [
+      'bex-cosmic-horrors-draft-pool-addition',
+      'Bex & Bogg — Cosmic Horrors',
+      'The Bex & Bogg Q ability is reported draftable in Ability Draft.',
+    ],
+    [
+      'bex-eldritch-grasp-draft-pool-addition',
+      'Bex & Bogg — Eldritch Grasp',
+      'The Bex & Bogg W ability is reported draftable in Ability Draft.',
+    ],
+    [
+      'bex-shriek-of-shuggoth-draft-pool-addition',
+      'Bex & Bogg — Shriek of Shuggoth',
+      'The Bex & Bogg E ability is reported draftable in Ability Draft.',
+    ],
+    [
+      'bex-howling-mass-draft-pool-addition',
+      'Bex & Bogg — The Howling Mass',
+      'The Bex & Bogg R ability is reported draftable in Ability Draft.',
+    ],
+    [
+      'ogre-magi-multicast-draft-pool-addition',
+      'Ogre Magi — Multicast',
+      'Multicast is reported newly draftable; the mode-specific parameters are a 600 radius and 0.6 second delay.',
+    ],
+  ].map(([id, sourceAbility, note]) => ({
+    id,
+    kind: 'draft_pool_addition' as const,
+    sourceAbility,
+    mode: 'ability_draft' as const,
+    status: 'documented_rule' as const,
+    verificationStatus: 'needs_retest' as const,
+    confidence: 'community_patch_report' as const,
+    sourcePatch: 'December 2026 Ability Draft update' as const,
+    sourceUrl: REDDIT_DECEMBER_ABILITY_DRAFT_SOURCE,
+    note,
+  })),
+  {
+    id: 'undying-flesh-golem-zombie-bite-shard-grant',
+    kind: 'granted_ability',
+    sourceAbility: 'Undying — Flesh Golem',
+    relatedAbility: 'Zombie Bite',
+    requirement: 'aghanims_shard',
+    mode: 'ability_draft',
+    status: 'documented_rule',
+    verificationStatus: 'needs_retest',
+    confidence: 'community_patch_report',
+    sourcePatch: 'December 2026 Ability Draft update',
+    sourceUrl: REDDIT_DECEMBER_ABILITY_DRAFT_SOURCE,
+    note: "Drafting Flesh Golem is reported to grant Zombie Bite with Aghanim's Shard.",
+  },
+  {
+    id: 'techies-proximity-mines-minefield-sign-scepter-grant',
+    kind: 'granted_ability',
+    sourceAbility: 'Techies — Proximity Mines',
+    relatedAbility: 'Minefield Sign',
+    requirement: 'aghanims_scepter',
+    mode: 'ability_draft',
+    status: 'documented_rule',
+    verificationStatus: 'needs_retest',
+    confidence: 'community_patch_report',
+    sourcePatch: 'December 2026 Ability Draft update',
+    sourceUrl: REDDIT_DECEMBER_ABILITY_DRAFT_SOURCE,
+    note: "Drafting Proximity Mines is reported to grant Minefield Sign with Aghanim's Scepter.",
+  },
+  {
+    id: 'clinkz-skeleton-walk-burning-army-scepter-grant',
+    kind: 'granted_ability',
+    sourceAbility: 'Clinkz — Skeleton Walk',
+    relatedAbility: 'Burning Army',
+    requirement: 'aghanims_scepter',
+    mode: 'ability_draft',
+    status: 'documented_rule',
+    verificationStatus: 'needs_retest',
+    confidence: 'community_patch_report',
+    sourcePatch: 'December 2026 Ability Draft update',
+    sourceUrl: REDDIT_DECEMBER_ABILITY_DRAFT_SOURCE,
+    note: "Drafting Skeleton Walk is reported to grant Burning Army with Aghanim's Scepter.",
+  },
 ] as const

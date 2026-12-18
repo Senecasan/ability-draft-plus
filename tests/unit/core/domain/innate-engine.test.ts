@@ -43,7 +43,23 @@ describe('INNATE_HERO_CATALOG', () => {
   it('keeps Bex explicitly pending instead of pretending generated hero data contains it', () => {
     expect(INNATE_HERO_CATALOG.some((profile) => profile.heroName === 'bex')).toBe(false)
     expect(PENDING_INNATE_HERO_PROFILES).toEqual([
-      expect.objectContaining({ heroName: 'bex', innateName: 'Mouth of Madness' }),
+      expect.objectContaining({
+        heroName: 'bex',
+        innateName: 'Mouth of Madness',
+        draftableAbilityNames: [
+          'bex_cosmic_horrors',
+          'bex_eldritch_grasp',
+          'bex_shriek',
+          'bex_howling_mass',
+        ],
+        blockingArtifacts: [
+          'hero_metadata',
+          'hero_database',
+          'ability_classifier',
+          'ability_tags',
+          'hero_model_templates',
+        ],
+      }),
     ])
   })
 

@@ -44,16 +44,6 @@ jobs:
           retention-days: 7
       - run: npm run typecheck
       - run: npm run lint
-      - name: Temporary formatter snapshot
-        shell: pwsh
-        run: |
-          npx prettier --write src/main/ipc/dev-handlers.ts src/main/services/dev-control-service.ts
-          Write-Output '--- FORMATTED DEV HANDLERS START ---'
-          Get-Content -Raw src/main/ipc/dev-handlers.ts
-          Write-Output '--- FORMATTED DEV HANDLERS END ---'
-          Write-Output '--- FORMATTED DEV CONTROL START ---'
-          Get-Content -Raw src/main/services/dev-control-service.ts
-          Write-Output '--- FORMATTED DEV CONTROL END ---'
       - run: npm run format:check
       - run: node .agents/skills/i18n-sync/scripts/check-i18n.mjs
       - run: node .agents/skills/quality-and-release/scripts/audit-seed-data.mjs

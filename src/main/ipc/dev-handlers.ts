@@ -134,7 +134,8 @@ export function registerDevHandlers(appStore: AppStore, dbService: DatabaseServi
       if (data.purgeExisting) {
         return {
           success: false,
-          error: 'Guided capture never deletes or archives existing samples. Existing data is preserved.',
+          error:
+            'Guided capture never deletes or archives existing samples. Existing data is preserved.',
         }
       }
 
@@ -190,7 +191,9 @@ export function registerDevHandlers(appStore: AppStore, dbService: DatabaseServi
       return {
         success: true,
         output:
-          'Guided capture launched in a separate console (' + missing.length + ' ability target(s)). ' +
+          'Guided capture launched in a separate console (' +
+          missing.length +
+          ' ability target(s)). ' +
           'Keep Dota 2 in Ability Draft. The tool asks you to confirm all 12 hero positions before each capture; it does not control mouse or keyboard.',
       }
     },
@@ -237,7 +240,9 @@ export function registerDevHandlers(appStore: AppStore, dbService: DatabaseServi
       return {
         success: true,
         output:
-          'Guided model-tile capture launched (' + sets + ' unique tile(s) per hero). ' +
+          'Guided model-tile capture launched (' +
+          sets +
+          ' unique tile(s) per hero). ' +
           'Confirm the 12 hero positions for each frame; 48x48 model tiles are stored separately from ability-classifier data.',
       }
     },
@@ -344,7 +349,10 @@ export function registerDevHandlers(appStore: AppStore, dbService: DatabaseServi
     if (!existsSync(dataDir)) {
       return {
         success: false,
-        error: 'Prepared dataset not found at ' + dataDir + '. Run prepare_dataset.py first and review its manifest.',
+        error:
+          'Prepared dataset not found at ' +
+          dataDir +
+          '. Run prepare_dataset.py first and review its manifest.',
       }
     }
 
@@ -357,7 +365,8 @@ export function registerDevHandlers(appStore: AppStore, dbService: DatabaseServi
     logger.info('Validated dataset uploader launched', { dataDir })
     return {
       success: true,
-      output: 'Dataset uploader launched. Review the numeric version and destination in the console before upload; AWS credentials are read from your local AWS CLI configuration.',
+      output:
+        'Dataset uploader launched. Review the numeric version and destination in the console before upload; AWS credentials are read from your local AWS CLI configuration.',
     }
   })
 

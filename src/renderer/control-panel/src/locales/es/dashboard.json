@@ -6,7 +6,13 @@
     "database": "Base de datos",
     "dataFreshness": "Actualidad de los datos",
     "neverUpdated": "Nunca actualizado",
-    "mlGapsBadge": "{{count}} nuevas"
+    "mlGapsBadge": "{{count}} nuevas",
+    "roleScoring": "Puntuación por rol",
+    "roleScoringChecking": "Comprobando datos de roles…",
+    "roleScoringUnavailable": "Datos de roles no disponibles",
+    "roleScoringPartial": "Cobertura parcial de datos",
+    "roleScoringReady": "Datos de roles disponibles",
+    "roleScoringCoverage": "Habilidades: {{abilityCount}}/{{abilityTotal}} · modelos de héroe: {{heroCount}}/{{heroTotal}}"
   },
   "resolutionSource": {
     "preset": "Coordenadas predefinidas",

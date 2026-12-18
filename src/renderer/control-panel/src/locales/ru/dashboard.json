@@ -6,7 +6,13 @@
     "database": "База данных",
     "dataFreshness": "Актуальность данных",
     "neverUpdated": "Ещё не обновлялись",
-    "mlGapsBadge": "{{count}} новых"
+    "mlGapsBadge": "{{count}} новых",
+    "roleScoring": "Ролевые рекомендации",
+    "roleScoringChecking": "Проверка shift-данных…",
+    "roleScoringUnavailable": "Shift-данные недоступны",
+    "roleScoringPartial": "Shift-данные заполнены частично",
+    "roleScoringReady": "Shift-данные доступны",
+    "roleScoringCoverage": "Способности: {{abilityCount}}/{{abilityTotal}} · модели героев: {{heroCount}}/{{heroTotal}}"
   },
   "resolutionSource": {
     "preset": "Координаты из пресета",

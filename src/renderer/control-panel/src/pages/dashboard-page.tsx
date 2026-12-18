@@ -1,5 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { Brain, Monitor, Database, Calendar } from 'lucide-react'
+import { Activity, Brain, Monitor, Database, Calendar } from 'lucide-react'
+import {
+  getRoleShiftCoverageStatus,
+  type RoleShiftCoverageStatus,
+} from '@core/domain/role-shift-coverage'
 import { StatusCard } from '@/components/dashboard/status-card'
 import { QuickActions } from '@/components/dashboard/quick-actions'
 import { SystemInfoCard } from '@/components/dashboard/system-info-card'
@@ -33,6 +37,28 @@ export function DashboardPage() {
   const activeResolution = useAppStore((s) => s.activeResolution)
   const activeResolutionSource = useAppStore((s) => s.activeResolutionSource)
   const scraperLastUpdated = useAppStore((s) => s.scraperLastUpdated)
+  const roleShiftCoverage = useAppStore((s) => s.roleShiftCoverage)
+  const roleShiftStatus = getRoleShiftCoverageStatus(roleShiftCoverage)
+  const roleShiftStatusLabel: Record<RoleShiftCoverageStatus, string> = {
+    checking: t('statusCards.roleScoringChecking'),
+    unavailable: t('statusCards.roleScoringUnavailable'),
+    partial: t('statusCards.roleScoringPartial'),
+    ready: t('statusCards.roleScoringReady'),
+  }
+  const roleShiftStatusColor = {
+    checking: 'gray',
+    unavailable: 'yellow',
+    partial: 'yellow',
+    ready: 'green',
+  } as const
+  const roleShiftCoverageDetail = roleShiftCoverage
+    ? t('statusCards.roleScoringCoverage', {
+        abilityCount: roleShiftCoverage.abilityRowsWithGpmShift,
+        abilityTotal: roleShiftCoverage.abilityRows,
+        heroCount: roleShiftCoverage.heroRowsWithGpmShift,
+        heroTotal: roleShiftCoverage.heroRows,
+      })
+    : undefined
 
   const overlayValue =
     overlayActive && activeResolution
@@ -44,7 +70,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <FirstRunChecklist />
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <StatusCard
           icon={Brain}
           label={t('statusCards.mlWorker')}
@@ -73,6 +99,13 @@ export function DashboardPage() {
           label={t('statusCards.database')}
           value={tc('status.connected')}
           color="green"
+        />
+        <StatusCard
+          icon={Activity}
+          label={t('statusCards.roleScoring')}
+          value={roleShiftStatusLabel[roleShiftStatus]}
+          color={roleShiftStatusColor[roleShiftStatus]}
+          detail={roleShiftCoverageDetail}
         />
         <StatusCard
           icon={Calendar}

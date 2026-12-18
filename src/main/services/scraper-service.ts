@@ -9,6 +9,7 @@ import {
 } from '@core/scraper'
 import type { ScraperDeps, LiquipediaDeps } from '@core/scraper'
 import type { MlModelGaps } from '@core/ml/staleness-detector'
+import { buildRoleShiftCoverage } from '@core/domain/role-shift-coverage'
 import type { DatabaseService } from './database-service'
 import type { AppStore } from '../store/app-store'
 import { loadClientTag } from './api-config'
@@ -64,8 +65,20 @@ export function createScraperService(
   let isWindrunRunning = false
   let isLiquipediaRunning = false
 
+  const syncRoleShiftCoverage = (): void => {
+    appStore.setState({
+      roleShiftCoverage: buildRoleShiftCoverage(
+        dbService.abilities.getAllShifts(),
+        dbService.heroes.getAllShifts(),
+      ),
+    })
+  }
+
   return {
     restorePersistedState() {
+      // Role scoring readiness is derived from actual DB values, not the last scrape date.
+      syncRoleShiftCoverage()
+
       // Restore persisted model gaps from metadata table
       const persistedGaps = dbService.metadata.get('ml_model_gaps')
       if (persistedGaps) {
@@ -156,6 +169,9 @@ export function createScraperService(
           })
         })
         .finally(() => {
+          // Shift enrichment is non-fatal and may fail after stats have updated;
+          // refresh coverage regardless of the overall scrape result.
+          syncRoleShiftCoverage()
           isWindrunRunning = false
         })
     },

@@ -6,7 +6,13 @@
     "database": "Database",
     "dataFreshness": "Data Freshness",
     "neverUpdated": "Never updated",
-    "mlGapsBadge": "{{count}} new"
+    "mlGapsBadge": "{{count}} new",
+    "roleScoring": "Role Scoring",
+    "roleScoringChecking": "Checking shift data…",
+    "roleScoringUnavailable": "Shift data unavailable",
+    "roleScoringPartial": "Partial shift coverage",
+    "roleScoringReady": "Shift data available",
+    "roleScoringCoverage": "{{abilityCount}}/{{abilityTotal}} abilities · {{heroCount}}/{{heroTotal}} hero models"
   },
   "resolutionSource": {
     "preset": "Preset coordinates",

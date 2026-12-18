@@ -6,7 +6,13 @@
     "database": "База даних",
     "dataFreshness": "Актуальність даних",
     "neverUpdated": "Ще не оновлювалися",
-    "mlGapsBadge": "{{count}} нових"
+    "mlGapsBadge": "{{count}} нових",
+    "roleScoring": "Рольова оцінка",
+    "roleScoringChecking": "Перевірка shift-даних…",
+    "roleScoringUnavailable": "Shift-дані недоступні",
+    "roleScoringPartial": "Shift-дані заповнені частково",
+    "roleScoringReady": "Shift-дані доступні",
+    "roleScoringCoverage": "Здібності: {{abilityCount}}/{{abilityTotal}} · моделі героїв: {{heroCount}}/{{heroTotal}}"
   },
   "resolutionSource": {
     "preset": "Координати з пресету",

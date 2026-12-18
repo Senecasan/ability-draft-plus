@@ -6,7 +6,13 @@
     "database": "Tietokanta",
     "dataFreshness": "Datan tuoreus",
     "neverUpdated": "Ei koskaan päivitetty",
-    "mlGapsBadge": "{{count}} uutta"
+    "mlGapsBadge": "{{count}} uutta",
+    "roleScoring": "Roolipisteytys",
+    "roleScoringChecking": "Tarkistetaan roolidataa…",
+    "roleScoringUnavailable": "Roolidata ei ole saatavilla",
+    "roleScoringPartial": "Roolidatan kattavuus on osittainen",
+    "roleScoringReady": "Roolidata on saatavilla",
+    "roleScoringCoverage": "Kyvyt: {{abilityCount}}/{{abilityTotal}} · sankarimallit: {{heroCount}}/{{heroTotal}}"
   },
   "resolutionSource": {
     "preset": "Esiasetetut koordinaatit",

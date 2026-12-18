@@ -34,6 +34,7 @@ export function createAppStore() {
     mlStatus: 'idle',
     mlError: null,
     mlModelGaps: null,
+    roleShiftCoverage: null,
     scraperStatus: 'idle',
     scraperMessage: null,
     scraperLastUpdated: null,

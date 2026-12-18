@@ -6,7 +6,13 @@
     "database": "数据库",
     "dataFreshness": "数据新鲜度",
     "neverUpdated": "从未更新",
-    "mlGapsBadge": "{{count}} 个新增"
+    "mlGapsBadge": "{{count}} 个新增",
+    "roleScoring": "分路评分",
+    "roleScoringChecking": "正在检查分路数据…",
+    "roleScoringUnavailable": "分路数据不可用",
+    "roleScoringPartial": "分路数据不完整",
+    "roleScoringReady": "分路数据可用",
+    "roleScoringCoverage": "技能：{{abilityCount}}/{{abilityTotal}} · 英雄模型：{{heroCount}}/{{heroTotal}}"
   },
   "resolutionSource": {
     "preset": "预设坐标",

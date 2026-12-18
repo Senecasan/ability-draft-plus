@@ -6,7 +6,13 @@
     "database": "Database",
     "dataFreshness": "Freshness ng Data",
     "neverUpdated": "Hindi pa na-update",
-    "mlGapsBadge": "{{count}} bago"
+    "mlGapsBadge": "{{count}} bago",
+    "roleScoring": "Role Scoring",
+    "roleScoringChecking": "Sinusuri ang role data…",
+    "roleScoringUnavailable": "Hindi available ang role data",
+    "roleScoringPartial": "Bahagya lang ang role data",
+    "roleScoringReady": "Available ang role data",
+    "roleScoringCoverage": "Abilities: {{abilityCount}}/{{abilityTotal}} · hero models: {{heroCount}}/{{heroTotal}}"
   },
   "resolutionSource": {
     "preset": "Preset na coordinates",

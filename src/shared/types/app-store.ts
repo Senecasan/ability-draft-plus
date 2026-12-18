@@ -2,6 +2,14 @@ import type { MlModelGaps } from '@core/ml/staleness-detector'
 import type { LayoutSource } from '@shared/ipc/api'
 import type { SupportedLanguage } from '@shared/constants/defaults'
 
+/** Current read-only coverage of the Windrun shift inputs used by role scoring. */
+export interface RoleShiftCoverage {
+  abilityRows: number
+  abilityRowsWithGpmShift: number
+  heroRows: number
+  heroRowsWithGpmShift: number
+}
+
 // @DEV-GUIDE: AppStore state shape and action constants for @zubridge dispatch.
 // Shared between main process (appStore.setState) and renderers (useAppStore hook).
 // APP_ACTIONS constants are string identifiers for dispatch:
@@ -33,6 +41,9 @@ export type AppStoreState = {
 
   // ML Model Gaps (staleness detection)
   mlModelGaps: MlModelGaps | null
+
+  // Windrun role-scoring shift inputs (measured from the active local DB).
+  roleShiftCoverage: RoleShiftCoverage | null
 
   // Scraper Status
   scraperStatus: 'idle' | 'running' | 'error'

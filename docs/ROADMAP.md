@@ -18,6 +18,7 @@ Baseline: `main` at `e92f71e` (v3.3.0), audited across Electron Main, `src/core/
   - [x] Make uncaught exceptions and unhandled rejections request a fatal shutdown; drain cleanup once and continue through individual cleanup-step failures before exiting.
   - Review the 22 moderate npm audit advisories by production reachability and apply safe dependency updates.
 - [ ] **Exercise the real draft lifecycle in E2E**
+  - [x] Verify spectator GSI POST → parser → SSE board propagation for game phase, Radiant/Dire player names and hero model names, using an ephemeral loopback port.
   - Cover overlay click-through, pool scan, OCR/GSI pick attribution, My Spot/My Model recomputation, rescan, and multi-monitor/DPI behavior before release promotion.
 
 

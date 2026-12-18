@@ -1,5 +1,6 @@
 import { test, expect, _electron as electron } from '@playwright/test'
 import { resolve } from 'path'
+import { createServer } from 'net'
 
 
 async function readSseMessage(
@@ -23,6 +24,25 @@ async function readSseMessage(
 
     return JSON.parse(dataLine.slice('data: '.length)) as unknown
   }
+}
+
+
+async function getAvailablePort(): Promise<number> {
+  const server = createServer()
+  await new Promise<void>((resolvePromise, reject) => {
+    server.once('error', reject)
+    server.listen(0, '127.0.0.1', () => resolvePromise())
+  })
+
+  const address = server.address()
+  if (!address || typeof address === 'string') {
+    throw new Error('Could not resolve the reserved loopback port')
+  }
+
+  await new Promise<void>((resolvePromise, reject) => {
+    server.close((error) => (error ? reject(error) : resolvePromise()))
+  })
+  return address.port
 }
 
 interface GsiSseMessage {
@@ -89,7 +109,7 @@ test('stream server serves the board and SSE endpoint', async () => {
   const { app, window } = await launchReadyControlPanel()
   try {
     // Start the stream server through the same IPC surface the Streaming page uses
-    const startResult = await window.evaluate(async () => {
+    const startResult = await window.evaluate(async (port: number) => {
       const api = (
         window as unknown as {
           electronApi: {
@@ -127,6 +147,7 @@ test('stream server serves the board and SSE endpoint', async () => {
 
 test('GSI spectator snapshots update the stream SSE board', async () => {
   const { app, window } = await launchReadyControlPanel()
+  const streamPort = await getAvailablePort()
   let reader: ReadableStreamDefaultReader<Uint8Array> | null = null
 
   try {
@@ -138,11 +159,11 @@ test('GSI spectator snapshots update the stream SSE board', async () => {
           }
         }
       ).electronApi
-      return api.invoke('stream:start', { port: 58874 })
-    })
+      return api.invoke('stream:start', { port })
+    }, streamPort)
     expect(startResult).toMatchObject({ success: true })
 
-    const sseResponse = await fetch('http://127.0.0.1:58874/events', {
+    const sseResponse = await fetch(`http://127.0.0.1:${streamPort}/events`, {
       headers: { Accept: 'text/event-stream' },
     })
     expect(sseResponse.status).toBe(200)
@@ -153,7 +174,7 @@ test('GSI spectator snapshots update the stream SSE board', async () => {
     expect(initialMessage.type).toBe('state')
     expect(initialMessage.payload.gsi.connected).toBe(false)
 
-    const gsiResponse = await fetch('http://127.0.0.1:58874/gsi', {
+    const gsiResponse = await fetch(`http://127.0.0.1:${streamPort}/gsi`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

@@ -366,7 +366,9 @@ export function registerDevHandlers(appStore: AppStore, dbService: DatabaseServi
     return {
       success: true,
       output:
-        'Dataset uploader launched. Review the numeric version and destination in the console before upload; AWS credentials are read from your local AWS CLI configuration.',
+        'Dataset uploader launched. Review the archive summary and destination, ' +
+        'then type UPLOAD in the console to confirm the S3 transfer; AWS credentials ' +
+        'are read from your local AWS CLI configuration.',
     }
   })
 

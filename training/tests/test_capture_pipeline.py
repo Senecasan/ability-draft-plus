@@ -1,16 +1,20 @@
 """Tests for provenance checks, manual slot mapping, and real-frame cropping."""
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from gather_missing_data import ask_session_id
 
 from capture_pipeline import (
     CaptureError,
@@ -19,18 +23,84 @@ from capture_pipeline import (
     load_verified_targets,
     model_tile_coordinate,
     parse_hero_roster,
+    read_manifest_hashes,
     slot_coordinate,
 )
 
 
-def make_png(width: int = 320, height: int = 240) -> bytes:
-    image = Image.new("RGB", (width, height), (25, 50, 75))
+def make_png(
+    width: int = 320,
+    height: int = 240,
+    color: tuple[int, int, int] = (25, 50, 75),
+) -> bytes:
+    image = Image.new("RGB", (width, height), color)
     output = io.BytesIO()
     image.save(output, format="PNG")
     return output.getvalue()
 
 
 class CapturePipelineTests(unittest.TestCase):
+    def test_manifest_hashes_can_be_scoped_to_capture_session(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            ability_dir = root / "abilities" / "sample_ability"
+            ability_dir.mkdir(parents=True)
+            model_dir = root / "axe"
+            model_dir.mkdir()
+            image_a = make_png()
+            image_b = make_png(320, 240, (75, 50, 25))
+            (ability_dir / "game-a.png").write_bytes(image_a)
+            (ability_dir / "game-b.png").write_bytes(image_b)
+            (model_dir / "tile.png").write_bytes(image_a)
+            records = [
+                {
+                    "mode": "ability",
+                    "captureSessionId": "match-a",
+                    "file": "abilities/sample_ability/game-a.png",
+                    "imageSha256": hashlib.sha256(image_a).hexdigest(),
+                },
+                {
+                    "mode": "ability",
+                    "captureSessionId": "match-b",
+                    "file": "abilities/sample_ability/game-b.png",
+                    "imageSha256": hashlib.sha256(image_b).hexdigest(),
+                },
+                {
+                    "mode": "model-tile",
+                    "captureSessionId": "match-a",
+                    "file": "axe/tile.png",
+                    "imageSha256": hashlib.sha256(image_a).hexdigest(),
+                },
+            ]
+            manifest = root / "capture_manifest.jsonl"
+            manifest.write_text(
+                "\n".join(json.dumps(item) for item in records) + "\n",
+                encoding="utf-8",
+            )
+
+            all_hashes = read_manifest_hashes(manifest)
+            match_a_hashes = read_manifest_hashes(
+                manifest,
+                mode="ability",
+                session_id="match-a",
+            )
+            match_b_hashes = read_manifest_hashes(
+                manifest,
+                mode="ability",
+                session_id="match-b",
+            )
+
+            self.assertEqual(len(all_hashes), 2)
+            self.assertEqual(match_a_hashes, {hashlib.sha256(image_a).hexdigest()})
+            self.assertEqual(match_b_hashes, {hashlib.sha256(image_b).hexdigest()})
+
+    def test_session_id_is_requested_and_validated_as_a_match_identifier(self):
+        self.assertEqual(ask_session_id("match-123456"), "match-123456")
+        with self.assertRaisesRegex(CaptureError, "Session ID must contain"):
+            ask_session_id("bad id")
+        with patch("builtins.input", return_value="match-123456"):
+            self.assertEqual(ask_session_id(None), "match-123456")
+
     def test_parse_roster_requires_exactly_twelve_unique_slots(self):
         roster = parse_hero_roster("axe,bane,centaur,doom,earthshaker,-,grimstroke,huskar,invoker,jakiro,kunkka,lich")
         self.assertEqual(len(roster), 12)
@@ -55,7 +125,7 @@ class CapturePipelineTests(unittest.TestCase):
             )
             targets, skipped = load_gaps_targets(path)
             self.assertEqual([target.ability for target in targets], ["sample_ability"])
-            self.assertEqual(targets[0].hero, "sample_hero")
+            self.assertEqual(targets[0].hero, "bex")
             self.assertEqual(len(skipped), 1)
 
     def test_community_pending_verified_targets_are_rejected(self):
@@ -93,7 +163,7 @@ class CapturePipelineTests(unittest.TestCase):
                 }),
                 encoding="utf-8",
             )
-            with self.assertRaisesRegex(CaptureError, "placeholder"):
+            with self.assertRaisesRegex(CaptureError, "official Dota 2, Valve, or Steam domain"):
                 load_verified_targets(path)
 
     def test_verified_targets_preserve_evidence_url_and_timestamp(self):

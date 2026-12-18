@@ -24,6 +24,13 @@ from PIL import Image
 IDENTIFIER_RE = re.compile(r"^[a-z0-9_]+$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 TRUSTED_SOURCE_KINDS = frozenset({"dota_client_data", "valve_patch_notes"})
+TRUSTED_EVIDENCE_DOMAINS = (
+    "dota2.com",
+    "valvesoftware.com",
+    "steampowered.com",
+    "steamstatic.com",
+    "steamcontent.com",
+)
 
 
 @dataclass(frozen=True)
@@ -168,10 +175,14 @@ def load_verified_targets(path: str | Path) -> tuple[list[AbilityTarget], str]:
     if (
         parsed_source.scheme != "https"
         or not source_host
-        or source_host == "example.com"
-        or source_host.endswith((".invalid", ".example", ".test"))
+        or not any(
+            source_host == domain or source_host.endswith("." + domain)
+            for domain in TRUSTED_EVIDENCE_DOMAINS
+        )
     ):
-        raise CaptureError("Verified targets source.url must point to a real HTTPS source, not a placeholder.")
+        raise CaptureError(
+            "Verified targets source.url must use an official Dota 2, Valve, or Steam domain."
+        )
     verified_at = payload.get("verifiedAt")
     if not isinstance(verified_at, str) or not verified_at.strip():
         raise CaptureError("Verified targets file must include verifiedAt.")
@@ -375,8 +386,13 @@ def image_sha256(image_bytes: bytes) -> str:
     return hashlib.sha256(image_bytes).hexdigest()
 
 
-def read_manifest_hashes(manifest_path: str | Path) -> set[str]:
-    """Return hashes only for manifest images that still exist and match on disk."""
+def read_manifest_hashes(
+    manifest_path: str | Path,
+    *,
+    mode: str | None = None,
+    session_id: str | None = None,
+) -> set[str]:
+    """Return verified image hashes, optionally limited to a capture mode/session."""
     path = Path(manifest_path)
     if not path.exists():
         return set()
@@ -391,6 +407,10 @@ def read_manifest_hashes(manifest_path: str | Path) -> set[str]:
             raise CaptureError(f"Malformed capture manifest line {line_number}: {exc}") from exc
         if not isinstance(item, dict):
             raise CaptureError(f"Capture manifest line {line_number} is not an object.")
+        if mode is not None and item.get("mode") != mode:
+            continue
+        if session_id is not None and item.get("captureSessionId") != session_id:
+            continue
         digest = item.get("imageSha256")
         relative = item.get("file")
         if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):

@@ -12,7 +12,6 @@ import hashlib
 import json
 import re
 import sys
-import uuid
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -73,7 +72,7 @@ def parse_args() -> argparse.Namespace:
         help="Loopback dev capture service URL.",
     )
     parser.add_argument("--game-patch", help="Dota patch label, for example 7.42a.")
-    parser.add_argument("--session-id", help="Reuse an ID only when continuing the same game session.")
+    parser.add_argument("--session-id", help="Actual match/session ID; reuse it for all captures from the same Dota match.")
     parser.add_argument("--samples-per-target", type=int, default=1)
     parser.add_argument("--sets", type=int, default=24, help="Unique model tiles per hero.")
     parser.add_argument("--dry-run", action="store_true")
@@ -98,6 +97,19 @@ def ask_game_patch(provided: str | None) -> str:
         value = input("Dota patch (for example 7.42a): ").strip()
     if not GAME_PATCH_RE.fullmatch(value):
         raise CaptureError("Game patch must look like 7.42 or 7.42a.")
+    return value
+
+
+def ask_session_id(provided: str | None) -> str:
+    value = provided.strip() if provided else ""
+    if not value:
+        value = input(
+            "Actual Dota match/session ID (reuse the same ID for every capture in this match): "
+        ).strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{8,64}", value):
+        raise CaptureError(
+            "Session ID must contain 8-64 letters, digits, underscores, or hyphens."
+        )
     return value
 
 
@@ -384,16 +396,18 @@ def run() -> int:
             f"--game-patch {args.game_patch} does not match verified target manifest patch {target_patch}."
         )
 
-    session_id = args.session_id or uuid.uuid4().hex
-    if not re.fullmatch(r"[A-Za-z0-9_-]{8,64}", session_id):
-        raise CaptureError("--session-id must contain 8-64 letters, digits, underscores, or hyphens.")
+    session_id = ask_session_id(args.session_id)
 
     if args.mode == "abilities":
         output_dir = args.output_dir.resolve()
         output_dir.mkdir(parents=True, exist_ok=True)
         manifest_path = output_dir / "capture_manifest.jsonl"
-        seen_hashes = read_manifest_hashes(manifest_path)
         records = manifest_records(manifest_path)
+        seen_hashes = read_manifest_hashes(
+            manifest_path,
+            mode="ability",
+            session_id=session_id,
+        )
         counts = count_valid_manifest_images(
             records,
             output_dir,

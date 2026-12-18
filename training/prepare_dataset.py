@@ -284,19 +284,46 @@ def plan_captures(
     entries: list[dict[str, Any]],
     captures_dir: Path,
     seed: int,
-    baseline_hashes: dict[str, str],
+    baseline_hashes: dict[str, set[str]],
 ) -> tuple[dict[str, str], list[tuple[str, str, Path, str]], set[str]]:
     sessions_by_class: dict[str, set[str]] = defaultdict(set)
     validated: list[tuple[str, str, Path, str]] = []
     source_sessions: dict[str, set[str]] = defaultdict(set)
+    seen_capture_hashes: dict[str, tuple[str, str]] = {}
     seen_hashes = set(baseline_hashes)
     for entry in entries:
         ability, session_id, path = validate_capture_entry(entry, captures_dir)
         digest = str(entry["imageSha256"])
         screenshot_digest = str(entry["sourceScreenshotSha256"])
         source_sessions[screenshot_digest].add(session_id)
-        if digest in seen_hashes:
+
+        baseline_classes_for_hash = baseline_hashes.get(digest, set())
+        if baseline_classes_for_hash:
+            if ability not in baseline_classes_for_hash:
+                owners = ", ".join(sorted(baseline_classes_for_hash))
+                raise CaptureError(
+                    f"Captured crop for '{ability}' exactly matches baseline class(es) {owners}. "
+                    "Check the label or the underlying game data before training."
+                )
             continue
+
+        previous = seen_capture_hashes.get(digest)
+        if previous is not None:
+            previous_ability, previous_session = previous
+            if previous_ability != ability:
+                raise CaptureError(
+                    f"Identical image pixels are labelled as both '{previous_ability}' and '{ability}'. "
+                    "Resolve the class mapping before preparing the dataset."
+                )
+            if previous_session != session_id:
+                raise CaptureError(
+                    f"Ability '{ability}' has an identical normalized crop in multiple game sessions. "
+                    "That would leak exact pixels across train/validation/test. Capture real variation "
+                    "from a different supported game resolution or presentation before retrying."
+                )
+            continue
+
+        seen_capture_hashes[digest] = (ability, session_id)
         seen_hashes.add(digest)
         sessions_by_class[ability].add(session_id)
         validated.append((ability, session_id, path, digest))
@@ -360,17 +387,16 @@ def main() -> int:
             f"Missing {len(missing_current)} class folder(s): {preview}"
         )
 
-    baseline_hashes: dict[str, str] = {}
+    baseline_hashes: dict[str, set[str]] = defaultdict(set)
     if baseline_layout == "split":
         for split in SPLITS:
             for class_name in sorted(baseline_classes):
                 for image_path in image_files(baseline / split / class_name):
-                    digest = file_sha256(image_path)
-                    baseline_hashes[digest] = split
+                    baseline_hashes[file_sha256(image_path)].add(class_name)
     else:
         for class_name in sorted(baseline_classes):
             for image_path in image_files(baseline / class_name):
-                baseline_hashes[file_sha256(image_path)] = "baseline"
+                baseline_hashes[file_sha256(image_path)].add(class_name)
 
     session_splits, planned, _ = plan_captures(
         capture_entries,

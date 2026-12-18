@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from upload_dataset import build_archive
+from upload_dataset import build_archive, require_upload_confirmation
 
 
 class UploadDatasetTests(unittest.TestCase):
@@ -19,6 +19,24 @@ class UploadDatasetTests(unittest.TestCase):
             folder = root / split / "ability_a"
             folder.mkdir(parents=True, exist_ok=True)
             (folder / f"{split}.png").write_bytes(b"fixture-image-data")
+
+    def test_upload_requires_exact_typed_confirmation(self):
+        require_upload_confirmation(
+            False,
+            is_interactive=True,
+            input_fn=lambda _prompt: "UPLOAD",
+        )
+        with self.assertRaisesRegex(RuntimeError, "Upload cancelled"):
+            require_upload_confirmation(
+                False,
+                is_interactive=True,
+                input_fn=lambda _prompt: "upload",
+            )
+
+    def test_non_interactive_upload_requires_explicit_flag(self):
+        with self.assertRaisesRegex(ValueError, "--confirm-upload"):
+            require_upload_confirmation(False, is_interactive=False)
+        require_upload_confirmation(True, is_interactive=False)
 
     def test_archive_has_train_validation_test_and_versioned_manifest(self):
         with tempfile.TemporaryDirectory() as temp_dir:

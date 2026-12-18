@@ -7,6 +7,7 @@ AWS CLI uses its standard environment, profile, role, or shared credential chain
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 import hashlib
 import json
 import os
@@ -31,6 +32,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--archive-dir", type=Path, default=Path("training_data/archives"))
     parser.add_argument("--profile", help="Optional AWS CLI profile name.")
     parser.add_argument("--allow-overwrite", action="store_true", help="Explicitly replace an existing S3 dataset version.")
+    parser.add_argument(
+        "--confirm-upload",
+        action="store_true",
+        help="Explicit acknowledgement for non-interactive S3 uploads; interactive runs still require typing UPLOAD.",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Build and validate the archive without contacting AWS.")
     return parser.parse_args()
 
@@ -44,6 +50,26 @@ def prompt_version(value: str | None) -> str:
     if not version.isdigit() or int(version) <= 0:
         raise ValueError("Dataset version must be a positive integer.")
     return str(int(version))
+
+
+def require_upload_confirmation(
+    explicit_flag: bool,
+    *,
+    is_interactive: bool | None = None,
+    input_fn: Callable[[str], str] = input,
+) -> None:
+    if explicit_flag:
+        return
+    interactive = sys.stdin.isatty() if is_interactive is None else is_interactive
+    if not interactive:
+        raise ValueError(
+            "Non-interactive uploads require the explicit --confirm-upload flag."
+        )
+    confirmation = input_fn(
+        "This will upload the archive to S3. Type UPLOAD to confirm: "
+    ).strip()
+    if confirmation != "UPLOAD":
+        raise RuntimeError("Upload cancelled; the confirmation word did not match.")
 
 
 def sha256_file(path: Path) -> str:
@@ -228,6 +254,7 @@ def main() -> int:
         print("Dry run: archive built; no AWS command was executed.")
         return 0
 
+    require_upload_confirmation(args.confirm_upload)
     upload_archive(
         archive_path,
         bucket,

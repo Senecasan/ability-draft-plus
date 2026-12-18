@@ -17,23 +17,27 @@ keyboard and does not fabricate training examples.
 3. Start the guided collector from PowerShell while the dev app is running:
 
    ```powershell
-   & $Python .\training\gather_missing_data.py --gaps-file "D:\ADP-data\model-gaps.json" --output-dir "D:\ADP-data\ability-captures" --capture-url http://127.0.0.1:58874
+   & $Python .\training\gather_missing_data.py --gaps-file "D:\ADP-data\model-gaps.json" --session-id match-123456 --output-dir "D:\ADP-data\ability-captures" --capture-url http://127.0.0.1:58874
    ```
 
-   Replace `D:\ADP-data` with a private local data directory. Before every
-   frame, the operator enters all 12 heroes in displayed `hero_order` 0–11 and
-   types `CONFIRM`. Unknown positions can be left blank with `-`; crops that
+   Replace `D:\ADP-data` with a private local data directory. The collector
+   prompts for the real Dota match/session ID; supply `--session-id match-123456`
+   to avoid the prompt. Reuse that same ID for retries in the same match. Before
+   every frame, the operator enters all 12 heroes in displayed `hero_order` 0–11
+   and types `CONFIRM`. Unknown positions can be left blank with `-`; crops that
    depend on those positions are skipped.
 4. Captures are saved outside the repository in:
    `app.getPath('userData')/training-data/ability-captures/`.
    Each crop is 96×96 RGB PNG and has a JSONL manifest record with the class,
    hero, ability slot, patch, game-session ID, crop rectangle, original
    screenshot SHA-256, crop SHA-256, and provenance.
-5. By default, one unique crop per target is collected in each run. Repeat the
-   collector in at least three independent real game sessions for a new class.
-   Every run gets a new session ID; do not relabel an old screenshot as a new
-   session. Exact duplicate crops are skipped. The prepared dataset requires
-   at least one unique image in each of train, validation, and test.
+5. The collector asks for the actual Dota match/session ID. Reuse the same ID
+   when restarting collection during the same match; use a different ID only
+   for a genuinely independent match. By default, one unique crop per target
+   is collected in each run. A new class needs captures from at least three
+   independent matches. Exact duplicates are skipped within a match. If the
+   same normalized crop appears in different matches, dataset preparation
+   stops rather than leaking identical pixels across train/validation/test.
 6. Prepare the dataset from the complete existing classifier dataset:
    `training/prepare_dataset.py` preserves the old classes, adds eligible
    new classes, checks hashes and provenance, and groups each capture session
@@ -187,7 +191,10 @@ secret access keys as command-line options and does not write credentials.
 ```
 
 Inspect the archive and report, then upload by rerunning without `--dry-run`.
-The default bucket is the existing training bucket used by the project; it can
+The interactive uploader displays the archive hash and destination and then
+requires the operator to type `UPLOAD` before making any AWS request. In a
+non-interactive run, the explicit `--confirm-upload` flag is required. The
+default bucket is the existing training bucket used by the project; it can
 be overridden through `AD_DATASET_BUCKET` or `--bucket`. AWS CLI must be
 installed and authenticated on the local machine. Use a configured profile
 with `--profile <name>` where appropriate.

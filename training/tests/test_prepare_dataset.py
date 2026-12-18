@@ -17,6 +17,45 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from prepare_dataset import CaptureError, assign_sessions, main, plan_captures
 
 
+def make_capture_entry(
+    captures_dir: Path,
+    *,
+    ability: str,
+    session_id: str,
+    image_bytes: bytes,
+    screenshot_key: str,
+    filename: str,
+) -> dict[str, object]:
+    relative = Path("abilities") / ability / filename
+    path = captures_dir / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(image_bytes)
+    return {
+        "schemaVersion": 1,
+        "mode": "ability",
+        "file": relative.as_posix(),
+        "ability": ability,
+        "hero": "sample_hero",
+        "abilityOrder": 1,
+        "isUltimate": False,
+        "gamePatch": "7.42a",
+        "captureSessionId": session_id,
+        "frameNumber": 1,
+        "capturedAt": "2026-12-18T10:00:00Z",
+        "source": "app-model-gaps",
+        "sourceUrl": None,
+        "verifiedAt": None,
+        "captureMethod": "operator-confirmed-live-dota-client",
+        "operatorConfirmedHeroOrder": True,
+        "heroOrder": 0,
+        "crop": {"x": 0, "y": 0, "width": 40, "height": 40},
+        "frameWidth": 320,
+        "frameHeight": 240,
+        "sourceScreenshotSha256": hashlib.sha256(screenshot_key.encode()).hexdigest(),
+        "imageSha256": hashlib.sha256(image_bytes).hexdigest(),
+    }
+
+
 def png_bytes(color: tuple[int, int, int]) -> bytes:
     image = Image.new("RGB", (96, 96), color)
     output = io.BytesIO()
@@ -32,6 +71,66 @@ class PrepareDatasetTests(unittest.TestCase):
     def test_one_session_cannot_be_split_across_train_validation_and_test(self):
         with self.assertRaisesRegex(CaptureError, "at least 3 distinct capture sessions"):
             assign_sessions({"one-game", "two-games"}, seed=742)
+
+    def test_identical_normalized_crop_across_sessions_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            captures = Path(temp_dir) / "captures"
+            identical_image = png_bytes((12, 34, 56))
+            entries = [
+                make_capture_entry(
+                    captures,
+                    ability="new_ability",
+                    session_id=session,
+                    image_bytes=identical_image,
+                    screenshot_key=f"screenshot-{session}",
+                    filename=f"{session}.png",
+                )
+                for session in ("match-a", "match-b", "match-c")
+            ]
+            with self.assertRaisesRegex(CaptureError, "identical normalized crop in multiple game sessions"):
+                plan_captures(entries, captures, seed=742, baseline_hashes={})
+
+    def test_identical_crop_inside_same_session_is_deduplicated(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            captures = Path(temp_dir) / "captures"
+            same_session_image = png_bytes((12, 34, 56))
+            entries = [
+                make_capture_entry(
+                    captures,
+                    ability="new_ability",
+                    session_id="match-a",
+                    image_bytes=same_session_image,
+                    screenshot_key="frame-a1",
+                    filename="match-a-1.png",
+                ),
+                make_capture_entry(
+                    captures,
+                    ability="new_ability",
+                    session_id="match-a",
+                    image_bytes=same_session_image,
+                    screenshot_key="frame-a2",
+                    filename="match-a-2.png",
+                ),
+                make_capture_entry(
+                    captures,
+                    ability="new_ability",
+                    session_id="match-b",
+                    image_bytes=png_bytes((13, 35, 57)),
+                    screenshot_key="frame-b",
+                    filename="match-b.png",
+                ),
+                make_capture_entry(
+                    captures,
+                    ability="new_ability",
+                    session_id="match-c",
+                    image_bytes=png_bytes((14, 36, 58)),
+                    screenshot_key="frame-c",
+                    filename="match-c.png",
+                ),
+            ]
+            splits, planned, _ = plan_captures(entries, captures, seed=742, baseline_hashes={})
+            self.assertEqual(len(planned), 3)
+            self.assertEqual(set(splits.values()), {"train", "validation", "test"})
 
     def test_prepare_preserves_baseline_classes_and_groups_each_game_session(self):
         with tempfile.TemporaryDirectory() as temp_dir:

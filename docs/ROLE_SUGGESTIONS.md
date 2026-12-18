@@ -12,13 +12,15 @@ play. Built 2026-08-28/30; design spec + research trail in the session artifacts
 | `resources/data/ability_tags.json` | 513 abilities × 28-tag closed vocabulary: 25 community-curated via the website Tag Lab + 3 MECHANICAL (`debuff_dispellable`, `debuff_strong_only`, `bkb_piercing`, built from dotaconstants in `assemble`, hidden from the Lab — `MECHANICAL_TAGS`). Entries may also carry `roleMust`, `roleAvoid`, `requires`, and the round-5 fields `combos` / `viaUpgrade` / `with` | Loaded once at startup (`ability-tags-service`); absent/invalid = tags feature off |
 | `resources/data/hero_meta.json` | Hero attack type, primary attribute, base stats + gains (dotaconstants) | Same loader; drives model fit + inert filter |
 
-Both JSON files are GENERATED — never hand-edit. Pipeline:
-`../ad_data_gather_script/build_ability_tags.py` (layers: dotaconstants
-mechanical → heuristics → Liquipedia CC source-lists → LLM judgment →
-`tag_overrides.json`, which is the durable source of truth). Community flow and
-the export/import loop: `../tiarinhino.com/TAGS-WORKFLOW.md` (Tag Lab is LIVE at
-abilitydraftplus.com/ability-tags.html with a Lambda/DynamoDB backend; the repo
-is still named tiarinhino.com — the old host 301-redirects there).
+Both JSON files are GENERATED — never hand-edit. The recovered local baseline-preserving
+workflow is `npm run data:ability-tags` (check with `npm run data:ability-tags:check`),
+using the migration snapshots and explicit overrides under `resources/data/source/`.
+This preserves the existing 513 ability and 127 hero records but is NOT yet a full
+reconstruction of the unavailable sibling `../ad_data_gather_script/build_ability_tags.py`
+layers (dotaconstants mechanical facts, heuristics, Liquipedia source lists, LLM judgment,
+and Tag Lab review/export). See [DATA_GENERATOR_RECOVERY.md](DATA_GENERATOR_RECOVERY.md).
+The live community flow remains documented in `../tiarinhino.com/TAGS-WORKFLOW.md`; local
+regeneration does not currently sync the live website.
 
 ## Scoring stack (fixed layer order)
 

@@ -15,7 +15,8 @@ Baseline: `main` at `e92f71e` (v3.3.0), audited across Electron Main, `src/core/
   - [x] Surface live role-shift coverage on the Dashboard (ability and hero rows with GPM shift values); derive it from the local database at startup and after every scrape attempt. The overlay's existing fail-closed `noData` behavior and recommendation scores are unchanged.
   - Resolve the current seed audit result (0/513 abilities and 0/127 heroes with populated shift rows); document the first-run degraded state or refresh the seed after a verified Windrun import.
 - [ ] **Close runtime reliability and security debt**
-  - Review fatal exception shutdown/recovery semantics and triage the 22 moderate npm audit advisories by production reachability.
+  - [x] Make uncaught exceptions and unhandled rejections request a fatal shutdown; drain cleanup once and continue through individual cleanup-step failures before exiting.
+  - Review the 22 moderate npm audit advisories by production reachability and apply safe dependency updates.
 - [ ] **Exercise the real draft lifecycle in E2E**
   - Cover overlay click-through, pool scan, OCR/GSI pick attribution, My Spot/My Model recomputation, rescan, and multi-monitor/DPI behavior before release promotion.
 

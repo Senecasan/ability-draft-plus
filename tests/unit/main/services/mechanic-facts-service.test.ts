@@ -152,7 +152,7 @@ describe('createMechanicFactsService', () => {
     expect(service.lookup.getHeroModelFacts?.('phantomlancer')).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          id: 'phantomlancer:illusory-armaments:illusion-damage-floor',
+          id: 'phantomlancer:illusory-armaments:caster-or-ally-created',
         }),
       ]),
     )

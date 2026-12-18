@@ -169,10 +169,10 @@ export const HERO_MODEL_MECHANIC_FACTS = [
     ],
     conditions: [{ kind: 'hero_model', heroName: 'beastmaster', state: 'required' }],
     notes:
-      "The aura recipient set is represented, but its numeric attack-speed magnitude is deliberately not included in this first fact set.",
+      'The aura recipient set is represented, but its numeric attack-speed magnitude is deliberately not included in this first fact set.',
     evidence: reviewedEvidence(
       'https://liquipedia.net/dota2/Beastmaster',
-      "Inner Beast grants attack speed to Beastmaster and units under his control; the aura also affects his illusions.",
+      'Inner Beast grants attack speed to Beastmaster and units under his control; the aura also affects his illusions.',
     ),
   },
 ] satisfies readonly MechanicalFact[]

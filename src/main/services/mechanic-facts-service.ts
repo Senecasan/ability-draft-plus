@@ -89,8 +89,7 @@ function parseManifest(value: unknown, dataset: MechanicFactDataset): MechanicFa
       .map((fact) => fact.source.name),
   )
   const modelFacts = dataset.facts.filter(
-    (fact) =>
-      fact.source.kind === 'hero_innate' || fact.source.kind === 'hero_model_adaptation',
+    (fact) => fact.source.kind === 'hero_innate' || fact.source.kind === 'hero_model_adaptation',
   )
   const actualHeroModelNames = new Set(
     modelFacts.flatMap((fact) => (fact.source.heroName ? [fact.source.heroName] : [])),
@@ -112,9 +111,8 @@ function parseManifest(value: unknown, dataset: MechanicFactDataset): MechanicFa
   if (
     value.factCount !== dataset.facts.length ||
     value.abilityCount !== actualAbilityNames.size ||
-    value.heroModelFactsIncluded !== (modelFacts.length > 0) ||
-    (value.heroModelFactCount !== undefined &&
-      value.heroModelFactCount !== modelFacts.length) ||
+    value.heroModelFactsIncluded !== modelFacts.length > 0 ||
+    (value.heroModelFactCount !== undefined && value.heroModelFactCount !== modelFacts.length) ||
     (value.heroModelCount !== undefined && value.heroModelCount !== actualHeroModelNames.size) ||
     declaredPatches.length !== value.verifiedPatches.length ||
     JSON.stringify(declaredPatches) !== JSON.stringify(actualPatches)

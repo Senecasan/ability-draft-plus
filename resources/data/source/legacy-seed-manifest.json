@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "importedAtCommit": "bb313e5ec1a0ab33e90c2294a0ba595670a050e9",
+  "sourceOutputs": [
+    {
+      "source": "resources/data/ability_tags.json",
+      "snapshot": "resources/data/source/ability_tags.seed.json",
+      "entries": 513
+    },
+    {
+      "source": "resources/data/hero_meta.json",
+      "snapshot": "resources/data/source/hero_meta.seed.json",
+      "entries": 127
+    }
+  ],
+  "provenance": "Exact migration snapshots of the checked-in generated outputs. The original ad_data_gather_script source was not available.",
+  "generationPolicy": "Preserve existing data; apply only validated explicit overrides; never infer or fabricate missing hero/ability facts.",
+  "limitation": "Not a reconstruction of the original dotaconstants + heuristics + Liquipedia + LLM pipeline."
+}

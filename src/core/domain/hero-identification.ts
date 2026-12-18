@@ -1,8 +1,5 @@
 import type { SlotCoordinate } from '@shared/types'
-import {
-  MODEL_TILE_MATCH_MIN_MARGIN,
-  MODEL_TILE_MATCH_MIN_NCC,
-} from '@shared/constants/thresholds'
+import { MODEL_TILE_MATCH_MIN_MARGIN, MODEL_TILE_MATCH_MIN_NCC } from '@shared/constants/thresholds'
 import type { ModelTileMatch } from '@shared/types/ml'
 import type { HeroLookup, IdentifiedHeroModel } from './types'
 

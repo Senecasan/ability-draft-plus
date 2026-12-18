@@ -55,7 +55,7 @@ class CapturePipelineTests(unittest.TestCase):
             )
             targets, skipped = load_gaps_targets(path)
             self.assertEqual([target.ability for target in targets], ["sample_ability"])
-            self.assertEqual(targets[0].hero, "bex")
+            self.assertEqual(targets[0].hero, "sample_hero")
             self.assertEqual(len(skipped), 1)
 
     def test_community_pending_verified_targets_are_rejected(self):

@@ -11,13 +11,19 @@ keyboard and does not fabricate training examples.
    in Ability Draft. The app exposes a dev-only loopback endpoint on
    `127.0.0.1:58874`; packaged builds do not expose this endpoint.
 2. In the control panel, update Windrun data and use **Export Model Gaps**.
-   The guided collector uses the app's `model-gaps.json` export. Only entries
+   Save the resulting `model-gaps.json` outside the repository. Only entries
    with a known hero, a verified Ability Draft slot (`abilityOrder` 0–3), and
    consistent ultimate metadata can be captured.
-3. Start the guided collector (`dev:runGatherScript`) or invoke it manually.
-   Before every frame, the operator enters all 12 heroes in displayed
-   `hero_order` 0–11 and types `CONFIRM`. Unknown positions can be left blank
-   with `-`; crops that depend on those positions are skipped.
+3. Start the guided collector from PowerShell while the dev app is running:
+
+   ```powershell
+   & $Python .\training\gather_missing_data.py --gaps-file "D:\ADP-data\model-gaps.json" --output-dir "D:\ADP-data\ability-captures" --capture-url http://127.0.0.1:58874
+   ```
+
+   Replace `D:\ADP-data` with a private local data directory. Before every
+   frame, the operator enters all 12 heroes in displayed `hero_order` 0–11 and
+   types `CONFIRM`. Unknown positions can be left blank with `-`; crops that
+   depend on those positions are skipped.
 4. Captures are saved outside the repository in:
    `app.getPath('userData')/training-data/ability-captures/`.
    Each crop is 96×96 RGB PNG and has a JSONL manifest record with the class,

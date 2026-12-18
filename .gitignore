@@ -73,3 +73,8 @@ colab/**
 # Python bytecode (training pipeline)
 __pycache__/
 twitch/frontend/certs/
+
+# Local ML capture data and prepared datasets (never commit game screenshots or archives)
+training/.venv-capture/
+training_data/
+training_output/

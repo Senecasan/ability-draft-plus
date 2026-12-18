@@ -39,13 +39,17 @@ See `docs/ML_PIPELINE.md` for full background. Key contracts:
 - **Input contract**: Raw `0–255` float32 `[N, 96, 96, 3]`. Do **NOT** normalize in `src/core/ml/preprocessing.ts` — the Keras/ONNX graph normalizes internally.
 - **FP16 ONLY**: Do NOT switch to INT8 quantization (collapsed accuracy twice; note `training/gate.py` comments still mention INT8 historically, while `train.py` produces FP16).
 - **Always fine-tune (`--fine-tune`)**: Retrains without `--fine-tune` collapse live-crop confidence even when test-split accuracy reads 100%. Validate every model PR by A/B testing on `userData/debug/low-conf-pool` (`low-confidence-pool`) crops and confirming `"Fine-tuned top block: yes"` in `report.md`. Never give `tusk_snowball` a threshold override `>= 0.5` (it is the argmax on empty pick boxes) or add blind `ML_CLASS_THRESHOLD_OVERRIDES`.
-- **Retrain workflow**:
-  1. Export missing classes from the Control Panel Dashboard (`Export Model Gaps`) -> `model-gaps.json`.
-  2. Run `gather_missing_data.py` & `upload_dataset.py` in `../ad_data_gather_script` -> S3 `datasets/dataset-vN.zip`.
-  3. **Version conflict check:** Flag `.github/workflows/train-model.yml`'s `npm version minor` step before triggering a retrain (repo policy forbids bumping `package.json` version outside official releases).
-  4. Trigger `.github/workflows/train-model.yml` with `dataset_version = N` (ensure `--fine-tune` is enabled).
-  5. Review the generated PR's `report.md`: confirm `"Fine-tuned top block: yes"`, inspect worst per-class recall, confusion matrix, and **twin warnings** (`training/gate.py` detects renamed abilities that still have legacy classes in the dataset — verify in-game and merge or purge legacy folders).
-  6. Note: PRs created by default `GITHUB_TOKEN` do not auto-trigger CI; close/reopen or push a follow-up commit to run CI checks.
+- **Guided capture / dataset workflow**: Use docs/ML_PIPELINE.md as the operational runbook.
+  1. Run the dev/unpackaged app with Dota 2 in Ability Draft. The collector uses loopback-only /capture/game and /layout routes; it must never capture the whole desktop as a fallback.
+  2. Run training/install_capture_env.ps1 once (Python 3.11; Pillow only).
+  3. Capture ability tiles with training/gather_missing_data.py. The operator must confirm the 12 displayed hero positions. No mouse/keyboard automation is used.
+  4. Capture hero model tiles separately (48×48 under userData/model-tiles/<hero>). Never mix these with 96×96 ability-classifier images.
+  5. Prepare with training/prepare_dataset.py from the complete existing baseline. It refuses to lose any class in the shipped class_names.json, validates crop hashes/provenance, and keeps each actual game session wholly inside one split.
+  6. Review manifest.json, then use training/upload_dataset.py for datasets/dataset-vN.zip. The uploader uses the AWS CLI credential chain and verifies remote size + SHA-256 metadata.
+  7. Training is a separate, explicit action. Do not dispatch train-model.yml until the archive has been reviewed and the workflow's PR/version behavior is made compatible with release policy. Do not allow an automatic npm version minor bump; package.json version changes are reserved for official releases.
+  8. Review report.md, fine-tuned top-block result, worst per-class recall, confusion matrix, low-confidence crops, and the actual FP16 ONNX regression gate before any model PR is considered.
+  9. Bex abilities marked needs_retest or based only on community reports are not verified classifier classes. A --targets-file manifest must use Valve/client evidence and verificationStatus: verified; never create synthetic class images.
+  10. The diagnostic cycle and Tag Lab site import/export still depend on sibling tooling and are not replaced by this guided image collector.
 
 ## 4. Twitch Dota Catalog (`twitch/catalog/`)
 After Dota patches adding/renaming abilities or heroes:

@@ -1,6 +1,9 @@
 import { createServer, type IncomingMessage, type Server } from 'http'
 import { app } from 'electron'
 import log from 'electron-log/main'
+import sharp from 'sharp'
+import type { GameFrame } from './game-frame-capture'
+import type { ResolutionLayout } from '@shared/types'
 import type { AppStore } from '../store/app-store'
 
 // @DEV-GUIDE: Dev-only localhost control endpoint that lets external tooling
@@ -31,6 +34,10 @@ export interface DevControlHooks {
    *  and the AppStore settings snapshot is not authoritative for this key. */
   isAutoDraftTrackingEnabled(): boolean
   captureScreen(options?: { hideOverlay?: boolean }): Promise<Buffer>
+  /** Game-relative frame capture; only wired into unpackaged builds. */
+  captureGameFrame?(): Promise<GameFrame>
+  isGameWindowAvailable?(): boolean
+  getLayout?(resolution: string): ResolutionLayout | null
   setAutoDraftTracking(enabled: boolean): void
   selectSpot(heroOrder: number | null): void
   setDebugFrames(enabled: boolean): Promise<void>
@@ -65,6 +72,8 @@ export function startDevControlServer(appStore: AppStore, hooks: DevControlHooks
           mlStatus: s.mlStatus,
           autoDraftTracking: hooks.isAutoDraftTrackingEnabled(),
           scansThisSession: hooks.getScanCount(),
+          gameWindowAvailable: hooks.isGameWindowAvailable?.() ?? false,
+          gameFrameCaptureAvailable: Boolean(hooks.captureGameFrame && hooks.getLayout),
         })
         return
       }
@@ -73,6 +82,45 @@ export function startDevControlServer(appStore: AppStore, hooks: DevControlHooks
         const png = await hooks.captureScreen({ hideOverlay })
         res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': String(png.length) })
         res.end(png)
+        return
+      }
+
+      if (req.method === 'GET' && path === '/capture/game') {
+        if (!hooks.captureGameFrame || !hooks.isGameWindowAvailable?.()) {
+          send(409, { success: false, error: 'game-window-unavailable' })
+          return
+        }
+        const frame = await hooks.captureGameFrame()
+        const png = await sharp(frame.screenshot.data, {
+          raw: {
+            width: frame.screenshot.width,
+            height: frame.screenshot.height,
+            channels: 3,
+          },
+        }).png().toBuffer()
+        res.writeHead(200, {
+          'Content-Type': 'image/png',
+          'Content-Length': String(png.length),
+          'Cache-Control': 'no-store',
+          'X-Game-Frame-Width': String(frame.screenshot.width),
+          'X-Game-Frame-Height': String(frame.screenshot.height),
+          'X-Game-Frame-Captured-At': String(frame.capturedAtMs),
+        })
+        res.end(png)
+        return
+      }
+      if (req.method === 'GET' && path === '/layout') {
+        const resolution = url.searchParams.get('resolution') ?? ''
+        if (!/^\d{2,5}x\d{2,5}$/.test(resolution)) {
+          send(400, { success: false, error: 'invalid-resolution' })
+          return
+        }
+        const layout = hooks.getLayout?.(resolution) ?? null
+        if (!layout) {
+          send(404, { success: false, error: 'layout-not-found', resolution })
+          return
+        }
+        send(200, { resolution, layout })
         return
       }
       if (req.method === 'POST' && path === '/overlay/activate') {

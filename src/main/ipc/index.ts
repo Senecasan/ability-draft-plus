@@ -37,6 +37,7 @@ import type { SlotMappingService } from '../services/slot-mapping-service'
 import type { AutoRescanService } from '../services/auto-rescan-service'
 import type { OcrService } from '../services/ocr-service'
 import { startDevControlServer } from '../services/dev-control-service'
+import type { GameFrame } from '../services/game-frame-capture'
 import { initialOverlayLifecycleState, nextOverlayLifecycle } from '@core/gsi/overlay-lifecycle'
 import type { LayoutSource } from '@shared/types'
 
@@ -84,6 +85,7 @@ export function registerIpcHandlers(
   twitchPublisher: TwitchPublisherService,
   autoRescan: Pick<AutoRescanService, 'finalizeDraft' | 'resetSession'>,
   ocrService?: Pick<OcrService, 'invalidateRosterCache'>,
+  gameFrameCapture?: () => Promise<GameFrame>,
 ): void {
   logger.info('Registering IPC handlers...')
 
@@ -391,6 +393,29 @@ export function registerIpcHandlers(
         }
       }
     },
+    captureGameFrame: gameFrameCapture
+      ? async () => {
+          if (windowTracker.getGameWindowPhysicalBounds() === null) {
+            throw new Error('Dota 2 game window is not available')
+          }
+          const overlayWin = windowManager.getOverlayWindow()
+          const hideOverlay =
+            windowManager.isOverlayVisible() && overlayWin !== null && !overlayWin.isDestroyed()
+          if (hideOverlay) {
+            overlayWin.setOpacity(0)
+            await new Promise((resolve) => setTimeout(resolve, 120))
+          }
+          try {
+            return await gameFrameCapture()
+          } finally {
+            if (hideOverlay && overlayWin && !overlayWin.isDestroyed()) {
+              overlayWin.setOpacity(1)
+            }
+          }
+        }
+      : undefined,
+    isGameWindowAvailable: () => windowTracker.getGameWindowPhysicalBounds() !== null,
+    getLayout: (resolution) => layoutService.getLayout(resolution),
     setAutoDraftTracking: (enabled) => {
       dbService.metadata.setSettings({ experimentalAutoDraftTracking: enabled })
       dbService.persistDebounced()

@@ -1,6 +1,6 @@
 import { ipcMain, app, shell } from 'electron'
 import { spawn, execFile } from 'child_process'
-import { writeFile } from 'fs/promises'
+import { mkdir, writeFile } from 'fs/promises'
 import { existsSync, readFileSync, readdirSync } from 'fs'
 import { join, resolve } from 'path'
 import log from 'electron-log/main'
@@ -9,30 +9,19 @@ import type { DatabaseService } from '../services/database-service'
 import { buildModelGapsPayload } from './ml-handlers'
 
 // @DEV-GUIDE: Dev-only ML-pipeline cockpit (registered ONLY when !app.isPackaged;
-// each handler double-checks). Shells out to the developer's local tooling — no
-// credentials or cloud logic live in the app:
+// each handler double-checks). Image collection, dataset preparation, and upload
+// live in this repository's training/ directory. The old diagnostic-cycle scripts
+// still use the optional sibling ad_data_gather_script checkout.
 //
-// - dev:runGatherScript  — two modes. Gaps mode (default): auto-exports
-//   model-gaps.json into the sibling ad_data_gather_script repo and runs
-//   --gaps-file. Targeted mode (heroes[] set): runs --heroes a,b to re-collect
-//   ALL abilities of the named heroes (icon reworks keep class names), with
-//   optional --purge-existing to archive the stale images first. Either mode
-//   captures a --dry-run's output for in-app display, or launches the real run
-//   in its own console window (it takes over the mouse/keyboard for ~40 min,
-//   so it must be visible and killable).
-// - dev:runModelsGather  — gather_missing_data.py --mode models: hero MODEL tile
-//   images for every known hero (--sets each), mirrored into the app's
-//   userData/model-tiles reference library as they land.
-// - dev:runDiagnosticCycle — diagnostic_draft_cycle.py: full bot drafts cycling
-//   the roster while THIS app scans; writes slot-level ground truth per
-//   iteration. The app must stay running with auto-rescan on.
-// - dev:analyzeDiagnostics — runs scripts/analyze-draft-diagnostics.mjs on the
-//   newest diagnostic run and opens the HTML report.
-// - dev:uploadDataset    — launches upload_dataset.py in its own console window.
-// - dev:triggerRetrain   — dispatches the train-model.yml GitHub workflow via the
-//   locally-authenticated `gh` CLI.
-//
-// The gather repo is resolved as a sibling checkout: ../ad_data_gather_script.
+// - dev:runGatherScript   — guided ability capture from a live Dota frame. The
+//   operator confirms the 12 hero slots; no mouse/keyboard automation occurs.
+// - dev:runModelsGather   — captures 48x48 hero tiles into userData/model-tiles.
+// - dev:runDiagnosticCycle / dev:analyzeDiagnostics — legacy diagnostic tools;
+//   these remain in the sibling checkout and are not part of this replacement.
+// - dev:uploadDataset     — validates and uploads a prepared dataset using the
+//   AWS CLI credential chain; no credentials are stored by the app.
+// - dev:triggerRetrain    — dispatches train-model.yml only from an explicit
+//   developer action; capture and upload do not trigger retraining.
 
 const logger = log.scope('ipc-dev')
 
@@ -45,6 +34,10 @@ const DEFAULT_DATASET_BUCKET = 'tiarinhino-ad-training-datasets'
 
 function getGatherDir(): string {
   return resolve(app.getAppPath(), '..', 'ad_data_gather_script')
+}
+
+function getTrainingDir(): string {
+  return resolve(app.getAppPath(), 'training')
 }
 
 /** A venv whose base interpreter was uninstalled fails with a confusing
@@ -66,7 +59,7 @@ function isVenvHealthy(venvDir: string): boolean {
 }
 
 function getPython(gatherDir: string): string {
-  for (const venvName of ['venv', 'venv_stable']) {
+  for (const venvName of ['.venv-capture', 'venv', 'venv_stable']) {
     const venvDir = join(gatherDir, venvName)
     if (isVenvHealthy(venvDir)) {
       return join(venvDir, 'Scripts', 'python.exe')
@@ -78,9 +71,8 @@ function getPython(gatherDir: string): string {
 /** Launch a process in a VISIBLE console the user can watch and Ctrl+C.
  *
  * A detached child of a GUI app gets NO console on Windows (DETACHED_PROCESS),
- * so a plain spawn runs the script invisibly — dangerous for a script that
- * takes over the mouse. Route through `cmd /c start`, which explicitly
- * allocates a console window; the inner `cmd /k` keeps the window open after
+ * so a plain spawn runs the script invisibly. Route through \`cmd /c start\`,
+ * which allocates a console window; the inner \`cmd /k\` keeps it open after
  * the script exits so its final output stays readable. */
 /** Capture a (quick) script run's output for in-app display. */
 function captureRun(
@@ -139,122 +131,114 @@ export function registerDevHandlers(appStore: AppStore, dbService: DatabaseServi
     'dev:runGatherScript',
     async (_event, data: { dryRun: boolean; heroes?: string[]; purgeExisting?: boolean }) => {
       if (app.isPackaged) return { success: false, error: 'dev-only' }
-
-      const gatherDir = getGatherDir()
-      if (!existsSync(join(gatherDir, GATHER_SCRIPT))) {
-        return { success: false, error: `Gather script not found at ${gatherDir}` }
+      if (data.purgeExisting) {
+        return {
+          success: false,
+          error: 'Guided capture never deletes or archives existing samples. Existing data is preserved.',
+        }
       }
 
-      const python = getPython(gatherDir)
-      let args: string[]
-      let launchedNote: string
-
-      if (data.heroes && data.heroes.length > 0) {
-        // Targeted mode: the script re-validates against its own DB, but reject
-        // anything that isn't a plain engine name before it reaches a cmd line.
-        const invalid = data.heroes.filter((h) => !/^[a-z0-9_]+$/.test(h))
-        if (invalid.length > 0) {
-          return {
-            success: false,
-            error: `Invalid hero name(s): ${invalid.join(', ')}`,
-          }
-        }
-        args = [GATHER_SCRIPT, '--heroes', data.heroes.join(',')]
-        if (data.purgeExisting) args.push('--purge-existing')
-        launchedNote = `${data.heroes.length} targeted heroes${
-          data.purgeExisting ? ', stale images will be purged' : ''
-        }`
-      } else {
-        const payload = buildModelGapsPayload(appStore, dbService)
-        if (!payload) {
-          return { success: false, error: 'No model gaps detected — nothing to gather.' }
-        }
-
-        const gapsPath = join(gatherDir, 'model-gaps.json')
-        await writeFile(gapsPath, JSON.stringify(payload, null, 2))
-        logger.info('Gaps file written for gather script', {
-          gapsPath,
-          missing: payload.missing.length,
-        })
-        args = [GATHER_SCRIPT, '--gaps-file', 'model-gaps.json']
-        launchedNote = `${payload.missing.length} target abilities`
+      const trainingDir = getTrainingDir()
+      if (!existsSync(join(trainingDir, GATHER_SCRIPT))) {
+        return { success: false, error: 'In-repository collector not found at ' + trainingDir }
       }
+
+      const payload = buildModelGapsPayload(appStore, dbService)
+      if (!payload) {
+        return { success: false, error: 'No model gaps detected — nothing to gather.' }
+      }
+
+      const invalid = (data.heroes ?? []).filter((hero) => !/^[a-z0-9_]+$/.test(hero))
+      if (invalid.length > 0) {
+        return { success: false, error: 'Invalid hero name(s): ' + invalid.join(', ') }
+      }
+      const missing = data.heroes?.length
+        ? payload.missing.filter((item) => item.hero !== null && data.heroes?.includes(item.hero))
+        : payload.missing
+      if (missing.length === 0) {
+        return {
+          success: false,
+          error: data.heroes?.length
+            ? 'No model gaps were found for the selected heroes.'
+            : 'No capture targets were found.',
+        }
+      }
+
+      const dataDir = join(app.getPath('userData'), 'training-data')
+      await mkdir(dataDir, { recursive: true })
+      const gapsPath = join(dataDir, 'model-gaps.json')
+      const captureDir = join(dataDir, 'ability-captures')
+      await writeFile(gapsPath, JSON.stringify({ ...payload, missing }, null, 2), 'utf-8')
+
+      const args = [
+        GATHER_SCRIPT,
+        '--gaps-file',
+        gapsPath,
+        '--output-dir',
+        captureDir,
+        '--capture-url',
+        'http://127.0.0.1:58874',
+      ]
+      if (data.heroes?.length) args.push('--heroes', data.heroes.join(','))
 
       if (data.dryRun) {
-        // Capture dry-run output for in-app display (a console would close instantly).
-        // Generous timeout: unresolved abilities trigger a Liquipedia scrape at
-        // 31s per hero page, so a legitimate dry run can take several minutes.
-        return new Promise((resolvePromise) => {
-          execFile(
-            python,
-            [...args, '--dry-run'],
-            { cwd: gatherDir, timeout: 600_000, maxBuffer: 10 * 1024 * 1024 },
-            (error, stdout, stderr) => {
-              if (error) {
-                const output = `${stdout}\n${stderr}`.trim()
-                logger.error('Gather dry run failed', {
-                  error: error.message,
-                  outputTail: output.slice(-2000),
-                })
-                resolvePromise({
-                  success: false,
-                  error: error.killed ? 'Dry run timed out after 10 minutes' : error.message,
-                  output,
-                })
-              } else {
-                resolvePromise({ success: true, output: stdout.trim() })
-              }
-            },
-          )
-        })
+        return captureRun(getPython(trainingDir), [...args, '--dry-run'], trainingDir, 120_000)
       }
 
-      launchInConsole(python, args, gatherDir)
-      logger.info('Gather script launched in console', { args: args.slice(1) })
+      launchInConsole(getPython(trainingDir), args, trainingDir)
+      logger.info('Guided ability collector launched', { targets: missing.length, captureDir })
       return {
         success: true,
-        output: `Launched in a separate console window (${launchedNote}). The script controls mouse and keyboard until it finishes.`,
+        output:
+          'Guided capture launched in a separate console (' + missing.length + ' ability target(s)). ' +
+          'Keep Dota 2 in Ability Draft. The tool asks you to confirm all 12 hero positions before each capture; it does not control mouse or keyboard.',
       }
     },
   )
 
   ipcMain.handle(
     'dev:runModelsGather',
-    async (_event, data: { dryRun: boolean; sets?: number }) => {
+    async (_event, data: { dryRun: boolean; sets?: number; heroes?: string[] }) => {
       if (app.isPackaged) return { success: false, error: 'dev-only' }
 
-      const gatherDir = getGatherDir()
-      if (!existsSync(join(gatherDir, GATHER_SCRIPT))) {
-        return { success: false, error: `Gather script not found at ${gatherDir}` }
+      const trainingDir = getTrainingDir()
+      if (!existsSync(join(trainingDir, GATHER_SCRIPT))) {
+        return { success: false, error: 'In-repository collector not found at ' + trainingDir }
       }
       const sets = data.sets ?? 24
       if (!Number.isInteger(sets) || sets < 1 || sets > 100) {
         return { success: false, error: 'Sets must be an integer between 1 and 100.' }
       }
+      const invalid = (data.heroes ?? []).filter((hero) => !/^[a-z0-9_]+$/.test(hero))
+      if (invalid.length > 0) {
+        return { success: false, error: 'Invalid hero name(s): ' + invalid.join(', ') }
+      }
 
+      const exportDir = join(app.getPath('userData'), 'model-tiles')
       const args = [
         GATHER_SCRIPT,
         '--mode',
         'models',
         '--sets',
         String(sets),
-        // Mirror crops straight into the reference library the ML worker reads
         '--models-export-dir',
-        join(app.getPath('userData'), 'model-tiles'),
+        exportDir,
+        '--capture-url',
+        'http://127.0.0.1:58874',
       ]
+      if (data.heroes?.length) args.push('--heroes', data.heroes.join(','))
 
       if (data.dryRun) {
-        // No Liquipedia scraping in models mode — a dry run is quick
-        return captureRun(getPython(gatherDir), [...args, '--dry-run'], gatherDir, 60_000)
+        return captureRun(getPython(trainingDir), [...args, '--dry-run'], trainingDir, 60_000)
       }
 
-      launchInConsole(getPython(gatherDir), args, gatherDir)
-      logger.info('Models gather launched in console', { sets })
+      launchInConsole(getPython(trainingDir), args, trainingDir)
+      logger.info('Guided model-tile collector launched', { sets, exportDir })
       return {
         success: true,
         output:
-          `Launched in a separate console window (target ${sets} images per hero; ` +
-          'resumable — Ctrl+C loses nothing). The script controls mouse and keyboard until it finishes.',
+          'Guided model-tile capture launched (' + sets + ' unique tile(s) per hero). ' +
+          'Confirm the 12 hero positions for each frame; 48x48 model tiles are stored separately from ability-classifier data.',
       }
     },
   )
@@ -351,14 +335,30 @@ export function registerDevHandlers(appStore: AppStore, dbService: DatabaseServi
   ipcMain.handle('dev:uploadDataset', async () => {
     if (app.isPackaged) return { success: false, error: 'dev-only' }
 
-    const gatherDir = getGatherDir()
-    if (!existsSync(join(gatherDir, UPLOAD_SCRIPT))) {
-      return { success: false, error: `Upload script not found at ${gatherDir}` }
+    const trainingDir = getTrainingDir()
+    if (!existsSync(join(trainingDir, UPLOAD_SCRIPT))) {
+      return { success: false, error: 'In-repository uploader not found at ' + trainingDir }
     }
 
-    launchInConsole(getPython(gatherDir), [UPLOAD_SCRIPT], gatherDir)
-    logger.info('Dataset upload launched in console')
-    return { success: true }
+    const dataDir = join(app.getPath('userData'), 'training-data', 'dataset')
+    if (!existsSync(dataDir)) {
+      return {
+        success: false,
+        error: 'Prepared dataset not found at ' + dataDir + '. Run prepare_dataset.py first and review its manifest.',
+      }
+    }
+
+    const archiveDir = join(app.getPath('userData'), 'training-data', 'archives')
+    launchInConsole(
+      getPython(trainingDir),
+      [UPLOAD_SCRIPT, '--data-dir', dataDir, '--archive-dir', archiveDir],
+      trainingDir,
+    )
+    logger.info('Validated dataset uploader launched', { dataDir })
+    return {
+      success: true,
+      output: 'Dataset uploader launched. Review the numeric version and destination in the console before upload; AWS credentials are read from your local AWS CLI configuration.',
+    }
   })
 
   ipcMain.handle(

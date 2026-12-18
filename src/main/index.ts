@@ -350,11 +350,16 @@ app.whenReady().then(async () => {
 
   // In-game top bar -> draft rows while PLAYING (GSI only knows the local hero),
   // so the extension puts each player's picks under the right portrait
+  const gameFrameCapture = createGameFrameCapture(
+    screenshotService,
+    cachedWindowCapture,
+    windowTracker,
+  )
   const topbarSeatService = createTopbarSeatService(
     streamService,
     twitchPublisher,
     iconCache,
-    createGameFrameCapture(screenshotService, cachedWindowCapture, windowTracker),
+    gameFrameCapture,
   )
   topbarSeatService.start()
 
@@ -382,6 +387,7 @@ app.whenReady().then(async () => {
     twitchPublisher,
     autoRescanService,
     ocrService,
+    gameFrameCapture,
   )
 
   // Streamer view autostart (opt-in setting)

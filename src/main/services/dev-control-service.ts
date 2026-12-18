@@ -97,7 +97,9 @@ export function startDevControlServer(appStore: AppStore, hooks: DevControlHooks
             height: frame.screenshot.height,
             channels: 3,
           },
-        }).png().toBuffer()
+        })
+          .png()
+          .toBuffer()
         res.writeHead(200, {
           'Content-Type': 'image/png',
           'Content-Length': String(png.length),

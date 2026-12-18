@@ -16,9 +16,7 @@ export type AbilityDraftCompatibilityKind =
   | 'mutual_exclusion'
   | 'fixed_bug'
 
-export type AbilityDraftCompatibilityConfidence =
-  | 'official_patch_note'
-  | 'community_patch_report'
+export type AbilityDraftCompatibilityConfidence = 'official_patch_note' | 'community_patch_report'
 
 export interface AbilityDraftCompatibilityRecord {
   id: string

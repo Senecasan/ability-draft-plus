@@ -109,7 +109,7 @@ test('stream server serves the board and SSE endpoint', async () => {
   const { app, window } = await launchReadyControlPanel()
   try {
     // Start the stream server through the same IPC surface the Streaming page uses
-    const startResult = await window.evaluate(async (port: number) => {
+    const startResult = await window.evaluate(async () => {
       const api = (
         window as unknown as {
           electronApi: {
@@ -151,7 +151,7 @@ test('GSI spectator snapshots update the stream SSE board', async () => {
   let reader: ReadableStreamDefaultReader<Uint8Array> | null = null
 
   try {
-    const startResult = await window.evaluate(async () => {
+    const startResult = await window.evaluate(async (port: number) => {
       const api = (
         window as unknown as {
           electronApi: {

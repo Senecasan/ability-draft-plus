@@ -6,7 +6,7 @@ import type {
   HeroSpotDisplay,
   SlotCoordinate,
 } from '@shared/types'
-import type { InitialScanResults } from '@shared/types/ml'
+import type { InitialScanResults, ModelTileMatch } from '@shared/types/ml'
 import type { ModelAssignment } from './model-pick-attribution'
 import type {
   ScoredEntity,
@@ -34,7 +34,7 @@ import {
 } from './role-scoring'
 import { isInertOnModel, type AbilityTag, type HeroMeta, type UpgradeKind } from './ability-tags'
 import { computeBoardTagProfile, type BoardTagProfile } from './board-tag-profile'
-import { identifyHeroModels } from './hero-identification'
+import { applyModelTileFallback, identifyHeroModels } from './hero-identification'
 import {
   getAbilitySynergySplit,
   splitSynergyPartners,
@@ -139,6 +139,8 @@ export interface ScanProcessorInput {
   ownedUpgrades?: readonly UpgradeKind[]
   /** OCR-derived pool model to player-seat assignments, when available. */
   modelAssignments?: readonly ModelAssignment[]
+  /** Accepted high-confidence model-tile matches from the latest screenshot. */
+  modelTileMatches?: readonly ModelTileMatch[]
   modelCoords: SlotCoordinate[]
   heroesCoords: SlotCoordinate[]
   heroesParams: { width: number; height: number }
@@ -344,6 +346,15 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     ultimates = state.initialPoolAbilitiesCache.ultimates
     standard = state.initialPoolAbilitiesCache.standard
   }
+
+  // The model-tile library loads asynchronously after worker init. Apply its
+  // result on rescans too, but only fill slots the defining-ability path left
+  // unknown; a known ability-to-hero identity is always authoritative.
+  state.identifiedHeroModelsCache = applyModelTileFallback(
+    state.identifiedHeroModelsCache,
+    input.modelTileMatches,
+    deps.heroes,
+  )
 
   // Build a mechanic-context snapshot from the same accepted picks/pool used by
   // the legacy scan pipeline. This is diagnostic/domain output only: it does

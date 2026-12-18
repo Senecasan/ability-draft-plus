@@ -1,13 +1,24 @@
 import { describe, it, expect } from 'vitest'
-import { identifyHeroModels } from '@core/domain/hero-identification'
+import { applyModelTileFallback, identifyHeroModels } from '@core/domain/hero-identification'
 import type { HeroLookup } from '@core/domain/types'
 import type { SlotCoordinate } from '@shared/types'
+import type { ModelTileMatch } from '@shared/types/ml'
 
 function makeCoord(heroOrder: number): SlotCoordinate {
   return { x: 0, y: 0, width: 64, height: 64, hero_order: heroOrder }
 }
 
 const mockHeroLookup: HeroLookup = {
+  getAllShifts() {
+    return []
+  },
+  getByName(heroName: string) {
+    const map: Record<string, { heroId: number; displayName: string }> = {
+      lina: { heroId: 1, displayName: 'Lina' },
+      antimage: { heroId: 2, displayName: 'Anti-Mage' },
+    }
+    return map[heroName] ?? null
+  },
   getByAbilityName(abilityName: string) {
     const map: Record<
       string,
@@ -150,5 +161,74 @@ describe('identifyHeroModels', () => {
     )
     expect(result[0].heroDisplayName).toBe('Unknown Hero')
     expect(result[0].dbHeroId).toBeNull()
+  })
+})
+
+
+describe('applyModelTileFallback', () => {
+  function makeMatch(
+    heroOrder: number,
+    name: string,
+    score = 0.94,
+    margin: number | null = 0.08,
+  ): ModelTileMatch {
+    return {
+      heroOrder,
+      name,
+      score,
+      bestName: name,
+      secondName: 'lina',
+      margin,
+    }
+  }
+
+  it('identifies an unknown hero from a high-confidence, high-margin tile', () => {
+    const unknown = identifyHeroModels([], [makeCoord(0)], mockHeroLookup)
+    const result = applyModelTileFallback(
+      unknown,
+      [makeMatch(0, 'antimage')],
+      mockHeroLookup,
+    )
+
+    expect(result[0]).toMatchObject({
+      heroName: 'antimage',
+      heroDisplayName: 'Anti-Mage',
+      dbHeroId: 2,
+      identificationConfidence: 0.94,
+    })
+  })
+
+  it('never overrides a hero already identified by its defining ability', () => {
+    const byAbility = identifyHeroModels(
+      [{ name: 'firestorm', confidence: 0.97, hero_order: 0 }],
+      [makeCoord(0)],
+      mockHeroLookup,
+    )
+    const result = applyModelTileFallback(
+      byAbility,
+      [makeMatch(0, 'antimage')],
+      mockHeroLookup,
+    )
+
+    expect(result[0].heroName).toBe('lina')
+    expect(result[0].identificationConfidence).toBe(0.97)
+  })
+
+  it('rejects weak, ambiguous, single-candidate, and database-unknown matches', () => {
+    const coords = [makeCoord(0), makeCoord(1), makeCoord(2), makeCoord(3)]
+    const unknown = identifyHeroModels([], coords, mockHeroLookup)
+    const result = applyModelTileFallback(
+      unknown,
+      [
+        makeMatch(0, 'antimage', 0.84, 0.2),
+        makeMatch(1, 'antimage', 0.94, 0.02),
+        { ...makeMatch(2, 'antimage'), margin: null, secondName: null },
+        makeMatch(3, 'not_in_database'),
+      ],
+      mockHeroLookup,
+    )
+
+    expect(result.every((model) => model.heroDisplayName === 'Unknown Hero')).toBe(true)
+    expect(result.every((model) => model.dbHeroId === null)).toBe(true)
   })
 })

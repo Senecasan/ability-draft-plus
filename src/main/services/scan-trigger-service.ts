@@ -387,6 +387,7 @@ export function createScanTriggerService(
           row: t.row,
           tile: new Uint8Array(t.tile),
         })),
+        result.modelTileMatches,
       )
 
       // Warm the icon cache for the recognized pool so pick-slot template

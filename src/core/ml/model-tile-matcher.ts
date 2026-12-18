@@ -84,7 +84,10 @@ export function matchModelTile(
     return { name: null, score: 0, bestName: null, secondName: null, margin: null }
   }
 
-  const accepted = best >= MODEL_TILE_MATCH_MIN_NCC && best - second >= MODEL_TILE_MATCH_MIN_MARGIN
+  const accepted =
+    best >= MODEL_TILE_MATCH_MIN_NCC &&
+    Number.isFinite(second) &&
+    best - second >= MODEL_TILE_MATCH_MIN_MARGIN
   return {
     name: accepted ? bestName : null,
     score: best,

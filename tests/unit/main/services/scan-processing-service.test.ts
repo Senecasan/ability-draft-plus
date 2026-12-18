@@ -173,3 +173,46 @@ describe('ScanProcessingService.recomputeFromCache', () => {
     expect(processMock).not.toHaveBeenCalled()
   })
 })
+
+
+describe('ScanProcessingService model-tile identification', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    processMock.mockReturnValue(makeOutput())
+  })
+
+  it('forwards model-tile matches and retains them for cache recomputation', () => {
+    const modelTileMatches = [
+      {
+        heroOrder: 0,
+        name: 'lina',
+        score: 0.94,
+        bestName: 'lina',
+        secondName: 'antimage',
+        margin: 0.08,
+      },
+    ]
+    const { service } = createService({
+      initialPoolAbilitiesCache: { ultimates: [{}], standard: [] },
+      selectedAbilitiesCache: [],
+    })
+
+    service.handleScanResults(
+      { ultimates: [], standard: [], selectedAbilities: [], heroDefiningAbilities: [] },
+      true,
+      '1920x1080',
+      1,
+      undefined,
+      modelTileMatches,
+    )
+    expect(processMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ modelTileMatches }),
+    )
+
+    processMock.mockClear()
+    service.recomputeFromCache()
+    expect(processMock).toHaveBeenCalledWith(
+      expect.objectContaining({ modelTileMatches }),
+    )
+  })
+})

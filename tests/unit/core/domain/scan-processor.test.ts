@@ -403,6 +403,86 @@ describe('processScanResults', () => {
       expect(updatedState.initialPoolAbilitiesCache.standard).toHaveLength(4)
     })
 
+    it('identifies an unknown hero from a confident model tile', () => {
+      const input = makeInitialScanInput()
+      const initial = input.rawResults as InitialScanResults
+      initial.heroDefiningAbilities[0] = {
+        ...initial.heroDefiningAbilities[0],
+        name: null,
+        confidence: 0.2,
+      }
+      input.modelTileMatches = [
+        {
+          heroOrder: 0,
+          name: 'lina',
+          score: 0.94,
+          bestName: 'lina',
+          secondName: 'antimage',
+          margin: 0.08,
+        },
+      ]
+
+      const { updatedState } = processScanResults(input)
+      expect(updatedState.identifiedHeroModelsCache[0].heroName).toBe('lina')
+      expect(updatedState.identifiedHeroModelsCache[1].heroName).toBe('antimage')
+    })
+
+    it('keeps defining-ability identity ahead of a conflicting model tile', () => {
+      const input = makeInitialScanInput()
+      input.modelTileMatches = [
+        {
+          heroOrder: 0,
+          name: 'antimage',
+          score: 0.99,
+          bestName: 'antimage',
+          secondName: 'lina',
+          margin: 0.2,
+        },
+      ]
+
+      const { updatedState } = processScanResults(input)
+      expect(updatedState.identifiedHeroModelsCache[0].heroName).toBe('lina')
+    })
+
+    it('fills an unresolved model from later scan results after the tile library loads', () => {
+      const initialInput = makeInitialScanInput()
+      const initialResults = initialInput.rawResults as InitialScanResults
+      initialResults.heroDefiningAbilities[0] = {
+        ...initialResults.heroDefiningAbilities[0],
+        name: null,
+        confidence: 0.2,
+      }
+      const initial = processScanResults(initialInput)
+      expect(initial.updatedState.identifiedHeroModelsCache[0].heroDisplayName).toBe(
+        'Unknown Hero',
+      )
+
+      const rescan = processScanResults({
+        rawResults: [],
+        isInitialScan: false,
+        state: initial.updatedState,
+        deps: mockDeps,
+        modelCoords: [makeCoord(0), makeCoord(1)],
+        heroesCoords: [makeCoord(0), makeCoord(1)],
+        heroesParams: { width: 358, height: 170 },
+        targetResolution: '1920x1080',
+        scaleFactor: 1.0,
+        modelTileMatches: [
+          {
+            heroOrder: 0,
+            name: 'lina',
+            score: 0.94,
+            bestName: 'lina',
+            secondName: 'antimage',
+            margin: 0.08,
+          },
+        ],
+      })
+
+      expect(rescan.updatedState.identifiedHeroModelsCache[0].heroName).toBe('lina')
+      expect(rescan.updatedState.identifiedHeroModelsCache[1].heroName).toBe('antimage')
+    })
+
     it('identifies hero models', () => {
       const { updatedState, overlayPayload } = processScanResults(makeInitialScanInput())
       expect(updatedState.identifiedHeroModelsCache).toHaveLength(2)

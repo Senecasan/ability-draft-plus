@@ -1,4 +1,9 @@
 import type { SlotCoordinate } from '@shared/types'
+import {
+  MODEL_TILE_MATCH_MIN_MARGIN,
+  MODEL_TILE_MATCH_MIN_NCC,
+} from '@shared/constants/thresholds'
+import type { ModelTileMatch } from '@shared/types/ml'
 import type { HeroLookup, IdentifiedHeroModel } from './types'
 
 // @DEV-GUIDE: Identifies which hero each "model slot" in the draft represents.
@@ -66,6 +71,64 @@ export function identifyHeroModels(
       pickRate: null,
       hsPickRate: null,
       identificationConfidence: 0,
+    }
+  })
+}
+
+
+/**
+ * Fill only unresolved model slots from high-confidence portrait templates.
+ * Defining-ability identity always wins; model tiles are an independent fallback.
+ */
+export function applyModelTileFallback(
+  heroModels: IdentifiedHeroModel[],
+  matches: readonly ModelTileMatch[] | undefined,
+  heroLookup: HeroLookup,
+): IdentifiedHeroModel[] {
+  if (!matches || matches.length === 0) return heroModels
+
+  const matchesByOrder = new Map<number, ModelTileMatch>()
+  for (const match of matches) {
+    if (
+      !Number.isInteger(match.heroOrder) ||
+      match.name === null ||
+      !/^[a-z0-9_]+$/.test(match.name) ||
+      match.bestName !== match.name ||
+      !Number.isFinite(match.score) ||
+      match.score < MODEL_TILE_MATCH_MIN_NCC ||
+      match.margin === null ||
+      !Number.isFinite(match.margin) ||
+      match.margin < MODEL_TILE_MATCH_MIN_MARGIN ||
+      match.secondName === null
+    ) {
+      continue
+    }
+    matchesByOrder.set(match.heroOrder, match)
+  }
+
+  return heroModels.map((model) => {
+    if (!isUnidentifiedModel(model.heroName)) return model
+
+    const match = matchesByOrder.get(model.heroOrder)
+    if (!match || match.name === null) return model
+
+    // DB hero names intentionally omit underscores (e.g. queenofpain).
+    const heroIdentity = heroLookup.getByName(match.name.replace(/_/g, ''))
+    if (!heroIdentity) return model
+
+    const hero = heroLookup.getById(heroIdentity.heroId)
+    if (!hero) return model
+
+    return {
+      heroOrder: model.heroOrder,
+      heroName: hero.name,
+      heroDisplayName: hero.displayName,
+      dbHeroId: hero.heroId,
+      winrate: hero.winrate,
+      highSkillWinrate: hero.highSkillWinrate,
+      pickRate: hero.pickRate,
+      hsPickRate: hero.hsPickRate,
+      identificationConfidence: match.score,
     }
   })
 }

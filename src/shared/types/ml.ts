@@ -101,6 +101,16 @@ export interface MlWorkerReadyResponse {
   executionProvider: string
 }
 
+/** Confidence and cross-hero margin for one model-tile template match. */
+export interface ModelTileMatch {
+  heroOrder: number
+  name: string | null
+  score: number
+  bestName: string | null
+  secondName: string | null
+  margin: number | null
+}
+
 export interface MlWorkerSuccessResponse {
   status: 'success'
   requestId?: number
@@ -135,14 +145,7 @@ export interface MlWorkerSuccessResponse {
    * diagnostic + fallback signal alongside the W-slot classifier
    * identification, compared by the diagnostic harness.
    */
-  modelTileMatches?: {
-    heroOrder: number
-    name: string | null
-    score: number
-    bestName: string | null
-    secondName: string | null
-    margin: number | null
-  }[]
+  modelTileMatches?: ModelTileMatch[]
 }
 
 export interface MlWorkerErrorResponse {

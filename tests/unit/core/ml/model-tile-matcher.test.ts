@@ -61,6 +61,17 @@ describe('matchModelTile', () => {
     expect(result.margin).toBeGreaterThan(0.5)
   })
 
+  it('rejects a lone hero template because no cross-hero margin is available', () => {
+    const result = matchModelTile(
+      gameRender(makePattern(2)),
+      [makeIconTemplate('hero_2', makePattern(2))],
+    )
+    expect(result.name).toBeNull()
+    expect(result.bestName).toBe('hero_2')
+    expect(result.secondName).toBeNull()
+    expect(result.margin).toBeNull()
+  })
+
   it('returns null for a blank tile', () => {
     const result = matchModelTile(new Uint8Array(VEC_LENGTH).fill(10), makeLibrary())
     expect(result.name).toBeNull()

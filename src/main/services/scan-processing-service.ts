@@ -5,7 +5,7 @@ import type { DatabaseService } from './database-service'
 import type { LayoutService } from './layout-service'
 import type { WindowManager } from './window-manager'
 import type { ScanResult } from '@shared/types'
-import type { InitialScanResults } from '@shared/types/ml'
+import type { InitialScanResults, ModelTileMatch } from '@shared/types/ml'
 import { processScanResults } from '@core/domain/scan-processor'
 import { getLocalOwnedUpgrades } from '@core/gsi/upgrade-state'
 import type { UpgradeKind } from '@core/domain/ability-tags'
@@ -31,6 +31,7 @@ export interface ScanProcessingService {
     resolution: string,
     scaleFactor: number,
     playerCardTiles?: import('@core/domain/slot-row-correlation').PlayerCardCapture[],
+    modelTileMatches?: readonly ModelTileMatch[],
   ): void
   recomputeFromCache(): void
 }
@@ -68,6 +69,7 @@ export function createScanProcessingService(
 
   let lastResolution: string | null = null
   let lastScaleFactor = 1
+  let lastModelTileMatches: readonly ModelTileMatch[] | undefined
   let lastShadowComparisonFingerprint: string | null = null
 
   function upgradeStateKey(upgrades: readonly UpgradeKind[] | undefined): string {
@@ -85,8 +87,16 @@ export function createScanProcessingService(
     resolution: string
     scaleFactor: number
     preserveGuardFlags: boolean
+    modelTileMatches?: readonly ModelTileMatch[]
   }): void {
-    const { rawResults, isInitialScan, resolution, scaleFactor, preserveGuardFlags } = params
+    const {
+      rawResults,
+      isInitialScan,
+      resolution,
+      scaleFactor,
+      preserveGuardFlags,
+      modelTileMatches,
+    } = params
     const start = performance.now()
 
     try {
@@ -112,6 +122,7 @@ export function createScanProcessingService(
         isInitialScan,
         ownedUpgrades,
         modelAssignments: isInitialScan ? [] : state.modelAssignments,
+        modelTileMatches,
         state: {
           initialPoolAbilitiesCache: state.initialPoolAbilitiesCache,
           identifiedHeroModelsCache: state.identifiedHeroModelsCache,
@@ -275,6 +286,7 @@ export function createScanProcessingService(
       resolution: lastResolution,
       scaleFactor: lastScaleFactor,
       preserveGuardFlags: true,
+      modelTileMatches: lastModelTileMatches,
     })
   }
 
@@ -286,9 +298,21 @@ export function createScanProcessingService(
   })
 
   return {
-    handleScanResults(results, isInitialScan, resolution, scaleFactor, playerCardTiles) {
+    handleScanResults(
+      results,
+      isInitialScan,
+      resolution,
+      scaleFactor,
+      playerCardTiles,
+      modelTileMatches,
+    ) {
       lastResolution = resolution
       lastScaleFactor = scaleFactor
+      // An initial scan starts a new draft and must discard previous-draft
+      // matches. Later scans retain the last available library result.
+      lastModelTileMatches = isInitialScan
+        ? modelTileMatches
+        : (modelTileMatches ?? lastModelTileMatches)
       // Player-card change detection + GSI slot correlation runs on EVERY
       // capture — the cards are spatially separate from the ability rows, so
       // the contamination guard's verdict below is irrelevant to them.
@@ -299,6 +323,7 @@ export function createScanProcessingService(
         resolution,
         scaleFactor,
         preserveGuardFlags: false,
+        modelTileMatches: lastModelTileMatches,
       })
     },
 

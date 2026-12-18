@@ -25,7 +25,9 @@
     "data:damage-profiles:check": "node scripts/generate-ability-damage-profiles.mjs --check",
     "data:synergy-sample-audit": "node scripts/audit-windrun-pair-samples.mjs",
     "data:mechanic-facts": "tsx scripts/generate-mechanic-fact-dataset.ts",
-    "data:mechanic-facts:check": "tsx scripts/generate-mechanic-fact-dataset.ts --check"
+    "data:mechanic-facts:check": "tsx scripts/generate-mechanic-fact-dataset.ts --check",
+    "data:ability-tags": "node scripts/generate-ability-tag-data.mjs",
+    "data:ability-tags:check": "node scripts/generate-ability-tag-data.mjs --check"
   },
   "dependencies": {
     "@sentry/electron": "^7.8.0",

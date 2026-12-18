@@ -89,7 +89,8 @@ function parseManifest(value: unknown, dataset: MechanicFactDataset): MechanicFa
       .map((fact) => fact.source.name),
   )
   const modelFacts = dataset.facts.filter(
-    (fact) => fact.source.kind === 'hero_innate' || fact.source.kind === 'hero_model_adaptation',
+    (fact) =>
+      fact.source.kind === 'hero_innate' || fact.source.kind === 'hero_model_adaptation',
   )
   const actualHeroModelNames = new Set(
     modelFacts.flatMap((fact) => (fact.source.heroName ? [fact.source.heroName] : [])),

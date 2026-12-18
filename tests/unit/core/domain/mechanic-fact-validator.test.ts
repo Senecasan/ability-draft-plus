@@ -50,6 +50,37 @@ const validDataset = (): MechanicFactDataset => ({
 })
 
 describe('validateMechanicFactDataset', () => {
+  it('validates target-hero-model conditions independently from the caster model', () => {
+    const targetCopyFact = HERO_MODEL_MECHANIC_FACTS.find(
+      (fact) => fact.id === 'phantomlancer:illusory-armaments:target-copy',
+    )
+    expect(targetCopyFact?.conditions).toEqual(
+      expect.arrayContaining([
+        { kind: 'target_hero_model', heroName: 'phantomlancer', state: 'required' },
+      ]),
+    )
+
+    const invalid = {
+      schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
+      facts: [
+        {
+          ...targetCopyFact,
+          conditions: [
+            { kind: 'target_hero_model', heroName: '', state: 'present' },
+          ],
+        },
+      ],
+    }
+    const result = validateMechanicFactDataset(invalid)
+    expect(result.valid).toBe(false)
+    expect(result.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ path: 'facts[0].conditions[0].heroName' }),
+        expect.objectContaining({ path: 'facts[0].conditions[0].state' }),
+      ]),
+    )
+  })
+
   it('accepts reviewed hero-model facts and requires explicit model ownership', () => {
     expect(
       validateMechanicFactDataset({

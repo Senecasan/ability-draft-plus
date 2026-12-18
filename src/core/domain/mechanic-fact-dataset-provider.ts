@@ -77,10 +77,7 @@ export function createMechanicFactDatasetLookup(
     lookup,
     abilityCount: byAbility.size,
     factCount: dataset.facts.length,
-    heroModelFactCount: [...byHeroModel.values()].reduce(
-      (total, facts) => total + facts.length,
-      0,
-    ),
+    heroModelFactCount: [...byHeroModel.values()].reduce((total, facts) => total + facts.length, 0),
     heroModelCount: byHeroModel.size,
     heroModelFactsAvailable: byHeroModel.size > 0,
   }

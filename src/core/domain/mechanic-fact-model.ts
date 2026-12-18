@@ -352,6 +352,11 @@ export type MechanicCondition =
       state: 'required' | 'excluded' | 'unknown'
     }
   | {
+      kind: 'target_hero_model'
+      heroName: string
+      state: 'required' | 'excluded' | 'unknown'
+    }
+  | {
       kind: 'upgrade'
       upgrade: UpgradeKind
       state: 'required' | 'excluded' | 'unknown'

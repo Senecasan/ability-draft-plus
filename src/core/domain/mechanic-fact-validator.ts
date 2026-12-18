@@ -115,6 +115,7 @@ function validateCondition(
       }
       return
     case 'hero_model':
+    case 'target_hero_model':
       if (!isNonEmptyString(value.heroName)) {
         addError(issues, `${path}.heroName`, 'Hero model name is required.')
       }
@@ -463,11 +464,7 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
       (source.kind === 'hero_innate' || source.kind === 'hero_model_adaptation') &&
       !isNonEmptyString(source.heroName)
     ) {
-      addError(
-        issues,
-        `${path}.source.heroName`,
-        'heroName is required for hero-model facts.',
-      )
+      addError(issues, `${path}.source.heroName`, 'heroName is required for hero-model facts.')
     }
   }
 

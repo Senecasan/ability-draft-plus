@@ -6419,7 +6419,7 @@
       }
     },
     {
-      "id": "phantomlancer:illusory-armaments:illusion-damage-floor",
+      "id": "phantomlancer:illusory-armaments:caster-or-ally-created",
       "source": {
         "kind": "hero_innate",
         "name": "phantomlancer_illusory_armaments",
@@ -6467,7 +6467,7 @@
           "state": "required"
         }
       ],
-      "notes": "Caster-copy and allied-hero-copy abilities qualify only for generated copies of Phantom Lancer. For target-copy abilities, the copied target must be Phantom Lancer; copying another hero is not a match.",
+      "notes": "Caster-copy and allied-hero-copy abilities qualify only for generated copies of Phantom Lancer.",
       "evidence": {
         "state": "verified",
         "confidence": "high",
@@ -6477,6 +6477,74 @@
             "url": "https://liquipedia.net/dota2/Phantom_Lancer",
             "reviewedAt": "2026-12-18",
             "notes": "Illusory Armaments applies to Azwraith illusions when created. The existing selector distinguishes caster/ally copies from target-copy abilities, where the copied target must be Phantom Lancer."
+          }
+        ]
+      }
+    },
+    {
+      "id": "phantomlancer:illusory-armaments:target-copy",
+      "source": {
+        "kind": "hero_innate",
+        "name": "phantomlancer_illusory_armaments",
+        "heroName": "phantomlancer"
+      },
+      "patch": {
+        "verifiedFrom": "7.42a",
+        "verifiedThrough": "7.42a"
+      },
+      "abilityDraftAvailability": "available",
+      "trigger": {
+        "event": "unit_created",
+        "sourceAttribution": "ability_owner"
+      },
+      "target": {
+        "team": "ally",
+        "scope": "created_units",
+        "ownership": "caster_created",
+        "unitTypes": [
+          "illusion",
+          "hero_illusion",
+          "strong_illusion"
+        ]
+      },
+      "effects": [
+        {
+          "kind": "attack_damage",
+          "target": {
+            "team": "ally",
+            "scope": "created_units",
+            "ownership": "caster_created",
+            "unitTypes": [
+              "illusion",
+              "hero_illusion",
+              "strong_illusion"
+            ]
+          },
+          "notes": "Illusory Armaments applies its damage-floor behavior to eligible Phantom Lancer illusions. The numeric floor is intentionally omitted because this fact records the interaction, not a separately validated magnitude."
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "hero_model",
+          "heroName": "phantomlancer",
+          "state": "required"
+        },
+        {
+          "kind": "target_hero_model",
+          "heroName": "phantomlancer",
+          "state": "required"
+        }
+      ],
+      "notes": "This fact applies only to target-copy abilities when the copied target is Phantom Lancer. Copying another hero does not satisfy the target condition.",
+      "evidence": {
+        "state": "verified",
+        "confidence": "high",
+        "sources": [
+          {
+            "sourceType": "secondary_reference",
+            "url": "https://liquipedia.net/dota2/Phantom_Lancer",
+            "reviewedAt": "2026-12-18",
+            "notes": "Illusory Armaments applies to Azwraith illusions when created. Target-copy interactions are conditional on the copied target being Phantom Lancer."
           }
         ]
       }

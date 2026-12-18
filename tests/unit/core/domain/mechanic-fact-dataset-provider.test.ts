@@ -66,20 +66,30 @@ describe('createMechanicFactDatasetLookup', () => {
     expect(result).toMatchObject({
       abilityCount: 2,
       factCount: abilityFacts.length + HERO_MODEL_MECHANIC_FACTS.length,
-      heroModelFactCount: 3,
+      heroModelFactCount: 4,
       heroModelCount: 3,
       heroModelFactsAvailable: true,
     })
-    expect(result.lookup.getHeroModelFacts?.('phantomlancer')).toEqual([
-      expect.objectContaining({
-        id: 'phantomlancer:illusory-armaments:illusion-damage-floor',
-        source: {
-          kind: 'hero_innate',
-          name: 'phantomlancer_illusory_armaments',
-          heroName: 'phantomlancer',
-        },
-      }),
-    ])
+    const phantomLancerFacts = result.lookup.getHeroModelFacts?.('phantomlancer')
+    expect(phantomLancerFacts).toHaveLength(2)
+    expect(phantomLancerFacts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 'phantomlancer:illusory-armaments:caster-or-ally-created',
+          source: {
+            kind: 'hero_innate',
+            name: 'phantomlancer_illusory_armaments',
+            heroName: 'phantomlancer',
+          },
+        }),
+        expect.objectContaining({
+          id: 'phantomlancer:illusory-armaments:target-copy',
+          conditions: expect.arrayContaining([
+            { kind: 'target_hero_model', heroName: 'phantomlancer', state: 'required' },
+          ]),
+        }),
+      ]),
+    )
     expect(result.lookup.getHeroModelFacts?.('terrorblade')).toEqual([
       expect.objectContaining({ id: 'terrorblade:dark-unity:created-illusions' }),
     ])

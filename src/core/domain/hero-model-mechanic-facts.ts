@@ -20,7 +20,44 @@ function reviewedEvidence(url: string, notes: string): MechanicalFact['evidence'
 
 export const HERO_MODEL_MECHANIC_FACTS = [
   {
-    id: 'phantomlancer:illusory-armaments:illusion-damage-floor',
+    id: 'phantomlancer:illusory-armaments:caster-or-ally-created',
+    source: {
+      kind: 'hero_innate',
+      name: 'phantomlancer_illusory_armaments',
+      heroName: 'phantomlancer',
+    },
+    patch: { verifiedFrom: '7.42a' },
+    abilityDraftAvailability: 'available',
+    trigger: { event: 'unit_created', sourceAttribution: 'ability_owner' },
+    target: {
+      team: 'ally',
+      scope: 'created_units',
+      ownership: 'caster_created',
+      unitTypes: ['illusion', 'hero_illusion', 'strong_illusion'],
+    },
+    effects: [
+      {
+        kind: 'attack_damage',
+        target: {
+          team: 'ally',
+          scope: 'created_units',
+          ownership: 'caster_created',
+          unitTypes: ['illusion', 'hero_illusion', 'strong_illusion'],
+        },
+        notes:
+          'Illusory Armaments applies its damage-floor behavior to eligible Phantom Lancer illusions. The numeric floor is intentionally omitted because this fact records the interaction, not a separately validated magnitude.',
+      },
+    ],
+    conditions: [{ kind: 'hero_model', heroName: 'phantomlancer', state: 'required' }],
+    notes:
+      'Caster-copy and allied-hero-copy abilities qualify only for generated copies of Phantom Lancer.',
+    evidence: reviewedEvidence(
+      'https://liquipedia.net/dota2/Phantom_Lancer',
+      'Illusory Armaments applies to Azwraith illusions when created. The existing selector distinguishes caster/ally copies from target-copy abilities, where the copied target must be Phantom Lancer.',
+    ),
+  },
+  {
+    id: 'phantomlancer:illusory-armaments:target-copy',
     source: {
       kind: 'hero_innate',
       name: 'phantomlancer_illusory_armaments',
@@ -50,12 +87,13 @@ export const HERO_MODEL_MECHANIC_FACTS = [
     ],
     conditions: [
       { kind: 'hero_model', heroName: 'phantomlancer', state: 'required' },
+      { kind: 'target_hero_model', heroName: 'phantomlancer', state: 'required' },
     ],
     notes:
-      'Caster-copy and allied-hero-copy abilities qualify only for generated copies of Phantom Lancer. For target-copy abilities, the copied target must be Phantom Lancer; copying another hero is not a match.',
+      'This fact applies only to target-copy abilities when the copied target is Phantom Lancer. Copying another hero does not satisfy the target condition.',
     evidence: reviewedEvidence(
       'https://liquipedia.net/dota2/Phantom_Lancer',
-      'Illusory Armaments applies to Azwraith illusions when created. The existing selector distinguishes caster/ally copies from target-copy abilities, where the copied target must be Phantom Lancer.',
+      'Illusory Armaments applies to Azwraith illusions when created. Target-copy interactions are conditional on the copied target being Phantom Lancer.',
     ),
   },
   {
@@ -87,9 +125,7 @@ export const HERO_MODEL_MECHANIC_FACTS = [
           'Dark Unity increases damage for Terrorblade-created illusions, including enemy-hero copies produced by Reflection. The numeric bonus is intentionally omitted.',
       },
     ],
-    conditions: [
-      { kind: 'hero_model', heroName: 'terrorblade', state: 'required' },
-    ],
+    conditions: [{ kind: 'hero_model', heroName: 'terrorblade', state: 'required' }],
     notes:
       'The creator is the selected Terrorblade model. The copied hero does not need to be Terrorblade; Reflection copies of enemy heroes remain Terrorblade-created illusions.',
     evidence: reviewedEvidence(
@@ -131,9 +167,7 @@ export const HERO_MODEL_MECHANIC_FACTS = [
           "Inner Beast's attack-speed aura affects units under Beastmaster's control, including his illusions.",
       },
     ],
-    conditions: [
-      { kind: 'hero_model', heroName: 'beastmaster', state: 'required' },
-    ],
+    conditions: [{ kind: 'hero_model', heroName: 'beastmaster', state: 'required' }],
     notes:
       "The aura recipient set is represented, but its numeric attack-speed magnitude is deliberately not included in this first fact set.",
     evidence: reviewedEvidence(

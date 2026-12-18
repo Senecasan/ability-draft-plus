@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { INNATE_ABILITY_MECHANICS } from '../src/core/domain/innate-ability-mechanics.ts'
+import { HERO_MODEL_MECHANIC_FACTS } from '../src/core/domain/hero-model-mechanic-facts.ts'
 import { adaptLegacyAbilityMechanics } from '../src/core/domain/legacy-mechanic-adapter.ts'
 import { MECHANIC_FACT_SCHEMA_VERSION } from '../src/core/domain/mechanic-fact-model.ts'
 import { validateMechanicFactDataset } from '../src/core/domain/mechanic-fact-validator.ts'
@@ -24,17 +25,18 @@ async function main(): Promise<void> {
   }
 
   const abilityEntries = Object.entries(INNATE_ABILITY_MECHANICS)
-  const facts = abilityEntries
-    .flatMap(([abilityName, mechanics]) => adaptLegacyAbilityMechanics(abilityName, mechanics))
-    .map((fact) => ({
-      ...fact,
-      // These records are reviewed as a patch snapshot, not an open-ended
-      // promise that the behavior remains unchanged in future gameplay patches.
-      patch: {
-        ...fact.patch,
-        verifiedThrough: fact.patch.verifiedThrough ?? fact.patch.verifiedFrom,
-      },
-    }))
+  const abilityFacts = abilityEntries.flatMap(([abilityName, mechanics]) =>
+    adaptLegacyAbilityMechanics(abilityName, mechanics),
+  )
+  const facts = [...abilityFacts, ...HERO_MODEL_MECHANIC_FACTS].map((fact) => ({
+    ...fact,
+    // These records are reviewed as a patch snapshot, not an open-ended
+    // promise that the behavior remains unchanged in future gameplay patches.
+    patch: {
+      ...fact.patch,
+      verifiedThrough: fact.patch.verifiedThrough ?? fact.patch.verifiedFrom,
+    },
+  }))
   const dataset = {
     schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
     facts,
@@ -55,16 +57,19 @@ async function main(): Promise<void> {
   const manifest = {
     schemaVersion: 1,
     datasetFile: 'mechanic_facts.json',
-    generatedFrom: 'src/core/domain/innate-ability-mechanics.ts',
+    generatedFrom:
+      'src/core/domain/innate-ability-mechanics.ts + src/core/domain/hero-model-mechanic-facts.ts',
     abilityCount: abilityEntries.length,
     abilityDraftAbilityCount,
     factCount: facts.length,
     verifiedPatches: patches,
     patchValidityPolicy: 'single_verified_patch_snapshot',
     baselinePatchSource: BASELINE_PATCH_SOURCE,
-    heroModelFactsIncluded: false,
+    heroModelFactsIncluded: HERO_MODEL_MECHANIC_FACTS.length > 0,
+    heroModelFactCount: HERO_MODEL_MECHANIC_FACTS.length,
+    heroModelCount: new Set(HERO_MODEL_MECHANIC_FACTS.map((fact) => fact.source.heroName)).size,
     notes:
-      'This dataset contains only adapted ability mechanics. It does not contain hero-model innate effect facts. Legacy InnateRule links are a separate loss-aware adapter layer.',
+      'This dataset combines adapted ability mechanics with separately reviewed hero-model innate/adaptation facts. A nonzero hero-model count is partial coverage, not a complete hero roster.',
   }
 
   async function writeOrCheck(path: string, value: unknown): Promise<void> {

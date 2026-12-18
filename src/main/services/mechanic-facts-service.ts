@@ -30,7 +30,9 @@ export interface MechanicFactDatasetManifest {
     title: string
     publishedAt: string
   }
-  heroModelFactsIncluded: false
+  heroModelFactsIncluded: boolean
+  heroModelFactCount?: number
+  heroModelCount?: number
   notes: string
 }
 
@@ -70,7 +72,7 @@ function parseManifest(value: unknown, dataset: MechanicFactDataset): MechanicFa
     typeof value.baselinePatchSource.provider !== 'string' ||
     typeof value.baselinePatchSource.title !== 'string' ||
     typeof value.baselinePatchSource.publishedAt !== 'string' ||
-    value.heroModelFactsIncluded !== false ||
+    typeof value.heroModelFactsIncluded !== 'boolean' ||
     typeof value.notes !== 'string'
   ) {
     throw new Error('Mechanic-fact manifest is malformed or has an unsupported schema.')
@@ -85,6 +87,12 @@ function parseManifest(value: unknown, dataset: MechanicFactDataset): MechanicFa
           fact.source.kind === 'ability_variant',
       )
       .map((fact) => fact.source.name),
+  )
+  const modelFacts = dataset.facts.filter(
+    (fact) => fact.source.kind === 'hero_innate' || fact.source.kind === 'hero_model_adaptation',
+  )
+  const actualHeroModelNames = new Set(
+    modelFacts.flatMap((fact) => (fact.source.heroName ? [fact.source.heroName] : [])),
   )
   const actualPatches = [...new Set(dataset.facts.map((fact) => fact.patch.verifiedFrom))].sort()
   const declaredPatches = value.verifiedPatches
@@ -103,6 +111,10 @@ function parseManifest(value: unknown, dataset: MechanicFactDataset): MechanicFa
   if (
     value.factCount !== dataset.facts.length ||
     value.abilityCount !== actualAbilityNames.size ||
+    value.heroModelFactsIncluded !== (modelFacts.length > 0) ||
+    (value.heroModelFactCount !== undefined &&
+      value.heroModelFactCount !== modelFacts.length) ||
+    (value.heroModelCount !== undefined && value.heroModelCount !== actualHeroModelNames.size) ||
     declaredPatches.length !== value.verifiedPatches.length ||
     JSON.stringify(declaredPatches) !== JSON.stringify(actualPatches)
   ) {
@@ -167,9 +179,11 @@ export function createMechanicFactsService(
   }
   const dataset = createMechanicFactDatasetLookup(datasetValue, () => currentPatch)
 
-  logger.info('Canonical ability mechanic dataset loaded', {
+  logger.info('Canonical mechanic dataset loaded', {
     abilities: dataset.abilityCount,
     facts: dataset.factCount,
+    heroModelFacts: dataset.heroModelFactCount,
+    heroModels: dataset.heroModelCount,
     verifiedPatches: manifest.verifiedPatches,
     heroModelFactsIncluded: manifest.heroModelFactsIncluded,
   })

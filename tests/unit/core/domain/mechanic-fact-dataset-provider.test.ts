@@ -1,21 +1,32 @@
 import { describe, expect, it } from 'vitest'
+import { HERO_MODEL_MECHANIC_FACTS } from '@core/domain/hero-model-mechanic-facts'
 import { getInnateAbilityMechanics } from '@core/domain/innate-ability-mechanics'
 import { adaptLegacyAbilityMechanics } from '@core/domain/legacy-mechanic-adapter'
 import { createMechanicFactDatasetLookup } from '@core/domain/mechanic-fact-dataset-provider'
-import { MECHANIC_FACT_SCHEMA_VERSION, type MechanicFactDataset } from '@core/domain/mechanic-fact-model'
+import {
+  MECHANIC_FACT_SCHEMA_VERSION,
+  type MechanicFactDataset,
+} from '@core/domain/mechanic-fact-model'
 import type { CurrentDotaPatchSnapshot } from '@core/domain/current-dota-patch'
 
+const unknownPatch: CurrentDotaPatchSnapshot = {
+  state: 'unknown',
+  reason: 'Steam News unavailable',
+  fetchedAt: '2026-12-17T11:00:00.000Z',
+  source: 'steam-news',
+}
+
 describe('createMechanicFactDatasetLookup', () => {
-  const facts = [
+  const abilityFacts = [
     ...adaptLegacyAbilityMechanics('bane_nightmare', getInnateAbilityMechanics('bane_nightmare')),
     ...adaptLegacyAbilityMechanics('tinker_rearm', getInnateAbilityMechanics('tinker_rearm')),
   ]
-  const dataset: MechanicFactDataset = {
-    schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
-    facts,
-  }
 
-  it('indexes real ability and ability-grant facts without manufacturing model facts', () => {
+  it('indexes ability facts and keeps model lookup unavailable for an ability-only dataset', () => {
+    const dataset: MechanicFactDataset = {
+      schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
+      facts: abilityFacts,
+    }
     const patch: CurrentDotaPatchSnapshot = {
       state: 'known',
       version: '7.42a',
@@ -29,26 +40,70 @@ describe('createMechanicFactDatasetLookup', () => {
 
     expect(result).toMatchObject({
       abilityCount: 2,
-      factCount: facts.length,
+      factCount: abilityFacts.length,
+      heroModelFactCount: 0,
+      heroModelCount: 0,
       heroModelFactsAvailable: false,
     })
     expect(result.lookup.getAbilityFacts?.('bane_nightmare')).toEqual(
-      facts.filter((fact) => fact.source.name === 'bane_nightmare'),
+      abilityFacts.filter((fact) => fact.source.name === 'bane_nightmare'),
     )
     expect(result.lookup.getAbilityFacts?.('tinker_rearm')).toEqual(
-      facts.filter((fact) => fact.source.name === 'tinker_rearm'),
+      abilityFacts.filter((fact) => fact.source.name === 'tinker_rearm'),
     )
     expect(result.lookup.getAbilityFacts?.('missing_ability')).toBeUndefined()
     expect(result.lookup.getHeroModelFacts).toBeUndefined()
     expect(result.lookup.getCurrentPatch?.()).toBe('7.42a')
   })
 
+  it('indexes hero innates by selected model without mixing them into ability facts', () => {
+    const dataset: MechanicFactDataset = {
+      schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
+      facts: [...abilityFacts, ...HERO_MODEL_MECHANIC_FACTS],
+    }
+    const result = createMechanicFactDatasetLookup(dataset, () => unknownPatch)
+
+    expect(result).toMatchObject({
+      abilityCount: 2,
+      factCount: abilityFacts.length + HERO_MODEL_MECHANIC_FACTS.length,
+      heroModelFactCount: 3,
+      heroModelCount: 3,
+      heroModelFactsAvailable: true,
+    })
+    expect(result.lookup.getHeroModelFacts?.('phantomlancer')).toEqual([
+      expect.objectContaining({
+        id: 'phantomlancer:illusory-armaments:illusion-damage-floor',
+        source: {
+          kind: 'hero_innate',
+          name: 'phantomlancer_illusory_armaments',
+          heroName: 'phantomlancer',
+        },
+      }),
+    ])
+    expect(result.lookup.getHeroModelFacts?.('terrorblade')).toEqual([
+      expect.objectContaining({ id: 'terrorblade:dark-unity:created-illusions' }),
+    ])
+    expect(result.lookup.getHeroModelFacts?.('beastmaster')).toEqual([
+      expect.objectContaining({ id: 'beastmaster:inner-beast:attack-speed-aura' }),
+    ])
+    expect(result.lookup.getHeroModelFacts?.('naga_siren')).toBeUndefined()
+    expect(result.lookup.getAbilityFacts?.('phantomlancer_illusory_armaments')).toBeUndefined()
+  })
+
+  it('rejects invalid datasets instead of exposing partial or malformed lookup data', () => {
+    expect(() =>
+      createMechanicFactDatasetLookup(
+        { schemaVersion: 999, facts: [] } as unknown as MechanicFactDataset,
+        () => unknownPatch,
+      ),
+    ).toThrow('Cannot create mechanic lookup from an invalid dataset')
+  })
+
   it('keeps current patch unknown until an authoritative snapshot is available', () => {
-    let patch: CurrentDotaPatchSnapshot = {
-      state: 'unknown',
-      reason: 'Steam News unavailable',
-      fetchedAt: '2026-12-17T11:00:00.000Z',
-      source: 'steam-news',
+    let patch: CurrentDotaPatchSnapshot = unknownPatch
+    const dataset: MechanicFactDataset = {
+      schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
+      facts: abilityFacts,
     }
     const result = createMechanicFactDatasetLookup(dataset, () => patch)
     expect(result.lookup.getCurrentPatch?.()).toBeNull()
@@ -63,19 +118,5 @@ describe('createMechanicFactDatasetLookup', () => {
       source: 'steam-news',
     }
     expect(result.lookup.getCurrentPatch?.()).toBe('7.42a')
-  })
-
-  it('rejects invalid datasets instead of exposing partial or malformed lookup data', () => {
-    expect(() =>
-      createMechanicFactDatasetLookup(
-        { schemaVersion: 999, facts: [] } as unknown as MechanicFactDataset,
-        () => ({
-          state: 'unknown',
-          reason: 'not loaded',
-          fetchedAt: '2026-12-17T11:00:00.000Z',
-          source: 'steam-news',
-        }),
-      ),
-    ).toThrow('Cannot create mechanic lookup from an invalid dataset')
   })
 })

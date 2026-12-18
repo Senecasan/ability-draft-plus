@@ -459,6 +459,16 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
         addError(issues, `${path}.source.${key}`, `${key} must be a non-empty string.`)
       }
     }
+    if (
+      (source.kind === 'hero_innate' || source.kind === 'hero_model_adaptation') &&
+      !isNonEmptyString(source.heroName)
+    ) {
+      addError(
+        issues,
+        `${path}.source.heroName`,
+        'heroName is required for hero-model facts.',
+      )
+    }
   }
 
   if (!isRecord(value.patch) || !isNonEmptyString(value.patch.verifiedFrom)) {

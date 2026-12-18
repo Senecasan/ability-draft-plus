@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "datasetFile": "mechanic_facts.json",
-  "generatedFrom": "src/core/domain/innate-ability-mechanics.ts",
+  "generatedFrom": "src/core/domain/innate-ability-mechanics.ts + src/core/domain/hero-model-mechanic-facts.ts",
   "abilityCount": 99,
   "abilityDraftAbilityCount": 96,
-  "factCount": 113,
+  "factCount": 116,
   "verifiedPatches": [
     "7.42a"
   ],
@@ -15,6 +15,8 @@
     "title": "7.42a Gameplay Patch",
     "publishedAt": "2026-11-24"
   },
-  "heroModelFactsIncluded": false,
-  "notes": "This dataset contains only adapted ability mechanics. It does not contain hero-model innate effect facts. Legacy InnateRule links are a separate loss-aware adapter layer."
+  "heroModelFactsIncluded": true,
+  "heroModelFactCount": 3,
+  "heroModelCount": 3,
+  "notes": "This dataset combines adapted ability mechanics with separately reviewed hero-model innate/adaptation facts. A nonzero hero-model count is partial coverage, not a complete hero roster."
 }

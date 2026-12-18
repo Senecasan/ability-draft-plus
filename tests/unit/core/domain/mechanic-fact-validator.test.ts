@@ -3,6 +3,7 @@ import {
   MECHANIC_FACT_SCHEMA_VERSION,
   type MechanicFactDataset,
 } from '@core/domain/mechanic-fact-model'
+import { HERO_MODEL_MECHANIC_FACTS } from '@core/domain/hero-model-mechanic-facts'
 import {
   isMechanicFactDataset,
   validateMechanicFactDataset,
@@ -49,6 +50,38 @@ const validDataset = (): MechanicFactDataset => ({
 })
 
 describe('validateMechanicFactDataset', () => {
+  it('accepts reviewed hero-model facts and requires explicit model ownership', () => {
+    expect(
+      validateMechanicFactDataset({
+        schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
+        facts: HERO_MODEL_MECHANIC_FACTS,
+      }),
+    ).toEqual({ valid: true, issues: [] })
+
+    const invalid = {
+      schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
+      facts: [
+        {
+          ...HERO_MODEL_MECHANIC_FACTS[0],
+          source: {
+            kind: 'hero_innate',
+            name: 'phantomlancer_illusory_armaments',
+          },
+        },
+      ],
+    }
+    const result = validateMechanicFactDataset(invalid)
+    expect(result.valid).toBe(false)
+    expect(result.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: 'facts[0].source.heroName',
+          message: expect.stringContaining('required for hero-model facts'),
+        }),
+      ]),
+    )
+  })
+
   it('accepts a canonical dataset with typed status, target and evidence facts', () => {
     const dataset = validDataset()
     expect(validateMechanicFactDataset(dataset)).toEqual({ valid: true, issues: [] })

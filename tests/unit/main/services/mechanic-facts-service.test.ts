@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getInnateAbilityMechanics } from '@core/domain/innate-ability-mechanics'
+import { HERO_MODEL_MECHANIC_FACTS } from '@core/domain/hero-model-mechanic-facts'
 import { adaptLegacyAbilityMechanics } from '@core/domain/legacy-mechanic-adapter'
 import { MECHANIC_FACT_SCHEMA_VERSION } from '@core/domain/mechanic-fact-model'
 import { createMechanicFactsService } from '../../../../src/main/services/mechanic-facts-service'
@@ -39,6 +40,7 @@ describe('createMechanicFactsService', () => {
     const facts = [
       ...adaptLegacyAbilityMechanics('bane_nightmare', getInnateAbilityMechanics('bane_nightmare')),
       ...adaptLegacyAbilityMechanics('tinker_rearm', getInnateAbilityMechanics('tinker_rearm')),
+      ...HERO_MODEL_MECHANIC_FACTS,
     ].map((fact) => ({
       ...fact,
       patch: { ...fact.patch, verifiedThrough: fact.patch.verifiedFrom },
@@ -50,10 +52,14 @@ describe('createMechanicFactsService', () => {
     const manifest = {
       schemaVersion: 1,
       datasetFile: 'mechanic_facts.json',
-      generatedFrom: 'src/core/domain/innate-ability-mechanics.ts',
+      generatedFrom:
+        'src/core/domain/innate-ability-mechanics.ts + src/core/domain/hero-model-mechanic-facts.ts',
       abilityCount: 2,
       abilityDraftAbilityCount: 2,
       factCount: facts.length,
+      heroModelFactsIncluded: true,
+      heroModelFactCount: HERO_MODEL_MECHANIC_FACTS.length,
+      heroModelCount: new Set(HERO_MODEL_MECHANIC_FACTS.map((fact) => fact.source.heroName)).size,
       verifiedPatches: [...new Set(facts.map((fact) => fact.patch.verifiedFrom))],
       patchValidityPolicy: 'single_verified_patch_snapshot',
       baselinePatchSource: {
@@ -62,8 +68,7 @@ describe('createMechanicFactsService', () => {
         title: '7.42a Gameplay Patch',
         publishedAt: '2026-11-24',
       },
-      heroModelFactsIncluded: false,
-      notes: 'Ability-only fixture dataset.',
+      notes: 'Fixture dataset with a small reviewed hero-model fact subset.',
     }
 
     await writeFile(join(directory, 'mechanic_facts.json'), JSON.stringify(dataset), 'utf8')
@@ -113,7 +118,9 @@ describe('createMechanicFactsService', () => {
       abilityCount: 2,
       abilityDraftAbilityCount: 2,
       factCount: service.dataset.factCount,
-      heroModelFactsIncluded: false,
+      heroModelFactsIncluded: true,
+      heroModelFactCount: HERO_MODEL_MECHANIC_FACTS.length,
+      heroModelCount: 3,
     })
     expect(service.lookup.getAbilityFacts?.('bane_nightmare')).toHaveLength(1)
     const tinkerFacts = service.lookup.getAbilityFacts?.('tinker_rearm') ?? []
@@ -142,7 +149,19 @@ describe('createMechanicFactsService', () => {
       ],
     })
     expect(service.lookup.getAbilityFacts?.('not_in_dataset')).toBeUndefined()
-    expect(service.lookup.getHeroModelFacts).toBeUndefined()
+    expect(service.lookup.getHeroModelFacts?.('phantomlancer')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 'phantomlancer:illusory-armaments:illusion-damage-floor',
+        }),
+      ]),
+    )
+    expect(service.lookup.getHeroModelFacts?.('unknown_hero')).toBeUndefined()
+    expect(service.dataset).toMatchObject({
+      heroModelFactsAvailable: true,
+      heroModelFactCount: HERO_MODEL_MECHANIC_FACTS.length,
+      heroModelCount: 3,
+    })
     expect(service.lookup.getCurrentPatch?.()).toBeNull()
 
     const patch = await service.refreshCurrentPatch()

@@ -172,14 +172,6 @@ describe('ScanProcessingService.recomputeFromCache', () => {
 
     expect(processMock).not.toHaveBeenCalled()
   })
-})
-
-
-describe('ScanProcessingService model-tile identification', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    processMock.mockReturnValue(makeOutput())
-  })
 
   it('forwards model-tile matches and retains them for cache recomputation', () => {
     const modelTileMatches = [

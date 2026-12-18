@@ -36,6 +36,7 @@ import { createOcrService } from './services/ocr-service'
 import { createDraftStore } from './store/draft-store'
 import { createAppStore, createAppStoreHandlers } from './store/app-store'
 import { registerIpcHandlers } from './ipc'
+import { createShutdownCoordinator } from './services/shutdown-coordinator'
 import { APP_ID } from '@shared/constants/defaults'
 import type { SupportedLanguage } from '@shared/constants/defaults'
 
@@ -64,19 +65,36 @@ const logger = log.scope('main')
 
 // Sentry reference for global error handlers (initialized lazily in app.whenReady)
 let sentryRef: import('./services/sentry-service').SentryService | null = null
+let shutdownCoordinator: ReturnType<typeof createShutdownCoordinator> | null = null
+let fatalShutdownRequested = false
 
 // @DEV-GUIDE: Global error handlers are registered BEFORE app.whenReady() so they catch
 // crashes during early startup. Sentry is initialized lazily inside whenReady(), so
 // sentryRef is null during the earliest phase. Errors are always logged first.
+function handleFatalProcessError(error: Error, context: string): void {
+  logger.error('Fatal process error', { context, message: error.message, stack: error.stack })
+  sentryRef?.captureException(error, { context })
+
+  if (fatalShutdownRequested) return
+  fatalShutdownRequested = true
+  process.exitCode = 1
+
+  // Before the service graph exists there is nothing safe to drain. Once the
+  // coordinator is installed, app.quit() waits for its bounded cleanup sequence.
+  if (shutdownCoordinator !== null) {
+    app.quit()
+  } else {
+    app.exit(1)
+  }
+}
+
 process.on('uncaughtException', (error) => {
-  logger.error('Uncaught exception', { error: error.message, stack: error.stack })
-  sentryRef?.captureException(error, { context: 'uncaughtException' })
+  handleFatalProcessError(error, 'uncaughtException')
 })
 
 process.on('unhandledRejection', (reason) => {
   const error = reason instanceof Error ? reason : new Error(String(reason))
-  logger.error('Unhandled rejection', { message: error.message, stack: error.stack })
-  sentryRef?.captureException(error, { context: 'unhandledRejection' })
+  handleFatalProcessError(error, 'unhandledRejection')
 })
 
 app.whenReady().then(async () => {
@@ -371,20 +389,48 @@ app.whenReady().then(async () => {
     void streamService.start(settings.streamPort)
   }
 
-  // Cleanup on quit
-  app.on('before-quit', async () => {
-    globalShortcut.unregisterAll()
-    updateService.stopPeriodicChecks()
-    windowTracker.stopTracking()
-    autoRescanService.stop()
-    cachedWindowCapture.dispose()
-    bridge.destroy()
-    // Before the stream server: publishes 'ended' for a live draft (bounded wait)
-    await twitchPublisher.stop()
-    await streamService.stop()
-    await ocrService.dispose()
-    await mlService.terminate()
-    dbService.close()
+  // Electron does not await async before-quit listeners. The coordinator cancels
+  // the first quit event, drains every cleanup step once, then allows a final exit.
+  shutdownCoordinator = createShutdownCoordinator(
+    async () => {
+      const cleanupSteps: Array<{ name: string; run: () => void | Promise<void> }> = [
+        { name: 'global shortcuts', run: () => globalShortcut.unregisterAll() },
+        { name: 'periodic update checks', run: () => updateService.stopPeriodicChecks() },
+        { name: 'window tracking', run: () => windowTracker.stopTracking() },
+        { name: 'automatic rescans', run: () => autoRescanService.stop() },
+        { name: 'cached capture', run: () => cachedWindowCapture.dispose() },
+        { name: 'state bridge', run: () => bridge.destroy() },
+        // Before the stream server: publishes 'ended' for a live draft (bounded wait).
+        { name: 'Twitch publisher', run: () => twitchPublisher.stop() },
+        { name: 'stream server', run: () => streamService.stop() },
+        { name: 'OCR service', run: () => ocrService.dispose() },
+        { name: 'ML worker', run: () => mlService.terminate() },
+        { name: 'database', run: () => dbService.close() },
+      ]
+
+      for (const step of cleanupSteps) {
+        try {
+          await step.run()
+        } catch (error) {
+          logger.error('Shutdown cleanup step failed', { step: step.name, error })
+          process.exitCode = 1
+        }
+      }
+    },
+    (error) => {
+      logger.error('Shutdown coordinator failed', { error })
+      process.exitCode = 1
+    },
+    () => {
+      if (fatalShutdownRequested || process.exitCode === 1) {
+        app.exit(1)
+      } else {
+        app.quit()
+      }
+    },
+  )
+  app.on('before-quit', (event) => {
+    void shutdownCoordinator?.handleBeforeQuit(event)
   })
 
   const cpWin = windowManager.createControlPanelWindow()

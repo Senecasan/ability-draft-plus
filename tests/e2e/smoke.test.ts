@@ -1,6 +1,43 @@
 import { test, expect, _electron as electron } from '@playwright/test'
 import { resolve } from 'path'
 
+
+async function readSseMessage(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+): Promise<unknown> {
+  const decoder = new TextDecoder()
+  let buffer = ''
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) throw new Error('SSE stream closed before the expected state message')
+
+    buffer += decoder.decode(value, { stream: true })
+    const separator = buffer.indexOf('\n\n')
+    if (separator === -1) continue
+
+    const event = buffer.slice(0, separator)
+    buffer = buffer.slice(separator + 2)
+    const dataLine = event.split('\n').find((line) => line.startsWith('data: '))
+    if (!dataLine) continue
+
+    return JSON.parse(dataLine.slice('data: '.length)) as unknown
+  }
+}
+
+interface GsiSseMessage {
+  type: 'state'
+  payload: {
+    gsi: {
+      connected: boolean
+      gamePhase: string | null
+      spectating: boolean
+      playerNames: (string | null)[]
+      playerModels: ({ npcName: string; displayName: string } | null)[]
+    }
+  }
+}
+
 async function launchReadyControlPanel() {
   const app = await electron.launch({
     args: [resolve(__dirname, '../../out/main/index.js')],
@@ -87,3 +124,78 @@ test('stream server serves the board and SSE endpoint', async () => {
     await app.close()
   }
 })
+
+test('GSI spectator snapshots update the stream SSE board', async () => {
+  const { app, window } = await launchReadyControlPanel()
+  let reader: ReadableStreamDefaultReader<Uint8Array> | null = null
+
+  try {
+    const startResult = await window.evaluate(async () => {
+      const api = (
+        window as unknown as {
+          electronApi: {
+            invoke: (channel: string, args?: unknown) => Promise<unknown>
+          }
+        }
+      ).electronApi
+      return api.invoke('stream:start', { port: 58874 })
+    })
+    expect(startResult).toMatchObject({ success: true })
+
+    const sseResponse = await fetch('http://127.0.0.1:58874/events', {
+      headers: { Accept: 'text/event-stream' },
+    })
+    expect(sseResponse.status).toBe(200)
+    reader = sseResponse.body?.getReader() ?? null
+    expect(reader).not.toBeNull()
+
+    const initialMessage = (await readSseMessage(reader!)) as GsiSseMessage
+    expect(initialMessage.type).toBe('state')
+    expect(initialMessage.payload.gsi.connected).toBe(false)
+
+    const gsiResponse = await fetch('http://127.0.0.1:58874/gsi', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        map: {
+          matchid: '7000000099',
+          clock_time: -48,
+          game_state: 'DOTA_GAMERULES_STATE_HERO_SELECTION',
+        },
+        player: {
+          team2: {
+            player0: { name: 'Radiant Scout', team_slot: 0 },
+          },
+          team3: {
+            player0: { name: 'Dire Scout', team_slot: 0 },
+          },
+        },
+        hero: {
+          team2: {
+            player0: { name: 'npc_dota_hero_luna' },
+          },
+          team3: {
+            player0: { name: 'npc_dota_hero_axe' },
+          },
+        },
+      }),
+    })
+    expect(gsiResponse.status).toBe(200)
+
+    const updatedMessage = (await readSseMessage(reader!)) as GsiSseMessage
+    expect(updatedMessage.type).toBe('state')
+    expect(updatedMessage.payload.gsi).toMatchObject({
+      connected: true,
+      gamePhase: 'DOTA_GAMERULES_STATE_HERO_SELECTION',
+      spectating: true,
+    })
+    expect(updatedMessage.payload.gsi.playerNames[0]).toBe('Radiant Scout')
+    expect(updatedMessage.payload.gsi.playerNames[5]).toBe('Dire Scout')
+    expect(updatedMessage.payload.gsi.playerModels[0]?.npcName).toBe('luna')
+    expect(updatedMessage.payload.gsi.playerModels[5]?.npcName).toBe('axe')
+  } finally {
+    if (reader) await reader.cancel()
+    await app.close()
+  }
+})
+

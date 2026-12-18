@@ -14,8 +14,8 @@ import type { AppStore } from '../store/app-store'
 // produced zero scans for exactly this reason). Endpoints:
 //   GET  /status                   — overlay/ML/auto-rescan state + scans this session
 //   GET  /capture                  — PNG screenshot (?hideOverlay=1 hides visible overlay cleanly)
-//   GET  /capture/game             — game-relative PNG + physical frame dimensions
-//   GET  /layout?resolution=WxH    — exact layout used by the app's scan path
+//   GET /capture/game — game-relative PNG frame + dimensions
+//   GET /layout?resolution=WxH — layout used by the app's scan path
 //   POST /overlay/activate         — same as the control panel button
 //   POST /scan/initial             — force an initial scan now
 //   POST /settings/auto-tracking   — toggle experimentalAutoDraftTracking ({ enabled })

@@ -105,9 +105,11 @@ let lowConfCropsDirReady = false
 // inside a scan blew the 10s scan watchdog (2026-08-19), and stat'ing 3000
 // files per scan is not free either. So: the library is loaded at worker INIT
 // (off the scan path, in the background) and re-stat'ed at most every
-// MODEL_TILE_REFRESH_INTERVAL_MS during scans. It gets DELETED and regathered
-// as a workflow (bad gather runs) — vanished files are pruned on refresh and a
-// missing directory is just an empty library, never a latched failure.
+// MODEL_TILE_REFRESH_INTERVAL_MS during scans. Scans skip matching until the
+// initial library is complete: a partial candidate roster could make an absent
+// hero look like the best match. The library gets DELETED and regathered as a
+// workflow (bad gather runs); vanished files are pruned and a missing directory
+// is just an empty library, never a latched failure.
 let modelTilesDir: string | null = null
 const modelTileTemplates = new Map<string, IconTemplate>() // key: hero/file
 const modelTileMtimes = new Map<string, number>()
@@ -115,11 +117,10 @@ let modelTilesLastRefreshMs = 0
 let modelTilesInitialLoad: Promise<void> | null = null
 const MODEL_TILE_REFRESH_INTERVAL_MS = 30_000
 
-/** Refresh unless refreshed recently; never blocks a scan on the initial load. */
+/** Skip matching until the initial library load is complete; never block a scan. */
 async function getModelTileTemplates(): Promise<IconTemplate[]> {
   if (modelTilesInitialLoad !== null) {
-    // Initial load still in flight — scan proceeds with whatever is loaded
-    return [...modelTileTemplates.values()]
+    return []
   }
   if (Date.now() - modelTilesLastRefreshMs >= MODEL_TILE_REFRESH_INTERVAL_MS) {
     await refreshModelTileTemplates()

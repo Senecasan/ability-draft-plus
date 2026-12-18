@@ -75,7 +75,6 @@ export function identifyHeroModels(
   })
 }
 
-
 /**
  * Fill only unresolved model slots from high-confidence portrait templates.
  * Defining-ability identity always wins; model tiles are an independent fallback.
@@ -99,8 +98,14 @@ export function applyModelTileFallback(
       match.margin === null ||
       !Number.isFinite(match.margin) ||
       match.margin < MODEL_TILE_MATCH_MIN_MARGIN ||
-      match.secondName === null
+      match.secondName === null ||
+      !/^[a-z0-9_]+$/.test(match.secondName) ||
+      match.secondName.replace(/_/g, '') === match.name.replace(/_/g, '')
     ) {
+      continue
+    }
+    if (matchesByOrder.has(match.heroOrder)) {
+      matchesByOrder.delete(match.heroOrder)
       continue
     }
     matchesByOrder.set(match.heroOrder, match)

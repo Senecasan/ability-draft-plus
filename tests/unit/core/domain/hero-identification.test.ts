@@ -232,3 +232,26 @@ describe('applyModelTileFallback', () => {
     expect(result.every((model) => model.dbHeroId === null)).toBe(true)
   })
 })
+
+
+describe('model-tile alias margin', () => {
+  it('rejects a margin between two directory aliases of the same hero', () => {
+    const unknown = identifyHeroModels([], [makeCoord(0)], mockHeroLookup)
+    const result = applyModelTileFallback(
+      unknown,
+      [
+        {
+          heroOrder: 0,
+          name: 'antimage',
+          score: 0.96,
+          bestName: 'antimage',
+          secondName: 'anti_mage',
+          margin: 0.12,
+        },
+      ],
+      mockHeroLookup,
+    )
+
+    expect(result[0].heroDisplayName).toBe('Unknown Hero')
+  })
+})

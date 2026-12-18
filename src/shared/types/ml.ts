@@ -141,9 +141,9 @@ export interface MlWorkerSuccessResponse {
   poolRetryResults?: ScanResult[]
   /**
    * Model-tile identification via NCC against the reference-tile library
-   * (userData/model-tiles). Absent when the library is empty/missing —
-   * diagnostic + fallback signal alongside the W-slot classifier
-   * identification, compared by the diagnostic harness.
+   * (userData/model-tiles). Absent when the library is empty/missing. The
+   * domain uses accepted matches only when defining-ability identification is
+   * unknown; known ability-based identities always take precedence.
    */
   modelTileMatches?: ModelTileMatch[]
 }

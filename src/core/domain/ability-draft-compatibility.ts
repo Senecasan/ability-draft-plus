@@ -5,7 +5,8 @@
  * it records draft-pool additions, granted abilities, mutual exclusions and
  * historical fixes. It is informational until a consumer explicitly opts in.
  *
- * Evidence sources: Valve patch notes plus explicitly labeled community patch reports.
+ * Evidence sources: Valve patch notes plus explicitly labeled community patch
+ * reports.
  */
 
 export type AbilityDraftCompatibilityKind =

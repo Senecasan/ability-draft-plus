@@ -88,7 +88,8 @@ function resolveModelName(
     ) {
       return {
         state: 'unknown',
-        reason: 'The typed mechanic snapshot does not contain a consistent recognized model identity.',
+        reason:
+          'The typed mechanic snapshot does not contain a consistent recognized model identity.',
       }
     }
     return { state: 'known', value: model.heroName.value }
@@ -210,9 +211,7 @@ function getRowCoverage(
   return unknownCount === 0 ? { state: 'known' } : { state: 'partial', unknownCount }
 }
 
-function getSnapshotRowCoverage(
-  snapshot: AbilityDraftMechanicSnapshot,
-): CollectionCoverage {
+function getSnapshotRowCoverage(snapshot: AbilityDraftMechanicSnapshot): CollectionCoverage {
   const observedSlots = snapshot.abilities.filter(
     (slot) =>
       slot.state === 'empty_unselected' ||

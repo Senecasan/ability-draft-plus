@@ -36,7 +36,7 @@ function isMappedEntityPresent(
           fact.source.name === entity.canonicalName &&
           (entity.entityType === 'ability'
             ? ['ability', 'ability_grant', 'ability_variant'].includes(fact.source.kind)
-            : entity.entityType === 'innate_or_facet'
+            : entity.entityType === 'hero_innate'
               ? ['hero_innate', 'hero_model_adaptation'].includes(fact.source.kind)
               : false),
       )

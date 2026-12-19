@@ -1360,6 +1360,25 @@ describe('evaluateInnateModelMatrix', () => {
     expect(results.every((match) => match.modelContextId !== 'other_hero')).toBe(true)
   })
 
+  it('keeps same-model ally and enemy contexts separate and scopes abilities to each actor', () => {
+    const allyRule: InnateRule = { ...exactMatchRule, heroName: 'test_hero', id: 'ally-context-rule', abilityNames: ['ally_spell'] }
+    const enemyRule: InnateRule = { ...exactMatchRule, heroName: 'test_hero', id: 'enemy-context-rule', abilityNames: ['enemy_spell'] }
+    const results = evaluateInnateModelMatrix({
+      modelContexts: [
+        { contextId: 'ally-seat', heroName: 'test_hero', ownerSide: 'friendly', ownerId: 'ally-seat', ownerRole: 'teammate', candidateAbilityNames: ['ally_spell'] },
+        { contextId: 'enemy-seat', heroName: 'test_hero', ownerSide: 'enemy', ownerId: 'enemy-seat', ownerRole: 'opponent', candidateAbilityNames: ['enemy_spell'] },
+      ],
+      candidates: [{ abilityName: 'ally_spell', displayName: 'Ally Spell' }, { abilityName: 'enemy_spell', displayName: 'Enemy Spell' }, { abilityName: 'unowned_spell', displayName: 'Unowned Spell' }],
+      rules: [allyRule, enemyRule],
+    })
+    expect(results).toHaveLength(2)
+    expect(results.map((match) => [match.modelContextId, match.abilityName])).toEqual([['ally-seat', 'ally_spell'], ['enemy-seat', 'enemy_spell']])
+    expect(results).toEqual(expect.arrayContaining([
+      expect.objectContaining({ ownerSide: 'friendly', ownerId: 'ally-seat', ownerRole: 'teammate' }),
+      expect.objectContaining({ ownerSide: 'enemy', ownerId: 'enemy-seat', ownerRole: 'opponent' }),
+    ]))
+  })
+
   it('does not evaluate model-bound rules when the hero model is unknown', () => {
     expect(
       evaluateInnateModifiers({

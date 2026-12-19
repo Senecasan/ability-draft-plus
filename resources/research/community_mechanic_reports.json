@@ -36,7 +36,7 @@
             },
             {
               "label": "Rotting Mitts",
-              "entityType": "innate_or_facet",
+              "entityType": "unknown",
               "mappingState": "unresolved"
             },
             {
@@ -60,14 +60,14 @@
         {
           "id": "reddit-1lhio6i-aa-ice-rind-scope",
           "kind": "hero_spell_scope",
-          "status": "needs_reproduction",
+          "status": "stale",
           "confidence": "low",
           "subject": "Ancient Apparition: Ice Rind",
           "relatedEntities": [
             "Ancient Apparition spells"
           ],
           "observation": "A player reports that Ice Rind only works with Ancient Apparition spells.",
-          "uncertainty": "The tested spell list, hero model and game patch are not supplied.",
+          "uncertainty": "The tested spell list, hero model and game patch are not supplied. Retained as a historical record only: facet mechanics are not part of the current game model and must not be treated as active Ability Draft interactions.",
           "entityRefs": [
             {
               "label": "Ancient Apparition",
@@ -78,7 +78,7 @@
             },
             {
               "label": "Ice Rind",
-              "entityType": "innate_or_facet",
+              "entityType": "legacy_facet",
               "mappingState": "unresolved"
             }
           ],
@@ -113,7 +113,7 @@
             },
             {
               "label": "Phoenix innate miss-chance effect",
-              "entityType": "innate_or_facet",
+              "entityType": "hero_innate",
               "mappingState": "unresolved"
             }
           ],
@@ -191,7 +191,7 @@
             },
             {
               "label": "Slow Burn",
-              "entityType": "innate_or_facet",
+              "entityType": "hero_innate",
               "mappingState": "unresolved"
             },
             {
@@ -231,7 +231,7 @@
             },
             {
               "label": "Slardar innate",
-              "entityType": "innate_or_facet",
+              "entityType": "hero_innate",
               "mappingState": "unresolved"
             },
             {
@@ -281,7 +281,7 @@
             },
             {
               "label": "Pudge innate",
-              "entityType": "innate_or_facet",
+              "entityType": "hero_innate",
               "mappingState": "unresolved"
             },
             {
@@ -333,12 +333,12 @@
             },
             {
               "label": "Lone Druid item facet",
-              "entityType": "innate_or_facet",
+              "entityType": "legacy_facet",
               "mappingState": "unresolved"
             }
           ],
           "observation": "A commenter reports that Lone Druid's item facet only scales with True Form.",
-          "uncertainty": "The facet name, exact item interaction and game patch are not identified; the comment provides no match or controlled reproduction.",
+          "uncertainty": "The facet name, exact item interaction and game patch are not identified; the comment provides no match or controlled reproduction. Retained as a historical record only: facet mechanics are not part of the current game model and must not be treated as active Ability Draft interactions.",
           "reproductionPlan": {
             "setup": "Use Lone Druid as the hero model and identify the exact item facet before testing; keep hero level, item and draft fixed.",
             "comparisons": [
@@ -347,7 +347,7 @@
             ],
             "observe": "Record which True Form state or ability component controls the facet scaling, and distinguish UI values from the actual in-game effect."
           },
-          "status": "needs_reproduction",
+          "status": "stale",
           "testEnvironment": "unknown"
         }
       ]
@@ -394,7 +394,7 @@
             },
             {
               "label": "Templar Assassin innate",
-              "entityType": "innate_or_facet",
+              "entityType": "hero_innate",
               "mappingState": "unresolved"
             }
           ],
@@ -436,7 +436,7 @@
             },
             {
               "label": "Skywrath Mage innate",
-              "entityType": "innate_or_facet",
+              "entityType": "hero_innate",
               "mappingState": "mapped",
               "canonicalName": "skywrath_mage_shield_of_the_scion",
               "catalog": "mechanic_facts"
@@ -522,7 +522,7 @@
             },
             {
               "label": "Silent as the Grave",
-              "entityType": "innate_or_facet",
+              "entityType": "hero_innate",
               "mappingState": "mapped",
               "canonicalName": "visage_silent_as_the_grave",
               "catalog": "mechanic_facts"
@@ -682,7 +682,7 @@
             },
             {
               "label": "Slugger",
-              "entityType": "innate_or_facet",
+              "entityType": "hero_innate",
               "mappingState": "mapped",
               "canonicalName": "earthshaker_slugger",
               "catalog": "mechanic_facts"
@@ -725,7 +725,7 @@
             },
             {
               "label": "Axe innate",
-              "entityType": "innate_or_facet",
+              "entityType": "hero_innate",
               "mappingState": "unresolved"
             }
           ],
@@ -863,12 +863,12 @@
             },
             {
               "label": "Dream Stalker",
-              "entityType": "innate_or_facet",
+              "entityType": "legacy_facet",
               "mappingState": "unresolved"
             }
           ],
           "observation": "In demo mode, the author reports that an ally can receive Chen Penitence's attack-speed buff by attacking the debuffed target; the attack-range buff applied on cast does not transfer. Bane's Nightmare with Dream Stalker reportedly grants an ally attack speed while attacking a nightmared target, but the buff disappears when the ally attacks a different target.",
-          "uncertainty": "The author notes that the ally cannot attack the nightmared target itself and that the behavior may be useless outside special cases. Ability Draft compatibility was not tested.",
+          "uncertainty": "The author notes that the ally cannot attack the nightmared target itself and that the behavior may be useless outside special cases. Ability Draft compatibility was not tested. Retained as a historical record only: facet mechanics are not part of the current game model and must not be treated as active Ability Draft interactions.",
           "reproductionPlan": {
             "setup": "Use Largo's Shard and Lotus Orb in demo mode; keep the same nearby ally and attack target, and test Penitence and Nightmare separately.",
             "comparisons": [
@@ -878,7 +878,7 @@
             "observe": "Record buff source, duration, target restrictions and the exact event that grants or removes the ally's attack-speed bonus."
           },
           "testEnvironment": "demo_mode",
-          "status": "needs_reproduction"
+          "status": "stale"
         },
         {
           "id": "reddit-1qbcbyd-largo-inert-transferred-buffs",
@@ -964,7 +964,7 @@
             },
             {
               "label": "Moonstorm",
-              "entityType": "innate_or_facet",
+              "entityType": "legacy_facet",
               "mappingState": "unresolved"
             },
             {
@@ -976,7 +976,7 @@
             },
             {
               "label": "Engorged",
-              "entityType": "innate_or_facet",
+              "entityType": "legacy_facet",
               "mappingState": "unresolved"
             },
             {
@@ -988,12 +988,12 @@
             },
             {
               "label": "Tangled",
-              "entityType": "innate_or_facet",
+              "entityType": "legacy_facet",
               "mappingState": "unresolved"
             }
           ],
           "observation": "The author raises possible Largo Shard transfer issues with Luna Lucent Beam plus Moonstorm, Medusa Mystic Snake plus Engorged, and Windranger Shackleshot plus Tangled.",
-          "uncertainty": "The post says the facet cases may behave differently in Ability Draft and were not established by the demo-mode tests.",
+          "uncertainty": "The post says the facet cases may behave differently in Ability Draft and were not established by the demo-mode tests. Retained as a historical record only: facet mechanics are not part of the current game model and must not be treated as active Ability Draft interactions.",
           "reproductionPlan": {
             "setup": "Test each ability/facet pair independently with Largo's Shard in demo mode first, then repeat in Ability Draft if the relevant facet is available.",
             "comparisons": [
@@ -1003,7 +1003,7 @@
             "observe": "Record whether the source ability effect, transferred buff and facet-specific modifier all apply; separate demo-only behavior from Ability Draft behavior."
           },
           "testEnvironment": "demo_mode",
-          "status": "needs_reproduction"
+          "status": "stale"
         }
       ]
     },
@@ -1042,7 +1042,7 @@
             },
             {
               "label": "Zealot",
-              "entityType": "innate_or_facet",
+              "entityType": "hero_innate",
               "mappingState": "mapped",
               "canonicalName": "chen_zealot",
               "catalog": "mechanic_facts"
@@ -1251,7 +1251,7 @@
             },
             {
               "label": "Silent as the Grave",
-              "entityType": "innate_or_facet",
+              "entityType": "hero_innate",
               "mappingState": "mapped",
               "canonicalName": "visage_silent_as_the_grave",
               "catalog": "mechanic_facts"
@@ -1331,7 +1331,7 @@
         },
         {
           "id": "reddit-1yhie2f-broodmother-web-movement-speed",
-          "kind": "facet_interaction",
+          "kind": "unexpected_interaction",
           "status": "needs_reproduction",
           "confidence": "low",
           "testEnvironment": "unknown",
@@ -1359,7 +1359,7 @@
             },
             {
               "label": "Web movement-speed bonus",
-              "entityType": "innate_or_facet",
+              "entityType": "unknown",
               "mappingState": "unresolved"
             },
             {
@@ -1369,7 +1369,7 @@
             }
           ],
           "observation": "The December 10 community update list reports that Broodmother's Web movement-speed bonus now works on any web.",
-          "uncertainty": "The post does not identify the exact innate/facet, the other web sources, radius or patch number. 'Any web' must not be interpreted as every allied or enemy web without testing.",
+          "uncertainty": "The post does not identify the exact innate/facet, the other web sources, radius or patch number. 'Any web' must not be interpreted as every allied or enemy web without testing. The original facet wording does not establish a current mechanic owner; this remains an unresolved innate/ability interaction report, not a facet rule.",
           "reproductionPlan": {
             "setup": "Use Broodmother and identify the precise movement-speed bonus; create webs from Spin Web and any independently available web sources.",
             "comparisons": [
@@ -1546,7 +1546,7 @@
             },
             {
               "label": "Witchcraft",
-              "entityType": "innate_or_facet",
+              "entityType": "hero_innate",
               "mappingState": "mapped",
               "canonicalName": "death_prophet_witchcraft",
               "catalog": "mechanic_facts"

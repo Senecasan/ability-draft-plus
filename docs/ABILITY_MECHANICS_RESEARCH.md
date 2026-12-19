@@ -162,17 +162,19 @@ Recheck a record when a patch changes either the innate, the ability, the releva
 7. Only then allow a confirmed mechanical interaction to affect recommendation scoring. Until then, show explanations as mechanical evidence and keep them separate from observational synergy scores.
 
 
-## Cross-model and facet matrix foundation
+## Team model-context matrix foundation
 
-The domain layer now exposes `evaluateInnateModelMatrix`. It evaluates one shared set of in-pool ability candidates against an explicit list of hero-model/facet contexts and returns matches keyed by `modelContextId`. This is the cross-product primitive for model × innate × facet × ability research. The caller must provide the current complete pool and the model/facet context catalogue; the evaluator does not invent missing mechanics or hero data.
+The domain layer exposes `evaluateInnateModelMatrix`. Each supplied context represents one known hero-model actor and can carry a stable context ID, team side, owner ID and role (`self`, `teammate` or `opponent`). It can also restrict the evaluator to that actor's known picked abilities or candidate set, with actor-specific drafted-ability prerequisites.
 
-`InnateRule` supports `requiredFacetNames`, `anyFacetNames`, and `excludedFacetNames`, plus an explicit Ability Draft availability switch. Ability-granted adaptations are excluded from the model matrix and continue to be evaluated against the actual drafted picks. The current live scan remains selected-model-centric: this API is a foundation, not a claim that every permutation is already scanned in the shipped app.
+Contexts are keyed by actor/model identity rather than hero name alone. An allied and an enemy player using the same hero model therefore remain distinct, and matches retain owner metadata for downstream team-context reasoning. The caller must supply the actual actors, abilities and mechanics; the evaluator does not invent missing data.
+
+Ability-granted adaptations remain separate: they are evaluated against actual drafted picks through `evaluateInnateModifiers`, not mixed into model-owned innate rules. This matrix is a domain foundation, not a claim that the shipped live scan already evaluates every ally/enemy model and draft permutation.
+
+Facets are not a current game-mechanics dimension. Historical reports using facet terminology are retained only as `legacy_facet` references with stale status; they cannot map into active mechanic catalogs or feed recommendations.
 
 ## Player reports as a separate evidence layer
 
-`src/core/domain/ability-draft-community-evidence.ts` stores dated Reddit discoveries with mode, confidence, status, model/innate/facet/ability references, and a reproduction task. Initial entries cover the reported Ancient Apparition/Phoenix native-spell restrictions, Undying's Tombstone dependency, Warlock's Upheaval enabler, Pudge/Slardar ultimate scaling, Lone Druid facet scaling, several model/facet pairings, and demo-versus-Ability-Draft differences.
-
-These findings are not imported by the active rule registries and cannot affect recommendation ranking. A community report must be reproduced in Ability Draft with patch/build, exact model and facet, ability levels, upgrade/talent state, target class and preferably Match ID before promotion. Preserve negative results and bug fixes as first-class evidence.
+`src/core/domain/ability-draft-community-evidence.ts` stores dated Reddit discoveries with mode, confidence, status, model/hero-innate/ability references, and a reproduction task. Historical facet-era reports remain separate from current hero-model and ability mechanics. Community observations are not imported by the active rule registries and cannot affect recommendation ranking without current-patch Ability Draft evidence.
 
 ## Draft readiness versus runtime conditionality
 

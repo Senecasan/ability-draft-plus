@@ -83,7 +83,7 @@ describe('validateCommunityMechanicReportDataset', () => {
     expect(dpClaim?.entityRefs).toContainEqual(
       expect.objectContaining({
         label: 'Witchcraft',
-        entityType: 'innate_or_facet',
+        entityType: 'hero_innate',
         canonicalName: 'death_prophet_witchcraft',
         catalog: 'mechanic_facts',
         mappingState: 'mapped',
@@ -129,7 +129,12 @@ describe('validateCommunityMechanicReportDataset', () => {
         (entity) => entity.mappingState === 'mapped' && entity.canonicalName === 'luna_moon_glaive',
       ),
     ).toBe(true)
-    expect(claims.every((claim) => claim.status === 'needs_reproduction')).toBe(true)
+    expect(claims.filter((claim) => claim.status === 'needs_reproduction')).toHaveLength(27)
+    expect(claims.filter((claim) => claim.status === 'stale')).toHaveLength(4)
+    expect(claims.filter((claim) => claim.kind === 'facet_scaling' || claim.kind === 'facet_interaction').every((claim) => claim.status === 'stale')).toBe(true)
+    const legacyFacetRefs = entityRefs.filter((entity) => entity.entityType === 'legacy_facet')
+    expect(legacyFacetRefs).toHaveLength(6)
+    expect(legacyFacetRefs.every((entity) => entity.mappingState === 'unresolved')).toBe(true)
     expect(claims.every((claim) => claim.reproductionPlan.comparisons.length >= 2)).toBe(true)
     const slardarClaim = claims.find((claim) => claim.id === 'reddit-1lhio6i-slardar-innate-scaling')
     expect(slardarClaim?.dependencyAuditLinks).toEqual([
@@ -149,7 +154,9 @@ describe('validateCommunityMechanicReportDataset', () => {
     const incompatibleMappings = [
       { entityType: 'hero_model', catalog: 'ability_tags' },
       { entityType: 'ability', catalog: 'hero_meta' },
-      { entityType: 'innate_or_facet', catalog: 'ability_tags' },
+      { entityType: 'hero_innate', catalog: 'ability_tags' },
+      { entityType: 'legacy_facet', catalog: 'mechanic_facts' },
+      { entityType: 'innate_or_facet', catalog: 'mechanic_facts' },
       { entityType: 'ability_group', catalog: 'ability_tags' },
       { entityType: 'upgrade', catalog: 'mechanic_facts' },
       { entityType: 'unit', catalog: 'hero_meta' },
@@ -192,6 +199,18 @@ describe('validateCommunityMechanicReportDataset', () => {
         ]),
       )
     }
+  })
+
+  it('requires facet-era claims and entity references to remain stale historical records', () => {
+    const dataset = validDataset()
+    const claim = dataset.reports[0].claims[0]
+    const legacyClaim = { ...claim, kind: 'facet_scaling', status: 'stale', entityRefs: [{ label: 'Legacy facet', entityType: 'legacy_facet', mappingState: 'unresolved' }] }
+    const historicalDataset = { ...dataset, reports: [{ ...dataset.reports[0], claims: [legacyClaim] }] }
+    expect(validateCommunityMechanicReportDataset(historicalDataset)).toEqual({ valid: true, issues: [] })
+    const activeDataset = { ...historicalDataset, reports: [{ ...historicalDataset.reports[0], claims: [{ ...legacyClaim, status: 'needs_reproduction' }] }] }
+    const activeResult = validateCommunityMechanicReportDataset(activeDataset)
+    expect(activeResult.valid).toBe(false)
+    expect(activeResult.issues).toEqual(expect.arrayContaining([expect.objectContaining({ path: '$.reports[0].claims[0].status' })]))
   })
 
   it('rejects unsupported reported test environments', () => {
@@ -318,7 +337,7 @@ describe('validateCommunityMechanicReportDataset', () => {
               entityRefs: [
                 {
                   label: 'Unknown innate',
-                  entityType: 'innate_or_facet',
+                  entityType: 'hero_innate',
                   mappingState: 'unresolved',
                   canonicalName: 'guessed_innate_key',
                 },

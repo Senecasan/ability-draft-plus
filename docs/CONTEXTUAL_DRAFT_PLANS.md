@@ -56,8 +56,9 @@ Reproduction status is gated: a claim cannot move to `reproduced` without a patc
 
 Entity crosswalks are attached to each research claim as `entityRefs`. Mapped keys are
 checked against the current `hero_meta.json`, `ability_tags.json` or ability-owned
-`mechanic_facts.json` catalog. Unknown innate/facet names and broad ability groups remain
-explicitly unresolved; they must not be assigned a guessed internal name. The community audit
+`mechanic_facts.json` catalog. Unknown hero-innate names and broad ability groups remain
+explicitly unresolved; they must not be assigned a guessed internal name. Historical facet labels use the
+separate `legacy_facet` type and are retained as stale, unmappable records only. The community audit
 prints unresolved labels grouped by entity type, including repeated-reference counts, so the
 remaining crosswalk work can be prioritized without guessing.
 
@@ -84,10 +85,11 @@ Community claims now record their observed test environment explicitly:
 `ability_draft_match`, `demo_mode`, `custom_lobby` or `unknown`.
 Demo-mode observations are not treated as Ability Draft match evidence.
 
-The intake includes further reports about facet scaling, innate availability in Ability Draft,
-and Largo Shard buff-transfer behavior. The Largo reports are marked `demo_mode` because the
-author described demo-mode tests with Largo and Lotus Orb. These observations must be reproduced
-in Ability Draft before they can support a draft plan.
+The intake includes historical reports that use retired facet terminology, innate availability in Ability Draft,
+and Largo Shard buff-transfer behavior. Facet-dependent reports are marked `stale` and kept only as
+historical source material; they cannot support a current draft plan. The remaining Largo buff-transfer
+reports are marked `demo_mode` because the author described tests with Largo and Lotus Orb. Those
+non-facet observations still require Ability Draft reproduction before they can support a draft plan.
 
 The December 10, 2026 Reddit patch-summary thread is retained as a separate patch-regression
 research entry. It reports fixes involving Chen Zealot, Jakiro Liquid Fire, Luna Moon Glaives,

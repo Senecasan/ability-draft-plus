@@ -25,7 +25,7 @@ const mappingStates = new Set<string>(COMMUNITY_MECHANIC_ENTITY_MAPPING_STATES)
 const compatibleCatalogsByEntityType: Record<string, readonly string[]> = {
   hero_model: ['hero_meta'],
   ability: ['ability_tags', 'mechanic_facts'],
-  innate_or_facet: ['mechanic_facts'],
+  hero_innate: ['mechanic_facts'],
 }
 const reproductionMethods = new Set<string>(COMMUNITY_MECHANIC_REPRODUCTION_METHODS)
 const dependencyLinkRelations = new Set<string>(COMMUNITY_MECHANIC_DEPENDENCY_LINK_RELATIONS)
@@ -131,6 +131,9 @@ function validateEntityReference(
   }
 
   if (value.mappingState === 'mapped') {
+    if (value.entityType === 'legacy_facet') {
+      addIssue(issues, path + '.mappingState', 'Legacy facet references are historical only and cannot map to current catalogs.')
+    }
     if (
       !isNonEmptyString(value.canonicalName) ||
       !/^[a-z0-9_]+$/.test(String(value.canonicalName))
@@ -298,6 +301,13 @@ function validateClaim(
     value.entityRefs.forEach((entity, index) =>
       validateEntityReference(entity, path + '.entityRefs[' + index + ']', issues),
     )
+  }
+
+  const entityReferences = Array.isArray(value.entityRefs) ? value.entityRefs : []
+  const hasLegacyFacetReference = entityReferences.some((entity) => isRecord(entity) && entity.entityType === 'legacy_facet')
+  const hasLegacyFacetClaimKind = value.kind === 'facet_scaling' || value.kind === 'facet_interaction'
+  if ((hasLegacyFacetReference || hasLegacyFacetClaimKind) && value.status !== 'stale') {
+    addIssue(issues, path + '.status', 'Legacy facet claims and references must remain stale historical records.')
   }
 
   validateReproductionPlan(value.reproductionPlan, path + '.reproductionPlan', issues)

@@ -325,23 +325,45 @@ export function evaluateInnateModifiers(args: {
 }
 
 /** One concrete hero model evaluated against the current draft-pool candidates. */
+export type InnateModelOwnerSide = 'friendly' | 'enemy' | 'unknown'
+export type InnateModelOwnerRole = 'self' | 'teammate' | 'opponent' | 'unknown'
+
 export interface InnateModelContext {
+  /** Stable identity of this actor/model context; use distinct IDs for different draft seats. */
+  contextId?: string
   heroName: string
   heroDisplayName?: string
+  ownerSide?: InnateModelOwnerSide
+  ownerId?: string
+  ownerRole?: InnateModelOwnerRole
+  /** Restrict evaluation to this actor's known picks or candidate abilities. */
+  candidateAbilityNames?: readonly string[]
+  /** Actor-specific prerequisites; omission falls back to the matrix-wide set. */
+  draftedAbilityNames?: readonly string[]
 }
 
 export interface InnateModelMatrixMatch extends InnateMatch {
-  /** Stable model key; useful when a pool is evaluated for many models. */
+  /** Stable actor/model key; distinct actors may use the same hero model. */
   modelContextId: string
+  ownerSide?: InnateModelOwnerSide
+  ownerId?: string
+  ownerRole?: InnateModelOwnerRole
+}
+
+function getInnateModelContextId(context: InnateModelContext): string {
+  if (context.contextId?.trim()) return context.contextId.trim()
+  if (context.ownerId?.trim()) return [context.ownerSide ?? 'unknown', context.ownerId.trim(), context.heroName].join(':')
+  if (context.ownerSide || context.ownerRole) return [context.ownerSide ?? 'unknown', context.ownerRole ?? 'unknown', context.heroName].join(':')
+  return context.heroName
 }
 
 /**
- * Evaluate one in-pool ability set against every supplied hero-model context.
- * Ability-granted adaptations are intentionally excluded: they are draft-pick
- * unlocks and remain available through evaluateInnateModifiers.
+ * Evaluate supplied abilities independently for each known hero-model actor.
+ * Ability-granted adaptations remain separate draft-pick unlocks and are
+ * evaluated through evaluateInnateModifiers.
  *
- * The caller supplies known hero models. This function never invents missing
- * models, innates, or mechanics.
+ * Context-local candidates and prerequisites prevent picks belonging to one
+ * seat from leaking into another. Missing actors or mechanics are never guessed.
  */
 export function evaluateInnateModelMatrix(args: {
   modelContexts: readonly InnateModelContext[]
@@ -354,24 +376,31 @@ export function evaluateInnateModelMatrix(args: {
   const results: InnateModelMatrixMatch[] = []
 
   for (const context of args.modelContexts) {
-    const modelContextId = context.heroName
+    const modelContextId = getInnateModelContextId(context)
     if (seenContexts.has(modelContextId)) continue
     seenContexts.add(modelContextId)
-
+    const allowedAbilityNames = context.candidateAbilityNames === undefined
+      ? undefined
+      : new Set(context.candidateAbilityNames)
+    const candidates = allowedAbilityNames === undefined
+      ? args.candidates
+      : args.candidates.filter((candidate) => allowedAbilityNames.has(candidate.abilityName))
     const matches = evaluateInnateModifiers({
       heroName: context.heroName,
-      candidates: args.candidates,
+      candidates,
       rules: modelRules,
-      draftedAbilityNames: args.draftedAbilityNames,
+      draftedAbilityNames: context.draftedAbilityNames ?? args.draftedAbilityNames,
     })
     for (const match of matches) {
       results.push({
         ...match,
         modelContextId,
         ...(context.heroDisplayName ? { modelDisplayName: context.heroDisplayName } : {}),
+        ...(context.ownerSide ? { ownerSide: context.ownerSide } : {}),
+        ...(context.ownerId ? { ownerId: context.ownerId } : {}),
+        ...(context.ownerRole ? { ownerRole: context.ownerRole } : {}),
       })
     }
   }
-
   return results
 }

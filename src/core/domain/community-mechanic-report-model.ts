@@ -8,6 +8,9 @@ export const COMMUNITY_MECHANIC_CLAIM_KINDS = [
   'summoned_unit_interaction',
   'innate_scaling',
   'unexpected_interaction',
+  'facet_scaling',
+  'targeted_buff_transfer',
+  'facet_interaction',
 ] as const
 
 export type CommunityMechanicClaimKind = (typeof COMMUNITY_MECHANIC_CLAIM_KINDS)[number]
@@ -23,6 +26,15 @@ export type CommunityMechanicClaimStatus = (typeof COMMUNITY_MECHANIC_CLAIM_STAT
 
 export const COMMUNITY_MECHANIC_CONFIDENCE = ['low', 'medium', 'unknown'] as const
 export type CommunityMechanicConfidence = (typeof COMMUNITY_MECHANIC_CONFIDENCE)[number]
+
+export const COMMUNITY_MECHANIC_TEST_ENVIRONMENTS = [
+  'ability_draft_match',
+  'demo_mode',
+  'custom_lobby',
+  'unknown',
+] as const
+export type CommunityMechanicTestEnvironment =
+  (typeof COMMUNITY_MECHANIC_TEST_ENVIRONMENTS)[number]
 
 export const COMMUNITY_MECHANIC_ENTITY_TYPES = [
   'hero_model',
@@ -107,6 +119,7 @@ export interface CommunityMechanicClaim {
   kind: CommunityMechanicClaimKind
   status: CommunityMechanicClaimStatus
   confidence: CommunityMechanicConfidence
+  testEnvironment: CommunityMechanicTestEnvironment
   subject: string
   relatedEntities: readonly string[]
   entityRefs: readonly CommunityMechanicEntityReference[]

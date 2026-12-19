@@ -116,6 +116,15 @@ async function main(): Promise<void> {
     (count, claim) => count + (claim.dependencyAuditLinks?.length ?? 0),
     0,
   )
+  const demoModeClaimCount = claims.filter(
+    (claim) => claim.testEnvironment === 'demo_mode',
+  ).length
+  const abilityDraftMatchClaimCount = claims.filter(
+    (claim) => claim.testEnvironment === 'ability_draft_match',
+  ).length
+  const unknownEnvironmentClaimCount = claims.filter(
+    (claim) => claim.testEnvironment === 'unknown',
+  ).length
   const sameHeroContextLinkCount = claims.reduce(
     (count, claim) =>
       count +
@@ -142,7 +151,14 @@ async function main(): Promise<void> {
       entities.length +
       ' entities mapped to project catalogs; ' +
       unresolvedEntities.length +
-      ' intentionally unresolved.\n',
+      ' intentionally unresolved.\n' +
+      'Test environments: ' +
+      demoModeClaimCount +
+      ' demo-mode, ' +
+      abilityDraftMatchClaimCount +
+      ' Ability Draft match, ' +
+      unknownEnvironmentClaimCount +
+      ' unknown.\n',
   )
 }
 

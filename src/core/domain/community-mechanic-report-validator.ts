@@ -7,6 +7,7 @@ import {
   COMMUNITY_MECHANIC_ENTITY_MAPPING_STATES,
   COMMUNITY_MECHANIC_ENTITY_TYPES,
   COMMUNITY_MECHANIC_REPORT_SCHEMA_VERSION,
+  COMMUNITY_MECHANIC_TEST_ENVIRONMENTS,
   COMMUNITY_MECHANIC_REPRODUCTION_METHODS,
   type CommunityMechanicReportValidationIssue,
   type CommunityMechanicReportValidationResult,
@@ -17,6 +18,7 @@ type UnknownRecord = Record<string, unknown>
 const claimKinds = new Set<string>(COMMUNITY_MECHANIC_CLAIM_KINDS)
 const claimStatuses = new Set<string>(COMMUNITY_MECHANIC_CLAIM_STATUSES)
 const confidenceValues = new Set<string>(COMMUNITY_MECHANIC_CONFIDENCE)
+const testEnvironments = new Set<string>(COMMUNITY_MECHANIC_TEST_ENVIRONMENTS)
 const entityTypes = new Set<string>(COMMUNITY_MECHANIC_ENTITY_TYPES)
 const entityCatalogs = new Set<string>(COMMUNITY_MECHANIC_ENTITY_CATALOGS)
 const mappingStates = new Set<string>(COMMUNITY_MECHANIC_ENTITY_MAPPING_STATES)
@@ -261,6 +263,9 @@ function validateClaim(
   }
   if (!confidenceValues.has(String(value.confidence))) {
     addIssue(issues, path + '.confidence', 'Unsupported community confidence value.')
+  }
+  if (!testEnvironments.has(String(value.testEnvironment))) {
+    addIssue(issues, path + '.testEnvironment', 'Unsupported test environment.')
   }
 
   for (const key of ['subject', 'observation', 'uncertainty'] as const) {

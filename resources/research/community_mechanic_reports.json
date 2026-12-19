@@ -54,7 +54,8 @@
               "Repeat the same trigger with Tombstone absent from the draft."
             ],
             "observe": "Record whether Rotting Mitts activates, its visible modifier or combat-log effect, and whether the dependency is specifically Tombstone rather than another Undying ability."
-          }
+          },
+          "testEnvironment": "unknown"
         },
         {
           "id": "reddit-1lhio6i-aa-ice-rind-scope",
@@ -88,7 +89,8 @@
               "Cast the non-Ancient-Apparition ability under the same target and combat conditions."
             ],
             "observe": "Compare whether the innate effect triggers and record the exact ability, target, trigger and visible effect for each case."
-          }
+          },
+          "testEnvironment": "unknown"
         },
         {
           "id": "reddit-1lhio6i-phoenix-innate-scope",
@@ -122,7 +124,8 @@
               "Run the sample with only non-Phoenix drafted abilities and the same attack source."
             ],
             "observe": "Count misses and distinguish the innate's effect from evasion, blind, uphill disadvantage or other miss sources."
-          }
+          },
+          "testEnvironment": "unknown"
         },
         {
           "id": "reddit-1lhio6i-warlock-cross-spell-imps",
@@ -164,7 +167,8 @@
               "Omit Upheaval and cast that same non-Warlock ability."
             ],
             "observe": "Record whether imps spawn, their source/owner, the exact triggering event and whether Upheaval is necessary or merely correlated."
-          }
+          },
+          "testEnvironment": "unknown"
         },
         {
           "id": "reddit-1lhio6i-lina-slow-burn-scope",
@@ -203,7 +207,8 @@
               "Cast a non-Lina drafted spell with the same relevant damage event and inspect the same values."
             ],
             "observe": "Record whether Slow Burn reacts to both ability origins and identify the actual event filter rather than relying only on tooltip text."
-          }
+          },
+          "testEnvironment": "unknown"
         },
         {
           "id": "reddit-1lhio6i-slardar-innate-scaling",
@@ -251,7 +256,8 @@
               "relation": "same_hero_context",
               "rationale": "This unresolved source reference belongs to Slardar's Slithereen Crush passive component and Corrosive Haze. The Reddit claim concerns innate scaling with drafted ultimates. Same hero only: do not treat this dependency as evidence for the reported scaling behavior."
             }
-          ]
+          ],
+          "testEnvironment": "unknown"
         },
         {
           "id": "reddit-1lhio6i-pudge-innate-scaling",
@@ -298,7 +304,51 @@
               "Replace Dismember with a different ultimate and record the same innate values and actual effect."
             ],
             "observe": "Record whether the innate scales with the alternative ultimate, which level it follows and whether the change is visible in gameplay as well as the UI."
-          }
+          },
+          "testEnvironment": "unknown"
+        },
+        {
+          "id": "reddit-1lhio6i-lone-druid-facet-scaling",
+          "kind": "facet_scaling",
+          "confidence": "low",
+          "subject": "Lone Druid item facet scaling from True Form",
+          "relatedEntities": [
+            "Lone Druid item facet",
+            "True Form"
+          ],
+          "entityRefs": [
+            {
+              "label": "Lone Druid",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "lonedruid",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "True Form",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "lone_druid_true_form",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Lone Druid item facet",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            }
+          ],
+          "observation": "A commenter reports that Lone Druid's item facet only scales with True Form.",
+          "uncertainty": "The facet name, exact item interaction and game patch are not identified; the comment provides no match or controlled reproduction.",
+          "reproductionPlan": {
+            "setup": "Use Lone Druid as the hero model and identify the exact item facet before testing; keep hero level, item and draft fixed.",
+            "comparisons": [
+              "Draft True Form and record the item facet's displayed and actual values.",
+              "Repeat without True Form while keeping the same hero model and item facet."
+            ],
+            "observe": "Record which True Form state or ability component controls the facet scaling, and distinguish UI values from the actual in-game effect."
+          },
+          "status": "needs_reproduction",
+          "testEnvironment": "unknown"
         }
       ]
     },
@@ -326,7 +376,7 @@
             "Psi Blades"
           ],
           "observation": "A player reports that drafting Psi Blades grants the Templar Assassin innate.",
-          "uncertainty": "The innate name, exact grant behavior, hero model and game patch are not documented.",
+          "uncertainty": "The exact innate name, hero model and game patch are not documented. A reply also reports that more than one Templar Assassin ability may grant the same innate, but the other ability names are not identified.",
           "entityRefs": [
             {
               "label": "Templar Assassin",
@@ -349,13 +399,14 @@
             }
           ],
           "reproductionPlan": {
-            "setup": "Use Templar Assassin as the selected hero model and inspect the innate before and after the ability draft; keep the hero model unchanged.",
+            "setup": "Use Templar Assassin as the selected hero model and inspect the innate before and after the ability draft.",
             "comparisons": [
-              "Draft Psi Blades and inspect whether the reported innate is granted or enabled.",
-              "Repeat without Psi Blades, using the same hero model and comparable level."
+              "Draft Psi Blades and record whether the reported innate is granted.",
+              "Test other Templar Assassin-origin abilities one at a time; the comment does not name which additional abilities were involved."
             ],
-            "observe": "Record the innate name, whether an ability slot/icon appears, its activation conditions and whether the effect persists after rescan or reconnect."
-          }
+            "observe": "Record each exact ability, whether the same innate is granted more than once, and whether multiple copies create duplicate modifiers or only one active instance."
+          },
+          "testEnvironment": "unknown"
         },
         {
           "id": "reddit-1s5xflj-skywrath-mystic-flare-innate",
@@ -396,7 +447,8 @@
               "Repeat without Mystic Flare while keeping the hero model and level fixed."
             ],
             "observe": "Record the exact innate name, visible ability slot/modifier, activation behavior and whether the report describes a grant or only a model interaction."
-          }
+          },
+          "testEnvironment": "unknown"
         },
         {
           "id": "reddit-1s5xflj-venomancer-wards-poison-sting",
@@ -437,7 +489,8 @@
               "Compare with a non-Venomancer hero model using the same Plague Ward ability, if the lobby permits the same pick."
             ],
             "observe": "Record debuff source, independent Poison Sting instances, damage ticks, slow and whether the effect is owned by the hero model or granted by Plague Ward."
-          }
+          },
+          "testEnvironment": "unknown"
         },
         {
           "id": "reddit-1s5xflj-visage-familiars-silent-as-grave",
@@ -478,7 +531,8 @@
               "Where possible, test the same summon ability without the Visage hero model or the innate interaction."
             ],
             "observe": "Identify the recipient (Visage, Familiar or both), trigger event, modifier and whether the effect changes Familiar stats or an ability interaction."
-          }
+          },
+          "testEnvironment": "unknown"
         },
         {
           "id": "reddit-1s5xflj-brewmaster-primal-companion",
@@ -512,7 +566,8 @@
               "Repeat the same build with the suspected granting ability omitted."
             ],
             "observe": "Record whether Primal Companion appears immediately, which draft selection caused it, the receiving hero model and whether it is an actual ability grant or a visual/UI artifact."
-          }
+          },
+          "testEnvironment": "unknown"
         }
       ]
     },
@@ -584,7 +639,365 @@
               "Repeat Fiend's Grip on a creep and on a hero; compare against the same build without the Fiend's Grip Scepter upgrade."
             ],
             "observe": "Count additional Poison Sting damage instances per ward attack, inspect whether the Grip-created channeling illusions are involved, and check whether any bonus persists after the illusions disappear."
-          }
+          },
+          "testEnvironment": "ability_draft_match"
+        }
+      ]
+    },
+    {
+      "id": "reddit-abilitydraft-1qkz7db",
+      "source": {
+        "type": "community_report",
+        "platform": "reddit",
+        "subreddit": "Abilitydraft",
+        "postId": "1qkz7db",
+        "url": "https://www.reddit.com/r/Abilitydraft/comments/1qkz7db/es_innate_disappeared_after_i_moved_skills_while/",
+        "title": "ES innate disappeared after I moved skills while drafting skills. Whole game innate didn't work.",
+        "createdAt": "2026-01-23"
+      },
+      "ingestedAt": "2026-12-19",
+      "reportedPatch": null,
+      "claims": [
+        {
+          "id": "reddit-1qkz7db-earthshaker-innate-disabled",
+          "kind": "unexpected_interaction",
+          "confidence": "low",
+          "subject": "Earthshaker innate availability in Ability Draft",
+          "relatedEntities": [
+            "Earthshaker",
+            "Slugger",
+            "Ability slot reordering"
+          ],
+          "entityRefs": [
+            {
+              "label": "Earthshaker",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "earthshaker",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Slugger",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Ability slot reordering",
+              "entityType": "ability_group",
+              "mappingState": "unresolved"
+            }
+          ],
+          "observation": "The author reports that Earthshaker's innate stopped working after moving drafted skills. A reply says Earthshaker's innate may be disabled in Ability Draft in that patch, so slot reordering may not be the cause.",
+          "uncertainty": "The reply questions whether the author means the innate or a facet; the exact mechanic and patch are not documented, and the behavior needs checking against current Ability Draft rules.",
+          "reproductionPlan": {
+            "setup": "Use Earthshaker as the hero model in a controlled Ability Draft match and record the patch, hero model, picked skills and skill-slot order.",
+            "comparisons": [
+              "Test the innate before and after moving drafted skills between slots.",
+              "Repeat with the same model and picks without changing slot order, and compare with another patch/build if available."
+            ],
+            "observe": "Determine whether the innate is explicitly disabled, whether slot order changes it, and whether the UI state matches the actual combat effect."
+          },
+          "testEnvironment": "ability_draft_match",
+          "status": "needs_reproduction"
+        },
+        {
+          "id": "reddit-1qkz7db-axe-innate-disabled",
+          "kind": "unexpected_interaction",
+          "confidence": "unknown",
+          "subject": "Axe innate availability in Ability Draft",
+          "relatedEntities": [
+            "Axe",
+            "Innate availability in Ability Draft"
+          ],
+          "entityRefs": [
+            {
+              "label": "Axe",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "axe",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Axe innate",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            }
+          ],
+          "observation": "A reply to the Earthshaker discussion says Axe is among other heroes whose innate is disabled in Ability Draft.",
+          "uncertainty": "No exact Axe innate name, patch, match or independent test is supplied; this is a secondary comment, not a confirmed current rule.",
+          "reproductionPlan": {
+            "setup": "Use Axe as the hero model in a controlled Ability Draft test and identify the exact innate before testing.",
+            "comparisons": [
+              "Check the innate's documented behavior in a normal mode or official data.",
+              "Check the same innate in Ability Draft on the same patch and record the UI plus combat behavior."
+            ],
+            "observe": "Record whether the effect is disabled by mode, merely hidden, gated by a required ability or broken only after skill-slot changes."
+          },
+          "status": "needs_reproduction",
+          "testEnvironment": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "reddit-abilitydraft-1qbcbyd",
+      "source": {
+        "type": "community_report",
+        "platform": "reddit",
+        "subreddit": "Abilitydraft",
+        "postId": "1qbcbyd",
+        "url": "https://www.reddit.com/r/Abilitydraft/comments/1qbcbyd/apparently_largos_shard_can_give_a_nearby_ally/",
+        "title": "Apparently, Largo's shard can give a nearby ally the Fist of Death buff",
+        "createdAt": "2026-01-13"
+      },
+      "ingestedAt": "2026-12-19",
+      "reportedPatch": null,
+      "claims": [
+        {
+          "id": "reddit-1qbcbyd-largo-targeted-buff-transfer",
+          "kind": "targeted_buff_transfer",
+          "confidence": "medium",
+          "subject": "Largo Shard transfers effects from enemy-targeted spells to a nearby ally",
+          "relatedEntities": [
+            "Largo Shard",
+            "Fist of Death",
+            "Lotus Orb",
+            "Beastmaster Primal Roar",
+            "Phantom Assassin Phantom Strike",
+            "Vengeful Spirit Nether Swap",
+            "Juggernaut Omnislash"
+          ],
+          "entityRefs": [
+            {
+              "label": "Largo",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "largo",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Fist of Death buff",
+              "entityType": "unknown",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Primal Roar",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "beastmaster_primal_roar",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Phantom Strike",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "phantom_assassin_phantom_strike",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Nether Swap",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "vengefulspirit_nether_swap",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Omnislash",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "juggernaut_omni_slash",
+              "catalog": "ability_tags"
+            }
+          ],
+          "observation": "In demo mode with Largo's Shard and Lotus Orb, the author reports that a nearby ally can receive effects from several enemy-targeted spells: movement speed from Primal Roar, attack speed from Phantom Strike, a shield from Nether Swap, and the full Omnislash sequence.",
+          "uncertainty": "The author explicitly says the tests were performed in demo mode and may not transfer to Ability Draft. The precise Shard/Fist of Death trigger and patch are not established.",
+          "reproductionPlan": {
+            "setup": "In demo mode, use Largo with the reported Shard and Lotus Orb setup. Keep ally distance and enemy targets fixed, and test one spell per run.",
+            "comparisons": [
+              "Cast Primal Roar, Phantom Strike, Nether Swap and Omnislash on an enemy with the Largo setup active.",
+              "Repeat each cast without Largo's Shard or without Lotus Orb, holding the target and ally position constant."
+            ],
+            "observe": "Record which exact buff, shield or spell sequence is applied to the ally, its duration, target restrictions and whether the whole ability or only a buff component transfers."
+          },
+          "testEnvironment": "demo_mode",
+          "status": "needs_reproduction"
+        },
+        {
+          "id": "reddit-1qbcbyd-largo-attack-triggered-buffs",
+          "kind": "targeted_buff_transfer",
+          "confidence": "medium",
+          "subject": "Largo Shard transfers attack-triggered buffs from Penitence and Nightmare interactions",
+          "relatedEntities": [
+            "Largo Shard",
+            "Chen Penitence",
+            "Bane Nightmare",
+            "Dream Stalker facet",
+            "Lotus Orb"
+          ],
+          "entityRefs": [
+            {
+              "label": "Largo",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "largo",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Penitence",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "chen_penitence",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Nightmare",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "bane_nightmare",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Dream Stalker",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            }
+          ],
+          "observation": "In demo mode, the author reports that an ally can receive Chen Penitence's attack-speed buff by attacking the debuffed target; the attack-range buff applied on cast does not transfer. Bane's Nightmare with Dream Stalker reportedly grants an ally attack speed while attacking a nightmared target, but the buff disappears when the ally attacks a different target.",
+          "uncertainty": "The author notes that the ally cannot attack the nightmared target itself and that the behavior may be useless outside special cases. Ability Draft compatibility was not tested.",
+          "reproductionPlan": {
+            "setup": "Use Largo's Shard and Lotus Orb in demo mode; keep the same nearby ally and attack target, and test Penitence and Nightmare separately.",
+            "comparisons": [
+              "With Penitence, compare attack-speed buff gained from attacking the debuffed target against the attack-range buff applied on cast.",
+              "With Nightmare and Dream Stalker, compare attacks on the nightmared target, another target and no target."
+            ],
+            "observe": "Record buff source, duration, target restrictions and the exact event that grants or removes the ally's attack-speed bonus."
+          },
+          "testEnvironment": "demo_mode",
+          "status": "needs_reproduction"
+        },
+        {
+          "id": "reddit-1qbcbyd-largo-inert-transferred-buffs",
+          "kind": "unexpected_interaction",
+          "confidence": "low",
+          "subject": "Transferred buffs can be present but have no functional effect",
+          "relatedEntities": [
+            "Largo Shard",
+            "Visage Grave Chill",
+            "Pugna Life Drain Aghanim's Scepter",
+            "Razor Static Link"
+          ],
+          "entityRefs": [
+            {
+              "label": "Largo",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "largo",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Grave Chill",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "visage_grave_chill",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Life Drain",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "pugna_life_drain",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Static Link",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "razor_static_link",
+              "catalog": "ability_tags"
+            }
+          ],
+          "observation": "The author reports that the transferred buff appears on the ally for Grave Chill, Pugna's Aghanim's Scepter Life Drain and Razor Static Link, but the ally receives no effective stat change. The author speculates that the corresponding source debuff may be required.",
+          "uncertainty": "The missing-debuff explanation is a hypothesis; no patch or Ability Draft match is provided, and only demo-mode tests are described.",
+          "reproductionPlan": {
+            "setup": "Repeat each ability independently with Largo's Shard and Lotus Orb in demo mode; capture the ally's modifiers and actual attack, movement and damage values.",
+            "comparisons": [
+              "Measure the buffed ally's stats while the corresponding enemy debuff is present.",
+              "Measure the same ally with the transferred buff visible but its source debuff absent or expired."
+            ],
+            "observe": "Distinguish a visual modifier from a working stat change and determine whether the buff requires a linked debuff or source-target relationship."
+          },
+          "testEnvironment": "demo_mode",
+          "status": "needs_reproduction"
+        },
+        {
+          "id": "reddit-1qbcbyd-largo-facet-transfers",
+          "kind": "facet_interaction",
+          "confidence": "unknown",
+          "subject": "Largo Shard transfer with facet-modified spells",
+          "relatedEntities": [
+            "Luna Lucent Beam",
+            "Moonstorm facet",
+            "Medusa Mystic Snake",
+            "Engorged facet",
+            "Windranger Shackleshot",
+            "Tangled facet"
+          ],
+          "entityRefs": [
+            {
+              "label": "Largo",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "largo",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Lucent Beam",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "luna_lucent_beam",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Moonstorm",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Mystic Snake",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "medusa_mystic_snake",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Engorged",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Shackleshot",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "windrunner_shackleshot",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Tangled",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            }
+          ],
+          "observation": "The author raises possible Largo Shard transfer issues with Luna Lucent Beam plus Moonstorm, Medusa Mystic Snake plus Engorged, and Windranger Shackleshot plus Tangled.",
+          "uncertainty": "The post says the facet cases may behave differently in Ability Draft and were not established by the demo-mode tests.",
+          "reproductionPlan": {
+            "setup": "Test each ability/facet pair independently with Largo's Shard in demo mode first, then repeat in Ability Draft if the relevant facet is available.",
+            "comparisons": [
+              "Compare the ability with its named facet interaction enabled and disabled.",
+              "Compare the same ability in demo mode and Ability Draft with the same Largo/Shards setup."
+            ],
+            "observe": "Record whether the source ability effect, transferred buff and facet-specific modifier all apply; separate demo-only behavior from Ability Draft behavior."
+          },
+          "testEnvironment": "demo_mode",
+          "status": "needs_reproduction"
         }
       ]
     }

@@ -75,3 +75,14 @@ with drafted ultimates.
 
 The Venomancer/Fiend's Grip report retains Match ID `8588700876`. Its reproduction plan checks
 the Scepter-created channeling illusions as a possible explanation, not an accepted fact.
+
+## Expanded community research and test environments
+
+Community claims now record their observed test environment explicitly:
+`ability_draft_match`, `demo_mode`, `custom_lobby` or `unknown`.
+Demo-mode observations are not treated as Ability Draft match evidence.
+
+The intake includes further reports about facet scaling, innate availability in Ability Draft,
+and Largo Shard buff-transfer behavior. The Largo reports are marked `demo_mode` because the
+author described demo-mode tests with Largo and Lotus Orb. These observations must be reproduced
+in Ability Draft before they can support a draft plan.

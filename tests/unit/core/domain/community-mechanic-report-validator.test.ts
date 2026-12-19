@@ -31,6 +31,7 @@ function validDataset(): CommunityMechanicReportDataset {
             kind: 'ability_dependency',
             status: 'needs_reproduction',
             confidence: 'unknown',
+            testEnvironment: 'unknown',
             subject: 'Test ability',
             relatedEntities: ['Required ability'],
             reproductionPlan: {
@@ -67,8 +68,11 @@ describe('validateCommunityMechanicReportDataset', () => {
     })
 
     const claims = reportDataset.reports.flatMap((report) => report.claims)
-    expect(reportDataset.reports).toHaveLength(3)
-    expect(claims).toHaveLength(13)
+    expect(reportDataset.reports).toHaveLength(5)
+    expect(claims).toHaveLength(20)
+    expect(claims.every((claim) => claim.testEnvironment !== undefined)).toBe(true)
+    expect(claims.filter((claim) => claim.testEnvironment === 'demo_mode')).toHaveLength(4)
+    expect(claims.filter((claim) => claim.testEnvironment === 'ability_draft_match')).toHaveLength(2)
     expect(claims.every((claim) => claim.status === 'needs_reproduction')).toBe(true)
     expect(claims.every((claim) => claim.reproductionPlan.comparisons.length >= 2)).toBe(true)
     const slardarClaim = claims.find((claim) => claim.id === 'reddit-1lhio6i-slardar-innate-scaling')
@@ -82,8 +86,34 @@ describe('validateCommunityMechanicReportDataset', () => {
     expect(reportDataset.reports.every((report) => report.reportedPatch === null)).toBe(true)
     expect(claims.find((claim) => claim.matchId === '8588700876')).toBeDefined()
     const entityRefs = claims.flatMap((claim) => claim.entityRefs)
-    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(22)
-    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(17)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(42)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(26)
+  })
+
+  it('rejects unsupported reported test environments', () => {
+    const dataset = validDataset()
+    const invalid = {
+      ...dataset,
+      reports: [
+        {
+          ...dataset.reports[0],
+          claims: [
+            {
+              ...dataset.reports[0].claims[0],
+              testEnvironment: 'live_server_guess',
+            },
+          ],
+        },
+      ],
+    }
+
+    const result = validateCommunityMechanicReportDataset(invalid)
+    expect(result.valid).toBe(false)
+    expect(result.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ path: '$.reports[0].claims[0].testEnvironment' }),
+      ]),
+    )
   })
 
   it('rejects duplicate IDs, unsupported statuses and non-Reddit source URLs', () => {

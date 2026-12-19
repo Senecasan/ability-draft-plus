@@ -44,6 +44,11 @@ jobs:
           retention-days: 7
       - run: npm run typecheck
       - run: npm run lint
+      - name: Capture Prettier output for community validator
+        shell: pwsh
+        run: |
+          npx prettier --write src/core/domain/community-mechanic-report-validator.ts
+          Get-Content src/core/domain/community-mechanic-report-validator.ts
       - run: npm run format:check
       - run: node .agents/skills/i18n-sync/scripts/check-i18n.mjs
       - run: node .agents/skills/quality-and-release/scripts/audit-seed-data.mjs

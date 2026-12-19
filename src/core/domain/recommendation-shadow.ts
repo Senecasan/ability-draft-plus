@@ -438,9 +438,7 @@ export function buildRecommendationShadow(args: {
     legacyTopPickId,
     shadowTopPickId,
     topPickAgreement:
-      legacyTopPickId !== null && shadowTopPickId !== null
-        ? legacyTopPickId === shadowTopPickId
-        : null,
+      legacyTopPickId !== null ? legacyTopPickId === shadowTopPickId : null,
     legacyTopPickRank,
     legacyTopPickIds,
     shadowTopPickIds: shadowTopK,

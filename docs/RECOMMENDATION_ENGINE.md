@@ -33,8 +33,8 @@ The empirical statistics, ability-synergy and model-synergy signals are kept sep
 3. Unreviewed profiles contribute no functional tags, and missing profiles are blocked pending a complete profile index.
 4. requires, roleAvoid, attack-type inert filtering and deny-combos are hard rules only when the relevant ability profile is reviewed for a concrete patch with medium/high confidence. Attack-type inert filtering additionally requires the hero-model profile to be patch-reviewed with medium/high confidence.
 5. Conditional tags from with count only when the dependency is owned by the same player. A teammate's dependency does not activate the user's conditional tag.
-6. Deny-combo data is directional: the candidate's reviewed combo list is matched against enemy-held abilities/models. It is not treated as a general synergy graph.
-7. No hardcoded damage, BKB, dispel or status-duration simulation is introduced.
+7. Deny-combo data is directional: the candidate's reviewed combo list is matched against enemy-held abilities/models. It is not treated as a general synergy graph.
+8. No hardcoded damage, BKB, dispel or status-duration simulation is introduced.
 
 ## Output
 

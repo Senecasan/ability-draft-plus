@@ -121,7 +121,6 @@ export function normalizeDotaconstants(input) {
   const heroTagVocabulary = [...new Set(Array.isArray(abilitySeed.heroVocab) ? abilitySeed.heroVocab : [])].sort()
   const abilitySeedAttribution = typeof abilitySeed.attribution === 'string' ? abilitySeed.attribution : null
   const abilitySeedById = abilitySeed.abilities
-  const catalogAbilityById = new Map(catalogAbilities.map((ability) => [ability.id, ability]))
   const abilityProfiles = catalogAbilities.map((ability) => {
     const seed = abilitySeedById[ability.id]
     const isMigrated = isRecord(seed)
@@ -292,7 +291,6 @@ export function validateGameData(artifacts) {
   }
 
   const abilityProfileIds = new Set()
-  const abilityProfileById = new Map()
   for (const [index, profile] of abilityProfiles.profiles.entries()) {
     const label = 'abilityProfiles.profiles[' + index + ']'
     if (!isRecord(profile) || typeof profile.abilityId !== 'string' || !slug.test(profile.abilityId)) {
@@ -301,7 +299,6 @@ export function validateGameData(artifacts) {
     }
     if (abilityProfileIds.has(profile.abilityId)) issues.push(label + ': duplicate profile ' + profile.abilityId)
     abilityProfileIds.add(profile.abilityId)
-    abilityProfileById.set(profile.abilityId, profile)
     const sourceAbility = catalogAbilityById.get(profile.abilityId)
     if (!sourceAbility) {
       issues.push(label + ': missing catalog ability ' + profile.abilityId)
@@ -309,6 +306,7 @@ export function validateGameData(artifacts) {
     }
     if (!isRecord(profile.catalog) ||
         profile.catalog.displayName !== sourceAbility.displayName ||
+        profile.catalog.imagePath !== sourceAbility.imagePath ||
         profile.catalog.sourceFingerprint !== sourceAbility.sourceFingerprint ||
         profile.catalog.sourceStatus !== sourceAbility.sourceStatus ||
         !Array.isArray(profile.catalog.ownerHeroes) ||
@@ -397,6 +395,10 @@ export function validateGameData(artifacts) {
         profile.catalog.valveId !== sourceHero.valveId ||
         profile.catalog.internalName !== sourceHero.internalName ||
         profile.catalog.displayName !== sourceHero.displayName ||
+        profile.catalog.primaryAttr !== sourceHero.primaryAttr ||
+        profile.catalog.attackType !== sourceHero.attackType ||
+        stableStringify(profile.catalog.roles) !== stableStringify(sourceHero.roles) ||
+        stableStringify(profile.catalog.aliases) !== stableStringify(sourceHero.aliases) ||
         profile.catalog.sourceFingerprint !== sourceHero.sourceFingerprint) {
       issues.push(label + ': catalog identity does not match ' + profile.heroId)
     }
@@ -409,6 +411,15 @@ export function validateGameData(artifacts) {
       issues.push(label + ': contains a tag outside the hero vocabulary')
     }
     if (new Set(profile.model.tags).size !== profile.model.tags.length) issues.push(label + ': duplicate model tag')
+    for (const field of ['roleMust', 'roleAvoid']) {
+      const positions = profile.model[field]
+      if (positions !== undefined &&
+          (!Array.isArray(positions) || positions.some((position) =>
+            !Number.isInteger(position) || position < 1 || position > 5) ||
+            new Set(positions).size !== positions.length)) {
+        issues.push(label + '.model.' + field + ': invalid position list')
+      }
+    }
     if (profile.model.primaryAttr !== undefined && !['str', 'agi', 'int', 'all'].includes(profile.model.primaryAttr)) {
       issues.push(label + ': invalid primary attribute')
     }

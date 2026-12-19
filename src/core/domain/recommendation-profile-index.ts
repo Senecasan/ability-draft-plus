@@ -16,11 +16,14 @@ export interface RecommendationProfileIndex {
   abilityProfiles: ReadonlyMap<string, RecommendationAbilityProfile>
   /** Indexed by both catalogue internal name and stable profile id. */
   heroProfiles: ReadonlyMap<string, RecommendationHeroProfile>
+  currentPatch: string
   diagnostics: {
     abilityProfileCount: number
     heroProfileCount: number
     invalidAbilityProfileCount: number
     invalidHeroProfileCount: number
+    staleAbilityProfileCount: number
+    staleHeroProfileCount: number
     unknownTagCount: number
   }
 }
@@ -85,6 +88,31 @@ function readReview(value: unknown): RecommendationAbilityProfile['review'] | nu
   }
 }
 
+function readCurrentPatch(value: unknown): string | null {
+  if (
+    !isRecord(value) ||
+    value.schemaVersion !== 1 ||
+    typeof value.gamePatch !== 'string' ||
+    !/^[0-9]+[.][0-9]+[a-z]?$/.test(value.gamePatch)
+  ) {
+    return null
+  }
+  return value.gamePatch
+}
+
+function alignReviewToSnapshot(
+  review: RecommendationAbilityProfile['review'],
+  currentPatch: string,
+): { review: RecommendationAbilityProfile['review']; stale: boolean } {
+  if (review.status !== 'reviewed' || review.reviewedPatch === currentPatch) {
+    return { review, stale: false }
+  }
+  return {
+    review: { ...review, status: 'migrated_unverified' },
+    stale: true,
+  }
+}
+
 function readConditionalTags(
   value: unknown,
   knownTags: ReadonlySet<string>,
@@ -128,9 +156,10 @@ function readViaUpgrade(
 function parseAbilityProfile(
   value: unknown,
   knownTags: ReadonlySet<string>,
-): { profile: RecommendationAbilityProfile | null; unknownTags: number } {
+  currentPatch: string,
+): { profile: RecommendationAbilityProfile | null; unknownTags: number; staleReview: boolean } {
   if (!isRecord(value) || typeof value.abilityId !== 'string' || !isRecord(value.profile)) {
-    return { profile: null, unknownTags: 0 }
+    return { profile: null, unknownTags: 0, staleReview: false }
   }
   const availability = value.abilityDraftAvailability
   if (
@@ -140,9 +169,12 @@ function parseAbilityProfile(
   ) {
     return { profile: null, unknownTags: 0 }
   }
-  const review = readReview(value.review)
+  const sourceReview = readReview(value.review)
   const rawTags = value.profile.tags
-  if (review === null || !Array.isArray(rawTags)) return { profile: null, unknownTags: 0 }
+  if (sourceReview === null || !Array.isArray(rawTags)) {
+    return { profile: null, unknownTags: 0, staleReview: false }
+  }
+  const alignedReview = alignReviewToSnapshot(sourceReview, currentPatch)
 
   const tags = new Set<AbilityTag>()
   let unknownTags = 0
@@ -165,7 +197,7 @@ function parseAbilityProfile(
     profile: {
       abilityId: value.abilityId,
       abilityDraftAvailability: availability,
-      review,
+      review: alignedReview.review,
       profile: {
         tags: [...tags],
         ...(requires !== undefined ? { requires } : {}),
@@ -177,12 +209,14 @@ function parseAbilityProfile(
       },
     },
     unknownTags: unknownTags + viaUpgrade.unknownTags,
+    staleReview: alignedReview.stale,
   }
 }
 
 function parseHeroProfile(
   value: unknown,
-): { profile: RecommendationHeroProfile | null; indexKeys: string[] } {
+  currentPatch: string,
+): { profile: RecommendationHeroProfile | null; indexKeys: string[]; staleReview: boolean } {
   if (
     !isRecord(value) ||
     typeof value.heroId !== 'string' ||
@@ -190,22 +224,24 @@ function parseHeroProfile(
     typeof value.catalog.internalName !== 'string' ||
     !isRecord(value.model)
   ) {
-    return { profile: null, indexKeys: [] }
+    return { profile: null, indexKeys: [], staleReview: false }
   }
-  const review = readReview(value.review)
-  if (review === null) return { profile: null, indexKeys: [] }
+  const sourceReview = readReview(value.review)
+  if (sourceReview === null) return { profile: null, indexKeys: [], staleReview: false }
+  const alignedReview = alignReviewToSnapshot(sourceReview, currentPatch)
   const attackType: HeroAttackType | null =
     value.model.attackType === 'Melee' || value.model.attackType === 'Ranged'
       ? value.model.attackType
       : null
   const profile: RecommendationHeroProfile = {
     heroId: value.heroId,
-    review,
+    review: alignedReview.review,
     model: { attackType },
   }
   return {
     profile,
     indexKeys: [...new Set([value.catalog.internalName, value.heroId])],
+    staleReview: alignedReview.stale,
   }
 }
 
@@ -217,10 +253,13 @@ function parseHeroProfile(
 export function parseRecommendationProfileIndex(input: {
   abilityProfiles: unknown
   heroProfiles: unknown
+  manifest: unknown
 }): RecommendationProfileIndex | null {
   const abilityDocument = input.abilityProfiles
   const heroDocument = input.heroProfiles
+  const currentPatch = readCurrentPatch(input.manifest)
   if (
+    currentPatch === null ||
     !isRecord(abilityDocument) ||
     abilityDocument.schemaVersion !== 2 ||
     !Array.isArray(abilityDocument.profiles) ||
@@ -235,20 +274,23 @@ export function parseRecommendationProfileIndex(input: {
   const heroProfiles = new Map<string, RecommendationHeroProfile>()
   let invalidAbilityProfileCount = 0
   let invalidHeroProfileCount = 0
+  let staleAbilityProfileCount = 0
+  let staleHeroProfileCount = 0
   let unknownTagCount = 0
 
   for (const entry of abilityDocument.profiles) {
-    const parsed = parseAbilityProfile(entry, ABILITY_TAGS)
+    const parsed = parseAbilityProfile(entry, ABILITY_TAGS, currentPatch)
     if (parsed.profile === null || abilityProfiles.has(parsed.profile.abilityId)) {
       invalidAbilityProfileCount += 1
       continue
     }
     abilityProfiles.set(parsed.profile.abilityId, parsed.profile)
+    if (parsed.staleReview) staleAbilityProfileCount += 1
     unknownTagCount += parsed.unknownTags
   }
 
   for (const entry of heroDocument.profiles) {
-    const parsed = parseHeroProfile(entry)
+    const parsed = parseHeroProfile(entry, currentPatch)
     if (
       parsed.profile === null ||
       parsed.indexKeys.some((key) => heroProfiles.has(key))
@@ -256,17 +298,21 @@ export function parseRecommendationProfileIndex(input: {
       invalidHeroProfileCount += 1
       continue
     }
+    if (parsed.staleReview) staleHeroProfileCount += 1
     for (const key of parsed.indexKeys) heroProfiles.set(key, parsed.profile)
   }
 
   return {
     abilityProfiles,
     heroProfiles,
+    currentPatch,
     diagnostics: {
       abilityProfileCount: abilityProfiles.size,
       heroProfileCount: new Set([...heroProfiles.values()].map((profile) => profile.heroId)).size,
       invalidAbilityProfileCount,
       invalidHeroProfileCount,
+      staleAbilityProfileCount,
+      staleHeroProfileCount,
       unknownTagCount,
     },
   }

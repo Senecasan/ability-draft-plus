@@ -84,7 +84,9 @@ describe('validateCommunityMechanicReportDataset', () => {
       expect.objectContaining({
         label: 'Witchcraft',
         entityType: 'innate_or_facet',
-        mappingState: 'unresolved',
+        canonicalName: 'death_prophet_witchcraft',
+        catalog: 'mechanic_facts',
+        mappingState: 'mapped',
       }),
     )
     const nothlClaim = claims.find(
@@ -117,8 +119,8 @@ describe('validateCommunityMechanicReportDataset', () => {
     ])
     expect(reportDataset.reports.every((report) => report.reportedPatch === null)).toBe(true)
     expect(claims.find((claim) => claim.matchId === '8588700876')).toBeDefined()
-    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(72)
-    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(38)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(73)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(37)
   })
 
   it('rejects unsupported reported test environments', () => {

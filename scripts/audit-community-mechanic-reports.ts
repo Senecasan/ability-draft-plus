@@ -34,7 +34,11 @@ function isMappedEntityPresent(
       return mechanicFacts.facts.some(
         (fact) =>
           fact.source.name === entity.canonicalName &&
-          ['ability', 'ability_grant', 'ability_variant'].includes(fact.source.kind),
+          (entity.entityType === 'ability'
+            ? ['ability', 'ability_grant', 'ability_variant'].includes(fact.source.kind)
+            : entity.entityType === 'innate_or_facet'
+              ? ['hero_innate', 'hero_model_adaptation'].includes(fact.source.kind)
+              : false),
       )
   }
 }

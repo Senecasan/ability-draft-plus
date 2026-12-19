@@ -1537,7 +1537,9 @@
             {
               "label": "Witchcraft",
               "entityType": "innate_or_facet",
-              "mappingState": "unresolved"
+              "mappingState": "mapped",
+              "canonicalName": "death_prophet_witchcraft",
+              "catalog": "mechanic_facts"
             },
             {
               "label": "Moon Glaives",

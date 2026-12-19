@@ -18,7 +18,6 @@ function reviewedEvidence(url: string, notes: string): MechanicalFact['evidence'
   }
 }
 
-
 function reviewedChenZealotEvidence(): MechanicalFact['evidence'] {
   return {
     state: 'verified',

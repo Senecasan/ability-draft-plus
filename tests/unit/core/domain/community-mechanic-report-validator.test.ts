@@ -1,0 +1,129 @@
+import { describe, expect, it } from 'vitest'
+import communityReports from '../../../../resources/research/community_mechanic_reports.json'
+import {
+  COMMUNITY_MECHANIC_REPORT_SCHEMA_VERSION,
+  type CommunityMechanicReportDataset,
+} from '@core/domain/community-mechanic-report-model'
+import { validateCommunityMechanicReportDataset } from '@core/domain/community-mechanic-report-validator'
+
+const reportDataset = communityReports as unknown as CommunityMechanicReportDataset
+
+function validDataset(): CommunityMechanicReportDataset {
+  return {
+    schemaVersion: COMMUNITY_MECHANIC_REPORT_SCHEMA_VERSION,
+    reports: [
+      {
+        id: 'reddit-test-report',
+        source: {
+          type: 'community_report',
+          platform: 'reddit',
+          subreddit: 'Abilitydraft',
+          postId: 'abc123',
+          url: 'https://www.reddit.com/r/Abilitydraft/comments/abc123/',
+          title: 'Test community report',
+          createdAt: '2026-12-01',
+        },
+        ingestedAt: '2026-12-19',
+        reportedPatch: null,
+        claims: [
+          {
+            id: 'reddit-test-claim',
+            kind: 'ability_dependency',
+            status: 'needs_reproduction',
+            confidence: 'unknown',
+            subject: 'Test ability',
+            relatedEntities: ['Required ability'],
+            observation: 'A player reports an ability dependency.',
+            uncertainty: 'The interaction has not been reproduced.',
+          },
+        ],
+      },
+    ],
+  }
+}
+
+describe('validateCommunityMechanicReportDataset', () => {
+  it('accepts a source-linked report while keeping its claim in reproduction status', () => {
+    const dataset = validDataset()
+    expect(validateCommunityMechanicReportDataset(dataset)).toEqual({ valid: true, issues: [] })
+  })
+
+  it('validates the curated Reddit intake without promoting reports to canonical facts', () => {
+    expect(validateCommunityMechanicReportDataset(reportDataset)).toEqual({
+      valid: true,
+      issues: [],
+    })
+
+    const claims = reportDataset.reports.flatMap((report) => report.claims)
+    expect(reportDataset.reports).toHaveLength(3)
+    expect(claims).toHaveLength(13)
+    expect(claims.every((claim) => claim.status === 'needs_reproduction')).toBe(true)
+    expect(reportDataset.reports.every((report) => report.reportedPatch === null)).toBe(true)
+    expect(claims.find((claim) => claim.matchId === '8588700876')).toBeDefined()
+  })
+
+  it('rejects duplicate IDs, unsupported statuses and non-Reddit source URLs', () => {
+    const dataset = validDataset()
+    const claim = dataset.reports[0].claims[0]
+    const invalid = {
+      ...dataset,
+      reports: [
+        dataset.reports[0],
+        {
+          ...dataset.reports[0],
+          id: dataset.reports[0].id,
+          source: {
+            ...dataset.reports[0].source,
+            url: 'https://example.com/r/Abilitydraft/comments/abc123/',
+          },
+          claims: [
+            {
+              ...claim,
+              id: claim.id,
+              status: 'verified',
+            },
+          ],
+        },
+      ],
+    }
+
+    const result = validateCommunityMechanicReportDataset(invalid)
+    expect(result.valid).toBe(false)
+    expect(result.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ path: '$.reports[1].id' }),
+        expect.objectContaining({ path: '$.reports[1].source.url' }),
+        expect.objectContaining({ path: '$.reports[1].claims[0].id' }),
+        expect.objectContaining({ path: '$.reports[1].claims[0].status' }),
+      ]),
+    )
+  })
+
+  it('rejects claims without a statement of uncertainty or related entities', () => {
+    const dataset = validDataset()
+    const invalid = {
+      ...dataset,
+      reports: [
+        {
+          ...dataset.reports[0],
+          claims: [
+            {
+              ...dataset.reports[0].claims[0],
+              uncertainty: '',
+              relatedEntities: [],
+            },
+          ],
+        },
+      ],
+    }
+
+    const result = validateCommunityMechanicReportDataset(invalid)
+    expect(result.valid).toBe(false)
+    expect(result.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ path: '$.reports[0].claims[0].uncertainty' }),
+        expect.objectContaining({ path: '$.reports[0].claims[0].relatedEntities' }),
+      ]),
+    )
+  })
+})

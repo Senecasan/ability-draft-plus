@@ -37,3 +37,17 @@ The first implementation covers this compositional path and a lower-confidence r
 Reddit, replays, videos and community spreadsheets are discovery sources, not automatic gameplay truth. A future ingestion stage should extract proposed facts with source URL, date, patch, Ability Draft mode scope, reproducibility and confidence. The proposed facts should be checked against current game data or reproducible matches before being promoted to verified mechanics. Stale or contradictory reports should remain visible as research leads or be marked for retest.
 
 This separation lets the runtime infer new combinations from a growing mechanical knowledge base without adding pair-specific code for every discovery.
+
+## Reddit report intake
+
+Community observations are stored separately from `mechanic_facts.json` in
+[`resources/research/community_mechanic_reports.json`](../resources/research/community_mechanic_reports.json).
+Each claim retains its Reddit permalink, post date, optional Match ID, confidence and uncertainty.
+A missing patch is represented as `null`; it must not be inferred from the post date.
+
+New claims enter as `needs_reproduction`. They do not feed the runtime matcher or scoring.
+After a controlled reproduction, add or update a canonical mechanical fact with the reproduction
+evidence and explicit patch scope. A community report alone is never sufficient to mark a fact
+`verified`. Conflicting or unrepeatable claims remain research leads or are marked rejected/stale.
+
+Run `npm run data:mechanic-facts:community-check` to validate and summarize the intake queue.

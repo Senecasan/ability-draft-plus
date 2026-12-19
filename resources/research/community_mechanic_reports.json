@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "reports": [
+    {
+      "id": "reddit-abilitydraft-1lhio6i",
+      "source": {
+        "type": "community_report",
+        "platform": "reddit",
+        "subreddit": "Abilitydraft",
+        "postId": "1lhio6i",
+        "url": "https://www.reddit.com/r/Abilitydraft/comments/1lhio6i/",
+        "title": "Is there any documentation on skill dependencies for facets and innates?",
+        "createdAt": "2025-06-22"
+      },
+      "ingestedAt": "2026-12-19",
+      "reportedPatch": null,
+      "claims": [
+        {
+          "id": "reddit-1lhio6i-undying-rotting-mitts",
+          "kind": "ability_dependency",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "subject": "Undying: Rotting Mitts",
+          "relatedEntities": [
+            "Undying: Tombstone"
+          ],
+          "observation": "A player reports that Rotting Mitts does not function without Tombstone.",
+          "uncertainty": "The discussion mixes facet and innate behavior; it does not identify a game patch or provide a reproducible match."
+        },
+        {
+          "id": "reddit-1lhio6i-aa-ice-rind-scope",
+          "kind": "hero_spell_scope",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "subject": "Ancient Apparition: Ice Rind",
+          "relatedEntities": [
+            "Ancient Apparition spells"
+          ],
+          "observation": "A player reports that Ice Rind only works with Ancient Apparition spells.",
+          "uncertainty": "The tested spell list, hero model and game patch are not supplied."
+        },
+        {
+          "id": "reddit-1lhio6i-phoenix-innate-scope",
+          "kind": "hero_spell_scope",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "subject": "Phoenix innate miss-chance effect",
+          "relatedEntities": [
+            "Phoenix spells"
+          ],
+          "observation": "A player reports that the Phoenix innate miss-chance effect only works with Phoenix spells.",
+          "uncertainty": "The tested spell list and game patch are not supplied."
+        },
+        {
+          "id": "reddit-1lhio6i-warlock-cross-spell-imps",
+          "kind": "cross_spell_scope",
+          "status": "needs_reproduction",
+          "confidence": "unknown",
+          "subject": "Warlock innate imp creation",
+          "relatedEntities": [
+            "Upheaval",
+            "Non-Warlock drafted spells"
+          ],
+          "observation": "The author reports that non-Warlock spells created imps while Upheaval was part of the build.",
+          "uncertainty": "The author explicitly does not know whether Upheaval is required; the trigger and spell combinations are not listed."
+        },
+        {
+          "id": "reddit-1lhio6i-lina-slow-burn-scope",
+          "kind": "cross_spell_scope",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "subject": "Lina: Slow Burn",
+          "relatedEntities": [
+            "Non-Lina spells"
+          ],
+          "observation": "A commenter reports that Slow Burn works with all spells after a change.",
+          "uncertainty": "The patch, exact change and tested spell list are not identified."
+        },
+        {
+          "id": "reddit-1lhio6i-slardar-innate-scaling",
+          "kind": "innate_scaling",
+          "status": "needs_reproduction",
+          "confidence": "unknown",
+          "subject": "Slardar innate scaling",
+          "relatedEntities": [
+            "Drafted ultimate abilities"
+          ],
+          "observation": "A commenter reports that Slardar's innate scales with some drafted ultimates but not others.",
+          "uncertainty": "No working or non-working ultimate examples are named, and the behavior is described from UI observation."
+        },
+        {
+          "id": "reddit-1lhio6i-pudge-innate-scaling",
+          "kind": "innate_scaling",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "subject": "Pudge innate scaling",
+          "relatedEntities": [
+            "Drafted ultimate abilities",
+            "Dismember"
+          ],
+          "observation": "A commenter reports that Pudge's innate scales with a drafted ultimate even when that ultimate is not Dismember.",
+          "uncertainty": "The exact ultimate, scaling values and patch are not supplied."
+        }
+      ]
+    },
+    {
+      "id": "reddit-abilitydraft-1s5xflj",
+      "source": {
+        "type": "community_report",
+        "platform": "reddit",
+        "subreddit": "Abilitydraft",
+        "postId": "1s5xflj",
+        "url": "https://www.reddit.com/r/Abilitydraft/comments/1s5xflj/inmates_attached_to_abilities/",
+        "title": "Inmates attached to abilities",
+        "createdAt": "2026-03-28"
+      },
+      "ingestedAt": "2026-12-19",
+      "reportedPatch": null,
+      "claims": [
+        {
+          "id": "reddit-1s5xflj-ta-psi-blades-innate",
+          "kind": "innate_grant",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "subject": "Templar Assassin innate",
+          "relatedEntities": [
+            "Psi Blades"
+          ],
+          "observation": "A player reports that drafting Psi Blades grants the Templar Assassin innate.",
+          "uncertainty": "The innate name, exact grant behavior, hero model and game patch are not documented."
+        },
+        {
+          "id": "reddit-1s5xflj-skywrath-mystic-flare-innate",
+          "kind": "innate_grant",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "subject": "Skywrath Mage innate",
+          "relatedEntities": [
+            "Mystic Flare"
+          ],
+          "observation": "A player reports that drafting Mystic Flare grants the Skywrath Mage innate.",
+          "uncertainty": "The innate name, exact grant behavior, hero model and game patch are not documented."
+        },
+        {
+          "id": "reddit-1s5xflj-venomancer-wards-poison-sting",
+          "kind": "summoned_unit_interaction",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "subject": "Venomancer Plague Wards",
+          "relatedEntities": [
+            "Poison Sting passive"
+          ],
+          "observation": "A player reports that Venomancer wards grant the Poison Sting passive interaction.",
+          "uncertainty": "The post does not establish whether the interaction is an innate grant, an ability-owned passive or a patch-specific exception."
+        },
+        {
+          "id": "reddit-1s5xflj-visage-familiars-silent-as-grave",
+          "kind": "summoned_unit_interaction",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "subject": "Visage Familiars",
+          "relatedEntities": [
+            "Silent as the Grave"
+          ],
+          "observation": "A player reports that Visage Familiars provide the Silent as the Grave innate interaction.",
+          "uncertainty": "The exact recipient and trigger conditions are not documented."
+        },
+        {
+          "id": "reddit-1s5xflj-brewmaster-primal-companion",
+          "kind": "innate_grant",
+          "status": "needs_reproduction",
+          "confidence": "unknown",
+          "subject": "Brewmaster: Primal Companion",
+          "relatedEntities": [
+            "Brewmaster hero model"
+          ],
+          "observation": "A player recalls seeing an opponent receive Primal Companion immediately, apparently through a draft interaction.",
+          "uncertainty": "The author expresses uncertainty; no replay, match ID or exact drafted ability is provided."
+        }
+      ]
+    },
+    {
+      "id": "reddit-abilitydraft-1pdpjdo",
+      "source": {
+        "type": "community_report",
+        "platform": "reddit",
+        "subreddit": "Abilitydraft",
+        "postId": "1pdpjdo",
+        "url": "https://www.reddit.com/r/Abilitydraft/comments/1pdpjdo/bug_damage_innate_venom_with_fiend_grips_aghanim/",
+        "title": "Bug damage innate Venom with fiend grips aghanim",
+        "createdAt": "2025-12-04"
+      },
+      "ingestedAt": "2026-12-19",
+      "reportedPatch": null,
+      "claims": [
+        {
+          "id": "reddit-1pdpjdo-venom-wards-fiends-grip",
+          "kind": "unexpected_interaction",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "subject": "Venomancer Poison Sting innate interaction on Plague Wards",
+          "relatedEntities": [
+            "Bane: Fiend's Grip",
+            "Aghanim's Scepter",
+            "Plague Wards"
+          ],
+          "observation": "The author reports that after a Bane with Aghanim's Scepter uses Fiend's Grip, Venomancer Plague Wards gain additional Poison Sting damage ticks on attacks.",
+          "uncertainty": "The post supplies a Match ID but no controlled reproduction. Replies speculate about Fiend's Grip-created illusions; that explanation is not confirmed.",
+          "matchId": "8588700876"
+        }
+      ]
+    }
+  ]
+}

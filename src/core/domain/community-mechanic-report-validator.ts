@@ -1,0 +1,203 @@
+import {
+  COMMUNITY_MECHANIC_CLAIM_KINDS,
+  COMMUNITY_MECHANIC_CLAIM_STATUSES,
+  COMMUNITY_MECHANIC_CONFIDENCE,
+  COMMUNITY_MECHANIC_REPORT_SCHEMA_VERSION,
+  type CommunityMechanicReportValidationIssue,
+  type CommunityMechanicReportValidationResult,
+} from './community-mechanic-report-model'
+
+type UnknownRecord = Record<string, unknown>
+
+const claimKinds = new Set<string>(COMMUNITY_MECHANIC_CLAIM_KINDS)
+const claimStatuses = new Set<string>(COMMUNITY_MECHANIC_CLAIM_STATUSES)
+const confidenceValues = new Set<string>(COMMUNITY_MECHANIC_CONFIDENCE)
+
+function isRecord(value: unknown): value is UnknownRecord {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
+function isIsoDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false
+  const parsed = new Date(value + 'T00:00:00.000Z')
+  return (
+    Number.isFinite(parsed.getTime()) &&
+    parsed.toISOString().slice(0, 10) === value
+  )
+}
+
+function addIssue(
+  issues: CommunityMechanicReportValidationIssue[],
+  path: string,
+  message: string,
+): void {
+  issues.push({ path, message })
+}
+
+function validateSource(
+  value: unknown,
+  path: string,
+  issues: CommunityMechanicReportValidationIssue[],
+): void {
+  if (!isRecord(value)) {
+    addIssue(issues, path, 'A Reddit source record is required.')
+    return
+  }
+
+  if (value.type !== 'community_report') {
+    addIssue(issues, path + '.type', 'Source type must be community_report.')
+  }
+  if (value.platform !== 'reddit') {
+    addIssue(issues, path + '.platform', 'Source platform must be reddit.')
+  }
+  for (const key of ['subreddit', 'postId', 'title'] as const) {
+    if (!isNonEmptyString(value[key])) {
+      addIssue(issues, path + '.' + key, key + ' is required.')
+    }
+  }
+  if (!isIsoDate(value.createdAt)) {
+    addIssue(issues, path + '.createdAt', 'createdAt must be a valid YYYY-MM-DD date.')
+  }
+
+  if (!isNonEmptyString(value.url)) {
+    addIssue(issues, path + '.url', 'A Reddit permalink is required.')
+    return
+  }
+
+  try {
+    const url = new URL(value.url)
+    const allowedHost = url.hostname === 'reddit.com' || url.hostname === 'www.reddit.com'
+    if (url.protocol !== 'https:' || !allowedHost) {
+      addIssue(issues, path + '.url', 'Source URL must use an https Reddit host.')
+      return
+    }
+
+    const segments = url.pathname.split('/').filter(Boolean)
+    const subredditMatches =
+      segments[0]?.toLowerCase() === 'r' &&
+      isNonEmptyString(value.subreddit) &&
+      segments[1]?.toLowerCase() === value.subreddit.toLowerCase()
+    const postIndex = segments.findIndex((segment) => segment === 'comments')
+    const postMatches = postIndex >= 0 && segments[postIndex + 1] === value.postId
+    if (!subredditMatches || !postMatches) {
+      addIssue(
+        issues,
+        path + '.url',
+        'Reddit permalink must match the declared subreddit and postId.',
+      )
+    }
+  } catch {
+    addIssue(issues, path + '.url', 'Source URL must be a valid URL.')
+  }
+}
+
+function validateClaim(
+  value: unknown,
+  path: string,
+  ids: Set<string>,
+  issues: CommunityMechanicReportValidationIssue[],
+): void {
+  if (!isRecord(value)) {
+    addIssue(issues, path, 'Claim must be an object.')
+    return
+  }
+
+  if (!isNonEmptyString(value.id)) {
+    addIssue(issues, path + '.id', 'Claim ID is required.')
+  } else if (ids.has(value.id)) {
+    addIssue(issues, path + '.id', 'Claim IDs must be unique across the report dataset.')
+  } else {
+    ids.add(value.id)
+  }
+
+  if (!claimKinds.has(String(value.kind))) {
+    addIssue(issues, path + '.kind', 'Unsupported community mechanic claim kind.')
+  }
+  if (!claimStatuses.has(String(value.status))) {
+    addIssue(issues, path + '.status', 'Unsupported community claim status.')
+  }
+  if (!confidenceValues.has(String(value.confidence))) {
+    addIssue(issues, path + '.confidence', 'Unsupported community confidence value.')
+  }
+
+  for (const key of ['subject', 'observation', 'uncertainty'] as const) {
+    if (!isNonEmptyString(value[key])) {
+      addIssue(issues, path + '.' + key, key + ' is required.')
+    }
+  }
+
+  if (!Array.isArray(value.relatedEntities) || value.relatedEntities.length === 0) {
+    addIssue(issues, path + '.relatedEntities', 'At least one related entity is required.')
+  } else {
+    value.relatedEntities.forEach((entity, index) => {
+      if (!isNonEmptyString(entity)) {
+        addIssue(
+          issues,
+          path + '.relatedEntities[' + index + ']',
+          'Related entities must be non-empty strings.',
+        )
+      }
+    })
+  }
+
+  if (value.matchId !== undefined && !isNonEmptyString(value.matchId)) {
+    addIssue(issues, path + '.matchId', 'matchId must be a non-empty string when present.')
+  }
+}
+
+export function validateCommunityMechanicReportDataset(
+  value: unknown,
+): CommunityMechanicReportValidationResult {
+  const issues: CommunityMechanicReportValidationIssue[] = []
+  if (!isRecord(value)) {
+    return { valid: false, issues: [{ path: '$', message: 'Dataset must be an object.' }] }
+  }
+
+  if (value.schemaVersion !== COMMUNITY_MECHANIC_REPORT_SCHEMA_VERSION) {
+    addIssue(issues, '$.schemaVersion', 'Unsupported community report schema version.')
+  }
+  if (!Array.isArray(value.reports)) {
+    addIssue(issues, '$.reports', 'reports must be an array.')
+    return { valid: false, issues }
+  }
+
+  const reportIds = new Set<string>()
+  const claimIds = new Set<string>()
+  value.reports.forEach((report, reportIndex) => {
+    const path = '$.reports[' + reportIndex + ']'
+    if (!isRecord(report)) {
+      addIssue(issues, path, 'Report must be an object.')
+      return
+    }
+
+    if (!isNonEmptyString(report.id)) {
+      addIssue(issues, path + '.id', 'Report ID is required.')
+    } else if (reportIds.has(report.id)) {
+      addIssue(issues, path + '.id', 'Report IDs must be unique.')
+    } else {
+      reportIds.add(report.id)
+    }
+
+    validateSource(report.source, path + '.source', issues)
+    if (!isIsoDate(report.ingestedAt)) {
+      addIssue(issues, path + '.ingestedAt', 'ingestedAt must be a valid YYYY-MM-DD date.')
+    }
+    if (report.reportedPatch !== null && !isNonEmptyString(report.reportedPatch)) {
+      addIssue(issues, path + '.reportedPatch', 'reportedPatch must be a patch string or null.')
+    }
+
+    if (!Array.isArray(report.claims) || report.claims.length === 0) {
+      addIssue(issues, path + '.claims', 'Each report must contain at least one claim.')
+    } else {
+      report.claims.forEach((claim, claimIndex) =>
+        validateClaim(claim, path + '.claims[' + claimIndex + ']', claimIds, issues),
+      )
+    }
+  })
+
+  return { valid: issues.length === 0, issues }
+}

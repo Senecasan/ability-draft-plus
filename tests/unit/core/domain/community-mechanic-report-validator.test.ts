@@ -68,11 +68,12 @@ describe('validateCommunityMechanicReportDataset', () => {
     })
 
     const claims = reportDataset.reports.flatMap((report) => report.claims)
-    expect(reportDataset.reports).toHaveLength(6)
-    expect(claims).toHaveLength(28)
+    expect(reportDataset.reports).toHaveLength(7)
+    expect(claims).toHaveLength(30)
     expect(claims.every((claim) => claim.testEnvironment !== undefined)).toBe(true)
     expect(claims.filter((claim) => claim.testEnvironment === 'demo_mode')).toHaveLength(4)
-    expect(claims.filter((claim) => claim.testEnvironment === 'ability_draft_match')).toHaveLength(2)
+    expect(claims.filter((claim) => claim.testEnvironment === 'ability_draft_match')).toHaveLength(4)
+    expect(claims.filter((claim) => claim.id.startsWith('reddit-1y9ka44-'))).toHaveLength(2)
     expect(claims.filter((claim) => claim.id.startsWith('reddit-1yhie2f-'))).toHaveLength(8)
     expect(claims.every((claim) => claim.status === 'needs_reproduction')).toBe(true)
     expect(claims.every((claim) => claim.reproductionPlan.comparisons.length >= 2)).toBe(true)
@@ -87,8 +88,8 @@ describe('validateCommunityMechanicReportDataset', () => {
     expect(reportDataset.reports.every((report) => report.reportedPatch === null)).toBe(true)
     expect(claims.find((claim) => claim.matchId === '8588700876')).toBeDefined()
     const entityRefs = claims.flatMap((claim) => claim.entityRefs)
-    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(54)
-    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(39)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(60)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(41)
   })
 
   it('rejects unsupported reported test environments', () => {

@@ -1366,6 +1366,125 @@
           }
         }
       ]
+    },
+    {
+      "id": "reddit-dota2-1y9ka44",
+      "source": {
+        "type": "community_report",
+        "platform": "reddit",
+        "subreddit": "DotA2",
+        "postId": "1y9ka44",
+        "url": "https://www.reddit.com/r/DotA2/comments/1y9ka44/new_patch_part_6_glaive_create_endless_feedback/",
+        "title": "New Patch Part 6: Glaive create endless feedback loop in Ability Draft when paired time lock",
+        "createdAt": "2026-11-30"
+      },
+      "ingestedAt": "2026-12-19",
+      "reportedPatch": null,
+      "claims": [
+        {
+          "id": "reddit-1y9ka44-luna-glaives-time-lock-loop",
+          "kind": "unexpected_interaction",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "testEnvironment": "ability_draft_match",
+          "subject": "Luna Moon Glaives and Faceless Void Time Lock create an endless attack feedback loop",
+          "relatedEntities": [
+            "Luna",
+            "Moon Glaives",
+            "Faceless Void",
+            "Time Lock"
+          ],
+          "entityRefs": [
+            {
+              "label": "Luna",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "luna",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Moon Glaives",
+              "entityType": "ability",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Faceless Void",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "facelessvoid",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Time Lock",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "faceless_void_time_lock",
+              "catalog": "ability_tags"
+            }
+          ],
+          "observation": "A Reddit post describes an endless feedback loop in Ability Draft when Moon Glaives is paired with Time Lock. Replies attribute it to secondary Glaives hits now triggering on-hit effects.",
+          "uncertainty": "The post does not include a replay or exact pick sequence. Replies discuss a recent change to secondary-target on-hit behavior, but the precise recursion path still needs reproduction.",
+          "reproductionPlan": {
+            "setup": "In an Ability Draft match or controlled lobby, use Luna Moon Glaives and Faceless Void Time Lock on the same hero; record the exact build and game version.",
+            "comparisons": [
+              "Test Moon Glaives with Time Lock present and count attacks, bounces, procs and damage events per target.",
+              "Repeat with Time Lock removed, then with Moon Glaives removed, to isolate which event closes the loop."
+            ],
+            "observe": "Determine whether a secondary glaive hit triggers Time Lock, creates another attack/bounce, and whether the fixed build terminates the chain."
+          }
+        },
+        {
+          "id": "reddit-1y9ka44-secondary-hit-on-hit-effects",
+          "kind": "unexpected_interaction",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "testEnvironment": "ability_draft_match",
+          "subject": "Secondary hits from Moon Glaives and Gyrocopter Flak Cannon trigger on-hit effects",
+          "relatedEntities": [
+            "Luna Moon Glaives",
+            "Gyrocopter Flak Cannon",
+            "On-hit effects"
+          ],
+          "entityRefs": [
+            {
+              "label": "Luna",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "luna",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Moon Glaives",
+              "entityType": "ability",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Gyrocopter",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "gyrocopter",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Flak Cannon",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "gyrocopter_flak_cannon",
+              "catalog": "ability_tags"
+            }
+          ],
+          "observation": "A reply states that Moon Glaives and Gyrocopter Flak Cannon now apply on-hit effects with each secondary target, distinguishing the behavior from item-efficiency changes.",
+          "uncertainty": "The comment does not list every on-hit effect, identify the exact patch or demonstrate that all modifiers behave identically. Some on-hit effects may have individual exclusions.",
+          "reproductionPlan": {
+            "setup": "Use each ability separately with a known on-hit modifier in a controlled Ability Draft build; measure primary and secondary target events.",
+            "comparisons": [
+              "Compare the on-hit modifier count on the primary target against each secondary target for Moon Glaives.",
+              "Repeat the same measurement for Gyrocopter Flak Cannon and compare with the modifier disabled."
+            ],
+            "observe": "Record which secondary hits trigger on-hit effects, the number of procs per target and any ability-specific exclusions."
+          }
+        }
+      ]
     }
   ]
 }

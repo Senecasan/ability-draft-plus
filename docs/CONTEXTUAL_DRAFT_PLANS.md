@@ -93,3 +93,10 @@ Anti-Mage Counterspell Shard, Huskar Nothl Projection, Visage Silent as the Grav
 with Grimstroke Dark Portrait, and Broodmother web movement speed. The source does not identify
 the exact patch id; these remain community-sourced, unknown-environment regression candidates and
 must not be treated as official patch notes or verified facts.
+
+A November 30, 2026 Reddit discussion from r/DotA2 is also retained because it describes an
+Ability Draft recursion case involving Luna Moon Glaives and Faceless Void Time Lock, plus reports
+that secondary hits from Moon Glaives and Gyrocopter Flak Cannon trigger on-hit effects. The
+discussion is not a reproduced test: Moon Glaives has no mapped internal key in the current
+ability-tag catalog, so it remains unresolved until the project catalog is updated or the name is
+verified. These claims are separate from the December 10 patch-summary entries.

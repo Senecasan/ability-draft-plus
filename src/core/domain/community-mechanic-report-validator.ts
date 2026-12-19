@@ -22,6 +22,11 @@ const testEnvironments = new Set<string>(COMMUNITY_MECHANIC_TEST_ENVIRONMENTS)
 const entityTypes = new Set<string>(COMMUNITY_MECHANIC_ENTITY_TYPES)
 const entityCatalogs = new Set<string>(COMMUNITY_MECHANIC_ENTITY_CATALOGS)
 const mappingStates = new Set<string>(COMMUNITY_MECHANIC_ENTITY_MAPPING_STATES)
+const compatibleCatalogsByEntityType: Record<string, readonly string[]> = {
+  hero_model: ['hero_meta'],
+  ability: ['ability_tags', 'mechanic_facts'],
+  innate_or_facet: ['mechanic_facts'],
+}
 const reproductionMethods = new Set<string>(COMMUNITY_MECHANIC_REPRODUCTION_METHODS)
 const dependencyLinkRelations = new Set<string>(COMMUNITY_MECHANIC_DEPENDENCY_LINK_RELATIONS)
 
@@ -139,14 +144,13 @@ function validateEntityReference(
     if (!entityCatalogs.has(String(value.catalog))) {
       addIssue(issues, path + '.catalog', 'Mapped entities require a supported project catalog.')
     }
-    if (value.entityType === 'hero_model' && value.catalog !== 'hero_meta') {
-      addIssue(issues, path + '.catalog', 'Hero models must map through hero_meta.')
-    }
-    if (
-      value.entityType === 'ability' &&
-      !['ability_tags', 'mechanic_facts'].includes(String(value.catalog))
-    ) {
-      addIssue(issues, path + '.catalog', 'Abilities must map through an ability catalog.')
+    const compatibleCatalogs = compatibleCatalogsByEntityType[String(value.entityType)] ?? []
+    if (!compatibleCatalogs.includes(String(value.catalog))) {
+      addIssue(
+        issues,
+        path + '.catalog',
+        'Entity type cannot be mapped through the selected project catalog.',
+      )
     }
   } else if (value.canonicalName !== undefined || value.catalog !== undefined) {
     addIssue(

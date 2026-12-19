@@ -348,6 +348,33 @@ describe('buildMechanicShadowComparison', () => {
     })
   })
 
+  it('tracks explanatory-only ability dependencies without counting them as numeric parity edges', () => {
+    const report = compare({
+      canonicalComposition: composition([
+        canonicalPlan([
+          canonicalMatch({
+            id: 'canonical:ability-dependency',
+            kind: 'ability_dependency',
+            sourceAbilityName: 'batrider_sticky_napalm',
+            candidateAbilityName: 'batrider_flamebreak',
+            numericBonusEligibility: 'explanatory_only',
+          }),
+        ]),
+      ]),
+    })
+
+    expect(report.summary).toMatchObject({
+      canonicalDraftPlanEdgeCount: 0,
+      canonicalPairEdgeCount: 0,
+      skippedCanonicalExplanatoryMatchCount: 1,
+      potentialFalsePositiveDraftPlanCount: 0,
+      potentialFalseNegativeDraftPlanCount: 0,
+      potentialFalsePositivePairCount: 0,
+      potentialFalseNegativePairCount: 0,
+      discrepancyCount: 0,
+    })
+  })
+
   it('marks an unknown self or candidate scan as not comparable', () => {
     const report = compare({
       canonicalComposition: composition([], {

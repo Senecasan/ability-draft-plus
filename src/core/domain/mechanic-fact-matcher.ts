@@ -64,6 +64,11 @@ export interface MechanicFactMatch {
   damageMechanism?: string
   requiredTargetStatusIds?: readonly string[]
   requiredAbilityName?: string
+  /**
+   * Explanatory-only matches must never be converted into numeric draft bonuses.
+   * Absence means numeric eligibility has not been assessed, not that it is eligible.
+   */
+  numericBonusEligibility?: 'explanatory_only'
   excludedDamageProperties?: readonly AbilityDamageEventProperty[]
 }
 
@@ -307,7 +312,7 @@ function matchAbilityDependencies(
   patchUnknown: boolean,
 ): MechanicFactMatch[] {
   const sourceAbilityName = source.fact.source.name
-  const requiredByRelationship = (candidate.fact.relationships ?? []).some(
+  const requiredRelationships = (candidate.fact.relationships ?? []).filter(
     (relationship) =>
       relationship.kind === 'requires' && relationship.targetAbilityName === sourceAbilityName,
   )
@@ -317,12 +322,19 @@ function matchAbilityDependencies(
       condition.state === 'required' &&
       condition.abilityName === sourceAbilityName,
   )
-  if (!requiredByRelationship && !requiredByCondition) return []
+  if (requiredRelationships.length === 0 && !requiredByCondition) return []
 
-  const conditions = collectConditions([source, candidate])
-  return [
-    {
-      id: `ability_dependency:${source.fact.id}:${candidate.fact.id}:${sourceAbilityName}`,
+  // Preserve relationship-specific qualifiers instead of flattening them away.
+  // A condition-only dependency has one empty qualifier set.
+  const qualifierSets =
+    requiredRelationships.length > 0
+      ? requiredRelationships.map((relationship) => relationship.conditions ?? [])
+      : [[]]
+
+  return qualifierSets.map((relationshipConditions, index) => {
+    const conditions = collectConditions([source, candidate], relationshipConditions)
+    return {
+      id: `ability_dependency:${source.fact.id}:${candidate.fact.id}:${sourceAbilityName}:${index}`,
       kind: 'ability_dependency',
       sourceFactId: source.fact.id,
       candidateFactId: candidate.fact.id,
@@ -334,8 +346,9 @@ function matchAbilityDependencies(
       evidenceUrls: evidenceUrls([source, candidate]),
       conditions,
       requiredAbilityName: sourceAbilityName,
-    },
-  ]
+      numericBonusEligibility: 'explanatory_only' as const,
+    }
+  })
 }
 
 function matchStatusFollowUps(

@@ -320,27 +320,61 @@ describe('matchMechanicFactInteractions', () => {
     })
   })
 
-  it('matches an exact required drafted ability and rejects unrelated ability names', () => {
+  it('preserves exact ability dependencies and their relationship conditions as explanatory-only matches', () => {
     const stickyNapalm = fact('sticky-napalm', 'batrider_sticky_napalm')
     const flamebreak = fact('flamebreak', 'batrider_flamebreak', {
-      abilityDraftAvailability: 'unknown',
-      relationships: [{ kind: 'requires', targetAbilityName: 'batrider_sticky_napalm' }],
+      relationships: [
+        {
+          kind: 'requires',
+          targetAbilityName: 'batrider_sticky_napalm',
+          conditions: [{ kind: 'hero_model', heroName: 'batrider', state: 'required' }],
+        },
+      ],
+    })
+    const conditionOnly = fact('condition-only', 'batrider_condition_only', {
+      conditions: [
+        { kind: 'ability', abilityName: 'batrider_sticky_napalm', state: 'required' },
+      ],
+    })
+    const wrongRelationshipKind = fact('wrong-kind', 'wrong_relationship_kind', {
+      relationships: [
+        { kind: 'benefits_from', targetAbilityName: 'batrider_sticky_napalm' },
+      ],
     })
     const macropyre = fact('macropyre', 'jakiro_macropyre')
 
     const matches = matchMechanicFactInteractions({
       sourceFacts: [binding(stickyNapalm), binding(macropyre)],
-      candidateFacts: [binding(flamebreak)],
+      candidateFacts: [
+        binding(flamebreak),
+        binding(conditionOnly),
+        binding(wrongRelationshipKind),
+      ],
       patch: '7.42a',
     })
 
-    expect(matches).toHaveLength(1)
+    expect(matches.map((match) => match.candidateAbilityName)).toEqual([
+      'batrider_flamebreak',
+      'batrider_condition_only',
+    ])
     expect(matches[0]).toMatchObject({
       kind: 'ability_dependency',
       sourceAbilityName: 'batrider_sticky_napalm',
       candidateAbilityName: 'batrider_flamebreak',
       requiredAbilityName: 'batrider_sticky_napalm',
-      confidence: 'possible',
+      confidence: 'conditional',
+      numericBonusEligibility: 'explanatory_only',
+    })
+    expect(matches[0].conditions).toContainEqual({
+      kind: 'hero_model',
+      heroName: 'batrider',
+      state: 'required',
+    })
+    expect(matches[1]).toMatchObject({
+      kind: 'ability_dependency',
+      candidateAbilityName: 'batrider_condition_only',
+      confidence: 'conditional',
+      numericBonusEligibility: 'explanatory_only',
     })
   })
 

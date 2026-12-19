@@ -6,7 +6,7 @@ import type {
 } from './mechanic-draft-context'
 import type { RuntimeMechanicDraftContextCoverage } from './mechanic-draft-context-provider'
 
-export const MECHANIC_SHADOW_COMPARISON_SCHEMA_VERSION = 1 as const
+export const MECHANIC_SHADOW_COMPARISON_SCHEMA_VERSION = 2 as const
 
 export type MechanicShadowComparisonState = 'comparable' | 'partial' | 'not_comparable'
 export type MechanicShadowDiscrepancyDirection = 'canonical_only' | 'legacy_only'
@@ -41,6 +41,8 @@ export interface MechanicShadowComparisonSummary {
   unresolvedLegacySourceMatchCount: number
   skippedCanonicalReversePlanMatchCount: number
   skippedCanonicalOwnershipMatchCount: number
+  /** Explanatory-only mechanic matches are tracked but excluded from parity counts. */
+  skippedCanonicalExplanatoryMatchCount: number
   unresolvedLegacyPairMatchCount: number
   skippedLegacyPairOrientationMatchCount: number
   discrepancyCount: number
@@ -169,6 +171,7 @@ export function buildMechanicShadowComparison(
   let unresolvedLegacySourceMatchCount = 0
   let skippedCanonicalReversePlanMatchCount = 0
   let skippedCanonicalOwnershipMatchCount = 0
+  let skippedCanonicalExplanatoryMatchCount = 0
   let unresolvedLegacyPairMatchCount = 0
   let skippedLegacyPairOrientationMatchCount = 0
 
@@ -251,6 +254,11 @@ export function buildMechanicShadowComparison(
     }
 
     for (const match of plan.matches) {
+      if (match.numericBonusEligibility === 'explanatory_only') {
+        skippedCanonicalExplanatoryMatchCount += 1
+        continue
+      }
+
       if (match.candidateOwnerRole !== 'candidate') {
         skippedCanonicalOwnershipMatchCount += 1
         continue
@@ -386,6 +394,7 @@ export function buildMechanicShadowComparison(
     unresolvedLegacySourceMatchCount,
     skippedCanonicalReversePlanMatchCount,
     skippedCanonicalOwnershipMatchCount,
+    skippedCanonicalExplanatoryMatchCount,
     unresolvedLegacyPairMatchCount,
     skippedLegacyPairOrientationMatchCount,
     discrepancyCount: allDiscrepancies.length,

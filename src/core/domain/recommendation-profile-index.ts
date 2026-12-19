@@ -1,0 +1,246 @@
+import {
+  TAG_VOCABULARY,
+  type AbilityTag,
+  type HeroAttackType,
+  type RoleMustPosition,
+} from './ability-tags'
+import type {
+  RecommendationAbilityProfile,
+  RecommendationHeroProfile,
+  ProfileReviewStatus,
+} from './recommendation-engine'
+
+export interface RecommendationProfileIndex {
+  /** Indexed by the live ability internal name (the stable catalogue id). */
+  abilityProfiles: ReadonlyMap<string, RecommendationAbilityProfile>
+  /** Indexed by both catalogue internal name and stable profile id. */
+  heroProfiles: ReadonlyMap<string, RecommendationHeroProfile>
+  diagnostics: {
+    abilityProfileCount: number
+    heroProfileCount: number
+    invalidAbilityProfileCount: number
+    invalidHeroProfileCount: number
+    unknownTagCount: number
+  }
+}
+
+const ABILITY_TAGS: ReadonlySet<string> = new Set(TAG_VOCABULARY)
+const PROFILE_STATUSES: ReadonlySet<string> = new Set([
+  'migrated_unverified',
+  'unreviewed',
+  'reviewed',
+])
+const REVIEW_CONFIDENCES: ReadonlySet<string> = new Set([
+  'unverified',
+  'low',
+  'medium',
+  'high',
+])
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function readNames(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  return [...new Set(value.filter((entry): entry is string =>
+    typeof entry === 'string' && entry.trim().length > 0,
+  ))]
+}
+
+function readPositions(value: unknown): RoleMustPosition[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  return [...new Set(value.filter((entry): entry is RoleMustPosition =>
+    Number.isInteger(entry) && Number(entry) >= 1 && Number(entry) <= 5,
+  ))]
+}
+
+function readReview(value: unknown): RecommendationAbilityProfile['review'] | null {
+  if (!isRecord(value)) return null
+  const status = value.status
+  const confidence = value.confidence
+  const reviewedPatch = value.reviewedPatch
+  if (
+    typeof status !== 'string' ||
+    !PROFILE_STATUSES.has(status) ||
+    typeof confidence !== 'string' ||
+    !REVIEW_CONFIDENCES.has(confidence) ||
+    (reviewedPatch !== null && typeof reviewedPatch !== 'string')
+  ) {
+    return null
+  }
+  if (
+    status === 'reviewed' &&
+    (typeof reviewedPatch !== 'string' || reviewedPatch.trim().length === 0 || confidence === 'unverified')
+  ) {
+    return null
+  }
+  return {
+    status: status as ProfileReviewStatus,
+    confidence: confidence as RecommendationAbilityProfile['review']['confidence'],
+    reviewedPatch: typeof reviewedPatch === 'string' ? reviewedPatch : null,
+  }
+}
+
+function readConditionalTags(
+  value: unknown,
+  knownTags: ReadonlySet<string>,
+): Partial<Record<AbilityTag, readonly string[]>> | undefined {
+  if (!isRecord(value)) return undefined
+  const result: Partial<Record<AbilityTag, readonly string[]>> = {}
+  for (const [rawTag, rawDependencies] of Object.entries(value)) {
+    if (!knownTags.has(rawTag)) continue
+    const dependencies = readNames(rawDependencies)
+    if (dependencies && dependencies.length > 0) result[rawTag as AbilityTag] = dependencies
+  }
+  return Object.keys(result).length > 0 ? result : undefined
+}
+
+function parseAbilityProfile(
+  value: unknown,
+  knownTags: ReadonlySet<string>,
+): { profile: RecommendationAbilityProfile | null; unknownTags: number } {
+  if (!isRecord(value) || typeof value.abilityId !== 'string' || !isRecord(value.profile)) {
+    return { profile: null, unknownTags: 0 }
+  }
+  const availability = value.abilityDraftAvailability
+  if (
+    availability !== 'unknown' &&
+    availability !== 'available' &&
+    availability !== 'unavailable'
+  ) {
+    return { profile: null, unknownTags: 0 }
+  }
+  const review = readReview(value.review)
+  const rawTags = value.profile.tags
+  if (review === null || !Array.isArray(rawTags)) return { profile: null, unknownTags: 0 }
+
+  const tags = new Set<AbilityTag>()
+  let unknownTags = 0
+  for (const rawTag of rawTags) {
+    if (typeof rawTag !== 'string' || !knownTags.has(rawTag)) {
+      unknownTags += 1
+      continue
+    }
+    tags.add(rawTag as AbilityTag)
+  }
+
+  return {
+    profile: {
+      abilityId: value.abilityId,
+      abilityDraftAvailability: availability,
+      review,
+      profile: {
+        tags: [...tags],
+        ...(readNames(value.profile.requires) !== undefined
+          ? { requires: readNames(value.profile.requires) }
+          : {}),
+        ...(readNames(value.profile.combos) !== undefined
+          ? { combos: readNames(value.profile.combos) }
+          : {}),
+        ...(readConditionalTags(value.profile.with, knownTags)
+          ? { with: readConditionalTags(value.profile.with, knownTags) }
+          : {}),
+        ...(readPositions(value.profile.roleMust) !== undefined
+          ? { roleMust: readPositions(value.profile.roleMust) }
+          : {}),
+        ...(readPositions(value.profile.roleAvoid) !== undefined
+          ? { roleAvoid: readPositions(value.profile.roleAvoid) }
+          : {}),
+      },
+    },
+    unknownTags,
+  }
+}
+
+function parseHeroProfile(
+  value: unknown,
+): { profile: RecommendationHeroProfile | null; indexKeys: string[] } {
+  if (
+    !isRecord(value) ||
+    typeof value.heroId !== 'string' ||
+    !isRecord(value.catalog) ||
+    typeof value.catalog.internalName !== 'string' ||
+    !isRecord(value.model)
+  ) {
+    return { profile: null, indexKeys: [] }
+  }
+  const review = readReview(value.review)
+  if (review === null) return { profile: null, indexKeys: [] }
+  const attackType: HeroAttackType | null =
+    value.model.attackType === 'Melee' || value.model.attackType === 'Ranged'
+      ? value.model.attackType
+      : null
+  const profile: RecommendationHeroProfile = {
+    heroId: value.heroId,
+    review,
+    model: { attackType },
+  }
+  return {
+    profile,
+    indexKeys: [...new Set([value.catalog.internalName, value.heroId])],
+  }
+}
+
+/**
+ * Parses the generated schema-v2 profile artifacts for the shadow evaluator.
+ * Unknown vocabulary entries are dropped (forward-compatible); malformed rows
+ * are omitted so the evaluator reports missing evidence instead of guessing.
+ */
+export function parseRecommendationProfileIndex(input: {
+  abilityProfiles: unknown
+  heroProfiles: unknown
+}): RecommendationProfileIndex | null {
+  const abilityDocument = input.abilityProfiles
+  const heroDocument = input.heroProfiles
+  if (
+    !isRecord(abilityDocument) ||
+    abilityDocument.schemaVersion !== 2 ||
+    !Array.isArray(abilityDocument.profiles) ||
+    !isRecord(heroDocument) ||
+    heroDocument.schemaVersion !== 2 ||
+    !Array.isArray(heroDocument.profiles)
+  ) {
+    return null
+  }
+
+  const abilityProfiles = new Map<string, RecommendationAbilityProfile>()
+  const heroProfiles = new Map<string, RecommendationHeroProfile>()
+  let invalidAbilityProfileCount = 0
+  let invalidHeroProfileCount = 0
+  let unknownTagCount = 0
+
+  for (const entry of abilityDocument.profiles) {
+    const parsed = parseAbilityProfile(entry, ABILITY_TAGS)
+    if (parsed.profile === null || abilityProfiles.has(parsed.profile.abilityId)) {
+      invalidAbilityProfileCount += 1
+      continue
+    }
+    abilityProfiles.set(parsed.profile.abilityId, parsed.profile)
+    unknownTagCount += parsed.unknownTags
+  }
+
+  for (const entry of heroDocument.profiles) {
+    const parsed = parseHeroProfile(entry)
+    if (
+      parsed.profile === null ||
+      parsed.indexKeys.some((key) => heroProfiles.has(key))
+    ) {
+      invalidHeroProfileCount += 1
+      continue
+    }
+    for (const key of parsed.indexKeys) heroProfiles.set(key, parsed.profile)
+  }
+
+  return {
+    abilityProfiles,
+    heroProfiles,
+    diagnostics: {
+      abilityProfileCount: abilityProfiles.size,
+      heroProfileCount: new Set([...heroProfiles.values()].map((profile) => profile.heroId)).size,
+      invalidAbilityProfileCount,
+      invalidHeroProfileCount,
+      unknownTagCount,
+    },
+  }
+}

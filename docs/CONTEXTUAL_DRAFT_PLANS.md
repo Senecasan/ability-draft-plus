@@ -112,3 +112,15 @@ availability remains unknown and it does not verify the Reddit-reported drafted-
 The December 10 community report's Nothl Projection reference maps to `dazzle_nothl_projection`.
 The DP report's environment and exact client patch remain unknown; its interaction claims still
 require per-attack/per-secondary-hit reproduction.
+
+
+## Additional hero-owned innate research
+
+Earthshaker's current `Slugger` innate and Skywrath Mage's `Shield of the Scion` are now
+represented as separate hero-owned mechanic facts. Slugger records the on-death projectile and
+magical damage to enemies along its path. Shield of the Scion records a barrier stack for each
+qualifying magical ability-damage instance against an enemy hero, plus the 7.42 Intelligence-per-stack
+change and 10-second duration. Both facts set Ability Draft availability to `unknown`; the community
+claims about innate availability/granting remain `needs_reproduction` and do not establish draft
+behavior. The Earthshaker and Skywrath community crosswalk labels now resolve to these canonical
+hero-owned facts rather than guessed ability-tag keys.

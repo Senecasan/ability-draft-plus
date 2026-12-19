@@ -120,7 +120,7 @@ describe('createMechanicFactsService', () => {
       factCount: service.dataset.factCount,
       heroModelFactsIncluded: true,
       heroModelFactCount: HERO_MODEL_MECHANIC_FACTS.length,
-      heroModelCount: 4,
+      heroModelCount: 6,
     })
     expect(service.lookup.getAbilityFacts?.('bane_nightmare')).toHaveLength(1)
     const tinkerFacts = service.lookup.getAbilityFacts?.('tinker_rearm') ?? []
@@ -159,11 +159,17 @@ describe('createMechanicFactsService', () => {
     expect(service.lookup.getHeroModelFacts?.('deathprophet')).toEqual([
       expect.objectContaining({ id: 'deathprophet:witchcraft:attack-ghost' }),
     ])
+    expect(service.lookup.getHeroModelFacts?.('earthshaker')).toEqual([
+      expect.objectContaining({ id: 'earthshaker:slugger:death-projectile' }),
+    ])
+    expect(service.lookup.getHeroModelFacts?.('skywrathmage')).toEqual([
+      expect.objectContaining({ id: 'skywrathmage:shield-of-the-scion:damage-stack' }),
+    ])
     expect(service.lookup.getHeroModelFacts?.('unknown_hero')).toBeUndefined()
     expect(service.dataset).toMatchObject({
       heroModelFactsAvailable: true,
       heroModelFactCount: HERO_MODEL_MECHANIC_FACTS.length,
-      heroModelCount: 4,
+      heroModelCount: 6,
     })
     expect(service.lookup.getCurrentPatch?.()).toBeNull()
 

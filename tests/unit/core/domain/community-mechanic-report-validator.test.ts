@@ -89,6 +89,28 @@ describe('validateCommunityMechanicReportDataset', () => {
         mappingState: 'mapped',
       }),
     )
+    const sluggerClaim = claims.find(
+      (claim) => claim.id === 'reddit-1qkz7db-earthshaker-innate-disabled',
+    )
+    expect(sluggerClaim?.entityRefs).toContainEqual(
+      expect.objectContaining({
+        label: 'Slugger',
+        canonicalName: 'earthshaker_slugger',
+        catalog: 'mechanic_facts',
+        mappingState: 'mapped',
+      }),
+    )
+    const skywrathClaim = claims.find(
+      (claim) => claim.id === 'reddit-1s5xflj-skywrath-mystic-flare-innate',
+    )
+    expect(skywrathClaim?.entityRefs).toContainEqual(
+      expect.objectContaining({
+        label: 'Skywrath Mage innate',
+        canonicalName: 'skywrath_mage_shield_of_the_scion',
+        catalog: 'mechanic_facts',
+        mappingState: 'mapped',
+      }),
+    )
     const nothlClaim = claims.find(
       (claim) => claim.id === 'reddit-1yhie2f-huskar-nothl-projection-cast-lock',
     )
@@ -119,8 +141,8 @@ describe('validateCommunityMechanicReportDataset', () => {
     ])
     expect(reportDataset.reports.every((report) => report.reportedPatch === null)).toBe(true)
     expect(claims.find((claim) => claim.matchId === '8588700876')).toBeDefined()
-    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(73)
-    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(37)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(75)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(35)
   })
 
   it('rejects unsupported reported test environments', () => {

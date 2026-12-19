@@ -437,7 +437,9 @@
             {
               "label": "Skywrath Mage innate",
               "entityType": "innate_or_facet",
-              "mappingState": "unresolved"
+              "mappingState": "mapped",
+              "canonicalName": "skywrath_mage_shield_of_the_scion",
+              "catalog": "mechanic_facts"
             }
           ],
           "reproductionPlan": {
@@ -679,7 +681,9 @@
             {
               "label": "Slugger",
               "entityType": "innate_or_facet",
-              "mappingState": "unresolved"
+              "mappingState": "mapped",
+              "canonicalName": "earthshaker_slugger",
+              "catalog": "mechanic_facts"
             },
             {
               "label": "Ability slot reordering",

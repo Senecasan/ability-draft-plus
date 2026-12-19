@@ -66,8 +66,8 @@ describe('createMechanicFactDatasetLookup', () => {
     expect(result).toMatchObject({
       abilityCount: 2,
       factCount: abilityFacts.length + HERO_MODEL_MECHANIC_FACTS.length,
-      heroModelFactCount: 5,
-      heroModelCount: 4,
+      heroModelFactCount: 7,
+      heroModelCount: 6,
       heroModelFactsAvailable: true,
     })
     const phantomLancerFacts = result.lookup.getHeroModelFacts?.('phantomlancer')
@@ -98,6 +98,12 @@ describe('createMechanicFactDatasetLookup', () => {
     ])
     expect(result.lookup.getHeroModelFacts?.('deathprophet')).toEqual([
       expect.objectContaining({ id: 'deathprophet:witchcraft:attack-ghost' }),
+    ])
+    expect(result.lookup.getHeroModelFacts?.('earthshaker')).toEqual([
+      expect.objectContaining({ id: 'earthshaker:slugger:death-projectile' }),
+    ])
+    expect(result.lookup.getHeroModelFacts?.('skywrathmage')).toEqual([
+      expect.objectContaining({ id: 'skywrathmage:shield-of-the-scion:damage-stack' }),
     ])
     expect(result.lookup.getHeroModelFacts?.('naga_siren')).toBeUndefined()
     expect(result.lookup.getAbilityFacts?.('phantomlancer_illusory_armaments')).toBeUndefined()

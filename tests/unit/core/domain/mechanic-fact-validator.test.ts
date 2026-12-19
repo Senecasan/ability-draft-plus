@@ -81,6 +81,84 @@ describe('validateMechanicFactDataset', () => {
     )
   })
 
+  it('records Earthshaker Slugger as a projectile-on-kill hero innate', () => {
+    const slugger = HERO_MODEL_MECHANIC_FACTS.find(
+      (fact) => fact.id === 'earthshaker:slugger:death-projectile',
+    )
+    expect(slugger).toMatchObject({
+      source: {
+        kind: 'hero_innate',
+        name: 'earthshaker_slugger',
+        heroName: 'earthshaker',
+      },
+      abilityDraftAvailability: 'unknown',
+      trigger: { event: 'unit_died', sourceAttribution: 'ability_owner' },
+    })
+    expect(slugger?.effects).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: 'projectile' }),
+        expect.objectContaining({
+          kind: 'damage',
+          damage: {
+            type: 'magical',
+            mechanism: 'summon',
+            attribution: 'ability_owner',
+            targetTeam: 'enemy',
+          },
+        }),
+      ]),
+    )
+    expect(slugger?.evidence.sources).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          sourceType: 'official_game_data',
+          url: 'https://www.dota2.com/hero/earthshaker',
+        }),
+      ]),
+    )
+  })
+
+  it('records Skywrath Mage Shield of the Scion per-damage-instance stacks', () => {
+    const shield = HERO_MODEL_MECHANIC_FACTS.find(
+      (fact) => fact.id === 'skywrathmage:shield-of-the-scion:damage-stack',
+    )
+    expect(shield).toMatchObject({
+      source: {
+        kind: 'hero_innate',
+        name: 'skywrath_mage_shield_of_the_scion',
+        heroName: 'skywrathmage',
+      },
+      abilityDraftAvailability: 'unknown',
+      trigger: {
+        event: 'damage_dealt',
+        damageEventFilter: {
+          sourceAttribution: 'ability_owner',
+          targetTeams: ['enemy'],
+        },
+      },
+    })
+    expect(shield?.effects).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'shield',
+          notes: expect.stringContaining('independent 10-second duration'),
+        }),
+        expect.objectContaining({
+          kind: 'other',
+          notes: expect.stringContaining('+1 Intelligence'),
+        }),
+      ]),
+    )
+    expect(shield?.evidence.sources).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          sourceType: 'official_patch_note',
+          url: 'https://www.dota2.com/patches/7.42',
+        }),
+      ]),
+    )
+  })
+
   it('records Death Prophet Witchcraft as an official patch-reviewed hero innate', () => {
     const witchcraft = HERO_MODEL_MECHANIC_FACTS.find(
       (fact) => fact.id === 'deathprophet:witchcraft:attack-ghost',

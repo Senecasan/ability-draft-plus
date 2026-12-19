@@ -174,12 +174,12 @@ async function main(): Promise<void> {
       unresolvedEntities.length +
       ' intentionally unresolved across ' +
       unresolvedTargets.length +
-      ' distinct targets.\\n' +
+      ' distinct targets.\n' +
       'Dependency links: ' +
       dependencyLinkCount +
       ' (' +
       sameHeroContextLinkCount +
-      ' same-hero context only).\\n' +
+      ' same-hero context only).\n' +
       'Test environments: ' +
       demoModeClaimCount +
       ' demo-mode, ' +
@@ -190,14 +190,14 @@ async function main(): Promise<void> {
   )
   if (unresolvedTargets.length > 0) {
     process.stdout.write(
-      'Unresolved crosswalk targets:\\n' +
+      'Unresolved crosswalk targets:\n' +
         unresolvedTargets
           .map(
             (target) =>
               '  [' + target.entityType + '] ' + target.label + ' (' + target.count + ' refs)',
           )
-          .join('\\n') +
-        '\\n',
+          .join('\n') +
+        '\n',
     )
   }
 }

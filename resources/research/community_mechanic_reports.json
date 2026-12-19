@@ -200,11 +200,11 @@
           "confidence": "low",
           "subject": "Venomancer Poison Sting innate interaction on Plague Wards",
           "relatedEntities": [
-            "Bane: Fiend's Grip",
+            "Venomancer: Fiend's Grip",
             "Aghanim's Scepter",
             "Plague Wards"
           ],
-          "observation": "The author reports that after a Bane with Aghanim's Scepter uses Fiend's Grip, Venomancer Plague Wards gain additional Poison Sting damage ticks on attacks.",
+          "observation": "The author reports that after Venomancer acquires Aghanim's Scepter for Fiend's Grip, casting Fiend's Grip (including on a creep) causes Plague Wards to gain additional Poison Sting damage ticks on attacks.",
           "uncertainty": "The post supplies a Match ID but no controlled reproduction. Replies speculate about Fiend's Grip-created illusions; that explanation is not confirmed.",
           "matchId": "8588700876"
         }

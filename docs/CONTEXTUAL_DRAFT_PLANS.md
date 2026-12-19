@@ -51,3 +51,5 @@ evidence and explicit patch scope. A community report alone is never sufficient 
 `verified`. Conflicting or unrepeatable claims remain research leads or are marked rejected/stale.
 
 Run `npm run data:mechanic-facts:community-check` to validate and summarize the intake queue.
+
+Reproduction status is gated: a claim cannot move to `reproduced` without a patch, a reproduction method and a reference to the replay/test artifact. Community reports still require a separately reviewed canonical fact before runtime use.

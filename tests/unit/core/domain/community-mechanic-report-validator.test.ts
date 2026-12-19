@@ -99,6 +99,53 @@ describe('validateCommunityMechanicReportDataset', () => {
     )
   })
 
+  it('requires explicit patch-scoped reproduction details before a claim can be marked reproduced', () => {
+    const dataset = validDataset()
+    const claim = dataset.reports[0].claims[0]
+    const missingReproduction = {
+      ...dataset,
+      reports: [
+        {
+          ...dataset.reports[0],
+          claims: [{ ...claim, status: 'reproduced' }],
+        },
+      ],
+    }
+
+    const invalidResult = validateCommunityMechanicReportDataset(missingReproduction)
+    expect(invalidResult.valid).toBe(false)
+    expect(invalidResult.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ path: '$.reports[0].claims[0].reproduction' }),
+      ]),
+    )
+
+    const reproduced = {
+      ...dataset,
+      reports: [
+        {
+          ...dataset.reports[0],
+          claims: [
+            {
+              ...claim,
+              status: 'reproduced',
+              reproduction: {
+                patch: '7.42a',
+                method: 'match_replay',
+                reference: 'match:1234567890',
+                summary: 'Repeated in two controlled draft matches.',
+              },
+            },
+          ],
+        },
+      ],
+    }
+    expect(validateCommunityMechanicReportDataset(reproduced)).toEqual({
+      valid: true,
+      issues: [],
+    })
+  })
+
   it('rejects claims without a statement of uncertainty or related entities', () => {
     const dataset = validDataset()
     const invalid = {

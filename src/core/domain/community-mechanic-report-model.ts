@@ -25,6 +25,22 @@ export type CommunityMechanicClaimStatus =
 export const COMMUNITY_MECHANIC_CONFIDENCE = ['low', 'medium', 'unknown'] as const
 export type CommunityMechanicConfidence = (typeof COMMUNITY_MECHANIC_CONFIDENCE)[number]
 
+export const COMMUNITY_MECHANIC_REPRODUCTION_METHODS = [
+  'match_replay',
+  'custom_lobby',
+  'demo',
+  'official_data',
+] as const
+export type CommunityMechanicReproductionMethod =
+  (typeof COMMUNITY_MECHANIC_REPRODUCTION_METHODS)[number]
+
+export interface CommunityMechanicReproduction {
+  patch: string
+  method: CommunityMechanicReproductionMethod
+  reference: string
+  summary: string
+}
+
 export interface CommunityMechanicReportSource {
   type: 'community_report'
   platform: 'reddit'
@@ -45,6 +61,7 @@ export interface CommunityMechanicClaim {
   observation: string
   uncertainty: string
   matchId?: string
+  reproduction?: CommunityMechanicReproduction
 }
 
 export interface CommunityMechanicReport {

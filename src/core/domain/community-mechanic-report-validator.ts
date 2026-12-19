@@ -3,6 +3,7 @@ import {
   COMMUNITY_MECHANIC_CLAIM_STATUSES,
   COMMUNITY_MECHANIC_CONFIDENCE,
   COMMUNITY_MECHANIC_REPORT_SCHEMA_VERSION,
+  COMMUNITY_MECHANIC_REPRODUCTION_METHODS,
   type CommunityMechanicReportValidationIssue,
   type CommunityMechanicReportValidationResult,
 } from './community-mechanic-report-model'
@@ -95,6 +96,27 @@ function validateSource(
   }
 }
 
+
+function validateReproduction(
+  value: unknown,
+  path: string,
+  issues: CommunityMechanicReportValidationIssue[],
+): void {
+  if (!isRecord(value)) {
+    addIssue(issues, path, 'Reproduction details must be an object.')
+    return
+  }
+
+  for (const key of ['patch', 'reference', 'summary'] as const) {
+    if (!isNonEmptyString(value[key])) {
+      addIssue(issues, path + '.' + key, key + ' is required.')
+    }
+  }
+  if (!new Set<string>(COMMUNITY_MECHANIC_REPRODUCTION_METHODS).has(String(value.method))) {
+    addIssue(issues, path + '.method', 'Unsupported reproduction method.')
+  }
+}
+
 function validateClaim(
   value: unknown,
   path: string,
@@ -146,6 +168,15 @@ function validateClaim(
 
   if (value.matchId !== undefined && !isNonEmptyString(value.matchId)) {
     addIssue(issues, path + '.matchId', 'matchId must be a non-empty string when present.')
+  }
+  if (value.status === 'reproduced' && value.reproduction === undefined) {
+    addIssue(issues, path + '.reproduction', 'Reproduced claims require patch, method and reference details.')
+  }
+  if (value.reproduction !== undefined) {
+    if (value.status !== 'reproduced') {
+      addIssue(issues, path + '.reproduction', 'Reproduction details are only valid for reproduced claims.')
+    }
+    validateReproduction(value.reproduction, path + '.reproduction', issues)
   }
 }
 

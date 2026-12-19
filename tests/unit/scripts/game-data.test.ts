@@ -30,6 +30,14 @@ const source = {
       roles: ['Nuker'],
       base_health: 200,
     },
+    '22': {
+      name: 'npc_dota_hero_zuus',
+      localized_name: 'Zeus',
+      primary_attr: 'int',
+      attack_type: 'Ranged',
+      roles: ['Nuker'],
+      base_health: 200,
+    },
     '128': {
       name: 'npc_dota_hero_bex',
       localized_name: 'Bex & Bogg',
@@ -42,6 +50,7 @@ const source = {
   heroAbilities: {
     npc_dota_hero_antimage: { abilities: ['antimage_blink', 'generic_hidden'] },
     npc_dota_hero_invoker: { abilities: ['invoker_quas', 'generic_hidden'] },
+    npc_dota_hero_zuus: { abilities: ['zuus_arc_lightning', 'generic_hidden'] },
     npc_dota_hero_bex: { abilities: ['bex_cosmic_horrors', 'generic_hidden'] },
   },
   abilityProfiles: {
@@ -52,6 +61,7 @@ const source = {
   },
   heroProfiles: {
     antimage: { attackType: 'Melee', primaryAttr: 'agi', baseHealth: 120, tags: ['rc_talents'] },
+    zeus: { attackType: 'Ranged', primaryAttr: 'int', baseHealth: 120, tags: [] },
   },
 }
 
@@ -75,6 +85,12 @@ describe('patch-aware game-data builder', () => {
       ownerHeroes: ['invoker'],
       profileStatus: 'seeded_profile',
     })
+  })
+
+  it('maps Valve internal token zuus to the stable Zeus hero identity', () => {
+    const data = normalizeDotaconstants(source)
+    expect(data.catalog.heroes.find((item) => item.internalName === 'zuus')).toMatchObject({ id: 'zeus' })
+    expect(data.heroProfiles.profiles.find((item) => item.heroId === 'zeus')).toMatchObject({ reviewStatus: 'migrated_seed' })
   })
 
   it('creates a review-needed chassis profile for a new hero model', () => {

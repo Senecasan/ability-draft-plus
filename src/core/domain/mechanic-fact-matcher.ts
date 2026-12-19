@@ -212,8 +212,12 @@ function confidenceFor(
   conditions: readonly MechanicCondition[],
   patchUnknown: boolean,
 ): MechanicMatchConfidence {
+  const hasUnknownCondition = conditions.some(
+    (condition) => 'state' in condition && condition.state === 'unknown',
+  )
   if (
     patchUnknown ||
+    hasUnknownCondition ||
     bindings.some(
       ({ fact }) =>
         fact.evidence.state !== 'verified' ||
@@ -323,6 +327,22 @@ function matchAbilityDependencies(
       condition.abilityName === sourceAbilityName,
   )
   if (requiredRelationships.length === 0 && !requiredByCondition) return []
+
+  const relationshipConditions = requiredRelationships.flatMap(
+    (relationship) => relationship.conditions ?? [],
+  )
+  const dependencyConditions = [
+    ...(candidate.fact.conditions ?? []),
+    ...(candidate.fact.exclusions ?? []),
+    ...relationshipConditions,
+  ]
+  const excludesRequiredAbility = dependencyConditions.some(
+    (condition) =>
+      condition.kind === 'ability' &&
+      condition.abilityName === sourceAbilityName &&
+      condition.state === 'excluded',
+  )
+  if (excludesRequiredAbility) return []
 
   // Preserve relationship-specific qualifiers instead of flattening them away.
   // A condition-only dependency has one empty qualifier set.

@@ -378,6 +378,81 @@ describe('matchMechanicFactInteractions', () => {
     })
   })
 
+  it('rejects dependencies explicitly excluded by candidate or relationship conditions', () => {
+    const source = fact('sticky-napalm', 'batrider_sticky_napalm')
+    const excludedByCandidateCondition = fact('excluded-condition', 'excluded_condition', {
+      relationships: [
+        { kind: 'requires', targetAbilityName: 'batrider_sticky_napalm' },
+      ],
+      conditions: [
+        { kind: 'ability', abilityName: 'batrider_sticky_napalm', state: 'excluded' },
+      ],
+    })
+    const excludedByFactExclusion = fact('excluded-fact', 'excluded_fact', {
+      relationships: [
+        { kind: 'requires', targetAbilityName: 'batrider_sticky_napalm' },
+      ],
+      exclusions: [
+        { kind: 'ability', abilityName: 'batrider_sticky_napalm', state: 'excluded' },
+      ],
+    })
+    const excludedByRelationship = fact('excluded-relationship', 'excluded_relationship', {
+      relationships: [
+        {
+          kind: 'requires',
+          targetAbilityName: 'batrider_sticky_napalm',
+          conditions: [
+            { kind: 'ability', abilityName: 'batrider_sticky_napalm', state: 'excluded' },
+          ],
+        },
+      ],
+    })
+
+    expect(
+      matchMechanicFactInteractions({
+        sourceFacts: [binding(source)],
+        candidateFacts: [
+          binding(excludedByCandidateCondition),
+          binding(excludedByFactExclusion),
+          binding(excludedByRelationship),
+        ],
+        patch: '7.42a',
+      }),
+    ).toEqual([])
+  })
+
+  it('downgrades dependency matches with unknown qualifiers to possible', () => {
+    const source = fact('sticky-napalm', 'batrider_sticky_napalm')
+    const candidate = fact('unknown-qualified', 'unknown_qualified', {
+      relationships: [
+        {
+          kind: 'requires',
+          targetAbilityName: 'batrider_sticky_napalm',
+          conditions: [
+            { kind: 'hero_model', heroName: 'batrider', state: 'unknown' },
+          ],
+        },
+      ],
+    })
+
+    const [match] = matchMechanicFactInteractions({
+      sourceFacts: [binding(source)],
+      candidateFacts: [binding(candidate)],
+      patch: '7.42a',
+    })
+
+    expect(match).toMatchObject({
+      kind: 'ability_dependency',
+      confidence: 'possible',
+      numericBonusEligibility: 'explanatory_only',
+    })
+    expect(match.conditions).toContainEqual({
+      kind: 'hero_model',
+      heroName: 'batrider',
+      state: 'unknown',
+    })
+  })
+
   it('matches source damage events only with exact attribution and compatible delivery', () => {
     const source = fact('periodic-damage', 'test_periodic_damage', {
       effects: [{ kind: 'damage', damage }],

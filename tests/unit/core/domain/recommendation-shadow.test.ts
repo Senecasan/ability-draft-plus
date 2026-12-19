@@ -194,8 +194,16 @@ describe('recommendation shadow adapter', () => {
     })
     expect(report.teamNeeds.find((need) => need.key === 'hard_cc')?.state).toBe('covered')
     expect(report.shadowTopPickIds).toContain(report.shadowTopPickId)
+    expect(report.shadowTopCandidates[0]).toMatchObject({
+      abilityId: report.shadowTopPickId,
+      rank: 1,
+      factors: { statistics: expect.any(Number) },
+      reasons: expect.any(Array),
+    })
     expect(report.legacyTopPickId).toBe('candidate_b')
     expect(report.legacyTopPickRank).not.toBeNull()
+    expect(report.topKOverlap.intersectionCount).toBeGreaterThan(0)
+    expect(report.topKOverlap.jaccard).not.toBeNull()
     expect(report.diagnostics.enemyPicksWithoutProfile).toBe(0)
   })
 
@@ -293,6 +301,11 @@ describe('recommendation shadow adapter', () => {
       candidatesMissingProfiles: 1,
     })
     expect(report.shadowTopPickId).toBeNull()
+    expect(report.blockedCandidateCount).toBe(1)
+    expect(report.blockedCandidates[0]).toMatchObject({
+      abilityId: 'missing_profile',
+      blockedReasons: ['missing_profile'],
+    })
     expect(report.diagnostics.poolAbilitiesWithoutProfile).toBe(1)
   })
 })

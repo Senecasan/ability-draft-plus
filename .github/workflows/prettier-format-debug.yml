@@ -1,0 +1,22 @@
+name: Prettier Format Snapshot (temporary)
+
+on:
+  push:
+    branches:
+      - work/stage-313-game-data-capture-and-dataset
+
+jobs:
+  format-snapshot:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Produce canonical Prettier diff
+        shell: pwsh
+        run: |
+          npx prettier --write src/core/domain/mechanic-snapshot-contract.ts
+          git diff -- src/core/domain/mechanic-snapshot-contract.ts

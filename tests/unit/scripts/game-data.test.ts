@@ -31,7 +31,7 @@ const source = {
       base_health: 200,
     },
     '128': {
-      name: 'npc_dota_hero_bex_and_bogg',
+      name: 'npc_dota_hero_bex',
       localized_name: 'Bex & Bogg',
       primary_attr: 'int',
       attack_type: 'Ranged',
@@ -42,7 +42,7 @@ const source = {
   heroAbilities: {
     npc_dota_hero_antimage: { abilities: ['antimage_blink', 'generic_hidden'] },
     npc_dota_hero_invoker: { abilities: ['invoker_quas', 'generic_hidden'] },
-    npc_dota_hero_bex_and_bogg: { abilities: ['bex_cosmic_horrors', 'generic_hidden'] },
+    npc_dota_hero_bex: { abilities: ['bex_cosmic_horrors', 'generic_hidden'] },
   },
   abilityProfiles: {
     abilities: {
@@ -59,7 +59,7 @@ describe('patch-aware game-data builder', () => {
   it('keeps new abilities unreviewed and carries their model owner', () => {
     const data = normalizeDotaconstants(source)
     expect(data.catalog.abilities.find((item) => item.id === 'bex_cosmic_horrors')).toMatchObject({
-      ownerHeroes: ['bex_and_bogg'],
+      ownerHeroes: ['bex'],
       profileStatus: 'unreviewed',
       sourceStatus: 'present',
     })
@@ -79,7 +79,7 @@ describe('patch-aware game-data builder', () => {
 
   it('creates a review-needed chassis profile for a new hero model', () => {
     const data = normalizeDotaconstants(source)
-    expect(data.heroProfiles.profiles.find((item) => item.heroId === 'bex_and_bogg')).toMatchObject({
+    expect(data.heroProfiles.profiles.find((item) => item.heroId === 'bex')).toMatchObject({
       reviewStatus: 'needs_review',
       metadata: { primaryAttr: 'int', attackType: 'Ranged', baseHealth: 200, tags: [] },
     })

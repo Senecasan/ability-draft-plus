@@ -21,6 +21,8 @@ export function sha256(value) {
 
 function sourceHeroId(name, profileIds) {
   const suffix = String(name ?? '').replace(/^npc_dota_hero_/, '')
+  // Valve's Zeus token is zuus; the application and migrated profile key is zeus.
+  if (suffix === 'zuus' && profileIds.includes('zeus')) return 'zeus'
   const flat = suffix.replace(/_/g, '').toLowerCase()
   return profileIds.find((id) => id.replace(/_/g, '').toLowerCase() === flat) ?? suffix.toLowerCase()
 }

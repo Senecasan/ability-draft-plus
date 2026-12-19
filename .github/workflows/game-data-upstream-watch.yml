@@ -1,0 +1,42 @@
+name: Game Data Upstream Watch
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: game-data-upstream-watch
+  cancel-in-progress: false
+
+jobs:
+  inspect-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Check Dotaconstants drift (read-only)
+        id: upstream
+        run: node scripts/check-game-data-upstream.mjs
+      - name: Notify about pending source review
+        if: steps.upstream.outputs.update_available == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPORT_JSON: ${{ steps.upstream.outputs.report_json }}
+        shell: bash
+        run: |
+          report="$(printf '%s' "$REPORT_JSON" | jq -r '.markdown')"
+          issue_number="$(gh issue list --state open --search '"[Game Data] Upstream source review" in:title' --json number --jq '.[0].number // empty')"
+          if [ -n "$issue_number" ]; then
+            gh issue comment "$issue_number" --body "$report"
+          else
+            gh issue create \
+              --title "[Game Data] Upstream source review" \
+              --body "$report"
+          fi

@@ -6,10 +6,10 @@ import {
 } from './ability-tags'
 
 // @DEV-GUIDE: Pure recommendation evaluator for TDD stage 3.16.
-// The module is not wired into scan-processor or the overlay. It combines
-// empirical statistics with team needs and optional synergy evidence. Profile
-// semantics are confidence-weighted; hard constraints and deny-combos are
-// honored only after the profile was reviewed against a concrete game patch.
+// Stage 3.19 calls the evaluator through a read-only scan shadow adapter.
+// Its output is diagnostic-only and never enters legacy scoring or the
+// overlay. Profile semantics are confidence-weighted; hard constraints and
+// deny-combos are honored only after review against a concrete game patch.
 
 export type ProfileReviewStatus = 'migrated_unverified' | 'unreviewed' | 'reviewed'
 export type AbilityDraftAvailability = 'unknown' | 'available' | 'unavailable'

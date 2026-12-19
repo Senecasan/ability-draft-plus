@@ -227,6 +227,7 @@ describe('recommendation shadow adapter', () => {
 
     expect(report.status).toBe('ready')
     expect(report.shadowTopPickId).toBeNull()
+    expect(report.topPickAgreement).toBe(false)
     expect(report.legacyTopPickRank).toBeNull()
   })
 

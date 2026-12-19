@@ -3182,16 +3182,11 @@
       }
     },
     {
-      "heroId": "zuus",
-      "reviewStatus": "needs_review",
+      "heroId": "zeus",
+      "reviewStatus": "migrated_seed",
       "metadata": {
-        "primaryAttr": "int",
         "attackType": "Ranged",
-        "baseHealth": 200,
-        "baseMana": 75,
-        "baseArmor": 1,
-        "baseAttackMin": 29,
-        "baseAttackMax": 45,
+        "primaryAttr": "int",
         "baseStr": 21,
         "baseAgi": 11,
         "baseInt": 23,
@@ -3202,7 +3197,14 @@
         "attackRate": 1.7,
         "projectileSpeed": 1100,
         "moveSpeed": 305,
-        "tags": []
+        "baseArmor": 1,
+        "baseHealth": 200,
+        "baseMana": 75,
+        "baseAttackMin": 29,
+        "baseAttackMax": 45,
+        "tags": [
+          "innate_offense"
+        ]
       }
     }
   ]

@@ -96,6 +96,21 @@ function resolveModelName(
       return { state: 'known', value: model.heroName.value }
     }
 
+    if (model.recognition.state === 'unknown') {
+      return {
+        state: 'unknown',
+        reason: model.recognition.reason,
+      }
+    }
+    if (
+      model.recognition.state === 'recognized' ||
+      (model.modelHeroId.state === 'known' && model.heroName.state === 'known')
+    ) {
+      return {
+        state: 'unknown',
+        reason: 'The typed model snapshot is incomplete despite its recognized state.',
+      }
+    }
     if (
       model.modelHeroId.state === 'known' &&
       input.mySelectedModelDbHeroId !== null &&
@@ -106,8 +121,8 @@ function resolveModelName(
         reason: 'The typed model snapshot conflicts with the selected model identity.',
       }
     }
-    // A partial/unrecognized snapshot may be supplemented by an explicit
-    // selected model below, but only when the drafter's seat is known.
+    // An ambiguous snapshot may be resolved by an explicit model selection
+    // or a unique OCR seat assignment, but only when the player seat is known.
   }
 
   const assignments =

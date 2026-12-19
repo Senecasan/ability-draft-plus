@@ -406,7 +406,8 @@ function evaluateCandidate(args: {
     else if (profile.profile.roleMust?.includes(context.role)) reasons.push('fits_curated_role')
   }
 
-  const modelProfileReviewed = currentModel !== undefined && recommendationHasHardReview(currentModel.review)
+  const modelProfileReviewed =
+    currentModel !== undefined && recommendationHasHardReview(currentModel.review)
   if (abilityProfileReviewed && modelProfileReviewed && currentModel?.model.attackType &&
       isInertOnModel(candidateTags, currentModel.model.attackType)) {
     blockedReasons.push('inert_on_current_model')

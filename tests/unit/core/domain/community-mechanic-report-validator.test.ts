@@ -145,6 +145,55 @@ describe('validateCommunityMechanicReportDataset', () => {
     expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(32)
   })
 
+  it('rejects mapped entity types that have no compatible project catalog', () => {
+    const incompatibleMappings = [
+      { entityType: 'hero_model', catalog: 'ability_tags' },
+      { entityType: 'ability', catalog: 'hero_meta' },
+      { entityType: 'innate_or_facet', catalog: 'ability_tags' },
+      { entityType: 'ability_group', catalog: 'ability_tags' },
+      { entityType: 'upgrade', catalog: 'mechanic_facts' },
+      { entityType: 'unit', catalog: 'hero_meta' },
+      { entityType: 'unknown', catalog: 'mechanic_facts' },
+    ] as const
+
+    for (const mapping of incompatibleMappings) {
+      const dataset = validDataset()
+      const claim = dataset.reports[0].claims[0]
+      const invalid = {
+        ...dataset,
+        reports: [
+          {
+            ...dataset.reports[0],
+            claims: [
+              {
+                ...claim,
+                entityRefs: [
+                  {
+                    label: 'Mapped test entity',
+                    entityType: mapping.entityType,
+                    mappingState: 'mapped',
+                    canonicalName: 'mapped_test_entity',
+                    catalog: mapping.catalog,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }
+
+      const result = validateCommunityMechanicReportDataset(invalid)
+      expect(result.valid).toBe(false)
+      expect(result.issues).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            path: '$.reports[0].claims[0].entityRefs[0].catalog',
+          }),
+        ]),
+      )
+    }
+  })
+
   it('rejects unsupported reported test environments', () => {
     const dataset = validDataset()
     const invalid = {

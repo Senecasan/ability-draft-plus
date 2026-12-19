@@ -149,7 +149,7 @@ function readScore(value: number | null | undefined, label: string): number {
   return clamp01(value)
 }
 
-function hasHardReview(review: {
+export function recommendationHasHardReview(review: {
   status: ProfileReviewStatus
   confidence: 'unverified' | 'low' | 'medium' | 'high'
   reviewedPatch: string | null
@@ -220,7 +220,7 @@ function requirementFailures(
 ): string[] {
   // Migrated and unreviewed dependencies may have changed in a later patch.
   // Never hard-gate a candidate on them until the profile was reviewed.
-  if (!hasHardReview(profile.review)) return []
+  if (!recommendationHasHardReview(profile.review)) return []
   const requirements = profile.profile.requires ?? []
   // The legacy tag contract defines requires as alternatives: any satisfied
   // entry opens the gate. It is not an AND-list.
@@ -295,7 +295,7 @@ function calculateCounterScore(
 ): { score: number; partners: string[] } {
   // combos is a directional deny-partner list, not a generic synergy graph.
   // Migrated facts need current-patch review before they can affect this factor.
-  if (!hasHardReview(profile.review) || !profile.profile.combos?.length) {
+  if (!recommendationHasHardReview(profile.review) || !profile.profile.combos?.length) {
     return { score: NEUTRAL, partners: [] }
   }
   const enemyAbilityIds = new Set(enemyTeam.flatMap((player) => player.abilityIds))
@@ -380,7 +380,7 @@ function evaluateCandidate(args: {
     }
   }
 
-  const abilityProfileReviewed = hasHardReview(profile.review)
+  const abilityProfileReviewed = recommendationHasHardReview(profile.review)
   if (profile.abilityDraftAvailability === 'unavailable') {
     if (abilityProfileReviewed) blockedReasons.push('ability_unavailable')
     else warnings.push('availability_not_patch_verified')
@@ -406,7 +406,7 @@ function evaluateCandidate(args: {
     else if (profile.profile.roleMust?.includes(context.role)) reasons.push('fits_curated_role')
   }
 
-  const modelProfileReviewed = currentModel !== undefined && hasHardReview(currentModel.review)
+  const modelProfileReviewed = currentModel !== undefined && recommendationHasHardReview(currentModel.review)
   if (abilityProfileReviewed && modelProfileReviewed && currentModel?.model.attackType &&
       isInertOnModel(candidateTags, currentModel.model.attackType)) {
     blockedReasons.push('inert_on_current_model')

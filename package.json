@@ -29,7 +29,10 @@
     "data:mechanic-facts:check": "tsx scripts/generate-mechanic-fact-dataset.ts --check && npm run data:mechanic-facts:dependencies && npm run data:mechanic-facts:community-check",
     "data:ability-tags": "node scripts/generate-ability-tag-data.mjs",
     "data:ability-tags:check": "node scripts/generate-ability-tag-data.mjs --check",
-    "data:mechanic-facts:community-check": "tsx scripts/audit-community-mechanic-reports.ts"
+    "data:mechanic-facts:community-check": "tsx scripts/audit-community-mechanic-reports.ts",
+    "data:game:build": "node scripts/build-game-data.mjs",
+    "data:game:refresh": "node scripts/build-game-data.mjs --refresh",
+    "data:game:check": "node scripts/build-game-data.mjs --check"
   },
   "dependencies": {
     "@sentry/electron": "^7.8.0",

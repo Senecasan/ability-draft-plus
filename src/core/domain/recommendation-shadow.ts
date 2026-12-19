@@ -333,8 +333,8 @@ export function buildRecommendationShadow(args: {
     ],
   }))
   const mySide = myPlayerIndex < TEAM_SIZE
-  const ownTeam = players.filter((player, index) => (index < TEAM_SIZE) === mySide)
-  const enemyTeam = players.filter((player, index) => (index < TEAM_SIZE) !== mySide)
+  const ownTeam = players.filter((_, index) => (index < TEAM_SIZE) === mySide)
+  const enemyTeam = players.filter((_, index) => (index < TEAM_SIZE) !== mySide)
   const role = args.rolePositions.length === 1 ? args.rolePositions[0] : null
   const context = {
     myPlayerId: String(myPlayerIndex),

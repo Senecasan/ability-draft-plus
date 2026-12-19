@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import communityReports from '../../../../resources/research/community_mechanic_reports.json'
 import { HERO_MODEL_MECHANIC_FACTS } from '@core/domain/hero-model-mechanic-facts'
+import type { CommunityMechanicReportDataset } from '@core/domain/community-mechanic-report-model'
 
-const factsById = new Map(HERO_MODEL_MECHANIC_FACTS.map((fact) => [fact.id, fact]))
+const reportDataset = communityReports as unknown as CommunityMechanicReportDataset
+const reportClaims = reportDataset.reports.flatMap((report) => report.claims)
+const factsById = new Map(HERO_MODEL_MECHANIC_FACTS.map((fact) => [fact.id, fact] as const))
 
 function requiredFact(id: string) {
   const fact = factsById.get(id)
@@ -59,6 +63,41 @@ describe('hero-model mechanic facts', () => {
     for (const id of unverifiedDraftAvailabilityIds) {
       expect(requiredFact(id).abilityDraftAvailability).toBe('unknown')
     }
+  })
+
+  it('keeps mapped Chen and Visage community reports in reproduction status', () => {
+    const chenClaim = reportClaims.find(
+      (claim) => claim.id === 'reddit-1yhie2f-chen-zealot-innate-fix',
+    )
+    const visageClaim = reportClaims.find(
+      (claim) => claim.id === 'reddit-1yhie2f-visage-silent-as-grave-vision',
+    )
+
+    expect(chenClaim?.status).toBe('needs_reproduction')
+    expect(chenClaim?.entityRefs).toContainEqual(
+      expect.objectContaining({
+        label: 'Zealot',
+        canonicalName: 'chen_zealot',
+        catalog: 'mechanic_facts',
+        mappingState: 'mapped',
+      }),
+    )
+    expect(visageClaim?.status).toBe('needs_reproduction')
+    expect(visageClaim?.entityRefs).toContainEqual(
+      expect.objectContaining({
+        label: 'Silent as the Grave',
+        canonicalName: 'visage_silent_as_the_grave',
+        catalog: 'mechanic_facts',
+        mappingState: 'mapped',
+      }),
+    )
+    expect(visageClaim?.entityRefs).toContainEqual(
+      expect.objectContaining({
+        label: 'Flying vision effect',
+        entityType: 'unknown',
+        mappingState: 'unresolved',
+      }),
+    )
   })
 
   it('distinguishes Visage flying movement from flying vision', () => {

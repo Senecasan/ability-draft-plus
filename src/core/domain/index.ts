@@ -187,3 +187,37 @@ export type {
   LegacyParityStatus,
   LegacyParityStatusCounts,
 } from './legacy-mechanic-parity-audit'
+
+export {
+  defaultMechanicRuleAdApplicability,
+  isAbilityDraftMechanicSnapshot,
+  isMechanicNumericBonusEligible,
+  isMechanicRuleAdApplicable,
+  mechanicSnapshotPatchFromCurrentPatch,
+  validateAbilityDraftMechanicSnapshot,
+  MECHANIC_ABILITY_SLOT_INDEXES,
+  MECHANIC_DRAFT_SNAPSHOT_SCHEMA_VERSION,
+} from './mechanic-snapshot-contract'
+export type {
+  AbilityDraftMechanicSnapshot,
+  MechanicAbilityRecognition,
+  MechanicAbilitySlotIndex,
+  MechanicAbilitySlotState,
+  MechanicDraftAbilitySlot,
+  MechanicDraftAbilitySlots,
+  MechanicDraftModelSnapshot,
+  MechanicModelAttackProfile,
+  MechanicModelBaseStats,
+  MechanicModelInnate,
+  MechanicModelRecognition,
+  MechanicNumericBonusEligibilityOptions,
+  MechanicQuarantineReasonCode,
+  MechanicRuleAdApplicability,
+  MechanicSnapshotNumber,
+  MechanicSnapshotPatch,
+  MechanicSnapshotQuarantine,
+  MechanicSnapshotQuarantineTarget,
+  MechanicSnapshotValidationIssue,
+  MechanicSnapshotValidationResult,
+  MechanicSnapshotValue,
+} from './mechanic-snapshot-contract'

@@ -1,0 +1,35 @@
+name: Format mechanic snapshot builder (temporary)
+
+on:
+  push:
+    branches:
+      - work/stage-313-game-data-capture-and-dataset
+    paths:
+      - src/core/domain/mechanic-snapshot-builder.ts
+      - .github/workflows/format-snapshot-temp.yml
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: \${{ github.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Apply repository Prettier formatting
+        run: npx --yes prettier@3.8.1 --write src/core/domain/mechanic-snapshot-builder.ts
+      - name: Commit formatter output when changed
+        shell: bash
+        run: |
+          if ! git diff --quiet -- src/core/domain/mechanic-snapshot-builder.ts; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/core/domain/mechanic-snapshot-builder.ts
+            git commit -m "style(mechanics): apply Prettier to snapshot builder"
+            git push origin "HEAD:\${GITHUB_REF_NAME}"
+          fi

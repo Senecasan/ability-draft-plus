@@ -25,6 +25,36 @@ export type CommunityMechanicClaimStatus =
 export const COMMUNITY_MECHANIC_CONFIDENCE = ['low', 'medium', 'unknown'] as const
 export type CommunityMechanicConfidence = (typeof COMMUNITY_MECHANIC_CONFIDENCE)[number]
 
+export const COMMUNITY_MECHANIC_ENTITY_TYPES = [
+  'hero_model',
+  'ability',
+  'ability_group',
+  'innate_or_facet',
+  'upgrade',
+  'unit',
+  'unknown',
+] as const
+export type CommunityMechanicEntityType = (typeof COMMUNITY_MECHANIC_ENTITY_TYPES)[number]
+
+export const COMMUNITY_MECHANIC_ENTITY_CATALOGS = [
+  'hero_meta',
+  'ability_tags',
+  'mechanic_facts',
+] as const
+export type CommunityMechanicEntityCatalog = (typeof COMMUNITY_MECHANIC_ENTITY_CATALOGS)[number]
+
+export const COMMUNITY_MECHANIC_ENTITY_MAPPING_STATES = ['mapped', 'unresolved'] as const
+export type CommunityMechanicEntityMappingState =
+  (typeof COMMUNITY_MECHANIC_ENTITY_MAPPING_STATES)[number]
+
+export interface CommunityMechanicEntityReference {
+  label: string
+  entityType: CommunityMechanicEntityType
+  mappingState: CommunityMechanicEntityMappingState
+  canonicalName?: string
+  catalog?: CommunityMechanicEntityCatalog
+}
+
 export const COMMUNITY_MECHANIC_REPRODUCTION_METHODS = [
   'match_replay',
   'custom_lobby',
@@ -58,6 +88,7 @@ export interface CommunityMechanicClaim {
   confidence: CommunityMechanicConfidence
   subject: string
   relatedEntities: readonly string[]
+  entityRefs: readonly CommunityMechanicEntityReference[]
   observation: string
   uncertainty: string
   matchId?: string
@@ -68,7 +99,7 @@ export interface CommunityMechanicReport {
   id: string
   source: CommunityMechanicReportSource
   ingestedAt: string
-  /** Null means the post did not identify a game patch. Never infer one from its date. */
+  /** Null means the post did not identify a game patch. Never infer one from the post date. */
   reportedPatch: string | null
   claims: readonly CommunityMechanicClaim[]
 }

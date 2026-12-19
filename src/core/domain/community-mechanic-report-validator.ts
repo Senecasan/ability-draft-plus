@@ -2,6 +2,9 @@ import {
   COMMUNITY_MECHANIC_CLAIM_KINDS,
   COMMUNITY_MECHANIC_CLAIM_STATUSES,
   COMMUNITY_MECHANIC_CONFIDENCE,
+  COMMUNITY_MECHANIC_ENTITY_CATALOGS,
+  COMMUNITY_MECHANIC_ENTITY_MAPPING_STATES,
+  COMMUNITY_MECHANIC_ENTITY_TYPES,
   COMMUNITY_MECHANIC_REPORT_SCHEMA_VERSION,
   COMMUNITY_MECHANIC_REPRODUCTION_METHODS,
   type CommunityMechanicReportValidationIssue,
@@ -13,6 +16,10 @@ type UnknownRecord = Record<string, unknown>
 const claimKinds = new Set<string>(COMMUNITY_MECHANIC_CLAIM_KINDS)
 const claimStatuses = new Set<string>(COMMUNITY_MECHANIC_CLAIM_STATUSES)
 const confidenceValues = new Set<string>(COMMUNITY_MECHANIC_CONFIDENCE)
+const entityTypes = new Set<string>(COMMUNITY_MECHANIC_ENTITY_TYPES)
+const entityCatalogs = new Set<string>(COMMUNITY_MECHANIC_ENTITY_CATALOGS)
+const mappingStates = new Set<string>(COMMUNITY_MECHANIC_ENTITY_MAPPING_STATES)
+const reproductionMethods = new Set<string>(COMMUNITY_MECHANIC_REPRODUCTION_METHODS)
 
 function isRecord(value: unknown): value is UnknownRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -23,12 +30,9 @@ function isNonEmptyString(value: unknown): value is string {
 }
 
 function isIsoDate(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false
   const parsed = new Date(value + 'T00:00:00.000Z')
-  return (
-    Number.isFinite(parsed.getTime()) &&
-    parsed.toISOString().slice(0, 10) === value
-  )
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
 }
 
 function addIssue(
@@ -96,6 +100,42 @@ function validateSource(
   }
 }
 
+function validateEntityReference(
+  value: unknown,
+  path: string,
+  issues: CommunityMechanicReportValidationIssue[],
+): void {
+  if (!isRecord(value)) {
+    addIssue(issues, path, 'Entity reference must be an object.')
+    return
+  }
+
+  if (!isNonEmptyString(value.label)) {
+    addIssue(issues, path + '.label', 'Entity label is required.')
+  }
+  if (!entityTypes.has(String(value.entityType))) {
+    addIssue(issues, path + '.entityType', 'Unsupported entity type.')
+  }
+  if (!mappingStates.has(String(value.mappingState))) {
+    addIssue(issues, path + '.mappingState', 'Unsupported mapping state.')
+    return
+  }
+
+  if (value.mappingState === 'mapped') {
+    if (!isNonEmptyString(value.canonicalName) || !/^[a-z0-9_]+$/.test(String(value.canonicalName))) {
+      addIssue(issues, path + '.canonicalName', 'Mapped entities require a canonical snake_case key.')
+    }
+    if (!entityCatalogs.has(String(value.catalog))) {
+      addIssue(issues, path + '.catalog', 'Mapped entities require a supported project catalog.')
+    }
+  } else if (value.canonicalName !== undefined || value.catalog !== undefined) {
+    addIssue(
+      issues,
+      path,
+      'Unresolved entities must not contain a guessed canonical name or catalog.',
+    )
+  }
+}
 
 function validateReproduction(
   value: unknown,
@@ -112,7 +152,7 @@ function validateReproduction(
       addIssue(issues, path + '.' + key, key + ' is required.')
     }
   }
-  if (!new Set<string>(COMMUNITY_MECHANIC_REPRODUCTION_METHODS).has(String(value.method))) {
+  if (!reproductionMethods.has(String(value.method))) {
     addIssue(issues, path + '.method', 'Unsupported reproduction method.')
   }
 }
@@ -166,11 +206,23 @@ function validateClaim(
     })
   }
 
+  if (!Array.isArray(value.entityRefs) || value.entityRefs.length === 0) {
+    addIssue(issues, path + '.entityRefs', 'At least one normalized entity reference is required.')
+  } else {
+    value.entityRefs.forEach((entity, index) =>
+      validateEntityReference(entity, path + '.entityRefs[' + index + ']', issues),
+    )
+  }
+
   if (value.matchId !== undefined && !isNonEmptyString(value.matchId)) {
     addIssue(issues, path + '.matchId', 'matchId must be a non-empty string when present.')
   }
   if (value.status === 'reproduced' && value.reproduction === undefined) {
-    addIssue(issues, path + '.reproduction', 'Reproduced claims require patch, method and reference details.')
+    addIssue(
+      issues,
+      path + '.reproduction',
+      'Reproduced claims require patch, method and reference details.',
+    )
   }
   if (value.reproduction !== undefined) {
     if (value.status !== 'reproduced') {

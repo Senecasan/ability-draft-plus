@@ -53,3 +53,8 @@ evidence and explicit patch scope. A community report alone is never sufficient 
 Run `npm run data:mechanic-facts:community-check` to validate and summarize the intake queue.
 
 Reproduction status is gated: a claim cannot move to `reproduced` without a patch, a reproduction method and a reference to the replay/test artifact. Community reports still require a separately reviewed canonical fact before runtime use.
+
+Entity crosswalks are attached to each research claim as `entityRefs`. Mapped keys are
+checked against the current `hero_meta.json`, `ability_tags.json` or ability-owned
+`mechanic_facts.json` catalog. Unknown innate/facet names and broad ability groups remain
+explicitly unresolved; they must not be assigned a guessed internal name.

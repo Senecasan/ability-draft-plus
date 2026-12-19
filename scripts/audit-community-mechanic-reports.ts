@@ -2,24 +2,87 @@ import { readFile } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { validateCommunityMechanicReportDataset } from '../src/core/domain/community-mechanic-report-validator.ts'
-import type { CommunityMechanicReportDataset } from '../src/core/domain/community-mechanic-report-model.ts'
+import type {
+  CommunityMechanicEntityReference,
+  CommunityMechanicReportDataset,
+} from '../src/core/domain/community-mechanic-report-model.ts'
+import type { MechanicFactDataset } from '../src/core/domain/mechanic-fact-model.ts'
+
+interface AbilityTagCatalog {
+  abilities: Record<string, unknown>
+}
+
+type HeroMetaCatalog = Record<string, unknown>
+
+function isMappedEntityPresent(
+  entity: CommunityMechanicEntityReference,
+  abilityTags: AbilityTagCatalog,
+  heroMeta: HeroMetaCatalog,
+  mechanicFacts: MechanicFactDataset,
+): boolean {
+  if (entity.mappingState !== 'mapped' || !entity.canonicalName || !entity.catalog) {
+    return false
+  }
+
+  switch (entity.catalog) {
+    case 'hero_meta':
+      return Object.hasOwn(heroMeta, entity.canonicalName)
+    case 'ability_tags':
+      return Object.hasOwn(abilityTags.abilities, entity.canonicalName)
+    case 'mechanic_facts':
+      return mechanicFacts.facts.some(
+        (fact) =>
+          fact.source.name === entity.canonicalName &&
+          ['ability', 'ability_grant', 'ability_variant'].includes(fact.source.kind),
+      )
+  }
+}
+
+async function readJson<T>(path: string): Promise<T> {
+  return JSON.parse(await readFile(path, 'utf8')) as T
+}
 
 async function main(): Promise<void> {
   const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-  const datasetPath = resolve(root, 'resources/research/community_mechanic_reports.json')
-  const dataset = JSON.parse(await readFile(datasetPath, 'utf8')) as CommunityMechanicReportDataset
+  const [dataset, abilityTags, heroMeta, mechanicFacts] = await Promise.all([
+    readJson<CommunityMechanicReportDataset>(
+      resolve(root, 'resources/research/community_mechanic_reports.json'),
+    ),
+    readJson<AbilityTagCatalog>(resolve(root, 'resources/data/ability_tags.json')),
+    readJson<HeroMetaCatalog>(resolve(root, 'resources/data/hero_meta.json')),
+    readJson<MechanicFactDataset>(resolve(root, 'resources/data/mechanic_facts.json')),
+  ])
   const result = validateCommunityMechanicReportDataset(dataset)
 
   if (!result.valid) {
-    process.stderr.write('Community mechanic report validation failed:\n')
+    process.stderr.write('Community mechanic report validation failed:\\n')
     for (const issue of result.issues) {
-      process.stderr.write('  ' + issue.path + ': ' + issue.message + '\n')
+      process.stderr.write('  ' + issue.path + ': ' + issue.message + '\\n')
     }
     process.exitCode = 1
     return
   }
 
   const claims = dataset.reports.flatMap((report) => report.claims)
+  const entities = claims.flatMap((claim) => claim.entityRefs)
+  const mappedEntities = entities.filter((entity) =>
+    isMappedEntityPresent(entity, abilityTags, heroMeta, mechanicFacts),
+  )
+  const unresolvedEntities = entities.filter((entity) => entity.mappingState === 'unresolved')
+  const staleMappings = entities.filter(
+    (entity) => entity.mappingState === 'mapped' &&
+      !isMappedEntityPresent(entity, abilityTags, heroMeta, mechanicFacts),
+  )
+
+  if (staleMappings.length > 0) {
+    process.stderr.write('Community entity mappings missing from project catalogs:\\n')
+    for (const entity of staleMappings) {
+      process.stderr.write('  ' + entity.label + ' -> ' + entity.canonicalName + '\\n')
+    }
+    process.exitCode = 1
+    return
+  }
+
   const pendingCount = claims.filter((claim) => claim.status === 'needs_reproduction').length
   const withoutPatchCount = dataset.reports.filter((report) => report.reportedPatch === null).length
   const matchIds = claims.filter((claim) => claim.matchId !== undefined).length
@@ -34,13 +97,20 @@ async function main(): Promise<void> {
       withoutPatchCount +
       ' threads without a reported patch, ' +
       matchIds +
-      ' claims with a Match ID.\n',
+      ' claims with a Match ID.\\n' +
+      'Entity crosswalk: ' +
+      mappedEntities.length +
+      '/' +
+      entities.length +
+      ' entities mapped to project catalogs; ' +
+      unresolvedEntities.length +
+      ' intentionally unresolved.\\n',
   )
 }
 
 main().catch((error: unknown) => {
   process.stderr.write(
-    (error instanceof Error ? (error.stack ?? error.message) : String(error)) + '\n',
+    (error instanceof Error ? (error.stack ?? error.message) : String(error)) + '\\n',
   )
   process.exitCode = 1
 })

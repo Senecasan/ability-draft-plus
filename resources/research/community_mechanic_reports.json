@@ -25,7 +25,28 @@
             "Undying: Tombstone"
           ],
           "observation": "A player reports that Rotting Mitts does not function without Tombstone.",
-          "uncertainty": "The discussion mixes facet and innate behavior; it does not identify a game patch or provide a reproducible match."
+          "uncertainty": "The discussion mixes facet and innate behavior; it does not identify a game patch or provide a reproducible match.",
+          "entityRefs": [
+            {
+              "label": "Undying",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "undying",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Rotting Mitts",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Tombstone",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "undying_tombstone",
+              "catalog": "ability_tags"
+            }
+          ]
         },
         {
           "id": "reddit-1lhio6i-aa-ice-rind-scope",
@@ -37,7 +58,21 @@
             "Ancient Apparition spells"
           ],
           "observation": "A player reports that Ice Rind only works with Ancient Apparition spells.",
-          "uncertainty": "The tested spell list, hero model and game patch are not supplied."
+          "uncertainty": "The tested spell list, hero model and game patch are not supplied.",
+          "entityRefs": [
+            {
+              "label": "Ancient Apparition",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "ancientapparition",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Ice Rind",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            }
+          ]
         },
         {
           "id": "reddit-1lhio6i-phoenix-innate-scope",
@@ -49,7 +84,21 @@
             "Phoenix spells"
           ],
           "observation": "A player reports that the Phoenix innate miss-chance effect only works with Phoenix spells.",
-          "uncertainty": "The tested spell list and game patch are not supplied."
+          "uncertainty": "The tested spell list and game patch are not supplied.",
+          "entityRefs": [
+            {
+              "label": "Phoenix",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "phoenix",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Phoenix innate miss-chance effect",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            }
+          ]
         },
         {
           "id": "reddit-1lhio6i-warlock-cross-spell-imps",
@@ -62,7 +111,28 @@
             "Non-Warlock drafted spells"
           ],
           "observation": "The author reports that non-Warlock spells created imps while Upheaval was part of the build.",
-          "uncertainty": "The author explicitly does not know whether Upheaval is required; the trigger and spell combinations are not listed."
+          "uncertainty": "The author explicitly does not know whether Upheaval is required; the trigger and spell combinations are not listed.",
+          "entityRefs": [
+            {
+              "label": "Warlock",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "warlock",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Upheaval",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "warlock_upheaval",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Non-Warlock drafted spells",
+              "entityType": "ability_group",
+              "mappingState": "unresolved"
+            }
+          ]
         },
         {
           "id": "reddit-1lhio6i-lina-slow-burn-scope",
@@ -74,7 +144,26 @@
             "Non-Lina spells"
           ],
           "observation": "A commenter reports that Slow Burn works with all spells after a change.",
-          "uncertainty": "The patch, exact change and tested spell list are not identified."
+          "uncertainty": "The patch, exact change and tested spell list are not identified.",
+          "entityRefs": [
+            {
+              "label": "Lina",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "lina",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Slow Burn",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Non-Lina drafted spells",
+              "entityType": "ability_group",
+              "mappingState": "unresolved"
+            }
+          ]
         },
         {
           "id": "reddit-1lhio6i-slardar-innate-scaling",
@@ -86,7 +175,26 @@
             "Drafted ultimate abilities"
           ],
           "observation": "A commenter reports that Slardar's innate scales with some drafted ultimates but not others.",
-          "uncertainty": "No working or non-working ultimate examples are named, and the behavior is described from UI observation."
+          "uncertainty": "No working or non-working ultimate examples are named, and the behavior is described from UI observation.",
+          "entityRefs": [
+            {
+              "label": "Slardar",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "slardar",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Slardar innate",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Drafted ultimate abilities",
+              "entityType": "ability_group",
+              "mappingState": "unresolved"
+            }
+          ]
         },
         {
           "id": "reddit-1lhio6i-pudge-innate-scaling",
@@ -99,7 +207,33 @@
             "Dismember"
           ],
           "observation": "A commenter reports that Pudge's innate scales with a drafted ultimate even when that ultimate is not Dismember.",
-          "uncertainty": "The exact ultimate, scaling values and patch are not supplied."
+          "uncertainty": "The exact ultimate, scaling values and patch are not supplied.",
+          "entityRefs": [
+            {
+              "label": "Pudge",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "pudge",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Pudge innate",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Drafted ultimate abilities",
+              "entityType": "ability_group",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Dismember",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "pudge_dismember",
+              "catalog": "ability_tags"
+            }
+          ]
         }
       ]
     },
@@ -127,7 +261,28 @@
             "Psi Blades"
           ],
           "observation": "A player reports that drafting Psi Blades grants the Templar Assassin innate.",
-          "uncertainty": "The innate name, exact grant behavior, hero model and game patch are not documented."
+          "uncertainty": "The innate name, exact grant behavior, hero model and game patch are not documented.",
+          "entityRefs": [
+            {
+              "label": "Templar Assassin",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "templarassassin",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Psi Blades",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "templar_assassin_psi_blades",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Templar Assassin innate",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            }
+          ]
         },
         {
           "id": "reddit-1s5xflj-skywrath-mystic-flare-innate",
@@ -139,7 +294,28 @@
             "Mystic Flare"
           ],
           "observation": "A player reports that drafting Mystic Flare grants the Skywrath Mage innate.",
-          "uncertainty": "The innate name, exact grant behavior, hero model and game patch are not documented."
+          "uncertainty": "The innate name, exact grant behavior, hero model and game patch are not documented.",
+          "entityRefs": [
+            {
+              "label": "Skywrath Mage",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "skywrathmage",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Mystic Flare",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "skywrath_mage_mystic_flare",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Skywrath Mage innate",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            }
+          ]
         },
         {
           "id": "reddit-1s5xflj-venomancer-wards-poison-sting",
@@ -151,7 +327,28 @@
             "Poison Sting passive"
           ],
           "observation": "A player reports that Venomancer wards grant the Poison Sting passive interaction.",
-          "uncertainty": "The post does not establish whether the interaction is an innate grant, an ability-owned passive or a patch-specific exception."
+          "uncertainty": "The post does not establish whether the interaction is an innate grant, an ability-owned passive or a patch-specific exception.",
+          "entityRefs": [
+            {
+              "label": "Venomancer",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "venomancer",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Plague Ward",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "venomancer_plague_ward",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Poison Sting passive",
+              "entityType": "unknown",
+              "mappingState": "unresolved"
+            }
+          ]
         },
         {
           "id": "reddit-1s5xflj-visage-familiars-silent-as-grave",
@@ -163,7 +360,28 @@
             "Silent as the Grave"
           ],
           "observation": "A player reports that Visage Familiars provide the Silent as the Grave innate interaction.",
-          "uncertainty": "The exact recipient and trigger conditions are not documented."
+          "uncertainty": "The exact recipient and trigger conditions are not documented.",
+          "entityRefs": [
+            {
+              "label": "Visage",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "visage",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Summon Familiars",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "visage_summon_familiars",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Silent as the Grave",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            }
+          ]
         },
         {
           "id": "reddit-1s5xflj-brewmaster-primal-companion",
@@ -175,7 +393,21 @@
             "Brewmaster hero model"
           ],
           "observation": "A player recalls seeing an opponent receive Primal Companion immediately, apparently through a draft interaction.",
-          "uncertainty": "The author expresses uncertainty; no replay, match ID or exact drafted ability is provided."
+          "uncertainty": "The author expresses uncertainty; no replay, match ID or exact drafted ability is provided.",
+          "entityRefs": [
+            {
+              "label": "Brewmaster",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "brewmaster",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Primal Companion",
+              "entityType": "unknown",
+              "mappingState": "unresolved"
+            }
+          ]
         }
       ]
     },
@@ -206,7 +438,40 @@
           ],
           "observation": "The author reports that after Venomancer acquires Aghanim's Scepter for Fiend's Grip, casting Fiend's Grip (including on a creep) causes Plague Wards to gain additional Poison Sting damage ticks on attacks.",
           "uncertainty": "The post supplies a Match ID but no controlled reproduction. Replies speculate about Fiend's Grip-created illusions; that explanation is not confirmed.",
-          "matchId": "8588700876"
+          "matchId": "8588700876",
+          "entityRefs": [
+            {
+              "label": "Venomancer",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "venomancer",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Plague Ward",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "venomancer_plague_ward",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Poison Sting innate",
+              "entityType": "unknown",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Fiend's Grip",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "bane_fiends_grip",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Aghanim's Scepter",
+              "entityType": "upgrade",
+              "mappingState": "unresolved"
+            }
+          ]
         }
       ]
     }

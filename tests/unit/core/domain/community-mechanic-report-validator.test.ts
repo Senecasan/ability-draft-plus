@@ -33,6 +33,13 @@ function validDataset(): CommunityMechanicReportDataset {
             confidence: 'unknown',
             subject: 'Test ability',
             relatedEntities: ['Required ability'],
+            entityRefs: [
+              {
+                label: 'Test ability',
+                entityType: 'ability',
+                mappingState: 'unresolved',
+              },
+            ],
             observation: 'A player reports an ability dependency.',
             uncertainty: 'The interaction has not been reproduced.',
           },
@@ -60,6 +67,9 @@ describe('validateCommunityMechanicReportDataset', () => {
     expect(claims.every((claim) => claim.status === 'needs_reproduction')).toBe(true)
     expect(reportDataset.reports.every((report) => report.reportedPatch === null)).toBe(true)
     expect(claims.find((claim) => claim.matchId === '8588700876')).toBeDefined()
+    const entityRefs = claims.flatMap((claim) => claim.entityRefs)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(20)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(15)
   })
 
   it('rejects duplicate IDs, unsupported statuses and non-Reddit source URLs', () => {
@@ -144,6 +154,40 @@ describe('validateCommunityMechanicReportDataset', () => {
       valid: true,
       issues: [],
     })
+  })
+
+  it('rejects guessed keys on unresolved entities and mapped refs without catalog names', () => {
+    const dataset = validDataset()
+    const claim = dataset.reports[0].claims[0]
+    const invalid = {
+      ...dataset,
+      reports: [
+        {
+          ...dataset.reports[0],
+          claims: [
+            {
+              ...claim,
+              entityRefs: [
+                {
+                  label: 'Unknown innate',
+                  entityType: 'innate_or_facet',
+                  mappingState: 'unresolved',
+                  canonicalName: 'guessed_innate_key',
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    }
+
+    const result = validateCommunityMechanicReportDataset(invalid)
+    expect(result.valid).toBe(false)
+    expect(result.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ path: '$.reports[0].claims[0].entityRefs[0]' }),
+      ]),
+    )
   })
 
   it('rejects claims without a statement of uncertainty or related entities', () => {

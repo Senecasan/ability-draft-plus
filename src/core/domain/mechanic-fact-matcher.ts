@@ -317,8 +317,8 @@ function matchAbilityDependencies(
 ): MechanicFactMatch[] {
   const sourceAbilityName = source.fact.source.name
   const candidateAbilityName = candidate.fact.source.name
-  const conflictsWithAbility = (fact: MechanicalFactBinding['fact'], abilityName: string) =>
-    (fact.relationships ?? []).some(
+  const conflictsWithAbility = (mechanicalFact: MechanicalFact, abilityName: string) =>
+    (mechanicalFact.relationships ?? []).some(
       (relationship) =>
         relationship.kind === 'conflicts_with' && relationship.targetAbilityName === abilityName,
     )

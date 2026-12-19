@@ -805,6 +805,64 @@ describe('buildRuntimeMechanicDraftContext', () => {
     ).toBe(true)
   })
 
+  it('keeps independent dataset-backed ability dependencies paired with their exact drafted sources', () => {
+    const pickedAbilities = ['batrider_sticky_napalm', 'legion_commander_press_the_attack']
+    const result = buildRuntimeMechanicDraftContext(
+      baseInput({
+        mechanicSnapshot: buildTypedSnapshot(
+          [...pickedAbilities, null, null],
+          { withModel: false, mechanicFacts: CANONICAL_MECHANIC_FACTS },
+        ),
+        selectedAbilities: seatScan({
+          0: {
+            0: 'batrider_sticky_napalm',
+            1: 'legion_commander_press_the_attack',
+          },
+        }),
+        standard: [
+          scanSlot(0, 0, 'batrider_flamebreak'),
+          scanSlot(0, 1, 'legion_commander_duel'),
+        ],
+        facts: CANONICAL_MECHANIC_FACTS,
+      }),
+    )
+
+    const dependencyMatches = result.composition.plans
+      .filter((plan) => plan.direction === 'draft_to_pool')
+      .flatMap((plan) => plan.matches)
+      .filter((match) => match.kind === 'ability_dependency')
+    const dependencyPairs = dependencyMatches
+      .map((match) => [match.sourceAbilityName, match.candidateAbilityName])
+      .sort((left, right) => left.join('::').localeCompare(right.join('::')))
+
+    expect(dependencyPairs).toEqual([
+      ['batrider_sticky_napalm', 'batrider_flamebreak'],
+      ['legion_commander_press_the_attack', 'legion_commander_duel'],
+    ])
+    expect(
+      dependencyMatches.every(
+        (match) =>
+          match.requiredAbilityName === match.sourceAbilityName &&
+          match.numericBonusEligibility === 'explanatory_only' &&
+          match.confidence === 'possible',
+      ),
+    ).toBe(true)
+    expect(
+      dependencyMatches.some(
+        (match) =>
+          match.sourceAbilityName === 'batrider_sticky_napalm' &&
+          match.candidateAbilityName === 'legion_commander_duel',
+      ),
+    ).toBe(false)
+    expect(
+      dependencyMatches.some(
+        (match) =>
+          match.sourceAbilityName === 'legion_commander_press_the_attack' &&
+          match.candidateAbilityName === 'batrider_flamebreak',
+      ),
+    ).toBe(false)
+  })
+
   it('matches Sticky Napalm to Flamebreak by exact requirement and rejects Macropyre and missing Liquid Frost facts', () => {
     const compose = (pickedAbilityName: string) =>
       buildRuntimeMechanicDraftContext(

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseRecommendationProfileIndex } from '@core/domain/recommendation-profile-index'
 
@@ -124,6 +126,28 @@ describe('schema-v2 recommendation profile index', () => {
 
     expect(index?.abilityProfiles.has('candidate')).toBe(false)
     expect(index?.diagnostics.invalidAbilityProfileCount).toBe(2)
+  })
+
+  it('loads the checked-in generated snapshots with one-to-one ability and hero coverage', () => {
+    const currentDir = join(process.cwd(), 'resources', 'data', 'current')
+    const catalog = JSON.parse(readFileSync(join(currentDir, 'catalog.json'), 'utf8')) as {
+      abilities: unknown[]
+      heroes: unknown[]
+    }
+    const index = parseRecommendationProfileIndex({
+      abilityProfiles: JSON.parse(
+        readFileSync(join(currentDir, 'ability_profiles.json'), 'utf8'),
+      ) as unknown,
+      heroProfiles: JSON.parse(
+        readFileSync(join(currentDir, 'hero_profiles.json'), 'utf8'),
+      ) as unknown,
+    })
+
+    expect(index).not.toBeNull()
+    expect(index?.diagnostics.abilityProfileCount).toBe(catalog.abilities.length)
+    expect(index?.diagnostics.heroProfileCount).toBe(catalog.heroes.length)
+    expect(index?.diagnostics.invalidAbilityProfileCount).toBe(0)
+    expect(index?.diagnostics.invalidHeroProfileCount).toBe(0)
   })
 
   it('returns null when either generated artifact is missing or not schema v2', () => {

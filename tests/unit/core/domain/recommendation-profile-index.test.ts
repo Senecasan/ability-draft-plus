@@ -8,6 +8,7 @@ const reviewed = {
   confidence: 'high',
   reviewedPatch: '7.42a',
 }
+const currentManifest = { schemaVersion: 1, gamePatch: '7.42a' }
 
 describe('schema-v2 recommendation profile index', () => {
   it('indexes ability IDs and both stable/live hero identifiers', () => {
@@ -36,6 +37,7 @@ describe('schema-v2 recommendation profile index', () => {
           },
         ],
       },
+      manifest: currentManifest,
     })
 
     expect(index?.abilityProfiles.get('pudge_meat_hook')).toMatchObject({
@@ -88,6 +90,7 @@ describe('schema-v2 recommendation profile index', () => {
           { heroId: 'missing_catalog', review: reviewed, model: { attackType: 'Melee' } },
         ],
       },
+      manifest: currentManifest,
     })
 
     expect(index?.abilityProfiles.get('candidate')?.profile.tags).toEqual(['hard_cc'])
@@ -126,10 +129,51 @@ describe('schema-v2 recommendation profile index', () => {
         ],
       },
       heroProfiles: { schemaVersion: 2, vocabulary: [], profiles: [] },
+      manifest: currentManifest,
     })
 
     expect(index?.abilityProfiles.has('candidate')).toBe(false)
     expect(index?.diagnostics.invalidAbilityProfileCount).toBe(2)
+  })
+
+  it('downgrades ability and hero reviews that do not match the snapshot patch', () => {
+    const index = parseRecommendationProfileIndex({
+      abilityProfiles: {
+        schemaVersion: 2,
+        vocabulary: [],
+        profiles: [{
+          abilityId: 'stale_ability',
+          abilityDraftAvailability: 'unknown',
+          review: { status: 'reviewed', confidence: 'high', reviewedPatch: '7.41' },
+          profile: { tags: ['hard_cc'], roleAvoid: [4] },
+        }],
+      },
+      heroProfiles: {
+        schemaVersion: 2,
+        vocabulary: [],
+        profiles: [{
+          heroId: 'stale_hero',
+          catalog: { internalName: 'stale_hero_model' },
+          review: { status: 'reviewed', confidence: 'high', reviewedPatch: '7.41' },
+          model: { attackType: 'Melee' },
+        }],
+      },
+      manifest: currentManifest,
+    })
+
+    expect(index?.currentPatch).toBe('7.42a')
+    expect(index?.abilityProfiles.get('stale_ability')?.review).toMatchObject({
+      status: 'migrated_unverified',
+      confidence: 'high',
+      reviewedPatch: '7.41',
+    })
+    expect(index?.heroProfiles.get('stale_hero_model')?.review.status).toBe(
+      'migrated_unverified',
+    )
+    expect(index?.diagnostics).toMatchObject({
+      staleAbilityProfileCount: 1,
+      staleHeroProfileCount: 1,
+    })
   })
 
   it('loads the checked-in generated snapshots with one-to-one ability and hero coverage', () => {
@@ -145,6 +189,9 @@ describe('schema-v2 recommendation profile index', () => {
       heroProfiles: JSON.parse(
         readFileSync(join(currentDir, 'hero_profiles.json'), 'utf8'),
       ) as unknown,
+      manifest: JSON.parse(
+        readFileSync(join(currentDir, 'manifest.json'), 'utf8'),
+      ) as unknown,
     })
 
     expect(index).not.toBeNull()
@@ -159,6 +206,7 @@ describe('schema-v2 recommendation profile index', () => {
       parseRecommendationProfileIndex({
         abilityProfiles: { schemaVersion: 1, profiles: [] },
         heroProfiles: { schemaVersion: 2, profiles: [] },
+        manifest: currentManifest,
       }),
     ).toBeNull()
   })

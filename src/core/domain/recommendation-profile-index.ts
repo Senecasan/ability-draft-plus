@@ -185,6 +185,13 @@ function parseAbilityProfile(
   ) {
     return { profile: null, unknownTags: 0, staleReview: false }
   }
+  if (
+    value.profile.viaUpgrade !== undefined &&
+    value.profile.viaUpgrade !== null &&
+    !isRecord(value.profile.viaUpgrade)
+  ) {
+    return { profile: null, unknownTags: 0, staleReview: false }
+  }
   const sourceReview = readReview(value.review)
   const rawTags = value.profile.tags
   if (sourceReview === null || !Array.isArray(rawTags)) {

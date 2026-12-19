@@ -296,23 +296,39 @@ describe('patch-resilient recommendation engine', () => {
     expect(withOwnerDependency.recommended?.rawFactors.teamNeeds).toBe(1)
   })
 
-  it('requires candidates to be in the actual pool and excludes unavailable abilities', () => {
+  it('requires pool membership and patch review before excluding unavailable abilities', () => {
     const profiles = new Map([
       ['candidate_a', abilityProfile('candidate_a', ['nuke'])],
       ['candidate_b', abilityProfile('candidate_b', ['nuke'], {
         abilityDraftAvailability: 'unavailable',
       })],
+      ['candidate_d', abilityProfile('candidate_d', ['nuke'], {
+        abilityDraftAvailability: 'unavailable',
+        review: { status: 'reviewed', confidence: 'high', reviewedPatch: '7.42a' },
+      })],
     ])
     const result = recommendNextPick({
-      candidates: [candidate('candidate_a'), candidate('candidate_b'), candidate('candidate_c')],
+      candidates: [
+        candidate('candidate_a'),
+        candidate('candidate_b'),
+        candidate('candidate_c'),
+        candidate('candidate_d'),
+      ],
       abilityProfiles: profiles,
       heroProfiles: new Map(),
-      context: context({ poolAbilityIds: ['candidate_b'] }),
+      context: context({ poolAbilityIds: ['candidate_b', 'candidate_d'] }),
     })
-    expect(result.recommended).toBeNull()
-    expect(result.blocked.find((item) => item.abilityId === 'candidate_a')?.blockedReasons).toContain('not_in_pool')
-    expect(result.blocked.find((item) => item.abilityId === 'candidate_b')?.blockedReasons).toContain('ability_unavailable')
-    expect(result.blocked.find((item) => item.abilityId === 'candidate_c')?.blockedReasons).toContain('missing_profile')
+    expect(result.recommended?.abilityId).toBe('candidate_b')
+    expect(result.recommended?.warnings).toContain('availability_not_patch_verified')
+    expect(
+      result.blocked.find((item) => item.abilityId === 'candidate_a')?.blockedReasons,
+    ).toContain('not_in_pool')
+    expect(
+      result.blocked.find((item) => item.abilityId === 'candidate_c')?.blockedReasons,
+    ).toContain('missing_profile')
+    expect(
+      result.blocked.find((item) => item.abilityId === 'candidate_d')?.blockedReasons,
+    ).toContain('ability_unavailable')
   })
 
   it('deduplicates candidates and resolves ties deterministically', () => {

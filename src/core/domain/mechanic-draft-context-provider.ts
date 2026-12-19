@@ -262,23 +262,33 @@ function buildActor(
 ): DraftContextActor {
   const actorId = heroOrder === null ? 'self' : `seat:${heroOrder}`
   const selfSnapshot = actorRole === 'self' ? input.mechanicSnapshot : undefined
-  const pickedNames = new Set(
-    selfSnapshot !== undefined
-      ? selfSnapshot.abilities
-          .filter(
-            (slot) =>
-              slot.state === 'picked' &&
-              slot.recognition.state === 'recognized' &&
-              slot.abilityName.state === 'known',
-          )
-          .map((slot) => (slot.abilityName.state === 'known' ? slot.abilityName.value : ''))
-          .filter((name) => name.length > 0)
-      : heroOrder === null
-        ? []
-        : input.selectedAbilities
-            .filter((slot) => slot.hero_order === heroOrder && slot.name !== null)
-            .map((slot) => slot.name as string),
-  )
+  const pickedNames = new Set<string>()
+  if (selfSnapshot !== undefined) {
+    for (const slot of selfSnapshot.abilities) {
+      if (
+        slot.state === 'picked' &&
+        slot.recognition.state === 'recognized' &&
+        slot.abilityName.state === 'known'
+      ) {
+        pickedNames.add(slot.abilityName.value)
+      }
+    }
+  }
+  if (heroOrder !== null) {
+    for (const slot of input.selectedAbilities) {
+      if (slot.hero_order !== heroOrder || slot.name === null) continue
+      const snapshotSlot = selfSnapshot?.abilities[slot.ability_order]
+      if (snapshotSlot?.state === 'empty_unselected') continue
+      if (
+        snapshotSlot?.state === 'picked' &&
+        snapshotSlot.abilityName.state === 'known' &&
+        snapshotSlot.abilityName.value !== slot.name
+      ) {
+        continue
+      }
+      pickedNames.add(slot.name)
+    }
+  }
   const facts = [...pickedNames].flatMap((name) =>
     abilityFacts(name, input.facts, abilityFactCache),
   )
@@ -415,20 +425,15 @@ export function buildRuntimeMechanicDraftContext(
   }
 
   const selfOrder = input.mySelectedSpotHeroOrder
-  const hasKnownSelfSeat = selfOrder !== null && selfOrder >= 0 && selfOrder < DRAFT_SEAT_COUNT
-  const unseatedSelf = hasKnownSelfSeat
-    ? undefined
-    : buildActor(null, 'self', input, abilityFactCache, modelFactCache)
-  const self = hasKnownSelfSeat
-    ? {
-        state: 'known' as const,
-        value: buildActor(selfOrder, 'self', input, abilityFactCache, modelFactCache),
-      }
-    : unseatedSelf?.modelName.state === 'known' && unseatedSelf.modelName.value !== null
-      ? { state: 'known' as const, value: unseatedSelf }
-      : {
+  const self =
+    selfOrder === null || selfOrder < 0 || selfOrder >= DRAFT_SEAT_COUNT
+      ? {
           state: 'unknown' as const,
-          reason: 'The drafter seat and selected hero model have not both been identified.',
+          reason: 'The drafter seat has not been identified.',
+        }
+      : {
+          state: 'known' as const,
+          value: buildActor(selfOrder, 'self', input, abilityFactCache, modelFactCache),
         }
 
   const teammates: DraftContextActor[] = []

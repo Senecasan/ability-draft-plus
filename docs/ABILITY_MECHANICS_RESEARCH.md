@@ -169,7 +169,7 @@ The domain layer exposes `evaluateInnateModelMatrix`. Each supplied context repr
 The live scan now builds these contexts from the accepted draft snapshot and confirmed model assignments:
 - The drafter's selected model is evaluated against the remaining ability pool and the drafter's own recognized picks.
 - Each recognized teammate or opponent model is evaluated only against that seat's own positively identified picks.
-- If the drafter's seat is unknown but the selected model itself is positively identified, the self model may still explain remaining pool candidates under a synthetic `self` context ID; no already-picked abilities are attributed until the seat is known. An unresolved selected model remains excluded. Teammate/opponent models still require explicit seat assignments.
+- If the drafter's seat is unknown, no self owner/model context is created, even if a model selection value is cached; the system does not guess whether that model belongs to the current drafter. An unresolved model or player-to-model assignment remains excluded. Teammate/opponent models require explicit seat assignments.
 - The tooltip identifies the model owner for each innate explanation; actor IDs keep duplicate hero-model matches distinct.
 
 Ability-granted adaptations remain separate: they are evaluated against the drafter's own picked abilities through `evaluateInnateModifiers`. These innate explanations remain outside scoring and ranking. This is actor-scoped innate coverage, not a complete cross-team mechanics graph: it does not assert that a model innate owned by one player affects another player's abilities unless the rule's explicit selectors and the runtime ownership context establish that interaction.

@@ -3,6 +3,7 @@ import {
   type AbilityTag,
   type HeroAttackType,
   type RoleMustPosition,
+  type UpgradeKind,
 } from './ability-tags'
 import type {
   RecommendationAbilityProfile,
@@ -98,6 +99,32 @@ function readConditionalTags(
   return Object.keys(result).length > 0 ? result : undefined
 }
 
+function readViaUpgrade(
+  value: unknown,
+  knownTags: ReadonlySet<string>,
+  profileTags: ReadonlySet<AbilityTag>,
+): { viaUpgrade: Partial<Record<AbilityTag, UpgradeKind>> | undefined; unknownTags: number } {
+  if (!isRecord(value)) return { viaUpgrade: undefined, unknownTags: 0 }
+  const viaUpgrade: Partial<Record<AbilityTag, UpgradeKind>> = {}
+  let unknownTags = 0
+  for (const [rawTag, rawUpgrade] of Object.entries(value)) {
+    if (!knownTags.has(rawTag)) {
+      unknownTags += 1
+      continue
+    }
+    if (
+      profileTags.has(rawTag as AbilityTag) &&
+      (rawUpgrade === 'shard' || rawUpgrade === 'scepter')
+    ) {
+      viaUpgrade[rawTag as AbilityTag] = rawUpgrade
+    }
+  }
+  return {
+    viaUpgrade: Object.keys(viaUpgrade).length > 0 ? viaUpgrade : undefined,
+    unknownTags,
+  }
+}
+
 function parseAbilityProfile(
   value: unknown,
   knownTags: ReadonlySet<string>,
@@ -130,6 +157,7 @@ function parseAbilityProfile(
   const requires = readNames(value.profile.requires)
   const combos = readNames(value.profile.combos)
   const withTags = readConditionalTags(value.profile.with, knownTags)
+  const viaUpgrade = readViaUpgrade(value.profile.viaUpgrade, knownTags, tags)
   const roleMust = readPositions(value.profile.roleMust)
   const roleAvoid = readPositions(value.profile.roleAvoid)
 
@@ -143,11 +171,12 @@ function parseAbilityProfile(
         ...(requires !== undefined ? { requires } : {}),
         ...(combos !== undefined ? { combos } : {}),
         ...(withTags !== undefined ? { with: withTags } : {}),
+        ...(viaUpgrade.viaUpgrade !== undefined ? { viaUpgrade: viaUpgrade.viaUpgrade } : {}),
         ...(roleMust !== undefined ? { roleMust } : {}),
         ...(roleAvoid !== undefined ? { roleAvoid } : {}),
       },
     },
-    unknownTags,
+    unknownTags: unknownTags + viaUpgrade.unknownTags,
   }
 }
 

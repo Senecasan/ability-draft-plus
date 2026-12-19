@@ -4492,7 +4492,7 @@
       "sourceFingerprint": "f73beb79fb4d9131f62ee4245986df2c41d641aa3eb4addff6c1a10dad5fcaf9"
     },
     {
-      "id": "zuus",
+      "id": "zeus",
       "valveId": 22,
       "internalName": "zuus",
       "displayName": "Zeus",
@@ -13386,7 +13386,7 @@
       "displayName": "Arc Lightning",
       "imagePath": "/apps/dota2/images/dota_react/abilities/zuus_arc_lightning.png",
       "ownerHeroes": [
-        "zuus"
+        "zeus"
       ],
       "profileStatus": "seeded_profile",
       "sourceStatus": "present",
@@ -13397,7 +13397,7 @@
       "displayName": "Nimbus",
       "imagePath": "/apps/dota2/images/dota_react/abilities/zuus_cloud.png",
       "ownerHeroes": [
-        "zuus"
+        "zeus"
       ],
       "profileStatus": "unreviewed",
       "sourceStatus": "present",
@@ -13408,7 +13408,7 @@
       "displayName": "Heavenly Jump",
       "imagePath": "/apps/dota2/images/dota_react/abilities/zuus_heavenly_jump.png",
       "ownerHeroes": [
-        "zuus"
+        "zeus"
       ],
       "profileStatus": "seeded_profile",
       "sourceStatus": "present",
@@ -13419,7 +13419,7 @@
       "displayName": "Lightning Bolt",
       "imagePath": "/apps/dota2/images/dota_react/abilities/zuus_lightning_bolt.png",
       "ownerHeroes": [
-        "zuus"
+        "zeus"
       ],
       "profileStatus": "seeded_profile",
       "sourceStatus": "present",
@@ -13430,7 +13430,7 @@
       "displayName": "Lightning Hands",
       "imagePath": "/apps/dota2/images/dota_react/abilities/zuus_lightning_hands.png",
       "ownerHeroes": [
-        "zuus"
+        "zeus"
       ],
       "profileStatus": "unreviewed",
       "sourceStatus": "present",
@@ -13441,7 +13441,7 @@
       "displayName": "Static Field",
       "imagePath": "/apps/dota2/images/dota_react/abilities/zuus_static_field.png",
       "ownerHeroes": [
-        "zuus"
+        "zeus"
       ],
       "profileStatus": "unreviewed",
       "sourceStatus": "present",
@@ -13452,7 +13452,7 @@
       "displayName": "Thundergod's Wrath",
       "imagePath": "/apps/dota2/images/dota_react/abilities/zuus_thundergods_wrath.png",
       "ownerHeroes": [
-        "zuus"
+        "zeus"
       ],
       "profileStatus": "seeded_profile",
       "sourceStatus": "present",

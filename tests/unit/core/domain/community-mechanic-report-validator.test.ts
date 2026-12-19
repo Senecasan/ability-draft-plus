@@ -87,7 +87,10 @@ describe('validateCommunityMechanicReportDataset', () => {
         mappingState: 'unresolved',
       }),
     )
-    expect(dpClaim?.entityRefs).toContainEqual(
+    const nothlClaim = claims.find(
+      (claim) => claim.id === 'reddit-1yhie2f-huskar-nothl-projection-cast-lock',
+    )
+    expect(nothlClaim?.entityRefs).toContainEqual(
       expect.objectContaining({
         label: 'Nothl Projection',
         canonicalName: 'dazzle_nothl_projection',

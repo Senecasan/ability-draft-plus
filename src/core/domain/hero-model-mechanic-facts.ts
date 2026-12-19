@@ -257,7 +257,12 @@ export const HERO_MODEL_MECHANIC_FACTS = [
       {
         kind: 'damage',
         target: { team: 'enemy', scope: 'units_in_path' },
-        damage: { type: 'magical', mechanism: 'summon', attribution: 'ability_owner', targetTeam: 'enemy' },
+        damage: {
+          type: 'magical',
+          mechanism: 'summon',
+          attribution: 'ability_owner',
+          targetTeam: 'enemy',
+        },
         notes:
           'The Slugger projectile deals magical spell damage to enemy units it collides with. Hero-kill and creep-kill damage scale differently with Earthshaker\'s level; numeric values are intentionally omitted from this interaction fact.',
       },

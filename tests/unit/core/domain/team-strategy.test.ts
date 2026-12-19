@@ -250,6 +250,9 @@ describe('draft team strategy', () => {
       ['pending', profile('pending', ['waveclear'], {
         review: { status: 'unreviewed', confidence: 'unverified', reviewedPatch: null },
       })],
+      ['pending_pool', profile('pending_pool', ['waveclear'], {
+        review: { status: 'unreviewed', confidence: 'unverified', reviewedPatch: null },
+      })],
     ])
     const result = buildTeamStrategy({
       context: context({

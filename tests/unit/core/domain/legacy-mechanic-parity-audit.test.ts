@@ -172,7 +172,8 @@ describe('full legacy mechanic parity audit', () => {
 
     expect(audit.innateSelectorFixtureCoverage).toEqual({
       registryRuleCount: 19,
-      selectorPositiveFixtureCount: 19,
+      selectorPositiveFixtureCount: 18,
+      actorMatrixFixtureRuleIds: ['phantom-lancer-illusory-armaments-allied-hero-illusions'],
       positiveFixtureSource: 'selector_derived_synthetic',
       registryAbilityCount: 99,
       noRegistryCandidateRuleIds: [

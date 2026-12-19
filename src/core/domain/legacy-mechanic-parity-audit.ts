@@ -114,6 +114,7 @@ export interface LegacyParityAudit {
   innateSelectorFixtureCoverage: {
     registryRuleCount: number
     selectorPositiveFixtureCount: number
+    actorMatrixFixtureRuleIds: readonly string[]
     positiveFixtureSource: 'selector_derived_synthetic'
     registryAbilityCount: number
     noRegistryCandidateRuleIds: readonly string[]
@@ -829,7 +830,12 @@ export function buildLegacyParityAudit(): LegacyParityAudit {
     innateRuleBridge: innateRuleBridge.summary,
     innateSelectorFixtureCoverage: {
       registryRuleCount: INNATE_RULES.length,
-      selectorPositiveFixtureCount: INNATE_RULES.length,
+      selectorPositiveFixtureCount: INNATE_RULES.filter(
+        (rule) => rule.interactionScope !== 'teammates' && rule.interactionScope !== 'opponents',
+      ).length,
+      actorMatrixFixtureRuleIds: INNATE_RULES.filter(
+        (rule) => rule.interactionScope === 'teammates' || rule.interactionScope === 'opponents',
+      ).map((rule) => rule.id),
       positiveFixtureSource: 'selector_derived_synthetic',
       registryAbilityCount: abilityMechanics.length,
       noRegistryCandidateRuleIds: INNATE_RULES_WITHOUT_REGISTRY_CANDIDATES,

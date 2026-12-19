@@ -126,6 +126,12 @@
     "denyComboWeak": "Лише заборона — завершує ворожу зв'язку: {{names}}, але слабкий пік для вас",
     "pickAsap": "Спільнота: брати одразу — вінрейт {{wr}}, зазвичай зникає до піку {{pick}}",
     "innateMatch": "{innateName}: {reason}",
+    "innateOwner": {
+      "self": "Ваша модель",
+      "teammate": "Модель союзника",
+      "opponent": "Модель суперника",
+      "unknown": "Невідомий власник"
+    },
     "abilityInteractionMatch": "Синергія: {interaction} спрацьовує на подію шкоди від {partner}.",
     "abilityInteractionTargetDebuff": "На цілі вже має бути накладено відповідний негативний ефект.",
     "abilityInteractions": {

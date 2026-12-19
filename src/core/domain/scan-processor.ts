@@ -52,7 +52,9 @@ import {
   evaluateInnateModelMatrix,
   evaluateInnateModifiers,
   type InnateMatch,
+  type InnateModelContext,
 } from './innate-engine'
+import type { DraftContextActor } from './mechanic-draft-context'
 import { INNATE_RULES } from './innate-rules'
 import { getInnateAbilityMechanics } from './innate-ability-mechanics'
 import { discoverDraftPlanMatches } from './draft-plan-engine'
@@ -628,17 +630,17 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       ? deps.tags.getHeroAttackType(myModel.heroName)
       : undefined
 
-  // Evaluate hero-model innates across every model identified on the draft board.
-  // These are explanatory matches for candidates and picked abilities; they never
-  // alter the statistical score. Ability-granted adaptations remain tied to MY
-  // drafted picks and are evaluated separately from model-owned innate rules.
+  // Model-owned innates are evaluated only for actors whose model and seat are
+  // positively identified. The user's model can annotate the remaining pool;
+  // teammates' and opponents' models are restricted to their own known picks.
+  // These are explanatory matches only and never alter statistical scoring.
   const innateMatchesByAbility = new Map<string, InnateMatch[]>()
   const addInnateMatch = (match: InnateMatch): void => {
     const existing = innateMatchesByAbility.get(match.abilityName) ?? []
     existing.push(match)
     innateMatchesByAbility.set(match.abilityName, existing)
   }
-  const innateCandidates = [...uniquePoolNames, ...myPickNames, ...enemyPickNames].map((name) => {
+  const toInnateCandidate = (name: string) => {
     const damageProfile = deps.tags?.getDamageProfile?.(name)
     const damageMechanics =
       damageProfile?.components.map((component) => ({
@@ -658,15 +660,51 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       tags: deps.tags?.getTags(name),
       mechanics: [...getInnateAbilityMechanics(name), ...damageMechanics],
     }
-  })
+  }
+  const innateCandidates = [
+    ...new Set([...uniquePoolNames, ...myPickNames, ...enemyPickNames]),
+  ].map(toInnateCandidate)
+  const modelInnateCandidates = [...new Set([...uniquePoolNames, ...pickedAbilityNames])].map(
+    toInnateCandidate,
+  )
+  const modelContexts: InnateModelContext[] = []
+  const addActorModelContext = (
+    actor: DraftContextActor,
+    ownerSide: 'friendly' | 'enemy',
+    ownerRole: 'self' | 'teammate' | 'opponent',
+    includeCandidatePool: boolean,
+  ): void => {
+    if (actor.modelName.state !== 'known' || actor.modelName.value === null) return
+    const draftedAbilityNames = actor.pickedAbilityNames ?? []
+    const candidateAbilityNames = new Set(draftedAbilityNames)
+    if (includeCandidatePool) {
+      for (const abilityName of uniquePoolNames) candidateAbilityNames.add(abilityName)
+    }
+    modelContexts.push({
+      contextId: actor.id,
+      heroName: actor.modelName.value,
+      heroDisplayName: actor.modelDisplayName,
+      ownerSide,
+      ownerId: actor.id,
+      ownerRole,
+      candidateAbilityNames: [...candidateAbilityNames],
+      draftedAbilityNames,
+    })
+  }
+  const actorContext = mechanicDraftContext.context
+  if (actorContext.self.state === 'known') {
+    addActorModelContext(actorContext.self.value, 'friendly', 'self', true)
+  }
+  for (const actor of actorContext.teammates.items) {
+    addActorModelContext(actor, 'friendly', 'teammate', false)
+  }
+  for (const actor of actorContext.opponents.items) {
+    addActorModelContext(actor, 'enemy', 'opponent', false)
+  }
   for (const match of evaluateInnateModelMatrix({
-    modelContexts: state.identifiedHeroModelsCache.map((model) => ({
-      heroName: model.heroName,
-      heroDisplayName: model.heroDisplayName,
-    })),
-    candidates: innateCandidates,
+    modelContexts,
+    candidates: modelInnateCandidates,
     rules: INNATE_RULES,
-    draftedAbilityNames: [...myPickNames],
   })) {
     addInnateMatch(match)
   }
@@ -1974,6 +2012,8 @@ function enrichSlots(
         matchId: match.matchId,
         innateName: match.innateName,
         modelDisplayName: match.modelDisplayName,
+        modelContextId: match.modelContextId,
+        ownerRole: match.ownerRole,
         effect: match.effect,
         reason: match.reason,
         verifiedPatch: match.verifiedPatch,

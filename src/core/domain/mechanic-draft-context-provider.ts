@@ -271,6 +271,13 @@ function buildActor(
       reason: 'A separate actor hero identity is not present in the scan snapshot.',
     },
     modelName,
+    ...(modelName.state === 'known' && modelName.value !== null
+      ? {
+          modelDisplayName: input.identifiedHeroModels.find(
+            (model) => model.heroName === modelName.value,
+          )?.heroDisplayName,
+        }
+      : {}),
     pickedAbilityNames: [...pickedNames],
     facts,
     factsState: (selfSnapshot

@@ -126,6 +126,12 @@
     "denyComboWeak": "Только запрет — завершает вражескую связку: {{names}}, но слабый пик для вас",
     "pickAsap": "Сообщество: брать сразу — винрейт {{wr}}, обычно уходит к пику {{pick}}",
     "innateMatch": "{innateName}: {reason}",
+    "innateOwner": {
+      "self": "Ваша модель",
+      "teammate": "Модель союзника",
+      "opponent": "Модель противника",
+      "unknown": "Неизвестный владелец"
+    },
     "abilityInteractionMatch": "Синергия: {interaction} срабатывает на событие урона от {partner}.",
     "abilityInteractionTargetDebuff": "На цели уже должен быть наложен соответствующий дебафф.",
     "abilityInteractions": {

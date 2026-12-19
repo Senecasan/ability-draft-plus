@@ -506,6 +506,7 @@ function AbilityTooltipContent({
             reason: t(match.reason),
           })}
           {match.modelDisplayName && <span> · {match.modelDisplayName}</span>}
+          {match.ownerRole && <span> · {t(`tooltip.innateOwner.${match.ownerRole}`)}</span>}
           {match.conditional && <span> · {t('tooltip.innateConditional')}</span>}
           {match.strong && <span> · {t('tooltip.innateStrongIllusion')}</span>}
           {match.requiredAbilities && match.requiredAbilities.length > 0 && (

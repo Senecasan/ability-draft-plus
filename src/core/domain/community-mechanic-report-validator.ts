@@ -132,7 +132,11 @@ function validateEntityReference(
 
   if (value.mappingState === 'mapped') {
     if (value.entityType === 'legacy_facet') {
-      addIssue(issues, path + '.mappingState', 'Legacy facet references are historical only and cannot map to current catalogs.')
+      addIssue(
+        issues,
+        path + '.mappingState',
+        'Legacy facet references are historical only and cannot map to current catalogs.',
+      )
     }
     if (
       !isNonEmptyString(value.canonicalName) ||
@@ -304,10 +308,17 @@ function validateClaim(
   }
 
   const entityReferences = Array.isArray(value.entityRefs) ? value.entityRefs : []
-  const hasLegacyFacetReference = entityReferences.some((entity) => isRecord(entity) && entity.entityType === 'legacy_facet')
-  const hasLegacyFacetClaimKind = value.kind === 'facet_scaling' || value.kind === 'facet_interaction'
+  const hasLegacyFacetReference = entityReferences.some(
+    (entity) => isRecord(entity) && entity.entityType === 'legacy_facet',
+  )
+  const hasLegacyFacetClaimKind =
+    value.kind === 'facet_scaling' || value.kind === 'facet_interaction'
   if ((hasLegacyFacetReference || hasLegacyFacetClaimKind) && value.status !== 'stale') {
-    addIssue(issues, path + '.status', 'Legacy facet claims and references must remain stale historical records.')
+    addIssue(
+      issues,
+      path + '.status',
+      'Legacy facet claims and references must remain stale historical records.',
+    )
   }
 
   validateReproductionPlan(value.reproductionPlan, path + '.reproductionPlan', issues)

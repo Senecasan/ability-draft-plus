@@ -126,6 +126,12 @@
     "denyComboWeak": "Só negar — completa {{names}} do inimigo, mas é fraco para você",
     "pickAsap": "Comunidade: pegue o quanto antes — vence {{wr}}, costuma sair até a escolha {{pick}}",
     "innateMatch": "{innateName}: {reason}",
+    "innateOwner": {
+      "self": "Seu modelo",
+      "teammate": "Modelo aliado",
+      "opponent": "Modelo inimigo",
+      "unknown": "Proprietário desconhecido"
+    },
     "abilityInteractionMatch": "Sinergia: {interaction} reage ao dano causado por {partner}.",
     "abilityInteractionTargetDebuff": "O alvo já precisa estar afetado pelo debuff correspondente.",
     "abilityInteractions": {

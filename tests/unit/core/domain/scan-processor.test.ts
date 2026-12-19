@@ -4,7 +4,12 @@ import { validateAbilityDraftMechanicSnapshot } from '@core/domain/mechanic-snap
 import type { ScanProcessorInput } from '@core/domain/scan-processor'
 import type { ScanResult, AbilityDetail, SlotCoordinate } from '@shared/types'
 import type { InitialScanResults } from '@shared/types/ml'
-import type { DraftSessionState, ScanProcessorDeps, MechanicFactsLookup } from '@core/domain/types'
+import type {
+  DraftSessionState,
+  ScanProcessorDeps,
+  MechanicFactsLookup,
+  IdentifiedHeroModel,
+} from '@core/domain/types'
 import type { MechanicalFact } from '@core/domain/mechanic-fact-model'
 import {
   AGHS_STACK_BOOST,
@@ -1643,7 +1648,7 @@ describe('role-aware suggestions', () => {
     expect(beastmasterRazorback.consolidatedScore).toBe(baseRazorback.consolidatedScore)
   })
 
-  it('surfaces innate matches for every recognized model, not only My Model', () => {
+  it('does not attribute model innates when the model owner seat is unknown', () => {
     const initial = processScanResults(makeInitialScanInput())
     const state: DraftSessionState = {
       ...initial.updatedState,
@@ -1662,6 +1667,7 @@ describe('role-aware suggestions', () => {
             ? { ...model, heroName: 'beastmaster', heroDisplayName: 'Beastmaster' }
             : model,
       ),
+      mySelectedSpotHeroOrder: null,
     }
     const input: ScanProcessorInput = {
       rawResults: [] as ScanResult[],
@@ -1679,15 +1685,93 @@ describe('role-aware suggestions', () => {
       (slot) => slot.name === 'beastmaster_summon_razorback',
     )!
 
-    expect(razorback.innateMatches).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          ruleId: 'beastmaster-inner-beast-player-controlled-units',
-          innateName: 'Inner Beast',
-          modelDisplayName: 'Beastmaster',
-        }),
-      ]),
-    )
+    expect(razorback.innateMatches).toBeUndefined()
+  })
+
+  it('attributes model innates to self, teammate, and opponent draft seats independently', () => {
+    const initial = processScanResults(makeInitialScanInput())
+    const identifiedModel = (heroOrder: number, dbHeroId: number): IdentifiedHeroModel => ({
+      heroOrder,
+      heroName: 'beastmaster',
+      heroDisplayName: 'Beastmaster',
+      dbHeroId,
+      winrate: null,
+      highSkillWinrate: null,
+      pickRate: null,
+      hsPickRate: null,
+      identificationConfidence: 0.99,
+    })
+    const state: DraftSessionState = {
+      ...initial.updatedState,
+      initialPoolAbilitiesCache: {
+        ...initial.updatedState.initialPoolAbilitiesCache,
+        standard: [makeScanResult('beastmaster_summon_razorback', 0, 3, false)],
+      },
+      selectedAbilitiesCache: [
+        makeScanResult('naga_siren_mirror_image', 1, 0, false),
+        makeScanResult('broodmother_spawn_spiderlings', 5, 0, false),
+      ],
+      identifiedHeroModelsCache: [
+        identifiedModel(2, 4),
+        identifiedModel(3, 4),
+        identifiedModel(4, 4),
+      ],
+      mySelectedSpotHeroOrder: 0,
+      mySelectedModelDbHeroId: 4,
+      mySelectedModelHeroOrder: 2,
+    }
+    const input: ScanProcessorInput = {
+      rawResults: [] as ScanResult[],
+      isInitialScan: false,
+      state,
+      modelAssignments: [
+        { poolHeroOrder: 3, playerIndex: 1 },
+        { poolHeroOrder: 4, playerIndex: 5 },
+      ],
+      deps: { ...depsWithRole('off'), tags: mockTags },
+      modelCoords: [makeCoord(0), makeCoord(1)],
+      heroesCoords: [makeCoord(0), makeCoord(1)],
+      heroesParams: { width: 358, height: 170 },
+      targetResolution: '1920x1080',
+      scaleFactor: 1.0,
+    }
+    const { overlayPayload } = processScanResults(input)
+    const poolSummon = overlayPayload.scanData!.standard.find(
+      (slot) => slot.name === 'beastmaster_summon_razorback',
+    )!
+    const teammateIllusion = overlayPayload.scanData!.selectedAbilities.find(
+      (slot) => slot.name === 'naga_siren_mirror_image',
+    )!
+    const opponentSummon = overlayPayload.scanData!.selectedAbilities.find(
+      (slot) => slot.name === 'broodmother_spawn_spiderlings',
+    )!
+
+    const innerBeastMatch = {
+      ruleId: 'beastmaster-inner-beast-player-controlled-units',
+      innateName: 'Inner Beast',
+      modelDisplayName: 'Beastmaster',
+    }
+    expect(poolSummon.innateMatches).toEqual([
+      expect.objectContaining({
+        ...innerBeastMatch,
+        ownerRole: 'self',
+        modelContextId: 'seat:0',
+      }),
+    ])
+    expect(teammateIllusion.innateMatches).toEqual([
+      expect.objectContaining({
+        ...innerBeastMatch,
+        ownerRole: 'teammate',
+        modelContextId: 'seat:1',
+      }),
+    ])
+    expect(opponentSummon.innateMatches).toEqual([
+      expect.objectContaining({
+        ...innerBeastMatch,
+        ownerRole: 'opponent',
+        modelContextId: 'seat:5',
+      }),
+    ])
   })
 
   it('surfaces Naga Mirror Image for Phantom Lancer Illusory Armaments without changing score', () => {

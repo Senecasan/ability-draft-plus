@@ -17,6 +17,7 @@ export interface DraftContextActor {
   heroName: DraftContextValue<string | null>
   /** Known null means no model is selected; unknown means detection is incomplete. */
   modelName: DraftContextValue<string | null>
+  modelDisplayName?: string
   /** Positively identified picked abilities, independent of mechanic-fact coverage. */
   pickedAbilityNames?: readonly string[]
   /** Only facts active for this actor should be supplied. */

@@ -164,11 +164,15 @@ Recheck a record when a patch changes either the innate, the ability, the releva
 
 ## Team model-context matrix foundation
 
-The domain layer exposes `evaluateInnateModelMatrix`. Each supplied context represents one known hero-model actor and can carry a stable context ID, team side, owner ID and role (`self`, `teammate` or `opponent`). It can also restrict the evaluator to that actor's known picked abilities or candidate set, with actor-specific drafted-ability prerequisites.
+The domain layer exposes `evaluateInnateModelMatrix`. Each supplied context represents one known hero-model actor and carries a stable seat ID, team side, owner ID and role (`self`, `teammate` or `opponent`). Contexts are keyed by actor identity rather than hero name alone, so two players using the same model remain separate.
 
-Contexts are keyed by actor/model identity rather than hero name alone. An allied and an enemy player using the same hero model therefore remain distinct, and matches retain owner metadata for downstream team-context reasoning. The caller must supply the actual actors, abilities and mechanics; the evaluator does not invent missing data.
+The live scan now builds these contexts from the accepted draft snapshot and confirmed model assignments:
+- The drafter's selected model is evaluated against the remaining ability pool and the drafter's own recognized picks.
+- Each recognized teammate or opponent model is evaluated only against that seat's own positively identified picks.
+- An unknown drafter seat, unresolved model assignment or unreadable pick does not get filled in by inference. No match is emitted for an actor whose model is unknown.
+- The tooltip identifies the model owner for each innate explanation; actor IDs keep duplicate hero-model matches distinct.
 
-Ability-granted adaptations remain separate: they are evaluated against actual drafted picks through `evaluateInnateModifiers`, not mixed into model-owned innate rules. This matrix is a domain foundation, not a claim that the shipped live scan already evaluates every ally/enemy model and draft permutation.
+Ability-granted adaptations remain separate: they are evaluated against the drafter's own picked abilities through `evaluateInnateModifiers`. These innate explanations remain outside scoring and ranking. This is actor-scoped innate coverage, not a complete cross-team mechanics graph: it does not assert that a model innate owned by one player affects another player's abilities unless the rule's explicit selectors and the runtime ownership context establish that interaction.
 
 Facets are not a current game-mechanics dimension. Historical reports using facet terminology are retained only as `legacy_facet` references with stale status; they cannot map into active mechanic catalogs or feed recommendations.
 

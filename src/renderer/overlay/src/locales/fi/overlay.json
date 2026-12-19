@@ -126,6 +126,12 @@
     "denyComboWeak": "Vain esto — täydentää vihollisen {{names}}, mutta heikko valinta sinulle",
     "pickAsap": "Yhteisö: ota heti — voittaa {{wr}}, yleensä poissa valintaan {{pick}} mennessä",
     "innateMatch": "{innateName}: {reason}",
+    "innateOwner": {
+      "self": "Oma mallisi",
+      "teammate": "Liittolaisen malli",
+      "opponent": "Vastustajan malli",
+      "unknown": "Tuntematon omistaja"
+    },
     "abilityInteractionMatch": "Synergia: {interaction} reagoi kyvyn {partner} aiheuttamaan vahinkoon.",
     "abilityInteractionTargetDebuff": "Kohteella täytyy jo olla vastaava heikennys.",
     "abilityInteractions": {

@@ -126,6 +126,12 @@
     "denyComboWeak": "Deny only — completes the enemy's {{names}}, but a weak pick for you",
     "pickAsap": "Community: pick as soon as possible — wins {{wr}}, usually gone by pick {{pick}}",
     "innateMatch": "{innateName}: {reason}",
+    "innateOwner": {
+      "self": "Your model",
+      "teammate": "Ally model",
+      "opponent": "Enemy model",
+      "unknown": "Unknown owner"
+    },
     "abilityInteractionMatch": "Synergy: {interaction} reacts to damage from {partner}.",
     "abilityInteractionTargetDebuff": "The target must already have the matching debuff.",
     "abilityInteractions": {

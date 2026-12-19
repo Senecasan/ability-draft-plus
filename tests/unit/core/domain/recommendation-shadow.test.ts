@@ -47,11 +47,14 @@ function profileIndex(
   return {
     abilityProfiles: new Map(abilityProfiles.map((profile) => [profile.abilityId, profile])),
     heroProfiles: new Map(heroProfiles.map((profile) => [profile.heroId, profile])),
+    currentPatch: '7.42a',
     diagnostics: {
       abilityProfileCount: abilityProfiles.length,
       heroProfileCount: heroProfiles.length,
       invalidAbilityProfileCount: 0,
       invalidHeroProfileCount: 0,
+      staleAbilityProfileCount: 0,
+      staleHeroProfileCount: 0,
       unknownTagCount: 0,
     },
   }

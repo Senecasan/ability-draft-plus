@@ -58,13 +58,13 @@ describe('adaptLegacyInnateRuleToMechanicalFacts', () => {
       }),
     )
 
-    expect(adaptations).toHaveLength(18)
+    expect(adaptations).toHaveLength(19)
     expect(adaptations.map((adaptation) => adaptation.ruleId)).toEqual(
       INNATE_RULES.map((rule) => rule.id),
     )
     expect(
       adaptations.filter((adaptation) => adaptation.status !== 'no_candidate_match'),
-    ).toHaveLength(15)
+    ).toHaveLength(16)
     expect(
       adaptations
         .filter((adaptation) => adaptation.status === 'no_candidate_match')

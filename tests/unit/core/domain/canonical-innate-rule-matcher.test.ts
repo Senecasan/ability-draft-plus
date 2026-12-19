@@ -212,7 +212,7 @@ describe('canonical innate rule selector parity', () => {
     expect(canonical.map(comparableCanonical)).toEqual(legacy.map(comparableLegacy))
   })
 
-  it('matches all 15 rules with real registry candidates against legacy', () => {
+  it('matches all 16 rules with real registry candidates against legacy', () => {
     const noRegistryCandidateRuleIds = new Set([
       'lone-druid-summon-spirit-bear-savage-roar',
       'lone-druid-summon-spirit-bear-spirit-link',
@@ -222,7 +222,7 @@ describe('canonical innate rule selector parity', () => {
       (rule) => !noRegistryCandidateRuleIds.has(rule.id),
     )
 
-    expect(rulesWithRegistryCandidates).toHaveLength(15)
+    expect(rulesWithRegistryCandidates).toHaveLength(16)
     for (const rule of rulesWithRegistryCandidates) {
       const result = evaluateBoth(rule, {
         legacy: legacyCandidates,

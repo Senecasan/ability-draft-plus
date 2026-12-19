@@ -10,9 +10,9 @@ describe('mechanic migration inventory', () => {
 
   it('keeps the complete current legacy rule registries visible', () => {
     expect(inventory.abilityInteractions.count).toBe(2)
-    expect(inventory.innateRules.count).toBe(18)
+    expect(inventory.innateRules.count).toBe(19)
     expect(inventory.innateRules.byScope).toEqual({
-      hero_model: 11,
+      hero_model: 12,
       ability_granted: 6,
       hero_model_adaptation: 1,
     })
@@ -35,8 +35,8 @@ describe('mechanic migration inventory', () => {
       requiredUpgrade: 'shard',
       procDamagePerEventByLevel: [15, 20, 25, 30],
     })
-    expect(inventory.innateRules.rules).toHaveLength(18)
-    expect(new Set(inventory.innateRules.rules.map((rule) => rule.id)).size).toBe(18)
+    expect(inventory.innateRules.rules).toHaveLength(19)
+    expect(new Set(inventory.innateRules.rules.map((rule) => rule.id)).size).toBe(19)
     expect(
       inventory.innateRules.rules.find(
         (rule) => rule.id === 'phantom-lancer-illusory-armaments-illusion-creators',
@@ -44,9 +44,17 @@ describe('mechanic migration inventory', () => {
     ).toMatchObject({
       effect: 'illusion_damage',
       mechanicSelectors: [
-        { kind: 'illusion', copySources: ['caster', 'ally_heroes'] },
+        { kind: 'illusion', copySources: ['caster'] },
         { kind: 'illusion', copySources: ['target'], conditional: true },
       ],
+    })
+    expect(
+      inventory.innateRules.rules.find(
+        (rule) => rule.id === 'phantom-lancer-illusory-armaments-allied-hero-illusions',
+      ),
+    ).toMatchObject({
+      interactionScope: 'teammates',
+      mechanicSelectors: [{ kind: 'illusion', copySources: ['ally_heroes'] }],
     })
   })
 
@@ -127,10 +135,10 @@ describe('mechanic migration inventory', () => {
   it('builds a complete rule-by-rule matrix from all production registries', () => {
     const matrix = inventory.legacyRuleMatrix
 
-    expect(matrix.entryCount).toBe(24)
+    expect(matrix.entryCount).toBe(25)
     expect(matrix.byFamily).toEqual({
       abilityInteractionRules: 2,
-      innateRules: 18,
+      innateRules: 19,
       draftPlanFamilies: 4,
     })
     expect(
@@ -155,6 +163,11 @@ describe('mechanic migration inventory', () => {
     expect(
       matrix.entries.filter((entry) => entry.family === 'innate_rule').every((entry) => entry.parityStatus === 'partial'),
     ).toBe(true)
+    expect(
+      matrix.entries.find(
+        (entry) => entry.id === 'phantom-lancer-illusory-armaments-allied-hero-illusions',
+      )?.dimensions.ownership.values,
+    ).toContain('interaction scope: teammates')
     expect(
       matrix.entries.find((entry) => entry.id === 'attackCarry')?.parityStatus,
     ).toBe('unsupported')

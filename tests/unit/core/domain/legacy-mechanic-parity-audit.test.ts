@@ -12,11 +12,11 @@ describe('full legacy mechanic parity audit', () => {
       ABILITY_INTERACTION_RULES.length + INNATE_RULES.length + DRAFT_PLAN_KINDS.length,
     )
     expect(audit.summary).toMatchObject({
-      totalSourceEntries: 24,
+      totalSourceEntries: 25,
       abilityInteractionRules: { total: 2, covered: 0, partial: 2, unsupported: 0 },
-      innateRules: { total: 18, covered: 0, partial: 18, unsupported: 0 },
+      innateRules: { total: 19, covered: 0, partial: 19, unsupported: 0 },
       innateRulesByScope: {
-        hero_model: 11,
+        hero_model: 12,
         ability_granted: 6,
         hero_model_adaptation: 1,
       },
@@ -143,7 +143,7 @@ describe('full legacy mechanic parity audit', () => {
     const audit = buildLegacyParityAudit()
     const innateEntries = audit.entries.filter((entry) => entry.family === 'innate_rule')
 
-    expect(innateEntries).toHaveLength(18)
+    expect(innateEntries).toHaveLength(19)
     expect(innateEntries.every((entry) => entry.parityStatus === 'partial')).toBe(true)
     expect(innateEntries.every((entry) => entry.canonicalMatchKind === 'innate_modifier')).toBe(
       true,
@@ -156,8 +156,8 @@ describe('full legacy mechanic parity audit', () => {
       ),
     ).toBe(true)
     expect(audit.innateRuleBridge).toMatchObject({
-      totalRules: 18,
-      canonicalSelectorMatcherReadyRules: 18,
+      totalRules: 19,
+      canonicalSelectorMatcherReadyRules: 19,
       canonicalMatcherReadyRules: 0,
     })
     expect(
@@ -171,8 +171,8 @@ describe('full legacy mechanic parity audit', () => {
     const audit = buildLegacyParityAudit()
 
     expect(audit.innateSelectorFixtureCoverage).toEqual({
-      registryRuleCount: 18,
-      selectorPositiveFixtureCount: 18,
+      registryRuleCount: 19,
+      selectorPositiveFixtureCount: 19,
       positiveFixtureSource: 'selector_derived_synthetic',
       registryAbilityCount: 99,
       noRegistryCandidateRuleIds: [
@@ -188,13 +188,13 @@ describe('full legacy mechanic parity audit', () => {
     const audit = buildLegacyParityAudit()
     const coverage = audit.innateEffectMappingCoverage
 
-    expect(coverage.totalRules).toBe(18)
+    expect(coverage.totalRules).toBe(19)
     expect(coverage.uniqueLegacyEffectCategories).toBe(6)
     expect(coverage.typedEffectMappedRules).toBe(0)
     expect(
       coverage.categories.map(({ legacyEffect, ruleCount }) => [legacyEffect, ruleCount]),
     ).toEqual([
-      ['illusion_damage', 2],
+      ['illusion_damage', 3],
       ['mobility', 1],
       ['spell_damage', 4],
       ['summon_attack_speed', 1],
@@ -216,15 +216,15 @@ describe('full legacy mechanic parity audit', () => {
     const coverage = buildLegacyParityAudit().innateMechanicalFactAdapterCoverage
 
     expect(coverage).toMatchObject({
-      totalRules: 18,
-      rulesWithCandidateMatches: 15,
+      totalRules: 19,
+      rulesWithCandidateMatches: 16,
       rulesWithoutCandidateMatches: 3,
       fullEffectMappings: 0,
       scope: 'links_existing_mechanical_facts_without_inventing_innate_effects',
     })
     expect(coverage.rulesWithMechanicalFactLinks).toBeGreaterThan(0)
     expect(coverage.rulesWithCandidateOnlyLinks).toBeGreaterThan(0)
-    expect(coverage.candidateMatchCount).toBeGreaterThanOrEqual(15)
+    expect(coverage.candidateMatchCount).toBeGreaterThanOrEqual(16)
     expect(coverage.matchedFactCount).toBeGreaterThan(0)
     expect(
       coverage.rules
@@ -262,7 +262,7 @@ describe('full legacy mechanic parity audit', () => {
     const coverage = buildLegacyParityAudit().innateTypedSubeffectCoverage
 
     expect(coverage).toMatchObject({
-      totalRules: 18,
+      totalRules: 19,
       rulesWithTypedSubeffects: 3,
       fullRuleMappings: 0,
       scope: 'verified_typed_subeffects_only_not_full_innate_effect_mapping',
@@ -306,7 +306,7 @@ describe('full legacy mechanic parity audit', () => {
     const coverage = buildLegacyParityAudit().innateTypedTransformationCoverage
 
     expect(coverage).toMatchObject({
-      totalRules: 18,
+      totalRules: 19,
       rulesWithTypedTransformations: 1,
       transformationFactCount: 2,
       fullRuleMappings: 0,

@@ -142,6 +142,7 @@ export interface InnateRuleInventoryItem {
   innateName: string
   effect: InnateRule['effect']
   scope: InnateRuleScope
+  interactionScope: NonNullable<InnateRule['interactionScope']>
   selectionKinds: readonly (
     | 'exact_ability'
     | 'ability_tags'
@@ -309,6 +310,7 @@ function inventoryInnateRule(rule: InnateRule): InnateRuleInventoryItem {
     innateName: rule.innateName,
     effect: rule.effect,
     scope: rule.scope ?? 'hero_model',
+    interactionScope: rule.interactionScope ?? 'owner',
     selectionKinds: selectionKindsForRule(rule),
     abilityNames: [...(rule.abilityNames ?? [])],
     allTags: [...(rule.allTags ?? [])],
@@ -442,7 +444,11 @@ function innateRuleDimensions(rule: InnateRule): LegacyRuleDimensionCoverage {
   const ownershipValues =
     scope === 'ability_granted'
       ? (rule.grantedByAbilityNames ?? []).map((name) => `granted by: ${name}`)
-      : [`hero model: ${rule.heroName}`, `scope: ${scope}`]
+      : [
+          `hero model: ${rule.heroName}`,
+          `scope: ${scope}`,
+          `interaction scope: ${rule.interactionScope ?? 'owner'}`,
+        ]
   const hasExplicitOwner =
     scope === 'ability_granted' ? (rule.grantedByAbilityNames?.length ?? 0) > 0 : true
   const urls = evidenceUrls(rule.evidence)

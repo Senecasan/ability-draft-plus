@@ -36,9 +36,11 @@ export function loadRecommendationProfiles() {
     if (
       parsed.diagnostics.invalidAbilityProfileCount > 0 ||
       parsed.diagnostics.invalidHeroProfileCount > 0 ||
+      parsed.diagnostics.staleAbilityProfileCount > 0 ||
+      parsed.diagnostics.staleHeroProfileCount > 0 ||
       parsed.diagnostics.unknownTagCount > 0
     ) {
-      logger.warn('Recommendation profile parser dropped unsupported or invalid records', {
+      logger.warn('Recommendation profile parser downgraded or dropped unsupported records', {
         invalidAbilityProfiles: parsed.diagnostics.invalidAbilityProfileCount,
         invalidHeroProfiles: parsed.diagnostics.invalidHeroProfileCount,
         staleAbilityProfiles: parsed.diagnostics.staleAbilityProfileCount,

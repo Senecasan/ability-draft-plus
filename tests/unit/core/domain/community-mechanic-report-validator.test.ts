@@ -68,6 +68,7 @@ describe('validateCommunityMechanicReportDataset', () => {
     })
 
     const claims = reportDataset.reports.flatMap((report) => report.claims)
+    const entityRefs = claims.flatMap((claim) => claim.entityRefs)
     expect(reportDataset.reports).toHaveLength(8)
     expect(claims).toHaveLength(31)
     expect(claims.every((claim) => claim.testEnvironment !== undefined)).toBe(true)
@@ -75,7 +76,9 @@ describe('validateCommunityMechanicReportDataset', () => {
     expect(claims.filter((claim) => claim.testEnvironment === 'ability_draft_match')).toHaveLength(4)
     expect(claims.filter((claim) => claim.id.startsWith('reddit-1y9ka44-'))).toHaveLength(2)
     expect(claims.filter((claim) => claim.id.startsWith('reddit-1yhie2f-'))).toHaveLength(8)
-    const dpClaim = claims.find((claim) => claim.id === 'reddit-1y9g5th-death-prophet-witchcraft-attack-interactions')
+    const dpClaim = claims.find(
+      (claim) => claim.id === 'reddit-1y9g5th-death-prophet-witchcraft-attack-interactions',
+    )
     expect(dpClaim?.testEnvironment).toBe('unknown')
     expect(dpClaim?.entityRefs).toContainEqual(
       expect.objectContaining({
@@ -111,7 +114,6 @@ describe('validateCommunityMechanicReportDataset', () => {
     ])
     expect(reportDataset.reports.every((report) => report.reportedPatch === null)).toBe(true)
     expect(claims.find((claim) => claim.matchId === '8588700876')).toBeDefined()
-    const entityRefs = claims.flatMap((claim) => claim.entityRefs)
     expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(72)
     expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(38)
   })

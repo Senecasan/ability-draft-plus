@@ -27,6 +27,13 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
+      - name: Normalize provider formatting (temporary CI diagnostic)
+        run: npx prettier --write src/core/domain/mechanic-draft-context-provider.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prettier-mechanic-draft-context-provider
+          path: src/core/domain/mechanic-draft-context-provider.ts
+          retention-days: 1
       - name: Audit npm dependencies (report)
         shell: pwsh
         run: |

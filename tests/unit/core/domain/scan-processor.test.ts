@@ -1881,7 +1881,15 @@ describe('role-aware suggestions', () => {
       (actor) => actor.id === 'seat:1',
     )
 
+    expect(withModel.mechanicDraftContext.context.self).toMatchObject({
+      state: 'known',
+      value: {
+        id: 'seat:0',
+        modelName: { state: 'known', value: 'phantomlancer' },
+      },
+    })
     expect(teammate?.modelName.state).toBe('unknown')
+    expect(teammate?.pickedAbilityNames).toContain('chaos_knight_phantasm')
     expect(baselineSlot.innateMatches).toBeUndefined()
     expect(teammateSlot.innateMatches).toEqual([
       expect.objectContaining({

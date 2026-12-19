@@ -43,6 +43,8 @@ export interface HeroAbilitySynergyRow {
   abilityInternalName: string
   abilityDisplayName: string
   synergyWinrate: number
+  /** Empirical win-rate lift over baseline, when available. */
+  synergyIncrease?: number | null
   numPicks?: number | null
 }
 
@@ -175,6 +177,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
         abilityInternalName: abilities.name,
         abilityDisplayName: abilities.displayName,
         synergyWinrate: heroAbilitySynergies.synergyWinrate,
+        synergyIncrease: heroAbilitySynergies.synergyIncrease,
         numPicks: heroAbilitySynergies.numPicks,
       })
       .from(heroAbilitySynergies)
@@ -189,6 +192,7 @@ export function createSynergyRepository(db: SQLJsDatabase): SynergyRepository {
       abilityInternalName: row.abilityInternalName,
       abilityDisplayName: row.abilityDisplayName ?? row.abilityInternalName,
       synergyWinrate: row.synergyWinrate,
+      synergyIncrease: row.synergyIncrease,
       numPicks: row.numPicks,
     }))
   }

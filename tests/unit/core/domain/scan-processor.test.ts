@@ -1956,7 +1956,6 @@ describe('role-aware suggestions', () => {
         ownerRole: 'self',
         affectedContextId: 'seat:1',
         affectedOwnerRole: 'teammate',
-        abilityName: 'chaos_knight_phantasm',
         upgrade: 'scepter',
         variantDisplayName: 'Allied hero illusions',
       }),

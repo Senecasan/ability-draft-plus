@@ -44,6 +44,10 @@ jobs:
           retention-days: 7
       - run: npm run typecheck
       - run: npm run lint
+      - name: Prettier formatting diagnostic
+        run: |
+          npx prettier src/core/domain/recommendation-engine.ts src/core/domain/team-strategy.ts --write
+          git diff -- src/core/domain/recommendation-engine.ts src/core/domain/team-strategy.ts
       - run: npm run format:check
       - run: node .agents/skills/i18n-sync/scripts/check-i18n.mjs
       - run: node .agents/skills/quality-and-release/scripts/audit-seed-data.mjs

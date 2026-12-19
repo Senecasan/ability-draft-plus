@@ -81,6 +81,15 @@ Four Electron / Vite targets + one Node worker + standalone Twitch extension sub
 - Preserve Ability Draft-only aliases carried by migrated profile IDs even when absent from ordinary hero_abilities lists. Keep explicit rename aliases reviewable; never guess renames by fuzzy name matching.
 - Windrun remains a statistical performance source. Do not mix win-rate/pick-position data into the game catalogue or use it as a source of mechanical truth.
 
+
+### Unified game-data profile contract
+
+- Generated `resources/data/current/ability_profiles.json` and `hero_profiles.json` are schema v2, self-contained profiles joined to their catalogue identity. The catalogue remains a separate source/diff ledger.
+- Every catalogue ability must have exactly one profile row. Do not equate profile existence with Ability Draft availability: `abilityDraftAvailability: "unknown"` is the safe default until evidence establishes availability.
+- `review.status: "migrated_unverified"` means legacy curated data was carried forward, not revalidated for the pinned gameplay patch. New catalogue records use `unreviewed`; `reviewed` requires a concrete reviewed patch and evidence/confidence.
+- Keep functional ability tags and hero-model tags inside their closed vocabularies. Validate `requires`, `combos`, `with`, `viaUpgrade`, role position lists and model references before snapshot publication.
+- Never synthesize a functional tag, role verdict, Ability Draft availability flag or exact special interaction from a name, description, owner, or profile absence. Missing knowledge is unknown.
+
 ### Localization (`i18n`)
 - **8 supported languages** in `SUPPORTED_LANGUAGES` (`src/shared/constants/defaults.ts`): `en`, `ru`, `zh-CN`, `es`, `pt-BR`, `uk`, `fil`, `fi`, across 10 namespaces (80 JSON files across `control-panel`, `overlay`, `stream`, `picks`).
 - `tests/unit/renderer/i18n-locales.test.ts` fails on any key or interpolation drift from `en`.

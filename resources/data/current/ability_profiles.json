@@ -3,7 +3,7 @@
   "profiles": [
     {
       "abilityId": "abaddon_aphotic_shield",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -15,7 +15,7 @@
     },
     {
       "abilityId": "abaddon_borrowed_time",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "dispel_self",
@@ -28,7 +28,7 @@
     },
     {
       "abilityId": "abaddon_death_coil",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "save_ally"
@@ -37,7 +37,7 @@
     },
     {
       "abilityId": "abaddon_frostmourne",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -49,7 +49,7 @@
     },
     {
       "abilityId": "abyssal_underlord_atrophy_aura",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -59,7 +59,7 @@
     },
     {
       "abilityId": "abyssal_underlord_dark_portal",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "initiation",
@@ -69,7 +69,7 @@
     },
     {
       "abilityId": "abyssal_underlord_firestorm",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -82,7 +82,7 @@
     },
     {
       "abilityId": "abyssal_underlord_pit_of_malice",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -100,7 +100,7 @@
     },
     {
       "abilityId": "alchemist_acid_spray",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -111,7 +111,7 @@
     },
     {
       "abilityId": "alchemist_chemical_rage",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "dispel_self",
@@ -123,7 +123,7 @@
     },
     {
       "abilityId": "alchemist_corrosive_weaponry",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -133,7 +133,7 @@
     },
     {
       "abilityId": "alchemist_unstable_concoction",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "channeled",
@@ -147,7 +147,7 @@
     },
     {
       "abilityId": "ancient_apparition_chilling_touch",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -158,7 +158,7 @@
     },
     {
       "abilityId": "ancient_apparition_cold_feet",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -169,7 +169,7 @@
     },
     {
       "abilityId": "ancient_apparition_ice_blast",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -184,7 +184,7 @@
     },
     {
       "abilityId": "ancient_apparition_ice_vortex",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -194,7 +194,7 @@
     },
     {
       "abilityId": "antimage_blink",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "initiation",
@@ -212,7 +212,7 @@
     },
     {
       "abilityId": "antimage_counterspell",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -222,7 +222,7 @@
     },
     {
       "abilityId": "antimage_mana_break",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -232,7 +232,7 @@
     },
     {
       "abilityId": "antimage_mana_void",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -242,7 +242,7 @@
     },
     {
       "abilityId": "arc_warden_flux",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -252,7 +252,7 @@
     },
     {
       "abilityId": "arc_warden_magnetic_field",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -264,7 +264,7 @@
     },
     {
       "abilityId": "arc_warden_spark_wraith",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -276,7 +276,7 @@
     },
     {
       "abilityId": "axe_battle_hunger",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -286,7 +286,7 @@
     },
     {
       "abilityId": "axe_berserkers_call",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -305,7 +305,7 @@
     },
     {
       "abilityId": "axe_counter_helix",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -321,7 +321,7 @@
     },
     {
       "abilityId": "axe_culling_blade",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -332,7 +332,7 @@
     },
     {
       "abilityId": "bane_brain_sap",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -344,7 +344,7 @@
     },
     {
       "abilityId": "bane_enfeeble",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -354,7 +354,7 @@
     },
     {
       "abilityId": "bane_fiends_grip",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -372,7 +372,7 @@
     },
     {
       "abilityId": "bane_nightmare",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -387,7 +387,7 @@
     },
     {
       "abilityId": "batrider_firefly",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -399,7 +399,7 @@
     },
     {
       "abilityId": "batrider_flamebreak",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -413,7 +413,7 @@
     },
     {
       "abilityId": "batrider_flaming_lasso",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -427,7 +427,7 @@
     },
     {
       "abilityId": "batrider_sticky_napalm",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -438,7 +438,7 @@
     },
     {
       "abilityId": "beastmaster_primal_roar",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -453,7 +453,7 @@
     },
     {
       "abilityId": "beastmaster_summon_raptor",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "soft_cc",
@@ -463,7 +463,7 @@
     },
     {
       "abilityId": "beastmaster_summon_razorback",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "farm_tool",
@@ -475,7 +475,7 @@
     },
     {
       "abilityId": "beastmaster_wild_axes",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -489,7 +489,7 @@
     },
     {
       "abilityId": "bloodseeker_blood_bath",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -503,7 +503,7 @@
     },
     {
       "abilityId": "bloodseeker_bloodrage",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -514,7 +514,7 @@
     },
     {
       "abilityId": "bloodseeker_rupture",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -526,7 +526,7 @@
     },
     {
       "abilityId": "bloodseeker_thirst",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -537,7 +537,7 @@
     },
     {
       "abilityId": "bounty_hunter_jinada",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -549,7 +549,7 @@
     },
     {
       "abilityId": "bounty_hunter_shuriken_toss",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -561,7 +561,7 @@
     },
     {
       "abilityId": "bounty_hunter_track",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_all",
@@ -573,7 +573,7 @@
     },
     {
       "abilityId": "bounty_hunter_wind_walk",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "hard_cc",
@@ -584,7 +584,7 @@
     },
     {
       "abilityId": "brewmaster_cinder_brew",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -595,7 +595,7 @@
     },
     {
       "abilityId": "brewmaster_drunken_brawler",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -605,7 +605,7 @@
     },
     {
       "abilityId": "brewmaster_primal_split",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "hard_cc",
@@ -619,7 +619,7 @@
     },
     {
       "abilityId": "brewmaster_thunder_clap",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -631,7 +631,7 @@
     },
     {
       "abilityId": "bristleback_bristleback",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -641,7 +641,7 @@
     },
     {
       "abilityId": "bristleback_quill_spray",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -656,7 +656,7 @@
     },
     {
       "abilityId": "bristleback_viscous_nasal_goo",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -667,7 +667,7 @@
     },
     {
       "abilityId": "bristleback_warpath",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -677,7 +677,7 @@
     },
     {
       "abilityId": "broodmother_incapacitating_bite",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -689,7 +689,7 @@
     },
     {
       "abilityId": "broodmother_insatiable_hunger",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "good_shard",
@@ -700,7 +700,7 @@
     },
     {
       "abilityId": "broodmother_spawn_spiderlings",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -713,7 +713,7 @@
     },
     {
       "abilityId": "broodmother_spin_web",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -724,7 +724,7 @@
     },
     {
       "abilityId": "centaur_double_edge",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -736,7 +736,7 @@
     },
     {
       "abilityId": "centaur_hoof_stomp",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -748,7 +748,7 @@
     },
     {
       "abilityId": "centaur_return",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -759,7 +759,7 @@
     },
     {
       "abilityId": "centaur_stampede",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -774,7 +774,7 @@
     },
     {
       "abilityId": "chaos_knight_chaos_bolt",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_strong_only",
@@ -784,7 +784,7 @@
     },
     {
       "abilityId": "chaos_knight_chaos_strike",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -796,7 +796,7 @@
     },
     {
       "abilityId": "chaos_knight_phantasm",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "dispel_self",
@@ -808,7 +808,7 @@
     },
     {
       "abilityId": "chaos_knight_reality_rift",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -820,7 +820,7 @@
     },
     {
       "abilityId": "chen_divine_favor",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -831,7 +831,7 @@
     },
     {
       "abilityId": "chen_hand_of_god",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -843,7 +843,7 @@
     },
     {
       "abilityId": "chen_holy_persuasion",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -855,7 +855,7 @@
     },
     {
       "abilityId": "chen_penitence",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -866,7 +866,7 @@
     },
     {
       "abilityId": "clinkz_death_pact",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "farm_tool",
@@ -876,7 +876,7 @@
     },
     {
       "abilityId": "clinkz_searing_arrows",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -886,7 +886,7 @@
     },
     {
       "abilityId": "clinkz_strafe",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -897,7 +897,7 @@
     },
     {
       "abilityId": "clinkz_wind_walk",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "initiation",
@@ -908,7 +908,7 @@
     },
     {
       "abilityId": "crystal_maiden_crystal_nova",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -922,7 +922,7 @@
     },
     {
       "abilityId": "crystal_maiden_freezing_field",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -934,7 +934,7 @@
     },
     {
       "abilityId": "crystal_maiden_frostbite",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -951,7 +951,7 @@
     },
     {
       "abilityId": "dark_seer_ion_shell",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -963,7 +963,7 @@
     },
     {
       "abilityId": "dark_seer_surge",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -975,7 +975,7 @@
     },
     {
       "abilityId": "dark_seer_vacuum",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -990,7 +990,7 @@
     },
     {
       "abilityId": "dark_seer_wall_of_replica",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1004,7 +1004,7 @@
     },
     {
       "abilityId": "dark_willow_bramble_maze",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1016,7 +1016,7 @@
     },
     {
       "abilityId": "dark_willow_cursed_crown",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1028,7 +1028,7 @@
     },
     {
       "abilityId": "dark_willow_shadow_realm",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "nuke",
@@ -1039,7 +1039,7 @@
     },
     {
       "abilityId": "dark_willow_terrorize",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1053,7 +1053,7 @@
     },
     {
       "abilityId": "dawnbreaker_celestial_hammer",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1067,7 +1067,7 @@
     },
     {
       "abilityId": "dawnbreaker_fire_wreath",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1080,7 +1080,7 @@
     },
     {
       "abilityId": "dawnbreaker_luminosity",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1093,7 +1093,7 @@
     },
     {
       "abilityId": "dawnbreaker_solar_guardian",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1110,7 +1110,7 @@
     },
     {
       "abilityId": "dazzle_nothl_projection",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mana_hungry"
@@ -1119,7 +1119,7 @@
     },
     {
       "abilityId": "dazzle_poison_touch",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1130,7 +1130,7 @@
     },
     {
       "abilityId": "dazzle_shadow_wave",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1143,7 +1143,7 @@
     },
     {
       "abilityId": "dazzle_shallow_grave",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -1153,7 +1153,7 @@
     },
     {
       "abilityId": "death_prophet_carrion_swarm",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1165,7 +1165,7 @@
     },
     {
       "abilityId": "death_prophet_exorcism",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1178,7 +1178,7 @@
     },
     {
       "abilityId": "death_prophet_silence",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1189,7 +1189,7 @@
     },
     {
       "abilityId": "death_prophet_spirit_siphon",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "sustain_self"
@@ -1198,7 +1198,7 @@
     },
     {
       "abilityId": "disruptor_glimpse",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "initiation",
@@ -1213,7 +1213,7 @@
     },
     {
       "abilityId": "disruptor_kinetic_field",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1225,7 +1225,7 @@
     },
     {
       "abilityId": "disruptor_static_storm",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1238,7 +1238,7 @@
     },
     {
       "abilityId": "disruptor_thunder_strike",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -1249,7 +1249,7 @@
     },
     {
       "abilityId": "doom_bringer_devour",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "farm_tool",
@@ -1261,7 +1261,7 @@
     },
     {
       "abilityId": "doom_bringer_doom",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -1275,7 +1275,7 @@
     },
     {
       "abilityId": "doom_bringer_infernal_blade",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -1285,7 +1285,7 @@
     },
     {
       "abilityId": "doom_bringer_scorched_earth",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1297,7 +1297,7 @@
     },
     {
       "abilityId": "dragon_knight_breathe_fire",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1309,7 +1309,7 @@
     },
     {
       "abilityId": "dragon_knight_dragon_tail",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_strong_only",
@@ -1320,7 +1320,7 @@
     },
     {
       "abilityId": "dragon_knight_elder_dragon_form",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1335,7 +1335,7 @@
     },
     {
       "abilityId": "dragon_knight_wyrms_wrath",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -1345,7 +1345,7 @@
     },
     {
       "abilityId": "drow_ranger_frost_arrows",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -1356,7 +1356,7 @@
     },
     {
       "abilityId": "drow_ranger_marksmanship",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -1371,7 +1371,7 @@
     },
     {
       "abilityId": "drow_ranger_multishot",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1385,7 +1385,7 @@
     },
     {
       "abilityId": "drow_ranger_wave_of_silence",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1397,7 +1397,7 @@
     },
     {
       "abilityId": "earth_spirit_boulder_smash",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1412,7 +1412,7 @@
     },
     {
       "abilityId": "earth_spirit_geomagnetic_grip",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1424,7 +1424,7 @@
     },
     {
       "abilityId": "earth_spirit_magnetize",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1436,7 +1436,7 @@
     },
     {
       "abilityId": "earth_spirit_rolling_boulder",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1449,7 +1449,7 @@
     },
     {
       "abilityId": "earthshaker_aftershock",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1463,7 +1463,7 @@
     },
     {
       "abilityId": "earthshaker_echo_slam",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1474,7 +1474,7 @@
     },
     {
       "abilityId": "earthshaker_enchant_totem",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -1484,7 +1484,7 @@
     },
     {
       "abilityId": "earthshaker_fissure",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1497,7 +1497,7 @@
     },
     {
       "abilityId": "elder_titan_ancestral_spirit",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -1507,7 +1507,7 @@
     },
     {
       "abilityId": "elder_titan_earth_splitter",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1523,7 +1523,7 @@
     },
     {
       "abilityId": "elder_titan_echo_stomp",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1536,7 +1536,7 @@
     },
     {
       "abilityId": "elder_titan_natural_order",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_magical",
@@ -1549,7 +1549,7 @@
     },
     {
       "abilityId": "ember_spirit_fire_remnant",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1560,7 +1560,7 @@
     },
     {
       "abilityId": "ember_spirit_flame_guard",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1571,7 +1571,7 @@
     },
     {
       "abilityId": "ember_spirit_searing_chains",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1582,7 +1582,7 @@
     },
     {
       "abilityId": "ember_spirit_sleight_of_fist",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1594,7 +1594,7 @@
     },
     {
       "abilityId": "enchantress_enchant",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -1606,7 +1606,7 @@
     },
     {
       "abilityId": "enchantress_impetus",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "ranged_only",
@@ -1616,7 +1616,7 @@
     },
     {
       "abilityId": "enchantress_natures_attendants",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1628,7 +1628,7 @@
     },
     {
       "abilityId": "enchantress_untouchable",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -1641,7 +1641,7 @@
     },
     {
       "abilityId": "enigma_black_hole",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1657,7 +1657,7 @@
     },
     {
       "abilityId": "enigma_demonic_conversion",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "farm_tool",
@@ -1669,7 +1669,7 @@
     },
     {
       "abilityId": "enigma_malefice",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -1680,7 +1680,7 @@
     },
     {
       "abilityId": "enigma_midnight_pulse",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1690,7 +1690,7 @@
     },
     {
       "abilityId": "faceless_void_chronosphere",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1704,7 +1704,7 @@
     },
     {
       "abilityId": "faceless_void_time_dilation",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1715,7 +1715,7 @@
     },
     {
       "abilityId": "faceless_void_time_lock",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -1728,7 +1728,7 @@
     },
     {
       "abilityId": "faceless_void_time_walk",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -1740,7 +1740,7 @@
     },
     {
       "abilityId": "furion_force_of_nature",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "farm_tool",
@@ -1751,7 +1751,7 @@
     },
     {
       "abilityId": "furion_sprout",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "setup_cc",
@@ -1761,7 +1761,7 @@
     },
     {
       "abilityId": "furion_teleportation",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mobility"
@@ -1770,7 +1770,7 @@
     },
     {
       "abilityId": "furion_wrath_of_nature",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -1783,7 +1783,7 @@
     },
     {
       "abilityId": "grimstroke_dark_artistry",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1796,7 +1796,7 @@
     },
     {
       "abilityId": "grimstroke_ink_creature",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "soft_cc"
@@ -1805,7 +1805,7 @@
     },
     {
       "abilityId": "grimstroke_soul_chain",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -1817,7 +1817,7 @@
     },
     {
       "abilityId": "grimstroke_spirit_walk",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1830,7 +1830,7 @@
     },
     {
       "abilityId": "gyrocopter_call_down",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1844,7 +1844,7 @@
     },
     {
       "abilityId": "gyrocopter_flak_cannon",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -1860,7 +1860,7 @@
     },
     {
       "abilityId": "gyrocopter_homing_missile",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_strong_only",
@@ -1877,7 +1877,7 @@
     },
     {
       "abilityId": "gyrocopter_rocket_barrage",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "good_deny",
@@ -1892,7 +1892,7 @@
     },
     {
       "abilityId": "hoodwink_acorn_shot",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "farm_tool",
@@ -1904,7 +1904,7 @@
     },
     {
       "abilityId": "hoodwink_bushwhack",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1917,7 +1917,7 @@
     },
     {
       "abilityId": "hoodwink_scurry",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mobility"
@@ -1926,7 +1926,7 @@
     },
     {
       "abilityId": "hoodwink_sharpshooter",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -1938,7 +1938,7 @@
     },
     {
       "abilityId": "huskar_berserkers_blood",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "good_shard",
@@ -1956,7 +1956,7 @@
     },
     {
       "abilityId": "huskar_burning_spear",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "good_deny",
@@ -1972,7 +1972,7 @@
     },
     {
       "abilityId": "huskar_inner_fire",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -1985,7 +1985,7 @@
     },
     {
       "abilityId": "huskar_life_break",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -1998,7 +1998,7 @@
     },
     {
       "abilityId": "invoker_alacrity_ad",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -2008,7 +2008,7 @@
     },
     {
       "abilityId": "invoker_chaos_meteor_ad",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2021,7 +2021,7 @@
     },
     {
       "abilityId": "invoker_cold_snap_ad",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -2032,7 +2032,7 @@
     },
     {
       "abilityId": "invoker_deafening_blast_ad",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2045,7 +2045,7 @@
     },
     {
       "abilityId": "invoker_emp_ad",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2057,7 +2057,7 @@
     },
     {
       "abilityId": "invoker_forge_spirit_ad",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -2070,7 +2070,7 @@
     },
     {
       "abilityId": "invoker_ghost_walk_ad",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2082,7 +2082,7 @@
     },
     {
       "abilityId": "invoker_ice_wall_ad",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2093,7 +2093,7 @@
     },
     {
       "abilityId": "invoker_sun_strike_ad",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2106,7 +2106,7 @@
     },
     {
       "abilityId": "invoker_tornado_ad",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2120,7 +2120,7 @@
     },
     {
       "abilityId": "jakiro_dual_breath",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2134,7 +2134,7 @@
     },
     {
       "abilityId": "jakiro_ice_path",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2146,7 +2146,7 @@
     },
     {
       "abilityId": "jakiro_liquid_fire",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2157,7 +2157,7 @@
     },
     {
       "abilityId": "jakiro_liquid_ice",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -2167,7 +2167,7 @@
     },
     {
       "abilityId": "jakiro_macropyre",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2179,7 +2179,7 @@
     },
     {
       "abilityId": "juggernaut_blade_dance",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -2189,7 +2189,7 @@
     },
     {
       "abilityId": "juggernaut_blade_fury",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2201,7 +2201,7 @@
     },
     {
       "abilityId": "juggernaut_healing_ward",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2214,7 +2214,7 @@
     },
     {
       "abilityId": "juggernaut_omni_slash",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -2227,7 +2227,7 @@
     },
     {
       "abilityId": "keeper_of_the_light_blinding_light",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2241,7 +2241,7 @@
     },
     {
       "abilityId": "keeper_of_the_light_chakra_magic",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -2252,7 +2252,7 @@
     },
     {
       "abilityId": "keeper_of_the_light_illuminate",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2266,7 +2266,7 @@
     },
     {
       "abilityId": "keeper_of_the_light_spirit_form",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mana_hungry",
@@ -2276,7 +2276,7 @@
     },
     {
       "abilityId": "kez_echo_slash",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2287,7 +2287,7 @@
     },
     {
       "abilityId": "kez_falcon_rush_ad",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mobility",
@@ -2297,7 +2297,7 @@
     },
     {
       "abilityId": "kez_grappling_claw",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "initiation",
@@ -2308,7 +2308,7 @@
     },
     {
       "abilityId": "kez_kazurai_katana",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -2319,7 +2319,7 @@
     },
     {
       "abilityId": "kez_raptor_dance",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2332,7 +2332,7 @@
     },
     {
       "abilityId": "kez_ravens_veil_ad",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mobility",
@@ -2342,7 +2342,7 @@
     },
     {
       "abilityId": "kez_shodo_sai_ad",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "steroid"
@@ -2351,7 +2351,7 @@
     },
     {
       "abilityId": "kez_talon_toss_ad",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "nuke",
@@ -2361,7 +2361,7 @@
     },
     {
       "abilityId": "kunkka_ghostship",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2375,7 +2375,7 @@
     },
     {
       "abilityId": "kunkka_tidebringer",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2387,7 +2387,7 @@
     },
     {
       "abilityId": "kunkka_torrent",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2401,7 +2401,7 @@
     },
     {
       "abilityId": "kunkka_x_marks_the_spot",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "initiation",
@@ -2413,7 +2413,7 @@
     },
     {
       "abilityId": "largo_amphibian_rhapsody",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2426,7 +2426,7 @@
     },
     {
       "abilityId": "largo_catchy_lick",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "dispel_ally",
@@ -2440,7 +2440,7 @@
     },
     {
       "abilityId": "largo_croak_of_genius",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "spell_steroid"
@@ -2449,7 +2449,7 @@
     },
     {
       "abilityId": "largo_frogstomp",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2461,7 +2461,7 @@
     },
     {
       "abilityId": "legion_commander_duel",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -2474,7 +2474,7 @@
     },
     {
       "abilityId": "legion_commander_moment_of_courage",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -2485,7 +2485,7 @@
     },
     {
       "abilityId": "legion_commander_overwhelming_odds",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2495,7 +2495,7 @@
     },
     {
       "abilityId": "legion_commander_press_the_attack",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "dispel_ally",
@@ -2507,7 +2507,7 @@
     },
     {
       "abilityId": "leshrac_diabolic_edict",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2519,7 +2519,7 @@
     },
     {
       "abilityId": "leshrac_lightning_storm",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2531,7 +2531,7 @@
     },
     {
       "abilityId": "leshrac_pulse_nova",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2542,7 +2542,7 @@
     },
     {
       "abilityId": "leshrac_split_earth",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2555,7 +2555,7 @@
     },
     {
       "abilityId": "lich_chain_frost",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2569,7 +2569,7 @@
     },
     {
       "abilityId": "lich_frost_nova",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2583,7 +2583,7 @@
     },
     {
       "abilityId": "lich_frost_shield",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2595,7 +2595,7 @@
     },
     {
       "abilityId": "lich_sinister_gaze",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "channeled",
@@ -2606,7 +2606,7 @@
     },
     {
       "abilityId": "life_stealer_feast",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -2618,7 +2618,7 @@
     },
     {
       "abilityId": "life_stealer_infest",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2633,7 +2633,7 @@
     },
     {
       "abilityId": "life_stealer_open_wounds",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -2644,7 +2644,7 @@
     },
     {
       "abilityId": "life_stealer_rage",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "dispel_self",
@@ -2654,7 +2654,7 @@
     },
     {
       "abilityId": "lina_dragon_slave",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2665,7 +2665,7 @@
     },
     {
       "abilityId": "lina_fiery_soul",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -2675,7 +2675,7 @@
     },
     {
       "abilityId": "lina_laguna_blade",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mana_hungry",
@@ -2685,7 +2685,7 @@
     },
     {
       "abilityId": "lina_light_strike_array",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2698,7 +2698,7 @@
     },
     {
       "abilityId": "lion_finger_of_death",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2710,7 +2710,7 @@
     },
     {
       "abilityId": "lion_impale",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2729,7 +2729,7 @@
     },
     {
       "abilityId": "lion_mana_drain",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "channeled",
@@ -2739,7 +2739,7 @@
     },
     {
       "abilityId": "lion_voodoo",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_strong_only",
@@ -2756,7 +2756,7 @@
     },
     {
       "abilityId": "lone_druid_entangle",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2768,7 +2768,7 @@
     },
     {
       "abilityId": "lone_druid_savage_roar",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2779,7 +2779,7 @@
     },
     {
       "abilityId": "lone_druid_spirit_link",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value"
@@ -2788,7 +2788,7 @@
     },
     {
       "abilityId": "lone_druid_true_form",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "steroid",
@@ -2798,7 +2798,7 @@
     },
     {
       "abilityId": "luna_eclipse",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2813,7 +2813,7 @@
     },
     {
       "abilityId": "luna_lucent_beam",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_strong_only",
@@ -2829,7 +2829,7 @@
     },
     {
       "abilityId": "luna_lunar_orbit",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2842,7 +2842,7 @@
     },
     {
       "abilityId": "luna_moon_glaive",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -2862,7 +2862,7 @@
     },
     {
       "abilityId": "lycan_feral_impulse",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -2873,7 +2873,7 @@
     },
     {
       "abilityId": "lycan_howl",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -2885,7 +2885,7 @@
     },
     {
       "abilityId": "lycan_shapeshift",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mobility",
@@ -2896,7 +2896,7 @@
     },
     {
       "abilityId": "lycan_summon_wolves",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "skill_point_sink",
@@ -2906,7 +2906,7 @@
     },
     {
       "abilityId": "magnataur_empower",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -2920,7 +2920,7 @@
     },
     {
       "abilityId": "magnataur_reverse_polarity",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2936,7 +2936,7 @@
     },
     {
       "abilityId": "magnataur_shockwave",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2950,7 +2950,7 @@
     },
     {
       "abilityId": "magnataur_skewer",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2965,7 +2965,7 @@
     },
     {
       "abilityId": "marci_bodyguard",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -2977,7 +2977,7 @@
     },
     {
       "abilityId": "marci_companion_run",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -2994,7 +2994,7 @@
     },
     {
       "abilityId": "marci_grapple",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3009,7 +3009,7 @@
     },
     {
       "abilityId": "marci_unleash",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3021,7 +3021,7 @@
     },
     {
       "abilityId": "mars_arena_of_blood",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3036,7 +3036,7 @@
     },
     {
       "abilityId": "mars_bulwark",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -3046,7 +3046,7 @@
     },
     {
       "abilityId": "mars_gods_rebuke",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3058,7 +3058,7 @@
     },
     {
       "abilityId": "mars_spear",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3074,7 +3074,7 @@
     },
     {
       "abilityId": "medusa_gorgon_grasp",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3085,7 +3085,7 @@
     },
     {
       "abilityId": "medusa_mystic_snake",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3097,7 +3097,7 @@
     },
     {
       "abilityId": "medusa_split_shot",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3109,7 +3109,7 @@
     },
     {
       "abilityId": "medusa_stone_gaze",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -3123,7 +3123,7 @@
     },
     {
       "abilityId": "meepo_earthbind",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3134,7 +3134,7 @@
     },
     {
       "abilityId": "meepo_poof",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mobility"
@@ -3143,7 +3143,7 @@
     },
     {
       "abilityId": "meepo_ransack",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing"
@@ -3159,7 +3159,7 @@
     },
     {
       "abilityId": "mirana_arrow",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_strong_only",
@@ -3173,7 +3173,7 @@
     },
     {
       "abilityId": "mirana_invis",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -3185,7 +3185,7 @@
     },
     {
       "abilityId": "mirana_leap",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "good_shard",
@@ -3196,7 +3196,7 @@
     },
     {
       "abilityId": "mirana_starfall",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3207,7 +3207,7 @@
     },
     {
       "abilityId": "monkey_king_boundless_strike",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3221,7 +3221,7 @@
     },
     {
       "abilityId": "monkey_king_jingu_mastery",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -3233,7 +3233,7 @@
     },
     {
       "abilityId": "monkey_king_tree_dance",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "initiation",
@@ -3244,7 +3244,7 @@
     },
     {
       "abilityId": "monkey_king_wukongs_command",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3255,7 +3255,7 @@
     },
     {
       "abilityId": "morphling_adaptive_strike_agi",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "hard_cc",
@@ -3266,7 +3266,7 @@
     },
     {
       "abilityId": "morphling_waveform",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3278,7 +3278,7 @@
     },
     {
       "abilityId": "muerta_dead_shot",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3291,7 +3291,7 @@
     },
     {
       "abilityId": "muerta_gunslinger",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -3301,7 +3301,7 @@
     },
     {
       "abilityId": "muerta_pierce_the_veil",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "good_shard",
@@ -3312,7 +3312,7 @@
     },
     {
       "abilityId": "muerta_the_calling",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3325,7 +3325,7 @@
     },
     {
       "abilityId": "naga_siren_ensnare",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -3335,7 +3335,7 @@
     },
     {
       "abilityId": "naga_siren_mirror_image",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "dispel_self",
@@ -3346,7 +3346,7 @@
     },
     {
       "abilityId": "naga_siren_rip_tide",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -3359,7 +3359,7 @@
     },
     {
       "abilityId": "naga_siren_song_of_the_siren",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3373,7 +3373,7 @@
     },
     {
       "abilityId": "necrolyte_death_pulse",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3387,7 +3387,7 @@
     },
     {
       "abilityId": "necrolyte_ghost_shroud",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3399,7 +3399,7 @@
     },
     {
       "abilityId": "necrolyte_heartstopper_aura",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3415,7 +3415,7 @@
     },
     {
       "abilityId": "necrolyte_reapers_scythe",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "hard_cc",
@@ -3426,7 +3426,7 @@
     },
     {
       "abilityId": "nevermore_dark_lord",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -3438,7 +3438,7 @@
     },
     {
       "abilityId": "nevermore_frenzy",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "steroid"
@@ -3447,7 +3447,7 @@
     },
     {
       "abilityId": "nevermore_requiem",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3464,7 +3464,7 @@
     },
     {
       "abilityId": "nevermore_shadowraze2",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3477,7 +3477,7 @@
     },
     {
       "abilityId": "night_stalker_crippling_fear",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3492,7 +3492,7 @@
     },
     {
       "abilityId": "night_stalker_darkness",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mana_hungry",
@@ -3503,7 +3503,7 @@
     },
     {
       "abilityId": "night_stalker_midnight_feast",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -3513,7 +3513,7 @@
     },
     {
       "abilityId": "night_stalker_void",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -3524,7 +3524,7 @@
     },
     {
       "abilityId": "nyx_assassin_impale",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3541,7 +3541,7 @@
     },
     {
       "abilityId": "nyx_assassin_jolt",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "nuke"
@@ -3550,7 +3550,7 @@
     },
     {
       "abilityId": "nyx_assassin_spiked_carapace",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3560,7 +3560,7 @@
     },
     {
       "abilityId": "nyx_assassin_vendetta",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -3572,7 +3572,7 @@
     },
     {
       "abilityId": "obsidian_destroyer_arcane_orb",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "steroid"
@@ -3581,7 +3581,7 @@
     },
     {
       "abilityId": "obsidian_destroyer_astral_imprisonment",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "good_with_rearm",
@@ -3595,7 +3595,7 @@
     },
     {
       "abilityId": "obsidian_destroyer_objurgation",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mana_hungry",
@@ -3605,7 +3605,7 @@
     },
     {
       "abilityId": "obsidian_destroyer_sanity_eclipse",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3617,7 +3617,7 @@
     },
     {
       "abilityId": "ogre_magi_bloodlust",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -3627,7 +3627,7 @@
     },
     {
       "abilityId": "ogre_magi_fireblast",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_strong_only",
@@ -3637,7 +3637,7 @@
     },
     {
       "abilityId": "ogre_magi_ignite",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3649,7 +3649,7 @@
     },
     {
       "abilityId": "omniknight_guardian_angel",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3662,7 +3662,7 @@
     },
     {
       "abilityId": "omniknight_hammer_of_purity",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -3673,7 +3673,7 @@
     },
     {
       "abilityId": "omniknight_martyr",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -3685,7 +3685,7 @@
     },
     {
       "abilityId": "omniknight_purification",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3698,7 +3698,7 @@
     },
     {
       "abilityId": "oracle_false_promise",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -3711,7 +3711,7 @@
     },
     {
       "abilityId": "oracle_fates_edict",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -3722,7 +3722,7 @@
     },
     {
       "abilityId": "oracle_fortunes_end",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3743,7 +3743,7 @@
     },
     {
       "abilityId": "oracle_purifying_flames",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -3755,7 +3755,7 @@
     },
     {
       "abilityId": "pangolier_gyroshell",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3771,7 +3771,7 @@
     },
     {
       "abilityId": "pangolier_lucky_shot",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -3783,7 +3783,7 @@
     },
     {
       "abilityId": "pangolier_shield_crash",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3794,7 +3794,7 @@
     },
     {
       "abilityId": "pangolier_swashbuckle",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3807,7 +3807,7 @@
     },
     {
       "abilityId": "phantom_assassin_coup_de_grace",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -3818,7 +3818,7 @@
     },
     {
       "abilityId": "phantom_assassin_immaterial",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -3828,7 +3828,7 @@
     },
     {
       "abilityId": "phantom_assassin_phantom_strike",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -3840,7 +3840,7 @@
     },
     {
       "abilityId": "phantom_assassin_stifling_dagger",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -3851,7 +3851,7 @@
     },
     {
       "abilityId": "phantom_lancer_doppelwalk",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "dispel_self",
@@ -3867,7 +3867,7 @@
     },
     {
       "abilityId": "phantom_lancer_juxtapose",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "farm_tool",
@@ -3877,7 +3877,7 @@
     },
     {
       "abilityId": "phantom_lancer_phantom_edge",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mobility"
@@ -3886,7 +3886,7 @@
     },
     {
       "abilityId": "phantom_lancer_spirit_lance",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -3897,7 +3897,7 @@
     },
     {
       "abilityId": "phoenix_fire_spirits",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3911,7 +3911,7 @@
     },
     {
       "abilityId": "phoenix_icarus_dive",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3924,7 +3924,7 @@
     },
     {
       "abilityId": "phoenix_sun_ray",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3934,7 +3934,7 @@
     },
     {
       "abilityId": "phoenix_supernova",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3950,7 +3950,7 @@
     },
     {
       "abilityId": "primal_beast_onslaught",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3964,7 +3964,7 @@
     },
     {
       "abilityId": "primal_beast_pulverize",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3978,7 +3978,7 @@
     },
     {
       "abilityId": "primal_beast_trample",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -3989,7 +3989,7 @@
     },
     {
       "abilityId": "primal_beast_uproar",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4001,7 +4001,7 @@
     },
     {
       "abilityId": "puck_dream_coil",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4015,7 +4015,7 @@
     },
     {
       "abilityId": "puck_illusory_orb",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4028,7 +4028,7 @@
     },
     {
       "abilityId": "puck_phase_shift",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "sustain_self"
@@ -4037,7 +4037,7 @@
     },
     {
       "abilityId": "puck_waning_rift",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4050,7 +4050,7 @@
     },
     {
       "abilityId": "pudge_dismember",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -4065,7 +4065,7 @@
     },
     {
       "abilityId": "pudge_flesh_heap",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "sustain_self"
@@ -4074,7 +4074,7 @@
     },
     {
       "abilityId": "pudge_meat_hook",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -4088,7 +4088,7 @@
     },
     {
       "abilityId": "pudge_rot",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4098,7 +4098,7 @@
     },
     {
       "abilityId": "pugna_decrepify",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_magical",
@@ -4110,7 +4110,7 @@
     },
     {
       "abilityId": "pugna_life_drain",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "channeled",
@@ -4123,7 +4123,7 @@
     },
     {
       "abilityId": "pugna_nether_blast",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4134,7 +4134,7 @@
     },
     {
       "abilityId": "pugna_nether_ward",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4145,7 +4145,7 @@
     },
     {
       "abilityId": "queenofpain_blink",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "initiation",
@@ -4163,7 +4163,7 @@
     },
     {
       "abilityId": "queenofpain_scream_of_pain",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4180,7 +4180,7 @@
     },
     {
       "abilityId": "queenofpain_shadow_strike",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -4195,7 +4195,7 @@
     },
     {
       "abilityId": "queenofpain_sonic_wave",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4209,7 +4209,7 @@
     },
     {
       "abilityId": "rattletrap_battery_assault",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4219,7 +4219,7 @@
     },
     {
       "abilityId": "rattletrap_hookshot",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4234,7 +4234,7 @@
     },
     {
       "abilityId": "rattletrap_power_cogs",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4249,7 +4249,7 @@
     },
     {
       "abilityId": "rattletrap_rocket_flare",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4261,7 +4261,7 @@
     },
     {
       "abilityId": "razor_eye_of_the_storm",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -4275,7 +4275,7 @@
     },
     {
       "abilityId": "razor_plasma_field",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4288,7 +4288,7 @@
     },
     {
       "abilityId": "razor_static_link",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -4298,7 +4298,7 @@
     },
     {
       "abilityId": "razor_storm_surge",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4309,7 +4309,7 @@
     },
     {
       "abilityId": "riki_backstab",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -4320,7 +4320,7 @@
     },
     {
       "abilityId": "riki_blink_strike",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -4332,7 +4332,7 @@
     },
     {
       "abilityId": "riki_smoke_screen",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4343,7 +4343,7 @@
     },
     {
       "abilityId": "riki_tricks_of_the_trade",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4354,7 +4354,7 @@
     },
     {
       "abilityId": "ringmaster_impalement",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -4365,7 +4365,7 @@
     },
     {
       "abilityId": "ringmaster_tame_the_beasts",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4378,7 +4378,7 @@
     },
     {
       "abilityId": "ringmaster_the_box",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "save_ally"
@@ -4387,7 +4387,7 @@
     },
     {
       "abilityId": "ringmaster_wheel",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4400,7 +4400,7 @@
     },
     {
       "abilityId": "rubick_arcane_supremacy",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -4413,7 +4413,7 @@
     },
     {
       "abilityId": "rubick_fade_bolt",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4426,7 +4426,7 @@
     },
     {
       "abilityId": "rubick_telekinesis",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4443,7 +4443,7 @@
     },
     {
       "abilityId": "sandking_burrowstrike",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4463,7 +4463,7 @@
     },
     {
       "abilityId": "sandking_epicenter",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4477,7 +4477,7 @@
     },
     {
       "abilityId": "sandking_sand_storm",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4488,7 +4488,7 @@
     },
     {
       "abilityId": "sandking_scorpion_strike",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4500,7 +4500,7 @@
     },
     {
       "abilityId": "shadow_demon_demonic_purge",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -4517,7 +4517,7 @@
     },
     {
       "abilityId": "shadow_demon_disruption",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "hard_cc",
@@ -4533,7 +4533,7 @@
     },
     {
       "abilityId": "shadow_demon_disseminate",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_all",
@@ -4543,7 +4543,7 @@
     },
     {
       "abilityId": "shadow_demon_shadow_poison",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4555,7 +4555,7 @@
     },
     {
       "abilityId": "shadow_shaman_ether_shock",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4566,7 +4566,7 @@
     },
     {
       "abilityId": "shadow_shaman_mass_serpent_ward",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4578,7 +4578,7 @@
     },
     {
       "abilityId": "shadow_shaman_shackles",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "channeled",
@@ -4596,7 +4596,7 @@
     },
     {
       "abilityId": "shadow_shaman_voodoo",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_strong_only",
@@ -4613,7 +4613,7 @@
     },
     {
       "abilityId": "shredder_chakram",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4627,7 +4627,7 @@
     },
     {
       "abilityId": "shredder_reactive_armor",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -4637,7 +4637,7 @@
     },
     {
       "abilityId": "shredder_timber_chain",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4648,7 +4648,7 @@
     },
     {
       "abilityId": "shredder_whirling_death",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4660,7 +4660,7 @@
     },
     {
       "abilityId": "silencer_curse_of_the_silent",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4673,7 +4673,7 @@
     },
     {
       "abilityId": "silencer_glaives_of_wisdom",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "good_shard",
@@ -4683,7 +4683,7 @@
     },
     {
       "abilityId": "silencer_global_silence",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4697,7 +4697,7 @@
     },
     {
       "abilityId": "silencer_last_word",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -4708,7 +4708,7 @@
     },
     {
       "abilityId": "skeleton_king_bone_guard",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -4719,7 +4719,7 @@
     },
     {
       "abilityId": "skeleton_king_hellfire_blast",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_strong_only",
@@ -4731,7 +4731,7 @@
     },
     {
       "abilityId": "skeleton_king_mortal_strike",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -4741,7 +4741,7 @@
     },
     {
       "abilityId": "skeleton_king_reincarnation",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4758,7 +4758,7 @@
     },
     {
       "abilityId": "skywrath_mage_ancient_seal",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_magical",
@@ -4769,7 +4769,7 @@
     },
     {
       "abilityId": "skywrath_mage_arcane_bolt",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "nuke"
@@ -4778,7 +4778,7 @@
     },
     {
       "abilityId": "skywrath_mage_concussive_shot",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4790,7 +4790,7 @@
     },
     {
       "abilityId": "skywrath_mage_mystic_flare",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4801,7 +4801,7 @@
     },
     {
       "abilityId": "slardar_amplify_damage",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -4813,7 +4813,7 @@
     },
     {
       "abilityId": "slardar_bash",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -4826,7 +4826,7 @@
     },
     {
       "abilityId": "slardar_slithereen_crush",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4840,7 +4840,7 @@
     },
     {
       "abilityId": "slardar_sprint",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mobility"
@@ -4849,7 +4849,7 @@
     },
     {
       "abilityId": "slark_dark_pact",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4860,7 +4860,7 @@
     },
     {
       "abilityId": "slark_pounce",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "initiation",
@@ -4871,7 +4871,7 @@
     },
     {
       "abilityId": "slark_saltwater_shiv",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -4882,7 +4882,7 @@
     },
     {
       "abilityId": "slark_shadow_dance",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mobility",
@@ -4901,7 +4901,7 @@
     },
     {
       "abilityId": "snapfire_firesnap_cookie",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4917,7 +4917,7 @@
     },
     {
       "abilityId": "snapfire_lil_shredder",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -4937,7 +4937,7 @@
     },
     {
       "abilityId": "snapfire_mortimer_kisses",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4950,7 +4950,7 @@
     },
     {
       "abilityId": "snapfire_scatterblast",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4963,7 +4963,7 @@
     },
     {
       "abilityId": "sniper_assassinate",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mana_hungry",
@@ -4973,7 +4973,7 @@
     },
     {
       "abilityId": "sniper_headshot",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -4984,7 +4984,7 @@
     },
     {
       "abilityId": "sniper_shrapnel",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -4996,7 +4996,7 @@
     },
     {
       "abilityId": "sniper_take_aim",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -5008,7 +5008,7 @@
     },
     {
       "abilityId": "spectre_dispersion",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5024,7 +5024,7 @@
     },
     {
       "abilityId": "spectre_haunt",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5037,7 +5037,7 @@
     },
     {
       "abilityId": "spectre_shadow_step",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5047,7 +5047,7 @@
     },
     {
       "abilityId": "spectre_spectral_dagger",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5061,7 +5061,7 @@
     },
     {
       "abilityId": "spirit_breaker_bulldoze",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "sustain_self"
@@ -5070,7 +5070,7 @@
     },
     {
       "abilityId": "spirit_breaker_charge_of_darkness",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5087,7 +5087,7 @@
     },
     {
       "abilityId": "spirit_breaker_greater_bash",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5100,7 +5100,7 @@
     },
     {
       "abilityId": "spirit_breaker_nether_strike",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5121,7 +5121,7 @@
     },
     {
       "abilityId": "storm_spirit_ball_lightning",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "good_deny",
@@ -5138,7 +5138,7 @@
     },
     {
       "abilityId": "storm_spirit_electric_vortex",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_strong_only",
@@ -5149,7 +5149,7 @@
     },
     {
       "abilityId": "storm_spirit_overload",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5162,7 +5162,7 @@
     },
     {
       "abilityId": "storm_spirit_static_remnant",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5175,7 +5175,7 @@
     },
     {
       "abilityId": "sven_gods_strength",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mana_hungry",
@@ -5185,7 +5185,7 @@
     },
     {
       "abilityId": "sven_great_cleave",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5200,7 +5200,7 @@
     },
     {
       "abilityId": "sven_storm_bolt",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5218,7 +5218,7 @@
     },
     {
       "abilityId": "sven_warcry",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5230,7 +5230,7 @@
     },
     {
       "abilityId": "techies_land_mines",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_magical",
@@ -5243,7 +5243,7 @@
     },
     {
       "abilityId": "techies_reactive_tazer",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5255,7 +5255,7 @@
     },
     {
       "abilityId": "techies_sticky_bomb",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5270,7 +5270,7 @@
     },
     {
       "abilityId": "techies_suicide",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5285,7 +5285,7 @@
     },
     {
       "abilityId": "templar_assassin_meld",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -5296,7 +5296,7 @@
     },
     {
       "abilityId": "templar_assassin_psi_blades",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5311,7 +5311,7 @@
     },
     {
       "abilityId": "templar_assassin_psionic_trap",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5324,7 +5324,7 @@
     },
     {
       "abilityId": "templar_assassin_refraction",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5336,7 +5336,7 @@
     },
     {
       "abilityId": "terrorblade_conjure_image",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "farm_tool",
@@ -5346,7 +5346,7 @@
     },
     {
       "abilityId": "terrorblade_metamorphosis",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "grants_ranged",
@@ -5359,7 +5359,7 @@
     },
     {
       "abilityId": "terrorblade_reflection",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5374,7 +5374,7 @@
     },
     {
       "abilityId": "terrorblade_sunder",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "save_ally",
@@ -5384,7 +5384,7 @@
     },
     {
       "abilityId": "tidehunter_anchor_smash",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5396,7 +5396,7 @@
     },
     {
       "abilityId": "tidehunter_gush",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -5409,7 +5409,7 @@
     },
     {
       "abilityId": "tidehunter_kraken_shell",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "dispel_self",
@@ -5426,7 +5426,7 @@
     },
     {
       "abilityId": "tidehunter_ravage",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5441,7 +5441,7 @@
     },
     {
       "abilityId": "tinker_deploy_turrets",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mana_hungry",
@@ -5451,7 +5451,7 @@
     },
     {
       "abilityId": "tinker_laser",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -5462,7 +5462,7 @@
     },
     {
       "abilityId": "tinker_march_of_the_machines",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5475,7 +5475,7 @@
     },
     {
       "abilityId": "tinker_rearm",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "channeled",
@@ -5488,7 +5488,7 @@
     },
     {
       "abilityId": "tiny_avalanche",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5510,7 +5510,7 @@
     },
     {
       "abilityId": "tiny_grow",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -5521,7 +5521,7 @@
     },
     {
       "abilityId": "tiny_toss",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5536,7 +5536,7 @@
     },
     {
       "abilityId": "tiny_tree_grab",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5547,7 +5547,7 @@
     },
     {
       "abilityId": "treant_leech_seed",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -5559,7 +5559,7 @@
     },
     {
       "abilityId": "treant_living_armor",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5570,7 +5570,7 @@
     },
     {
       "abilityId": "treant_natures_grasp",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5582,7 +5582,7 @@
     },
     {
       "abilityId": "treant_overgrowth",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5597,7 +5597,7 @@
     },
     {
       "abilityId": "troll_warlord_battle_trance",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "dispel_self",
@@ -5609,7 +5609,7 @@
     },
     {
       "abilityId": "troll_warlord_berserkers_rage",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5620,7 +5620,7 @@
     },
     {
       "abilityId": "troll_warlord_fervor",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value",
@@ -5630,7 +5630,7 @@
     },
     {
       "abilityId": "troll_warlord_whirling_axes_melee",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5645,7 +5645,7 @@
     },
     {
       "abilityId": "troll_warlord_whirling_axes_ranged",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5660,7 +5660,7 @@
     },
     {
       "abilityId": "tusk_ice_shards",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5671,7 +5671,7 @@
     },
     {
       "abilityId": "tusk_snowball",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5692,7 +5692,7 @@
     },
     {
       "abilityId": "tusk_tag_team",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5704,7 +5704,7 @@
     },
     {
       "abilityId": "tusk_walrus_punch",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5717,7 +5717,7 @@
     },
     {
       "abilityId": "undying_decay",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5728,7 +5728,7 @@
     },
     {
       "abilityId": "undying_flesh_golem",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mana_hungry",
@@ -5740,7 +5740,7 @@
     },
     {
       "abilityId": "undying_soul_rip",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "nuke",
@@ -5751,7 +5751,7 @@
     },
     {
       "abilityId": "undying_tombstone",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5771,7 +5771,7 @@
     },
     {
       "abilityId": "ursa_earthshock",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5784,7 +5784,7 @@
     },
     {
       "abilityId": "ursa_enrage",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5795,7 +5795,7 @@
     },
     {
       "abilityId": "ursa_fury_swipes",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5811,7 +5811,7 @@
     },
     {
       "abilityId": "ursa_overpower",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "good_deny",
@@ -5831,7 +5831,7 @@
     },
     {
       "abilityId": "vengefulspirit_command_aura",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5843,7 +5843,7 @@
     },
     {
       "abilityId": "vengefulspirit_magic_missile",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_strong_only",
@@ -5854,7 +5854,7 @@
     },
     {
       "abilityId": "vengefulspirit_nether_swap",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5870,7 +5870,7 @@
     },
     {
       "abilityId": "vengefulspirit_wave_of_terror",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -5882,7 +5882,7 @@
     },
     {
       "abilityId": "venomancer_noxious_plague",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5894,7 +5894,7 @@
     },
     {
       "abilityId": "venomancer_plague_ward",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5905,7 +5905,7 @@
     },
     {
       "abilityId": "venomancer_snakebite",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -5916,7 +5916,7 @@
     },
     {
       "abilityId": "venomancer_venomous_gale",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5928,7 +5928,7 @@
     },
     {
       "abilityId": "viper_corrosive_skin",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5941,7 +5941,7 @@
     },
     {
       "abilityId": "viper_nethertoxin",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -5953,7 +5953,7 @@
     },
     {
       "abilityId": "viper_poison_attack",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_magical",
@@ -5966,7 +5966,7 @@
     },
     {
       "abilityId": "viper_viper_strike",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -5978,7 +5978,7 @@
     },
     {
       "abilityId": "visage_grave_chill",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -5988,7 +5988,7 @@
     },
     {
       "abilityId": "visage_gravekeepers_cloak",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "passive_value"
@@ -5997,7 +5997,7 @@
     },
     {
       "abilityId": "visage_soul_assumption",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "nuke"
@@ -6006,7 +6006,7 @@
     },
     {
       "abilityId": "visage_summon_familiars",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6019,7 +6019,7 @@
     },
     {
       "abilityId": "void_spirit_aether_remnant",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6034,7 +6034,7 @@
     },
     {
       "abilityId": "void_spirit_astral_step",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6054,7 +6054,7 @@
     },
     {
       "abilityId": "void_spirit_dissimilate",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6066,7 +6066,7 @@
     },
     {
       "abilityId": "void_spirit_resonant_pulse",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6077,7 +6077,7 @@
     },
     {
       "abilityId": "warlock_fatal_bonds",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_all",
@@ -6090,7 +6090,7 @@
     },
     {
       "abilityId": "warlock_rain_of_chaos",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6106,7 +6106,7 @@
     },
     {
       "abilityId": "warlock_shadow_word",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6118,7 +6118,7 @@
     },
     {
       "abilityId": "warlock_upheaval",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6131,7 +6131,7 @@
     },
     {
       "abilityId": "weaver_geminate_attack",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -6142,7 +6142,7 @@
     },
     {
       "abilityId": "weaver_shukuchi",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6162,7 +6162,7 @@
     },
     {
       "abilityId": "weaver_the_swarm",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_physical",
@@ -6173,7 +6173,7 @@
     },
     {
       "abilityId": "weaver_time_lapse",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "dispel_self",
@@ -6184,7 +6184,7 @@
     },
     {
       "abilityId": "windrunner_focusfire",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -6194,7 +6194,7 @@
     },
     {
       "abilityId": "windrunner_powershot",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6208,7 +6208,7 @@
     },
     {
       "abilityId": "windrunner_shackleshot",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_strong_only",
@@ -6219,7 +6219,7 @@
     },
     {
       "abilityId": "windrunner_windrun",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "mobility"
@@ -6228,7 +6228,7 @@
     },
     {
       "abilityId": "winter_wyvern_arctic_burn",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "good_aghanims",
@@ -6249,7 +6249,7 @@
     },
     {
       "abilityId": "winter_wyvern_cold_embrace",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -6260,7 +6260,7 @@
     },
     {
       "abilityId": "winter_wyvern_splinter_blast",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6273,7 +6273,7 @@
     },
     {
       "abilityId": "winter_wyvern_winters_curse",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6288,7 +6288,7 @@
     },
     {
       "abilityId": "wisp_overcharge",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "spell_steroid",
@@ -6299,7 +6299,7 @@
     },
     {
       "abilityId": "wisp_relocate",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "initiation",
@@ -6311,7 +6311,7 @@
     },
     {
       "abilityId": "wisp_spirits",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6322,7 +6322,7 @@
     },
     {
       "abilityId": "wisp_tether",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -6334,7 +6334,7 @@
     },
     {
       "abilityId": "witch_doctor_death_ward",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "bkb_piercing",
@@ -6346,7 +6346,7 @@
     },
     {
       "abilityId": "witch_doctor_maledict",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "amp_all",
@@ -6357,7 +6357,7 @@
     },
     {
       "abilityId": "witch_doctor_paralyzing_cask",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6369,7 +6369,7 @@
     },
     {
       "abilityId": "witch_doctor_voodoo_restoration",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6382,7 +6382,7 @@
     },
     {
       "abilityId": "zuus_arc_lightning",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",
@@ -6394,7 +6394,7 @@
     },
     {
       "abilityId": "zuus_heavenly_jump",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "debuff_dispellable",
@@ -6406,7 +6406,7 @@
     },
     {
       "abilityId": "zuus_lightning_bolt",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "good_deny",
@@ -6424,7 +6424,7 @@
     },
     {
       "abilityId": "zuus_thundergods_wrath",
-      "reviewStatus": "reviewed_migrated_seed",
+      "reviewStatus": "migrated_seed",
       "profile": {
         "tags": [
           "aoe",

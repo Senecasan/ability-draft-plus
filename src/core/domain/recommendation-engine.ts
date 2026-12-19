@@ -36,6 +36,11 @@ export interface RecommendationAbilityProfile {
 
 export interface RecommendationHeroProfile {
   heroId: string
+  review: {
+    status: ProfileReviewStatus
+    confidence: 'unverified' | 'low' | 'medium' | 'high'
+    reviewedPatch: string | null
+  }
   model: {
     attackType?: HeroAttackType | null
   }
@@ -144,6 +149,16 @@ function readScore(value: number | null | undefined, label: string): number {
   return clamp01(value)
 }
 
+function hasHardReview(review: {
+  status: ProfileReviewStatus
+  confidence: 'unverified' | 'low' | 'medium' | 'high'
+  reviewedPatch: string | null
+}): boolean {
+  return review.status === 'reviewed' &&
+    (review.confidence === 'medium' || review.confidence === 'high') &&
+    review.reviewedPatch !== null
+}
+
 function profileConfidence(profile: RecommendationAbilityProfile): number {
   if (profile.review.status === 'unreviewed') return 0
   if (profile.review.status === 'migrated_unverified') return 0.55
@@ -202,7 +217,7 @@ function requirementFailures(
 ): string[] {
   // Migrated and unreviewed dependencies may have changed in a later patch.
   // Never hard-gate a candidate on them until the profile was reviewed.
-  if (profile.review.status !== 'reviewed') return []
+  if (!hasHardReview(profile.review)) return []
   return (profile.profile.requires ?? []).filter((requirement) =>
     !requirementSatisfied(requirement, context, abilityProfiles, ownPlayer),
   )
@@ -267,7 +282,7 @@ function calculateCounterScore(
 ): { score: number; partners: string[] } {
   // combos is a directional deny-partner list, not a generic synergy graph.
   // Migrated facts need current-patch review before they can affect this factor.
-  if (profile.review.status !== 'reviewed' || !profile.profile.combos?.length) {
+  if (!hasHardReview(profile.review) || !profile.profile.combos?.length) {
     return { score: NEUTRAL, partners: [] }
   }
   const enemyAbilityIds = new Set(enemyTeam.flatMap((player) => player.abilityIds))
@@ -351,8 +366,10 @@ function evaluateCandidate(args: {
     }
   }
 
+  const abilityProfileReviewed = hasHardReview(profile.review)
   if (profile.abilityDraftAvailability === 'unavailable') {
-    blockedReasons.push('ability_unavailable')
+    if (abilityProfileReviewed) blockedReasons.push('ability_unavailable')
+    else warnings.push('availability_not_patch_verified')
   } else if (profile.abilityDraftAvailability === 'unknown') {
     warnings.push('ability_draft_availability_unknown')
   }
@@ -368,23 +385,26 @@ function evaluateCandidate(args: {
   const confidence = profileConfidence(profile)
   const candidateTags = getEffectiveTags(profile, new Set(ownPlayer.abilityIds))
 
-  if (profile.review.status === 'reviewed' && context.role !== null) {
+  if (abilityProfileReviewed && context.role !== null) {
     if (profile.profile.roleAvoid?.includes(context.role)) blockedReasons.push('role_avoided')
     else if (profile.profile.roleMust?.includes(context.role)) reasons.push('fits_curated_role')
   }
 
-  if (profile.review.status === 'reviewed' && currentModel?.model.attackType &&
+  const modelProfileReviewed = currentModel !== undefined && hasHardReview(currentModel.review)
+  if (abilityProfileReviewed && modelProfileReviewed && currentModel?.model.attackType &&
       isInertOnModel(candidateTags, currentModel.model.attackType)) {
     blockedReasons.push('inert_on_current_model')
-  } else if (profile.review.status !== 'reviewed' &&
-      (candidateTags.has('melee_only') || candidateTags.has('ranged_only'))) {
+  } else if (candidateTags.has('melee_only') || candidateTags.has('ranged_only')) {
     warnings.push('model_restriction_not_patch_verified')
+    if (abilityProfileReviewed && currentModel !== undefined && !modelProfileReviewed) {
+      warnings.push('hero_model_not_patch_verified')
+    }
   }
 
   const unmetRequirements = requirementFailures(profile, context, abilityProfiles, ownPlayer)
   if (unmetRequirements.length > 0) {
     blockedReasons.push(...unmetRequirements.map((requirement) => 'unmet_requirement:' + requirement))
-  } else if (profile.profile.requires?.length && profile.review.status !== 'reviewed') {
+  } else if (profile.profile.requires?.length && !abilityProfileReviewed) {
     warnings.push('requires_not_used_until_patch_review')
   }
 

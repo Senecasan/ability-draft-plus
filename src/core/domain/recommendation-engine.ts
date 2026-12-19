@@ -202,7 +202,10 @@ function requirementSatisfied(
     const requiredTag = requirement.slice('tag:'.length)
     for (const abilityId of [...ownPlayer.abilityIds, ...context.poolAbilityIds]) {
       const profile = abilityProfiles.get(abilityId)
-      if (profile && resolveEffectiveAbilityTags(profile, owned).has(requiredTag as AbilityTag)) return true
+      if (
+        profile &&
+        resolveEffectiveAbilityTags(profile, owned).has(requiredTag as AbilityTag)
+      ) return true
     }
     return false
   }

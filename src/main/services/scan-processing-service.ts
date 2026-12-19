@@ -52,6 +52,7 @@ export function createScanProcessingService(
   slotMapping?: Pick<import('./slot-mapping-service').SlotMappingService, 'onCardTiles'>,
   abilityTags?: import('@core/domain/ability-tags').AbilityTagsLookup,
   mechanicFacts?: import('@core/domain/types').MechanicFactsLookup,
+  recommendationProfiles?: import('@core/domain/recommendation-profile-index').RecommendationProfileIndex,
 ): ScanProcessingService {
   // Enrichment failures must reach the visible overlay: without this broadcast the
   // renderer's scanState stays pinned at 'scanning' with every button disabled.
@@ -71,6 +72,7 @@ export function createScanProcessingService(
   let lastScaleFactor = 1
   let lastModelTileMatches: readonly ModelTileMatch[] | undefined
   let lastShadowComparisonFingerprint: string | null = null
+  let lastRecommendationShadowFingerprint: string | null = null
 
   function upgradeStateKey(upgrades: readonly UpgradeKind[] | undefined): string {
     return upgrades === undefined ? 'unknown' : `known:${[...upgrades].sort().join(',')}`
@@ -143,6 +145,7 @@ export function createScanProcessingService(
           playerStats: dbService.playerStats,
           tags: abilityTags,
           mechanicFacts,
+          recommendationProfiles,
         },
         modelCoords: coords.models_coords ?? [],
         heroesCoords: coords.heroes_coords ?? [],
@@ -182,6 +185,33 @@ export function createScanProcessingService(
           })
         }
         lastShadowComparisonFingerprint = null
+      }
+
+      // Recommendation evaluator is shadow-only: publish a bounded local
+      // diagnostic snapshot when its comparison/coverage changes. Never send
+      // this report to the overlay, DraftStore, or streamer.
+      const recommendationShadow = output.recommendationShadow
+      if (recommendationShadow) {
+        const fingerprint = JSON.stringify(recommendationShadow)
+        if (fingerprint !== lastRecommendationShadowFingerprint) {
+          logger.info('Recommendation shadow evaluation snapshot', {
+            status: recommendationShadow.status,
+            disabledReason: recommendationShadow.disabledReason,
+            coverage: recommendationShadow.coverage,
+            legacyTopPickId: recommendationShadow.legacyTopPickId,
+            shadowTopPickId: recommendationShadow.shadowTopPickId,
+            topPickAgreement: recommendationShadow.topPickAgreement,
+            legacyTopPickRank: recommendationShadow.legacyTopPickRank,
+            shadowTopPickIds: recommendationShadow.shadowTopPickIds,
+            shadowTopCandidates: recommendationShadow.shadowTopCandidates,
+            blockedCandidateCount: recommendationShadow.blockedCandidateCount,
+            blockedCandidates: recommendationShadow.blockedCandidates,
+            topKOverlap: recommendationShadow.topKOverlap,
+            teamNeeds: recommendationShadow.teamNeeds,
+            diagnostics: recommendationShadow.diagnostics,
+          })
+          lastRecommendationShadowFingerprint = fingerprint
+        }
       }
 
       // Update store with new state

@@ -85,6 +85,57 @@ describe('draft team strategy', () => {
     })
   })
 
+  it('counts upgrade-derived capabilities only for players with confirmed ownership', () => {
+    const profiles = new Map([
+      ['shard_control', profile('shard_control', ['reposition_ally'], {
+        profile: {
+          tags: ['reposition_ally'],
+          viaUpgrade: { reposition_ally: 'shard' },
+        },
+      })],
+    ])
+    const teamNeeds: TeamNeed[] = [{
+      key: 'ally_reposition',
+      anyOf: [['reposition_ally']],
+      weight: 1,
+    }]
+    const withoutUpgrade = buildTeamStrategy({
+      context: context({
+        ownTeam: [
+          { playerId: 'player-1', heroModelId: 'my_hero', abilityIds: ['shard_control'] },
+          { playerId: 'player-2', heroModelId: 'ally_hero', abilityIds: [] },
+        ],
+      }),
+      abilityProfiles: profiles,
+      teamNeeds,
+    })
+    const withUpgrade = buildTeamStrategy({
+      context: context({
+        ownTeam: [
+          {
+            playerId: 'player-1',
+            heroModelId: 'my_hero',
+            abilityIds: ['shard_control'],
+            ownedUpgrades: ['shard'],
+          },
+          { playerId: 'player-2', heroModelId: 'ally_hero', abilityIds: [] },
+        ],
+      }),
+      abilityProfiles: profiles,
+      teamNeeds,
+    })
+
+    expect(withoutUpgrade.teamCapabilities.some((item) => item.tag === 'reposition_ally')).toBe(
+      false,
+    )
+    expect(byNeed(withoutUpgrade.needs, 'ally_reposition').currentCount).toBe(0)
+    expect(withUpgrade.teamCapabilities.find((item) => item.tag === 'reposition_ally')).toMatchObject({
+      pickCount: 1,
+      confidenceWeightedCount: 1,
+    })
+    expect(byNeed(withUpgrade.needs, 'ally_reposition').currentCount).toBe(1)
+  })
+
   it('resolves conditional tags against the same owner, not another teammate', () => {
     const profiles = new Map([
       ['blink', profile('blink', ['mobility'])],

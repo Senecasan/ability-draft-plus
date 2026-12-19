@@ -15,6 +15,11 @@ import type {
   IdentifiedHeroModel,
 } from './types'
 import { calculateConsolidatedScore, calculatePersonalizedScore } from './scoring'
+import {
+  buildRecommendationCandidateSignals,
+  buildRecommendationShadow,
+  type RecommendationShadowReport,
+} from './recommendation-shadow'
 import { computeShiftAxes, type ShiftAxes } from './shift-axes'
 import {
   resolveRoleContext,
@@ -163,6 +168,8 @@ export interface ScanProcessorOutput {
   mechanicSnapshot: import('./mechanic-snapshot-contract').AbilityDraftMechanicSnapshot
   /** Internal legacy/canonical diff; never included in the overlay payload. */
   mechanicShadowComparison: MechanicShadowComparisonReport
+  /** Schema-v2 recommendation shadow/parity report; never included in the overlay payload. */
+  recommendationShadow: RecommendationShadowReport
   /**
    * True when a rescan was discarded by the contamination guard (a previously
    * confident pick slot read as unknown — an in-game hover tooltip covered the
@@ -1103,6 +1110,60 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     synergisticPartnersInPool,
   )
 
+  // --- Phase 12.1: Schema-v2 recommendation shadow/parity evaluation ---
+  // This report is retained only in ScanProcessorOutput for main-process
+  // diagnostics. It never feeds legacy score/top-tier selection or overlay data.
+  const recommendationShadow: RecommendationShadowReport = (() => {
+    const shadowArgs = {
+      profileIndex: deps.recommendationProfiles,
+      myPlayerIndex: state.mySelectedSpotHeroOrder,
+      myHeroModelId: myModel?.heroName ?? null,
+      myOwnedUpgrades: input.ownedUpgrades,
+      pickedAbilities: selectedAbilities.flatMap((slot) =>
+        slot.name ? [{ abilityId: slot.name, playerIndex: slot.hero_order }] : [],
+      ),
+      poolAbilityIds: poolNamesArray,
+      identifiedHeroModels: state.identifiedHeroModelsCache,
+      modelAssignments: input.modelAssignments,
+      rolePositions: roleContext?.effectivePositions ?? [],
+      legacyTopPickIds: topTierEntities
+        .filter((entity) => entity.entityType === 'ability')
+        .map((entity) => entity.internalName),
+    }
+
+    // Do not query extra empirical synergy rows when the shadow cannot run.
+    if (deps.recommendationProfiles === undefined || state.mySelectedSpotHeroOrder === null) {
+      return buildRecommendationShadow({ ...shadowArgs, candidates: [] })
+    }
+
+    const ownPickedAbilityIds = [...myPickNames]
+    const batchOwnSynergies = deps.synergies.getHighWinrateCombinationsBatch?.(
+      ownPickedAbilityIds,
+      poolNamesArray,
+    )
+    const abilitySynergiesByPickedAbility = new Map<
+      string,
+      import('@core/database/repositories/synergy-repository').SynergyPartner[]
+    >()
+    for (const abilityId of ownPickedAbilityIds) {
+      abilitySynergiesByPickedAbility.set(
+        abilityId,
+        batchOwnSynergies?.get(abilityId) ??
+          deps.synergies.getHighWinrateCombinations(abilityId, poolNamesArray),
+      )
+    }
+
+    const candidates = buildRecommendationCandidateSignals({
+      poolAbilityIds: poolNamesArray,
+      abilityDetails: abilityDetailsMap,
+      ownPickedAbilityIds,
+      abilitySynergiesByPickedAbility,
+      heroModelId: myModel?.heroName,
+      heroAbilitySynergies: allHeroAbilitySynergies,
+    })
+    return buildRecommendationShadow({ ...shadowArgs, candidates })
+  })()
+
   // --- Phase 12.5: Personally-driven picks (linked Windrun profile) ---
   // Flag entities that made the GENERAL top-tier cut only because personal
   // blending raised their score: re-rank with the personal contribution
@@ -1229,6 +1290,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     mechanicDraftContext,
     mechanicSnapshot,
     mechanicShadowComparison,
+    recommendationShadow,
     rescanRejected,
     rescanRebaselined,
     rescanHasty,

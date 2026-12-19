@@ -13,6 +13,10 @@ import type {
   MechanicFactsLookup,
   IdentifiedHeroModel,
 } from '@core/domain/types'
+import type {
+  RecommendationAbilityProfile,
+  RecommendationHeroProfile,
+} from '@core/domain/recommendation-engine'
 import type { MechanicalFact } from '@core/domain/mechanic-fact-model'
 import {
   AGHS_STACK_BOOST,
@@ -442,8 +446,14 @@ describe('processScanResults', () => {
     })
 
     it('exposes normalized mechanic context separately from the overlay payload', () => {
-      const { mechanicDraftContext, overlayPayload } = processScanResults(makeInitialScanInput())
+      const { mechanicDraftContext, overlayPayload, recommendationShadow } =
+        processScanResults(makeInitialScanInput())
 
+      expect(recommendationShadow).toMatchObject({
+        status: 'disabled',
+        disabledReason: 'profile_index_unavailable',
+      })
+      expect(overlayPayload).not.toHaveProperty('recommendationShadow')
       expect(mechanicDraftContext.context.completeness.self).toBe('unknown')
       expect(mechanicDraftContext.context.completeness.patch).toBe('unknown')
       expect(mechanicDraftContext.coverage).toEqual({
@@ -452,6 +462,125 @@ describe('processScanResults', () => {
         patch: 'unknown',
       })
       expect(overlayPayload).not.toHaveProperty('mechanicDraftContext')
+    })
+
+    it('runs schema-v2 recommendations in shadow while preserving the legacy overlay payload', () => {
+      const input = makeInitialScanInput()
+      const initial = processScanResults(input)
+      const abilityProfiles = new Map<string, RecommendationAbilityProfile>()
+      for (const abilityId of Object.keys(abilityDb)) {
+        abilityProfiles.set(abilityId, {
+          abilityId,
+          abilityDraftAvailability: 'unknown',
+          review: {
+            status: 'reviewed',
+            confidence: 'high',
+            reviewedPatch: '7.42a',
+          },
+          profile: { tags: [] },
+        })
+      }
+      const recommendationProfiles = {
+        abilityProfiles,
+        heroProfiles: new Map<string, RecommendationHeroProfile>(),
+        currentPatch: '7.42a',
+        diagnostics: {
+          abilityProfileCount: abilityProfiles.size,
+          heroProfileCount: 0,
+          invalidAbilityProfileCount: 0,
+          invalidHeroProfileCount: 0,
+          staleAbilityProfileCount: 0,
+          staleHeroProfileCount: 0,
+          unknownTagCount: 0,
+        },
+      }
+
+      const output = processScanResults({
+        ...input,
+        rawResults: [],
+        isInitialScan: false,
+        state: { ...initial.updatedState, mySelectedSpotHeroOrder: 0 },
+        deps: { ...mockDeps, recommendationProfiles },
+      })
+
+      expect(output.recommendationShadow.status).toBe('ready')
+      expect(output.recommendationShadow.coverage.candidateCount).toBeGreaterThan(0)
+      expect(output.recommendationShadow.coverage.candidatesMissingProfiles).toBe(0)
+      expect(output.recommendationShadow.shadowTopPickId).not.toBeNull()
+      expect(output.overlayPayload).not.toHaveProperty('recommendationShadow')
+    })
+
+    it('passes only confirmed local GSI upgrades to upgrade-gated shadow requirements', () => {
+      const input = makeInitialScanInput()
+      const initial = processScanResults(input)
+      const abilityProfiles = new Map<string, RecommendationAbilityProfile>()
+      for (const abilityId of Object.keys(abilityDb)) {
+        abilityProfiles.set(abilityId, {
+          abilityId,
+          abilityDraftAvailability: 'unknown',
+          review: {
+            status: 'reviewed',
+            confidence: 'high',
+            reviewedPatch: '7.42a',
+          },
+          profile:
+            abilityId === 'fireball'
+              ? {
+                  tags: ['reposition_ally'],
+                  viaUpgrade: { reposition_ally: 'shard' },
+                }
+              : abilityId === 'ice_blast'
+                ? { tags: ['nuke'], requires: ['tag:reposition_ally'] }
+                : { tags: [] },
+        })
+      }
+      const recommendationProfiles = {
+        abilityProfiles,
+        heroProfiles: new Map<string, RecommendationHeroProfile>(),
+        currentPatch: '7.42a',
+        diagnostics: {
+          abilityProfileCount: abilityProfiles.size,
+          heroProfileCount: 0,
+          invalidAbilityProfileCount: 0,
+          invalidHeroProfileCount: 0,
+          staleAbilityProfileCount: 0,
+          staleHeroProfileCount: 0,
+          unknownTagCount: 0,
+        },
+      }
+      const state = {
+        ...initial.updatedState,
+        mySelectedSpotHeroOrder: 0,
+        selectedAbilitiesCache: [makeScanResult('fireball', 0, 0, false)],
+        initialPoolAbilitiesCache: {
+          ultimates: initial.updatedState.initialPoolAbilitiesCache.ultimates,
+          standard: initial.updatedState.initialPoolAbilitiesCache.standard.filter(
+            (slot) => slot.name !== 'fireball',
+          ),
+        },
+      }
+      const base = {
+        ...input,
+        rawResults: [],
+        isInitialScan: false,
+        state,
+        deps: { ...mockDeps, recommendationProfiles },
+      }
+      const withoutUpgrade = processScanResults(base)
+      const withShard = processScanResults({ ...base, ownedUpgrades: ['shard'] })
+
+      expect(withoutUpgrade.recommendationShadow.blockedCandidates).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            abilityId: 'ice_blast',
+            blockedReasons: expect.arrayContaining(['unmet_requirement:tag:reposition_ally']),
+          }),
+        ]),
+      )
+      expect(withShard.recommendationShadow.blockedCandidates).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ abilityId: 'ice_blast' })]),
+      )
+      expect(withShard.recommendationShadow.shadowTopPickIds).toContain('ice_blast')
     })
 
     it('uses OCR model assignments when building the scan runtime context', () => {

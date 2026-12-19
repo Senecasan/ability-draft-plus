@@ -123,7 +123,7 @@ function collectCapabilities(
         continue
       }
       const confidence = recommendationProfileConfidence(profile)
-      const tags = resolveEffectiveAbilityTags(profile, owned)
+      const tags = resolveEffectiveAbilityTags(profile, owned, player.ownedUpgrades)
       for (const tag of tags) {
         let summary = capabilities.get(tag)
         if (!summary) {
@@ -180,7 +180,7 @@ function assessPoolSupply(
       unreviewed += 1
       continue
     }
-    const tags = resolveEffectiveAbilityTags(profile, owned)
+    const tags = resolveEffectiveAbilityTags(profile, owned, ownPlayer?.ownedUpgrades)
     for (const [needKey, need] of needs) {
       if (tagsSatisfyNeed(tags, need)) {
         const ids = byNeed.get(needKey) ?? []
@@ -233,7 +233,14 @@ export function buildTeamStrategy(args: {
         for (const abilityId of owned) {
           const profile = abilityProfiles.get(abilityId)
           if (!profile || profile.review.status === 'unreviewed') continue
-          if (!tagsSatisfyNeed(resolveEffectiveAbilityTags(profile, owned), need)) continue
+          if (
+            !tagsSatisfyNeed(
+              resolveEffectiveAbilityTags(profile, owned, player.ownedUpgrades),
+              need,
+            )
+          ) {
+            continue
+          }
           currentCount += 1
           confidenceWeightedCoverage += recommendationProfileConfidence(profile)
         }

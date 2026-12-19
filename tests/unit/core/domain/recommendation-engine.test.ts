@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   recommendNextPick,
+  resolveEffectiveAbilityTags,
   type DraftRecommendationContext,
   type RecommendationAbilityProfile,
   type RecommendationCandidateSignal,
@@ -251,6 +252,22 @@ describe('patch-resilient recommendation engine', () => {
     expect(result.blocked.find((item) => item.abilityId === 'candidate_b')?.blockedReasons).toEqual(
       expect.arrayContaining(['role_avoided', 'inert_on_current_model']),
     )
+  })
+
+  it('keeps Shard and Scepter gated tags inactive until ownership is positively known', () => {
+    const ability = abilityProfile('candidate_a', ['reposition_ally'], {
+      review: { status: 'reviewed', confidence: 'high', reviewedPatch: '7.42a' },
+      profile: {
+        tags: ['reposition_ally'],
+        viaUpgrade: { reposition_ally: 'shard' },
+      },
+    })
+    const owned = new Set<string>()
+
+    expect(resolveEffectiveAbilityTags(ability, owned).has('reposition_ally')).toBe(false)
+    expect(resolveEffectiveAbilityTags(ability, owned, []).has('reposition_ally')).toBe(false)
+    expect(resolveEffectiveAbilityTags(ability, owned, ['shard']).has('reposition_ally')).toBe(true)
+    expect(resolveEffectiveAbilityTags(ability, owned, ['scepter']).has('reposition_ally')).toBe(false)
   })
 
   it('resolves conditional tags against the same player, not the whole team', () => {

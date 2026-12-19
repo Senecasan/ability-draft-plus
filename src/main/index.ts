@@ -11,6 +11,7 @@ import { createScreenshotService } from './services/screenshot-service'
 import { createCachedWindowCaptureService } from './services/cached-window-capture-service'
 import { createScanProcessingService } from './services/scan-processing-service'
 import { loadAbilityTags } from './services/ability-tags-service'
+import { loadRecommendationProfiles } from './services/recommendation-profile-service'
 import { loadMechanicFactsService } from './services/mechanic-facts-service'
 import { createStreamServerService } from './services/stream-server-service'
 import { createIconCacheService } from './services/icon-cache-service'
@@ -199,6 +200,7 @@ app.whenReady().then(async () => {
     slotMappingService,
     loadAbilityTags(),
     mechanicFactsService?.lookup,
+    loadRecommendationProfiles(),
   )
   const appHandlers = createAppStoreHandlers(appStore)
   const bridge = createZustandBridge(appStore, { handlers: appHandlers })

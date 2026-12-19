@@ -249,4 +249,6 @@ export interface ScanProcessorDeps {
   tags?: import('./ability-tags').AbilityTagsLookup
   /** Canonical mechanical facts and current patch for the normalized draft-context provider. */
   mechanicFacts?: MechanicFactsLookup
+  /** Optional schema-v2 profile index for isolated recommendation shadow/parity evaluation. */
+  recommendationProfiles?: import('./recommendation-profile-index').RecommendationProfileIndex
 }

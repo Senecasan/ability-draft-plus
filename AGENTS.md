@@ -101,6 +101,18 @@ Four Electron / Vite targets + one Node worker + standalone Twitch extension sub
 - Any future runtime integration must be a separate change with legacy-parity tests, reviewed-patch coverage checks, and an explanation/reason contract for the overlay.
 
 
+### Recommendation shadow / parity integration
+
+- `src/core/domain/recommendation-profile-index.ts` parses only the generated schema-v2 profile artifacts. Keep the loader in the Electron main process and the parser/adapters in pure `src/core/domain/` code.
+- A missing or malformed profile artifact or manifest disables the shadow evaluator. The profile parser MUST bind review provenance to `manifest.gamePatch`; profiles reviewed against another patch are downgraded to `migrated_unverified` and cannot activate hard constraints. Never silently substitute `ability_tags.json`, infer profile data from ability names, or treat a missing profile as a negative capability.
+- `src/core/domain/recommendation-shadow.ts` is read-only diagnostic plumbing. Its report may be logged by `scan-processing-service.ts`, but MUST NOT enter `OverlayDataPayload`, IPC maps, DraftStore, stream/Twitch projections, legacy scoring, candidate ordering, or UI state.
+- Build shadow candidates exclusively from the accepted, observed, unpicked scan pool. Keep global Windrun ability score, ability-pair synergy lift, hero-model synergy lift, functional profile tags and team needs as separate factors.
+- Use measured `synergyIncrease` rather than raw paired win rate as empirical synergy evidence. Weight multiple pair samples only by their available sample counts; omit unsupported lift values.
+- Preserve schema-v2 `viaUpgrade` metadata. Upgrade-derived capability tags MUST remain inactive unless the corresponding Shard/Scepter ownership is positively observed in the local GSI snapshot; do not infer item ownership for teammates or enemies.
+- Map drafted ability rows to players with `hero_order` and preserve the two five-seat teams. Resolve picked hero models only from a positive model assignment or an explicit local model selection. Never infer ownership from an unassigned pool tile or by elimination.
+- Only a single unambiguous active role may activate role-specific evaluator constraints. Multi-position selections must not be collapsed into a guessed role.
+- Shadow disagreement is diagnostic, not a bug verdict. Do not change or remove legacy score paths until replay-fixture parity, candidate coverage, reason provenance, and explicit promotion approval are completed in a separate stage.
+
 ### Team strategy aggregation
 
 - `src/core/domain/team-strategy.ts` aggregates profile evidence; keep it pure and separate allied and enemy capabilities.

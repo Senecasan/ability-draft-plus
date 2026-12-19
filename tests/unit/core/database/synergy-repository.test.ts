@@ -56,6 +56,7 @@ describe('SynergyRepository', () => {
       )
       const heroRow = isolatedRepo.getAllHeroSynergies(0.1)[0]
       expect(heroRow.numPicks).toBe(654)
+      expect(heroRow.synergyIncrease).toBe(0.16)
     } finally {
       isolated.close()
     }

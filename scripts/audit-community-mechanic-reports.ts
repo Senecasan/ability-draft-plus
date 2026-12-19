@@ -11,9 +11,9 @@ async function main(): Promise<void> {
   const result = validateCommunityMechanicReportDataset(dataset)
 
   if (!result.valid) {
-    process.stderr.write('Community mechanic report validation failed:\\n')
+    process.stderr.write('Community mechanic report validation failed:\n')
     for (const issue of result.issues) {
-      process.stderr.write('  ' + issue.path + ': ' + issue.message + '\\n')
+      process.stderr.write('  ' + issue.path + ': ' + issue.message + '\n')
     }
     process.exitCode = 1
     return
@@ -34,13 +34,13 @@ async function main(): Promise<void> {
       withoutPatchCount +
       ' threads without a reported patch, ' +
       matchIds +
-      ' claims with a Match ID.\\n',
+      ' claims with a Match ID.\n',
   )
 }
 
 main().catch((error: unknown) => {
   process.stderr.write(
-    (error instanceof Error ? (error.stack ?? error.message) : String(error)) + '\\n',
+    (error instanceof Error ? (error.stack ?? error.message) : String(error)) + '\n',
   )
   process.exitCode = 1
 })

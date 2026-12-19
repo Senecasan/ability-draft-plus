@@ -442,8 +442,14 @@ describe('processScanResults', () => {
     })
 
     it('exposes normalized mechanic context separately from the overlay payload', () => {
-      const { mechanicDraftContext, overlayPayload } = processScanResults(makeInitialScanInput())
+      const { mechanicDraftContext, overlayPayload, recommendationShadow } =
+        processScanResults(makeInitialScanInput())
 
+      expect(recommendationShadow).toMatchObject({
+        status: 'disabled',
+        disabledReason: 'profile_index_unavailable',
+      })
+      expect(overlayPayload).not.toHaveProperty('recommendationShadow')
       expect(mechanicDraftContext.context.completeness.self).toBe('unknown')
       expect(mechanicDraftContext.context.completeness.patch).toBe('unknown')
       expect(mechanicDraftContext.coverage).toEqual({

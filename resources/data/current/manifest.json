@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "gamePatch": "7.42a",
-  "generatedAt": "2026-12-19T17:16:27.899Z",
+  "generatedAt": "2026-12-19T17:18:25.297Z",
   "source": {
     "dotaconstants": {
       "repository": "odota/dotaconstants",
@@ -35,8 +35,8 @@
     "abilityProfiles": 513,
     "matchedAbilityProfiles": 513,
     "heroProfiles": 128,
-    "migratedHeroProfiles": 126,
-    "heroesNeedingReview": 2,
+    "migratedHeroProfiles": 127,
+    "heroesNeedingReview": 1,
     "specialInteractions": 0
   },
   "compatibility": {
@@ -44,11 +44,11 @@
     "note": "Shadow snapshot only. Current runtime still loads ability_tags.json and hero_meta.json."
   },
   "artifacts": {
-    "catalog": "a8506488be125479c1540c5f09538efc40e8be725e64e03f216e31ab8e5e7313",
+    "catalog": "5b937fd994fcb52222c419e44acfcb25ee5f8b26600e1cf2895e9a41987d4ba9",
     "abilityProfiles": "1720c5c8554bce69f9dacd73743456fe9524d0a2fbc987d051a70978851202a6",
-    "heroProfiles": "2889e23499383688012a71e16508431485aa730887a4d1849b9dccca284b8e19",
+    "heroProfiles": "ab3cfed4714f0745b112c9100dfd213bcb27b856181c9f771c4a8631ef255cc9",
     "specialInteractions": "d4622dc16331348ac7b240a4c56523b6710c45f8a5ce7848c4ef3684ca9b1d17",
-    "patchChanges": "a3428bdb2375d367f1e0f09917f190d935e96fe05789c93641afbebcec973492"
+    "patchChanges": "f7f7c2e63ff2a5f47c6ce42dc299e6dff8708b798c157a43e30b175893b30122"
   },
   "previousSnapshot": null,
   "notes": [

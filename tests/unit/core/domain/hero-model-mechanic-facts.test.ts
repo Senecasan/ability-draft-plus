@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import { HERO_MODEL_MECHANIC_FACTS } from '@core/domain/hero-model-mechanic-facts'
+
+const factsById = new Map(HERO_MODEL_MECHANIC_FACTS.map((fact) => [fact.id, fact]))
+
+function requiredFact(id: string) {
+  const fact = factsById.get(id)
+  if (!fact) {
+    throw new Error('Missing hero-model mechanic fact: ' + id)
+  }
+  return fact
+}
+
+describe('hero-model mechanic facts', () => {
+  it('keeps canonical fact IDs unique and every fact source-backed', () => {
+    const ids = HERO_MODEL_MECHANIC_FACTS.map((fact) => fact.id)
+
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const fact of HERO_MODEL_MECHANIC_FACTS) {
+      expect(fact.source.kind).toBe('hero_innate')
+      expect(fact.patch.verifiedFrom).toBeTruthy()
+      expect(fact.evidence.state).toBe('verified')
+      expect(fact.evidence.sources.length).toBeGreaterThan(0)
+      expect(fact.evidence.sources.every((source) => source.url && source.reviewedAt)).toBe(true)
+    }
+  })
+
+  it('records Witchcraft as an attack-landed hero-model effect without assuming draft availability', () => {
+    const fact = requiredFact('deathprophet:witchcraft:attack-ghost')
+
+    expect(fact.abilityDraftAvailability).toBe('unknown')
+    expect(fact.trigger).toMatchObject({
+      event: 'attack_landed',
+      sourceAttribution: 'ability_owner',
+    })
+    expect(fact.target).toMatchObject({ team: 'enemy', scope: 'primary_target' })
+    expect(fact.effects.map((effect) => effect.kind)).toEqual(
+      expect.arrayContaining(['damage', 'heal']),
+    )
+    expect(fact.evidence.sources).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          sourceType: 'official_patch_note',
+          url: 'https://www.dota2.com/patches/7.42',
+        }),
+      ]),
+    )
+  })
+
+  it('does not infer Ability Draft innate availability from ordinary hero documentation', () => {
+    const unverifiedDraftAvailabilityIds = [
+      'earthshaker:slugger:death-projectile',
+      'skywrathmage:shield-of-the-scion:damage-stack',
+      'chen:zealot:controlled-unit-bonuses',
+      'chen:zealot:anointed-zealot',
+      'visage:silent-as-the-grave:flying-movement',
+    ]
+
+    for (const id of unverifiedDraftAvailabilityIds) {
+      expect(requiredFact(id).abilityDraftAvailability).toBe('unknown')
+    }
+  })
+
+  it('distinguishes Visage flying movement from flying vision', () => {
+    const fact = requiredFact('visage:silent-as-the-grave:flying-movement')
+    const notes = fact.effects.map((effect) => effect.notes ?? '').join(' ')
+
+    expect(notes).toContain('flying movement')
+    expect(notes).toContain('not a grant of flying vision')
+  })
+
+  it('keeps Chen Zealot recipients scoped to Chen-controlled creeps', () => {
+    const passive = requiredFact('chen:zealot:controlled-unit-bonuses')
+    const targets = passive.effects.map((effect) => effect.target)
+
+    expect(passive.abilityDraftAvailability).toBe('unknown')
+    expect(targets.length).toBeGreaterThan(0)
+    expect(
+      targets.every(
+        (target) =>
+          target?.scope === 'controlled_units' &&
+          target.team === 'ally' &&
+          target.ownership === 'caster_controlled' &&
+          target.unitTypes?.includes('controlled_creep'),
+      ),
+    ).toBe(true)
+  })
+
+  it('models Shield of the Scion as qualifying damage events rather than casts alone', () => {
+    const fact = requiredFact('skywrathmage:shield-of-the-scion:damage-stack')
+
+    expect(fact.trigger.event).toBe('damage_dealt')
+    expect(fact.trigger.damageEventFilter).toMatchObject({
+      sourceAttribution: 'ability_owner',
+      targetTeams: ['enemy'],
+      excludedDamageProperties: ['hp_removal', 'item_source'],
+    })
+    expect(fact.abilityDraftAvailability).toBe('unknown')
+  })
+})

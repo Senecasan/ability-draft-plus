@@ -546,6 +546,12 @@ describe('processScanResults', () => {
         ...initial.updatedState,
         mySelectedSpotHeroOrder: 0,
         selectedAbilitiesCache: [makeScanResult('fireball', 0, 0, false)],
+        initialPoolAbilitiesCache: {
+          ultimates: initial.updatedState.initialPoolAbilitiesCache.ultimates,
+          standard: initial.updatedState.initialPoolAbilitiesCache.standard.filter(
+            (slot) => slot.name !== 'fireball',
+          ),
+        },
       }
       const base = {
         ...input,

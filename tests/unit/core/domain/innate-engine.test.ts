@@ -1618,3 +1618,60 @@ describe('directed cross-model interaction scopes', () => {
     })
   })
 })
+
+
+describe('verified cross-model rule scopes', () => {
+  it('matches Phantom Lancer innate on a teammate-owned Chaos Knight Scepter illusion of allied heroes', () => {
+    const results = evaluateInnateModelMatrix({
+      modelContexts: [
+        {
+          contextId: 'phantom-lancer-seat',
+          heroName: 'phantomlancer',
+          ownerSide: 'friendly',
+          ownerId: 'phantom-lancer-seat',
+          ownerRole: 'self',
+          candidateAbilityNames: [],
+          draftedAbilityNames: [],
+        },
+        {
+          contextId: 'chaos-knight-teammate-seat',
+          heroName: null,
+          ownerSide: 'friendly',
+          ownerId: 'chaos-knight-teammate-seat',
+          ownerRole: 'teammate',
+          candidateAbilityNames: ['chaos_knight_phantasm'],
+          draftedAbilityNames: [],
+        },
+        {
+          contextId: 'enemy-chaos-knight-seat',
+          heroName: null,
+          ownerSide: 'enemy',
+          ownerId: 'enemy-chaos-knight-seat',
+          ownerRole: 'opponent',
+          candidateAbilityNames: ['chaos_knight_phantasm'],
+          draftedAbilityNames: [],
+        },
+      ],
+      candidates: [
+        {
+          abilityName: 'chaos_knight_phantasm',
+          displayName: 'Phantasm',
+          mechanics: getInnateAbilityMechanics('chaos_knight_phantasm'),
+        },
+      ],
+      rules: INNATE_RULES,
+    })
+
+    expect(results).toHaveLength(1)
+    expect(results[0]).toMatchObject({
+      ruleId: 'phantom-lancer-illusory-armaments-allied-hero-illusions',
+      modelContextId: 'phantom-lancer-seat',
+      ownerRole: 'self',
+      affectedContextId: 'chaos-knight-teammate-seat',
+      affectedOwnerRole: 'teammate',
+      abilityName: 'chaos_knight_phantasm',
+      upgrade: 'scepter',
+      variantDisplayName: 'Allied hero illusions',
+    })
+  })
+})

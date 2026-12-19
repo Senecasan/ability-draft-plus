@@ -13,7 +13,7 @@ export const INNATE_RULES: readonly InnateRule[] = [
     mechanicSelectors: [
       {
         kind: 'illusion',
-        copySources: ['caster', 'ally_heroes'],
+        copySources: ['caster'],
         reason: 'tooltip.innateReasons.phantomLancerIllusions',
       },
       {
@@ -27,7 +27,25 @@ export const INNATE_RULES: readonly InnateRule[] = [
     reason: 'tooltip.innateReasons.phantomLancerIllusions',
     verifiedPatch: '7.42a',
     evidence:
-      'https://liquipedia.net/dota2/Phantom_Lancer — Illusory Armaments applies to Azwraith illusions when created; the selector distinguishes caster copies from target-copy abilities.',
+      'https://liquipedia.net/dota2/Phantom_Lancer — Illusory Armaments applies to Azwraith illusions when created; this owner-scoped selector covers caster-created illusions.',
+  },
+  {
+    heroName: 'phantomlancer',
+    id: 'phantom-lancer-illusory-armaments-allied-hero-illusions',
+    innateName: 'Illusory Armaments',
+    effect: 'illusion_damage',
+    interactionScope: 'teammates',
+    mechanicSelectors: [
+      {
+        kind: 'illusion',
+        copySources: ['ally_heroes'],
+        reason: 'tooltip.innateReasons.phantomLancerIllusions',
+      },
+    ],
+    reason: 'tooltip.innateReasons.phantomLancerIllusions',
+    verifiedPatch: '7.42a',
+    evidence:
+      'https://liquipedia.net/dota2/Phantom_Lancer — Illusory Armaments applies to illusions of Azwraith when created; https://liquipedia.net/dota2/Chaos_Knight — Phantasm with Aghanim\'s Scepter creates an illusion of each allied hero, including an allied Phantom Lancer.',
   },
   {
     heroName: 'terrorblade',

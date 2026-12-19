@@ -15,7 +15,7 @@ import type {
 // Rules are deliberately supplied by the caller: this module contains no
 // guessed patch mechanics and does not add a second statistical score layer.
 
-export type InnateModelInteractionScope = 'owner' | 'team' | 'opponents' | 'all'
+export type InnateModelInteractionScope = 'owner' | 'team' | 'teammates' | 'opponents' | 'all'
 
 export type InnateEffectKind =
   | 'spell_damage'
@@ -394,7 +394,7 @@ function canModelInteractWithTarget(
   const targetId = getInnateModelContextId(target)
   const sameActor = sourceId === targetId
   if (scope === 'owner') return sameActor
-  if (sameActor) return scope !== 'opponents'
+  if (sameActor) return scope === 'team' || scope === 'all'
 
   const sourceSide = source.ownerSide
   const targetSide = target.ownerSide
@@ -402,7 +402,7 @@ function canModelInteractWithTarget(
     (sourceSide === 'friendly' || sourceSide === 'enemy') &&
     (targetSide === 'friendly' || targetSide === 'enemy')
   if (!sidesKnown) return false
-  if (scope === 'team') return sourceSide === targetSide
+  if (scope === 'team' || scope === 'teammates') return sourceSide === targetSide
   if (scope === 'opponents') return sourceSide !== targetSide
   return scope === 'all'
 }

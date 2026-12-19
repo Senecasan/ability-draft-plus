@@ -1467,6 +1467,21 @@ describe('ABILITY_DRAFT_COMMUNITY_EVIDENCE', () => {
 
 
 describe('directed cross-model interaction scopes', () => {
+  it('keeps production cross-owner rules limited to the reviewed teammate illusion case', () => {
+    const crossOwnerRules = INNATE_RULES.filter(
+      (rule) => rule.interactionScope !== undefined && rule.interactionScope !== 'owner',
+    )
+
+    expect(crossOwnerRules.map((rule) => rule.id)).toEqual([
+      'phantom-lancer-illusory-armaments-allied-hero-illusions',
+    ])
+    expect(crossOwnerRules[0]).toMatchObject({
+      interactionScope: 'teammates',
+      mechanicSelectors: [{ kind: 'illusion', copySources: ['ally_heroes'] }],
+    })
+    expect(crossOwnerRules[0].evidence).toContain('Phantasm with Aghanim')
+  })
+
   it('routes team and opponent model effects to the correct ability owners', () => {
     const teamRule: InnateRule = {
       ...exactMatchRule,

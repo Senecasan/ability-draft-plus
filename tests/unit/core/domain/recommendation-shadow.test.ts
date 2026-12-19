@@ -250,6 +250,43 @@ describe('recommendation shadow adapter', () => {
     expect(report.shadowTopPickId).toBe('pool_spell')
   })
 
+  it('activates upgrade-derived same-team requirements only from the local GSI snapshot', () => {
+    const index = profileIndex([
+      abilityProfile('picked_shard_ability', ['reposition_ally'], {
+        profile: {
+          tags: ['reposition_ally'],
+          viaUpgrade: { reposition_ally: 'shard' },
+        },
+      }),
+      abilityProfile('candidate', ['nuke'], {
+        profile: { tags: ['nuke'], requires: ['tag:reposition_ally'] },
+      }),
+    ])
+    const args = {
+      profileIndex: index,
+      myPlayerIndex: 0,
+      myHeroModelId: null,
+      pickedAbilities: [{ abilityId: 'picked_shard_ability', playerIndex: 0 }],
+      poolAbilityIds: ['candidate'],
+      identifiedHeroModels: [],
+      candidates: [{ abilityId: 'candidate', statisticalScore: 0.8 }],
+      rolePositions: [],
+      legacyTopPickIds: [],
+    }
+    const withoutGsi = buildRecommendationShadow(args)
+    const withShard = buildRecommendationShadow({
+      ...args,
+      myOwnedUpgrades: ['shard'],
+    })
+
+    expect(withoutGsi.shadowTopPickId).toBeNull()
+    expect(withoutGsi.blockedCandidates[0]?.blockedReasons).toContain(
+      'unmet_requirement:tag:reposition_ally',
+    )
+    expect(withShard.shadowTopPickId).toBe('candidate')
+    expect(withShard.blockedCandidateCount).toBe(0)
+  })
+
   it('disables shadow scoring when profiles or the local player seat are unavailable', () => {
     const noProfiles = buildRecommendationShadow({
       myPlayerIndex: 0,

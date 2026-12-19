@@ -630,10 +630,10 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       ? deps.tags.getHeroAttackType(myModel.heroName)
       : undefined
 
-  // Model-owned innates are evaluated only for actors whose model and seat are
-  // positively identified. The user's model can annotate the remaining pool;
-  // teammates' and opponents' models are restricted to their own known picks.
-  // These are explanatory matches only and never alter statistical scoring.
+  // Every positively seated actor is a potential target; only recognized hero
+  // models can be innate sources. The model rule's interactionScope decides
+  // whether another actor's picks can be affected. Self also owns the unpicked pool.
+  // These explanations never alter statistical scoring.
   const innateMatchesByAbility = new Map<string, InnateMatch[]>()
   const addInnateMatch = (match: InnateMatch): void => {
     const existing = innateMatchesByAbility.get(match.abilityName) ?? []
@@ -674,7 +674,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     ownerRole: 'self' | 'teammate' | 'opponent',
     includeCandidatePool: boolean,
   ): void => {
-    if (actor.modelName.state !== 'known' || actor.modelName.value === null) return
+    const modelName = actor.modelName.state === 'known' ? actor.modelName.value : null
     const draftedAbilityNames = actor.pickedAbilityNames ?? []
     const candidateAbilityNames = new Set(draftedAbilityNames)
     if (includeCandidatePool) {
@@ -682,7 +682,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     }
     modelContexts.push({
       contextId: actor.id,
-      heroName: actor.modelName.value,
+      heroName: modelName,
       heroDisplayName: actor.modelDisplayName,
       ownerSide,
       ownerId: actor.id,
@@ -2014,6 +2014,10 @@ function enrichSlots(
         modelDisplayName: match.modelDisplayName,
         modelContextId: match.modelContextId,
         ownerRole: match.ownerRole,
+        affectedContextId: match.affectedContextId,
+        affectedOwnerSide: match.affectedOwnerSide,
+        affectedOwnerId: match.affectedOwnerId,
+        affectedOwnerRole: match.affectedOwnerRole,
         effect: match.effect,
         reason: match.reason,
         verifiedPatch: match.verifiedPatch,

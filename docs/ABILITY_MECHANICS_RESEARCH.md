@@ -55,7 +55,7 @@ The eventual interaction graph must distinguish at least these contexts:
 
 Skywrath Mage's Shield of the Scion now has a typed rule for verified magical damage instances against enemy heroes. The scan converts existing verified damage-profile components into `damage` mechanic facts; with the current 0 verified damage profiles, it deliberately emits no speculative matches.
 
-The scan pipeline evaluates model-bound rules against the current selected model and evaluates Ability Draft innate adaptations when their activating ability is among the user's own drafted picks. It does not yet calculate the complete cross-product of all allied/enemy models, their innates, and every other player's draft. That is a separate implementation milestone; do not describe the current behavior as full model-pair coverage.
+The scan pipeline evaluates model-bound rules as directed source/target actor pairs. A recognized hero model is the source; the affected ability remains attributed to its positively identified player seat. The target actor may have an unknown hero model, but cross-seat evaluation requires known team sides. Each rule defaults to owner-only; `team`, `opponents` and `all` scopes must be explicitly declared and evidence-reviewed. The graph plumbing is implemented, but no current curated rule opts into a cross-owner scope, so this is not yet full gameplay model-pair coverage.
 
 ## Example: illusion sources are not interchangeable
 
@@ -87,7 +87,7 @@ Snapshot: `feature/innate-hero-synergy`, audited against the repository's shippe
 | Separate Ability Draft innate grants | 2 | Bane/Nightmare and Tinker/Rearm are registered ability-granted effects, not rules for Bane's Ichor of Nyctasha or Tinker's Eureka!. |
 | Generated damage profiles | 0 | The separate per-ability damage-profile generator remains empty. Four manually reviewed Zeus spell facts plus seven reviewed damage-event source abilities (Batrider Firefly/Flamebreak, Jakiro Dual Breath/Liquid Fire/Macropyre, Kunkka Torrent and Sand King Sand Storm) live in the mechanic index, not in generated profiles. |
 | Full ability dossiers | 0 | A partial mechanic fact must not be called a complete ability review. |
-| Cross-model team interaction graph | Not implemented | Current evaluation is selected-model-centric and does not compute the full allied/enemy model cross-product. |
+| Cross-model team interaction graph | Directed graph foundation implemented; no curated rule currently opts into cross-owner scope | Cross-player matches require explicit rule scope and positively identified team sides; unknown ownership is excluded. |
 
 ### Coverage update — December 15, 2026
 
@@ -137,7 +137,7 @@ The working mechanic is therefore model-bound and already has one direct non-nat
 The model-bound Mouth of Madness rule and `PENDING_INNATE_HERO_PROFILES` entry are now registered. The engine can match direct and periodic enemy spell-damage events on the Bex model, and the curated index now records Torrent's 0.2-second cadence plus Sand Storm's 0.2-second cadence and 80/100/120/140 events by ability level (after its 7.37e duration change). However, the generated hero roster still has 127 entries and omits Bex, so the current fork cannot identify the model end-to-end; the rule remains dormant until the upstream hero/ability data and classifier are refreshed. Sand Storm's Madness interaction remains a community-reported lead, not a user-reproduced test. Do not hand-edit generated hero/model artifacts or claim shipped Bex recommendation support.
 
 The reproduction checklist and candidate test matrix are maintained in [ABILITY_DRAFT_COMMUNITY_SOURCES.md](ABILITY_DRAFT_COMMUNITY_SOURCES.md).
-The next major implementation milestone remains the cross-model interaction graph for self, ally and enemy contexts. Until that is implemented and independently validated in Ability Draft, do not describe the current scanner as full model-pair coverage.
+The directed cross-model graph foundation is now implemented for self, teammate and opponent actor contexts. Remaining work is evidence review: identify specific innates whose effects cross player ownership, declare the narrowest valid `interactionScope`, and reproduce each rule in Ability Draft before describing it as active cross-model coverage.
 
 ## Evidence and promotion rules
 
@@ -162,17 +162,19 @@ Recheck a record when a patch changes either the innate, the ability, the releva
 7. Only then allow a confirmed mechanical interaction to affect recommendation scoring. Until then, show explanations as mechanical evidence and keep them separate from observational synergy scores.
 
 
-## Team model-context matrix foundation
+## Directed cross-model interaction graph
 
-The domain layer exposes `evaluateInnateModelMatrix`. Each supplied context represents one known hero-model actor and carries a stable seat ID, team side, owner ID and role (`self`, `teammate` or `opponent`). Contexts are keyed by actor identity rather than hero name alone, so two players using the same model remain separate.
+The domain layer exposes `evaluateInnateModelMatrix` as a directed model-owner -> ability-owner graph. Every positively seated actor is retained as a potential target and carries a stable seat ID, side and role (`self`, `teammate` or `opponent`). Only actors with a positively identified hero model can be sources. A target actor may have an unknown model while still owning recognized drafted abilities. Actor IDs keep duplicate hero-model choices distinct.
 
-The live scan now builds these contexts from the accepted draft snapshot and confirmed model assignments:
-- The drafter's selected model is evaluated against the remaining ability pool and the drafter's own recognized picks.
-- Each recognized teammate or opponent model is evaluated only against that seat's own positively identified picks.
-- If the drafter's seat is unknown, no self owner/model context is created, even if a model selection value is cached; the system does not guess whether that model belongs to the current drafter. An unresolved model or player-to-model assignment remains excluded. Teammate/opponent models require explicit seat assignments.
-- The tooltip identifies the model owner for each innate explanation; actor IDs keep duplicate hero-model matches distinct.
+Each `InnateRule` can declare an `interactionScope`:
+- `owner` (the default): only the player who owns the source model;
+- `team`: the source actor and players on the same known team;
+- `opponents`: players on the opposite known team;
+- `all`: any actor whose team side is known.
 
-Ability-granted adaptations remain separate: they are evaluated against the drafter's own picked abilities through `evaluateInnateModifiers`. These innate explanations remain outside scoring and ranking. This is actor-scoped innate coverage, not a complete cross-team mechanics graph: it does not assert that a model innate owned by one player affects another player's abilities unless the rule's explicit selectors and the runtime ownership context establish that interaction.
+The live scan supplies self, teammate and opponent actor targets from accepted seat assignments. The drafter's target context also includes the remaining ability pool; teammate and opponent targets include only their own positively identified picks. Rule prerequisites are evaluated from the source model owner's own drafted abilities. Cross-seat edges are rejected when either side is unknown, and a missing model on the target actor does not erase its positively identified ability ownership. The match payload retains both the model-owner context and the affected ability-owner context.
+
+All current curated rules omit `interactionScope` and therefore remain owner-only until an individual mechanic is reviewed and explicitly assigned a narrower cross-player scope. This delivers the graph plumbing without manufacturing cross-player gameplay claims. Ability-granted adaptations remain separate: they are evaluated against the drafter's own picked abilities through `evaluateInnateModifiers`. All innate explanations remain outside scoring and ranking.
 
 Facets are not a current game-mechanics dimension. Historical reports using facet terminology are retained only as `legacy_facet` references with stale status; they cannot map into active mechanic catalogs or feed recommendations.
 

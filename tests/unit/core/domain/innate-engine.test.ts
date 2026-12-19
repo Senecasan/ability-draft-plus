@@ -1446,3 +1446,175 @@ describe('ABILITY_DRAFT_COMMUNITY_EVIDENCE', () => {
     }
   })
 })
+
+
+describe('directed cross-model interaction scopes', () => {
+  it('routes team and opponent model effects to the correct ability owners', () => {
+    const teamRule: InnateRule = {
+      ...exactMatchRule,
+      heroName: 'ally_model',
+      id: 'team-model-rule',
+      abilityNames: ['self_spell'],
+      interactionScope: 'team',
+    }
+    const opponentRule: InnateRule = {
+      ...exactMatchRule,
+      heroName: 'enemy_model',
+      id: 'opponent-model-rule',
+      abilityNames: ['self_spell'],
+      interactionScope: 'opponents',
+    }
+    const results = evaluateInnateModelMatrix({
+      modelContexts: [
+        {
+          contextId: 'self-seat',
+          heroName: null,
+          ownerSide: 'friendly',
+          ownerId: 'self-seat',
+          ownerRole: 'self',
+          candidateAbilityNames: ['self_spell'],
+          draftedAbilityNames: [],
+        },
+        {
+          contextId: 'ally-seat',
+          heroName: 'ally_model',
+          ownerSide: 'friendly',
+          ownerId: 'ally-seat',
+          ownerRole: 'teammate',
+          candidateAbilityNames: ['ally_spell'],
+          draftedAbilityNames: [],
+        },
+        {
+          contextId: 'enemy-seat',
+          heroName: 'enemy_model',
+          ownerSide: 'enemy',
+          ownerId: 'enemy-seat',
+          ownerRole: 'opponent',
+          candidateAbilityNames: ['enemy_spell'],
+          draftedAbilityNames: [],
+        },
+        {
+          contextId: 'unassigned-seat',
+          heroName: null,
+          ownerSide: 'unknown',
+          ownerId: 'unassigned-seat',
+          ownerRole: 'unknown',
+          candidateAbilityNames: ['self_spell'],
+          draftedAbilityNames: [],
+        },
+      ],
+      candidates: [
+        { abilityName: 'self_spell', displayName: 'Self Spell' },
+        { abilityName: 'ally_spell', displayName: 'Ally Spell' },
+        { abilityName: 'enemy_spell', displayName: 'Enemy Spell' },
+      ],
+      rules: [teamRule, opponentRule],
+    })
+
+    expect(results).toHaveLength(2)
+    expect(results).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          ruleId: 'team-model-rule',
+          modelContextId: 'ally-seat',
+          ownerRole: 'teammate',
+          abilityName: 'self_spell',
+          affectedContextId: 'self-seat',
+          affectedOwnerRole: 'self',
+        }),
+        expect.objectContaining({
+          ruleId: 'opponent-model-rule',
+          modelContextId: 'enemy-seat',
+          ownerRole: 'opponent',
+          abilityName: 'self_spell',
+          affectedContextId: 'self-seat',
+          affectedOwnerRole: 'self',
+        }),
+      ]),
+    )
+    expect(results.some((match) => match.affectedContextId === 'unassigned-seat')).toBe(false)
+  })
+
+  it('keeps omitted interaction scopes owner-only and refuses cross-seat edges without known sides', () => {
+    const ownerOnlyRule: InnateRule = {
+      ...exactMatchRule,
+      heroName: 'ally_model',
+      id: 'owner-only-model-rule',
+      abilityNames: ['self_spell'],
+    }
+    const unknownSideRule: InnateRule = {
+      ...ownerOnlyRule,
+      id: 'unknown-side-model-rule',
+      interactionScope: 'opponents',
+    }
+    const contexts = [
+      {
+        contextId: 'ally-seat',
+        heroName: 'ally_model',
+        ownerSide: 'friendly' as const,
+        ownerId: 'ally-seat',
+        ownerRole: 'teammate' as const,
+        candidateAbilityNames: ['ally_spell'],
+        draftedAbilityNames: [],
+      },
+      {
+        contextId: 'unassigned-seat',
+        heroName: null,
+        ownerSide: 'unknown' as const,
+        ownerId: 'unassigned-seat',
+        ownerRole: 'unknown' as const,
+        candidateAbilityNames: ['self_spell'],
+        draftedAbilityNames: [],
+      },
+    ]
+    const candidates = [
+      { abilityName: 'self_spell', displayName: 'Self Spell' },
+      { abilityName: 'ally_spell', displayName: 'Ally Spell' },
+    ]
+
+    expect(
+      evaluateInnateModelMatrix({ modelContexts: contexts, candidates, rules: [ownerOnlyRule] }),
+    ).toEqual([])
+    expect(
+      evaluateInnateModelMatrix({ modelContexts: contexts, candidates, rules: [unknownSideRule] }),
+    ).toEqual([])
+  })
+
+  it('allows an explicitly global rule across known player sides only', () => {
+    const globalRule: InnateRule = {
+      ...exactMatchRule,
+      heroName: 'ally_model',
+      id: 'global-model-rule',
+      abilityNames: ['enemy_spell'],
+      interactionScope: 'all',
+    }
+    const results = evaluateInnateModelMatrix({
+      modelContexts: [
+        {
+          contextId: 'ally-seat',
+          heroName: 'ally_model',
+          ownerSide: 'friendly',
+          candidateAbilityNames: ['ally_spell'],
+        },
+        {
+          contextId: 'enemy-seat',
+          heroName: null,
+          ownerSide: 'enemy',
+          candidateAbilityNames: ['enemy_spell'],
+        },
+      ],
+      candidates: [
+        { abilityName: 'ally_spell', displayName: 'Ally Spell' },
+        { abilityName: 'enemy_spell', displayName: 'Enemy Spell' },
+      ],
+      rules: [globalRule],
+    })
+
+    expect(results).toHaveLength(1)
+    expect(results[0]).toMatchObject({
+      modelContextId: 'ally-seat',
+      affectedContextId: 'enemy-seat',
+      abilityName: 'enemy_spell',
+    })
+  })
+})

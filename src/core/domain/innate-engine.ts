@@ -15,6 +15,8 @@ import type {
 // Rules are deliberately supplied by the caller: this module contains no
 // guessed patch mechanics and does not add a second statistical score layer.
 
+export type InnateModelInteractionScope = 'owner' | 'team' | 'opponents' | 'all'
+
 export type InnateEffectKind =
   | 'spell_damage'
   | 'illusion_damage'
@@ -48,6 +50,11 @@ export interface InnateRule {
   excludedAbilityNames?: readonly string[]
   /** Mechanics such as illusion creation retain copy source and upgrade scope, unlike broad role tags. */
   mechanicSelectors?: readonly InnateMechanicSelector[]
+  /**
+   * Which draft actors' abilities this model-owned rule may affect.
+   * Omission is deliberately owner-only; cross-player scopes require reviewed evidence.
+   */
+  interactionScope?: InnateModelInteractionScope
   /** Human-readable explanation shown alongside a recommendation. */
   reason: string
   /** Patch in which the mechanic was verified, e.g. "7.40c". */
@@ -85,8 +92,13 @@ export interface InnateMatch {
   heroName: string
   /** Display label of the hero model when this match came from the model matrix. */
   modelDisplayName?: string
-  /** Actor-scoped identity; two players may use the same hero model. */
+  /** Actor-scoped identity of the model owner; two players may use the same hero model. */
   modelContextId?: string
+  /** Actor who owns the ability matched by this model-owned rule. */
+  affectedContextId?: string
+  affectedOwnerSide?: InnateModelOwnerSide
+  affectedOwnerId?: string
+  affectedOwnerRole?: InnateModelOwnerRole
   ownerSide?: InnateModelOwnerSide
   ownerId?: string
   ownerRole?: InnateModelOwnerRole
@@ -336,7 +348,8 @@ export type InnateModelOwnerRole = 'self' | 'teammate' | 'opponent' | 'unknown'
 export interface InnateModelContext {
   /** Stable identity of this actor/model context; use distinct IDs for different draft seats. */
   contextId?: string
-  heroName: string
+  /** Null when this actor is known but its hero model is not. Such actors may still be targets. */
+  heroName: string | null
   heroDisplayName?: string
   ownerSide?: InnateModelOwnerSide
   ownerId?: string
@@ -348,8 +361,13 @@ export interface InnateModelContext {
 }
 
 export interface InnateModelMatrixMatch extends InnateMatch {
-  /** Stable actor/model key; distinct actors may use the same hero model. */
+  /** Stable actor/model key for the source innate owner. */
   modelContextId: string
+  /** Stable actor key for the owner of the affected ability. */
+  affectedContextId: string
+  affectedOwnerSide?: InnateModelOwnerSide
+  affectedOwnerId?: string
+  affectedOwnerRole?: InnateModelOwnerRole
   ownerSide?: InnateModelOwnerSide
   ownerId?: string
   ownerRole?: InnateModelOwnerRole
@@ -357,24 +375,45 @@ export interface InnateModelMatrixMatch extends InnateMatch {
 
 function getInnateModelContextId(context: InnateModelContext): string {
   if (context.contextId?.trim()) return context.contextId.trim()
+  const modelKey = context.heroName ?? 'unknown-model'
   if (context.ownerId?.trim()) {
-    return [context.ownerSide ?? 'unknown', context.ownerId.trim(), context.heroName].join(':')
+    return [context.ownerSide ?? 'unknown', context.ownerId.trim(), modelKey].join(':')
   }
   if (context.ownerSide || context.ownerRole) {
-    return [context.ownerSide ?? 'unknown', context.ownerRole ?? 'unknown', context.heroName].join(
-      ':',
-    )
+    return [context.ownerSide ?? 'unknown', context.ownerRole ?? 'unknown', modelKey].join(':')
   }
-  return context.heroName
+  return modelKey
+}
+
+function canModelInteractWithTarget(
+  source: InnateModelContext,
+  target: InnateModelContext,
+  scope: InnateModelInteractionScope,
+): boolean {
+  const sourceId = getInnateModelContextId(source)
+  const targetId = getInnateModelContextId(target)
+  const sameActor = sourceId === targetId
+  if (scope === 'owner') return sameActor
+  if (sameActor) return scope !== 'opponents'
+
+  const sourceSide = source.ownerSide
+  const targetSide = target.ownerSide
+  const sidesKnown =
+    (sourceSide === 'friendly' || sourceSide === 'enemy') &&
+    (targetSide === 'friendly' || targetSide === 'enemy')
+  if (!sidesKnown) return false
+  if (scope === 'team') return sourceSide === targetSide
+  if (scope === 'opponents') return sourceSide !== targetSide
+  return scope === 'all'
 }
 
 /**
- * Evaluate supplied abilities independently for each known hero-model actor.
- * Ability-granted adaptations remain separate draft-pick unlocks and are
- * evaluated through evaluateInnateModifiers.
+ * Evaluate directed model-owner -> ability-owner interactions.
  *
- * Context-local candidates and prerequisites prevent picks belonging to one
- * seat from leaking into another. Missing actors or mechanics are never guessed.
+ * A context with no recognized model can still receive an explicitly scoped
+ * team/opponent effect when its seat and side are known. Only a recognized
+ * model can be a source. Each rule defaults to owner-only; cross-player edges
+ * require an explicit, reviewed interactionScope.
  */
 export function evaluateInnateModelMatrix(args: {
   modelContexts: readonly InnateModelContext[]
@@ -383,37 +422,53 @@ export function evaluateInnateModelMatrix(args: {
   draftedAbilityNames?: readonly string[]
 }): InnateModelMatrixMatch[] {
   const modelRules = args.rules.filter((rule) => rule.scope !== 'ability_granted')
-  const seenContexts = new Set<string>()
+  const contextsById = new Map<string, InnateModelContext>()
+  for (const context of args.modelContexts) {
+    const contextId = getInnateModelContextId(context)
+    if (!contextsById.has(contextId)) contextsById.set(contextId, context)
+  }
+  const contexts = [...contextsById.values()]
   const results: InnateModelMatrixMatch[] = []
 
-  for (const context of args.modelContexts) {
-    const modelContextId = getInnateModelContextId(context)
-    if (seenContexts.has(modelContextId)) continue
-    seenContexts.add(modelContextId)
-    const allowedAbilityNames =
-      context.candidateAbilityNames === undefined
-        ? undefined
-        : new Set(context.candidateAbilityNames)
-    const candidates =
-      allowedAbilityNames === undefined
-        ? args.candidates
-        : args.candidates.filter((candidate) => allowedAbilityNames.has(candidate.abilityName))
-    const matches = evaluateInnateModifiers({
-      heroName: context.heroName,
-      candidates,
-      rules: modelRules,
-      draftedAbilityNames: context.draftedAbilityNames ?? args.draftedAbilityNames,
-    })
-    for (const match of matches) {
-      results.push({
-        ...match,
-        modelContextId,
-        matchId: `${modelContextId}:${match.matchId}`,
-        ...(context.heroDisplayName ? { modelDisplayName: context.heroDisplayName } : {}),
-        ...(context.ownerSide ? { ownerSide: context.ownerSide } : {}),
-        ...(context.ownerId ? { ownerId: context.ownerId } : {}),
-        ...(context.ownerRole ? { ownerRole: context.ownerRole } : {}),
-      })
+  for (const source of contexts) {
+    if (source.heroName === null) continue
+    const modelContextId = getInnateModelContextId(source)
+    const sourceRules = modelRules.filter((rule) => rule.heroName === source.heroName)
+    for (const rule of sourceRules) {
+      const interactionScope = rule.interactionScope ?? 'owner'
+      for (const target of contexts) {
+        if (!canModelInteractWithTarget(source, target, interactionScope)) continue
+        const affectedContextId = getInnateModelContextId(target)
+        const allowedAbilityNames =
+          target.candidateAbilityNames === undefined
+            ? undefined
+            : new Set(target.candidateAbilityNames)
+        const targetCandidates =
+          allowedAbilityNames === undefined
+            ? args.candidates
+            : args.candidates.filter((candidate) => allowedAbilityNames.has(candidate.abilityName))
+        const matches = evaluateInnateModifiers({
+          heroName: source.heroName,
+          candidates: targetCandidates,
+          rules: [rule],
+          draftedAbilityNames: source.draftedAbilityNames ?? args.draftedAbilityNames,
+        })
+        for (const match of matches) {
+          results.push({
+            ...match,
+            modelContextId,
+            affectedContextId,
+            matchId: `${modelContextId}->${affectedContextId}:${match.matchId}`,
+            ...(source.heroDisplayName ? { modelDisplayName: source.heroDisplayName } : {}),
+            ...(source.ownerSide ? { ownerSide: source.ownerSide } : {}),
+            ...(source.ownerId ? { ownerId: source.ownerId } : {}),
+            ...(source.ownerRole ? { ownerRole: source.ownerRole } : {}),
+            ...(target.ownerSide ? { affectedOwnerSide: target.ownerSide } : {}),
+            ...(target.ownerId ? { affectedOwnerId: target.ownerId } : {}),
+            ...(target.ownerRole ? { affectedOwnerRole: target.ownerRole } : {}),
+          })
+        }
+      }
     }
   }
   return results

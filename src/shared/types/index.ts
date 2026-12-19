@@ -279,6 +279,10 @@ export interface EnrichedScanSlot extends ScanResult {
     modelDisplayName?: string
     modelContextId?: string
     ownerRole?: 'self' | 'teammate' | 'opponent' | 'unknown'
+    affectedContextId?: string
+    affectedOwnerSide?: 'friendly' | 'enemy' | 'unknown'
+    affectedOwnerId?: string
+    affectedOwnerRole?: 'self' | 'teammate' | 'opponent' | 'unknown'
     effect: string
     reason: string
     verifiedPatch: string

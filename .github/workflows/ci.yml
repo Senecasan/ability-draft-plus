@@ -27,11 +27,6 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
-      - name: Temporary shadow Prettier diff
-        shell: pwsh
-        run: |
-          npx prettier --write src/core/domain/recommendation-shadow.ts
-          git diff --unified=3 -- src/core/domain/recommendation-shadow.ts
       - name: Audit npm dependencies (report)
         shell: pwsh
         run: |

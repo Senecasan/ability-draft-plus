@@ -203,6 +203,10 @@ export function createScanProcessingService(
             topPickAgreement: recommendationShadow.topPickAgreement,
             legacyTopPickRank: recommendationShadow.legacyTopPickRank,
             shadowTopPickIds: recommendationShadow.shadowTopPickIds,
+            shadowTopCandidates: recommendationShadow.shadowTopCandidates,
+            blockedCandidateCount: recommendationShadow.blockedCandidateCount,
+            blockedCandidates: recommendationShadow.blockedCandidates,
+            topKOverlap: recommendationShadow.topKOverlap,
             teamNeeds: recommendationShadow.teamNeeds,
             diagnostics: recommendationShadow.diagnostics,
           })

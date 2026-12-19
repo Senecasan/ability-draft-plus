@@ -90,7 +90,9 @@ export function auditMechanicFactDependencies(
       left.dependentFactId.localeCompare(right.dependentFactId) ||
       left.requiredAbilityName.localeCompare(right.requiredAbilityName),
   )
-  const unresolvedReferences = references.filter((reference) => reference.sourceFactIds.length === 0)
+  const unresolvedReferences = references.filter(
+    (reference) => reference.sourceFactIds.length === 0,
+  )
   const missingSourceAbilityNames = [
     ...new Set(unresolvedReferences.map((reference) => reference.requiredAbilityName)),
   ].sort()

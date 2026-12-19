@@ -142,25 +142,34 @@ function readViaUpgrade(
   profileTags: ReadonlySet<AbilityTag>,
 ): {
   viaUpgrade: Partial<Record<AbilityTag, UpgradeKind>> | undefined
+  suppressedTags: ReadonlySet<AbilityTag>
   unknownTags: number
 } {
-  if (!isRecord(value)) return { viaUpgrade: undefined, unknownTags: 0 }
+  if (!isRecord(value)) {
+    return { viaUpgrade: undefined, suppressedTags: new Set(), unknownTags: 0 }
+  }
   const viaUpgrade: Partial<Record<AbilityTag, UpgradeKind>> = {}
+  const suppressedTags = new Set<AbilityTag>()
   let unknownTags = 0
+
   for (const [rawTag, rawUpgrade] of Object.entries(value)) {
     if (!knownTags.has(rawTag)) {
       unknownTags += 1
       continue
     }
-    if (
-      profileTags.has(rawTag as AbilityTag) &&
-      (rawUpgrade === 'shard' || rawUpgrade === 'scepter')
-    ) {
+    if (!profileTags.has(rawTag as AbilityTag)) continue
+
+    suppressedTags.add(rawTag as AbilityTag)
+    if (rawUpgrade === 'shard' || rawUpgrade === 'scepter') {
       viaUpgrade[rawTag as AbilityTag] = rawUpgrade
+    } else {
+      unknownTags += 1
     }
   }
+
   return {
     viaUpgrade: Object.keys(viaUpgrade).length > 0 ? viaUpgrade : undefined,
+    suppressedTags,
     unknownTags,
   }
 }

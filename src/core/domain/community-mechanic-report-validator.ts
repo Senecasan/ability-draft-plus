@@ -140,7 +140,10 @@ function validateEntityReference(
     if (value.entityType === 'hero_model' && value.catalog !== 'hero_meta') {
       addIssue(issues, path + '.catalog', 'Hero models must map through hero_meta.')
     }
-    if (value.entityType === 'ability' && !['ability_tags', 'mechanic_facts'].includes(String(value.catalog))) {
+    if (
+      value.entityType === 'ability' &&
+      !['ability_tags', 'mechanic_facts'].includes(String(value.catalog))
+    ) {
       addIssue(issues, path + '.catalog', 'Abilities must map through an ability catalog.')
     }
   } else if (value.canonicalName !== undefined || value.catalog !== undefined) {
@@ -188,7 +191,11 @@ function validateReproductionPlan(
     }
   }
   if (!Array.isArray(value.comparisons) || value.comparisons.length < 2) {
-    addIssue(issues, path + '.comparisons', 'At least two controlled comparison cases are required.')
+    addIssue(
+      issues,
+      path + '.comparisons',
+      'At least two controlled comparison cases are required.',
+    )
   } else {
     value.comparisons.forEach((comparison, index) => {
       if (!isNonEmptyString(comparison)) {

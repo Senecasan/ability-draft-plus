@@ -80,10 +80,10 @@ async function main(): Promise<void> {
   )
 
   if (staleDependencyLinks.length > 0) {
-    process.stderr.write('Community links no longer match unresolved dependency audit entries:\\n')
+    process.stderr.write('Community links no longer match unresolved dependency audit entries:\n')
     for (const link of staleDependencyLinks) {
       process.stderr.write(
-        '  ' + link.dependentFactId + ' -> ' + link.requiredAbilityName + '\\n',
+        '  ' + link.dependentFactId + ' -> ' + link.requiredAbilityName + '\n',
       )
     }
     process.exitCode = 1

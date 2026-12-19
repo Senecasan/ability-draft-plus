@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '17 6 * * 1'
+  push:
+    branches: ['work/stage-318-patch-update-automation*']
 
 permissions:
   contents: read

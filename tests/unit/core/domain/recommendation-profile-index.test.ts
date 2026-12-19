@@ -108,6 +108,34 @@ describe('schema-v2 recommendation profile index', () => {
     })
   })
 
+  it('suppresses upgrade-gated tags when their upgrade metadata is malformed', () => {
+    const index = parseRecommendationProfileIndex({
+      abilityProfiles: {
+        schemaVersion: 2,
+        vocabulary: ['hard_cc'],
+        profiles: [{
+          abilityId: 'candidate',
+          abilityDraftAvailability: 'unknown',
+          review: {
+            status: 'migrated_unverified',
+            confidence: 'unverified',
+            reviewedPatch: null,
+          },
+          profile: {
+            tags: ['hard_cc'],
+            viaUpgrade: { hard_cc: 'unknown_upgrade' },
+          },
+        }],
+      },
+      heroProfiles: { schemaVersion: 2, vocabulary: [], profiles: [] },
+      manifest: currentManifest,
+    })
+
+    expect(index?.abilityProfiles.get('candidate')?.profile.tags).toEqual([])
+    expect(index?.abilityProfiles.get('candidate')?.profile.viaUpgrade).toBeUndefined()
+    expect(index?.diagnostics.unknownTagCount).toBe(1)
+  })
+
   it('rejects invalid reviewed provenance and duplicate IDs', () => {
     const index = parseRecommendationProfileIndex({
       abilityProfiles: {

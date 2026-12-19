@@ -19,8 +19,7 @@ export const COMMUNITY_MECHANIC_CLAIM_STATUSES = [
   'stale',
 ] as const
 
-export type CommunityMechanicClaimStatus =
-  (typeof COMMUNITY_MECHANIC_CLAIM_STATUSES)[number]
+export type CommunityMechanicClaimStatus = (typeof COMMUNITY_MECHANIC_CLAIM_STATUSES)[number]
 
 export const COMMUNITY_MECHANIC_CONFIDENCE = ['low', 'medium', 'unknown'] as const
 export type CommunityMechanicConfidence = (typeof COMMUNITY_MECHANIC_CONFIDENCE)[number]
@@ -71,6 +70,28 @@ export interface CommunityMechanicReproduction {
   summary: string
 }
 
+export interface CommunityMechanicReproductionPlan {
+  setup: string
+  comparisons: readonly string[]
+  observe: string
+}
+
+export const COMMUNITY_MECHANIC_DEPENDENCY_LINK_RELATIONS = [
+  'direct_claim',
+  'same_hero_context',
+  'related_mechanic',
+] as const
+export type CommunityMechanicDependencyLinkRelation =
+  (typeof COMMUNITY_MECHANIC_DEPENDENCY_LINK_RELATIONS)[number]
+
+export interface CommunityMechanicDependencyAuditLink {
+  dependentFactId: string
+  dependentAbilityName: string
+  requiredAbilityName: string
+  relation: CommunityMechanicDependencyLinkRelation
+  rationale: string
+}
+
 export interface CommunityMechanicReportSource {
   type: 'community_report'
   platform: 'reddit'
@@ -91,6 +112,8 @@ export interface CommunityMechanicClaim {
   entityRefs: readonly CommunityMechanicEntityReference[]
   observation: string
   uncertainty: string
+  reproductionPlan: CommunityMechanicReproductionPlan
+  dependencyAuditLinks?: readonly CommunityMechanicDependencyAuditLink[]
   matchId?: string
   reproduction?: CommunityMechanicReproduction
 }

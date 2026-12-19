@@ -33,6 +33,11 @@ function validDataset(): CommunityMechanicReportDataset {
             confidence: 'unknown',
             subject: 'Test ability',
             relatedEntities: ['Required ability'],
+            reproductionPlan: {
+              setup: 'Use a controlled lobby.',
+              comparisons: ['Ability picked', 'Ability not picked'],
+              observe: 'Record whether the interaction occurs.',
+            },
             entityRefs: [
               {
                 label: 'Test ability',
@@ -65,6 +70,15 @@ describe('validateCommunityMechanicReportDataset', () => {
     expect(reportDataset.reports).toHaveLength(3)
     expect(claims).toHaveLength(13)
     expect(claims.every((claim) => claim.status === 'needs_reproduction')).toBe(true)
+    expect(claims.every((claim) => claim.reproductionPlan.comparisons.length >= 2)).toBe(true)
+    const slardarClaim = claims.find((claim) => claim.id === 'reddit-1lhio6i-slardar-innate-scaling')
+    expect(slardarClaim?.dependencyAuditLinks).toEqual([
+      expect.objectContaining({
+        requiredAbilityName: 'slardar_amplify_damage',
+        dependentFactId: 'slardar_slithereen_crush:0:ability_dependency',
+        relation: 'same_hero_context',
+      }),
+    ])
     expect(reportDataset.reports.every((report) => report.reportedPatch === null)).toBe(true)
     expect(claims.find((claim) => claim.matchId === '8588700876')).toBeDefined()
     const entityRefs = claims.flatMap((claim) => claim.entityRefs)
@@ -186,6 +200,38 @@ describe('validateCommunityMechanicReportDataset', () => {
     expect(result.issues).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ path: '$.reports[0].claims[0].entityRefs[0]' }),
+      ]),
+    )
+  })
+
+  it('requires at least two controlled comparisons in every reproduction plan', () => {
+    const dataset = validDataset()
+    const invalid = {
+      ...dataset,
+      reports: [
+        {
+          ...dataset.reports[0],
+          claims: [
+            {
+              ...dataset.reports[0].claims[0],
+              reproductionPlan: {
+                setup: 'Use a controlled lobby.',
+                comparisons: ['Only one case'],
+                observe: 'Record the effect.',
+              },
+            },
+          ],
+        },
+      ],
+    }
+
+    const result = validateCommunityMechanicReportDataset(invalid)
+    expect(result.valid).toBe(false)
+    expect(result.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: '$.reports[0].claims[0].reproductionPlan.comparisons',
+        }),
       ]),
     )
   })

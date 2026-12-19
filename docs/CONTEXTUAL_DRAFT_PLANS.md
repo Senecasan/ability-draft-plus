@@ -58,3 +58,20 @@ Entity crosswalks are attached to each research claim as `entityRefs`. Mapped ke
 checked against the current `hero_meta.json`, `ability_tags.json` or ability-owned
 `mechanic_facts.json` catalog. Unknown innate/facet names and broad ability groups remain
 explicitly unresolved; they must not be assigned a guessed internal name.
+
+## Reproduction plans and dependency crosswalk
+
+Every Reddit claim now carries a controlled reproduction plan with at least two comparison
+cases and an explicit observation target. Plans distinguish missing prerequisites, model-owned
+innates, ability-owned effects, and UI-only scaling claims.
+
+A community claim may link to an unresolved canonical dependency only through
+`dependencyAuditLinks`. The relation must state whether the match is direct, same-hero context,
+or another related mechanic, and the audit command verifies that each link still exists in the
+dependency audit. A same-hero link is not evidence that the two reported mechanics are the same.
+The Slardar note is intentionally classified as same-hero context: the canonical dependency
+concerns Slithereen Crush and Corrosive Haze, while the Reddit report concerns innate scaling
+with drafted ultimates.
+
+The Venomancer/Fiend's Grip report retains Match ID `8588700876`. Its reproduction plan checks
+the Scepter-created channeling illusions as a possible explanation, not an accepted fact.

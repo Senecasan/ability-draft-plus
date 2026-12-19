@@ -46,7 +46,15 @@
               "canonicalName": "undying_tombstone",
               "catalog": "ability_tags"
             }
-          ]
+          ],
+          "reproductionPlan": {
+            "setup": "Use the Undying hero model in a controlled Ability Draft lobby and keep the same facet and other picks across tests.",
+            "comparisons": [
+              "Draft and level Tombstone before triggering Rotting Mitts.",
+              "Repeat the same trigger with Tombstone absent from the draft."
+            ],
+            "observe": "Record whether Rotting Mitts activates, its visible modifier or combat-log effect, and whether the dependency is specifically Tombstone rather than another Undying ability."
+          }
         },
         {
           "id": "reddit-1lhio6i-aa-ice-rind-scope",
@@ -72,7 +80,15 @@
               "entityType": "innate_or_facet",
               "mappingState": "unresolved"
             }
-          ]
+          ],
+          "reproductionPlan": {
+            "setup": "Use Ancient Apparition as the selected hero model and test one castable Ancient Apparition ability plus one non-Ancient-Apparition ability with a comparable trigger.",
+            "comparisons": [
+              "Cast the Ancient Apparition ability and record the Ice Rind effect.",
+              "Cast the non-Ancient-Apparition ability under the same target and combat conditions."
+            ],
+            "observe": "Compare whether the innate effect triggers and record the exact ability, target, trigger and visible effect for each case."
+          }
         },
         {
           "id": "reddit-1lhio6i-phoenix-innate-scope",
@@ -98,7 +114,15 @@
               "entityType": "innate_or_facet",
               "mappingState": "unresolved"
             }
-          ]
+          ],
+          "reproductionPlan": {
+            "setup": "Use Phoenix as the selected hero model in a custom lobby; keep the attacking unit, target armor and attack conditions constant and gather enough attacks to measure miss chance.",
+            "comparisons": [
+              "Run the sample with a Phoenix-origin ability in the draft and cast it before attacks.",
+              "Run the sample with only non-Phoenix drafted abilities and the same attack source."
+            ],
+            "observe": "Count misses and distinguish the innate's effect from evasion, blind, uphill disadvantage or other miss sources."
+          }
         },
         {
           "id": "reddit-1lhio6i-warlock-cross-spell-imps",
@@ -132,7 +156,15 @@
               "entityType": "ability_group",
               "mappingState": "unresolved"
             }
-          ]
+          ],
+          "reproductionPlan": {
+            "setup": "Use Warlock as the selected hero model, a generic non-Warlock ability and a controlled enemy target; repeat at the same levels.",
+            "comparisons": [
+              "Draft Upheaval and cast the same non-Warlock ability.",
+              "Omit Upheaval and cast that same non-Warlock ability."
+            ],
+            "observe": "Record whether imps spawn, their source/owner, the exact triggering event and whether Upheaval is necessary or merely correlated."
+          }
         },
         {
           "id": "reddit-1lhio6i-lina-slow-burn-scope",
@@ -163,7 +195,15 @@
               "entityType": "ability_group",
               "mappingState": "unresolved"
             }
-          ]
+          ],
+          "reproductionPlan": {
+            "setup": "Use Lina as the selected hero model and hold target, ability level and spell damage conditions constant.",
+            "comparisons": [
+              "Cast a Lina-origin spell and inspect Slow Burn stacks or its damage effect.",
+              "Cast a non-Lina drafted spell with the same relevant damage event and inspect the same values."
+            ],
+            "observe": "Record whether Slow Burn reacts to both ability origins and identify the actual event filter rather than relying only on tooltip text."
+          }
         },
         {
           "id": "reddit-1lhio6i-slardar-innate-scaling",
@@ -193,6 +233,23 @@
               "label": "Drafted ultimate abilities",
               "entityType": "ability_group",
               "mappingState": "unresolved"
+            }
+          ],
+          "reproductionPlan": {
+            "setup": "First obtain the exact working and non-working ultimate names from a replay or controlled test; the Reddit comment does not name them. Then use Slardar as the hero model and keep level and other picks fixed.",
+            "comparisons": [
+              "Test each named candidate ultimate individually and record the innate tooltip and actual bonus.",
+              "Repeat with no candidate ultimate and with a known non-working ultimate, when identified."
+            ],
+            "observe": "Separate tooltip-only scaling from an actual gameplay-stat change; record ability names, levels, patch and screenshots or replay timestamps."
+          },
+          "dependencyAuditLinks": [
+            {
+              "dependentFactId": "slardar_slithereen_crush:0:ability_dependency",
+              "dependentAbilityName": "slardar_slithereen_crush",
+              "requiredAbilityName": "slardar_amplify_damage",
+              "relation": "same_hero_context",
+              "rationale": "This unresolved source reference belongs to Slardar's Slithereen Crush passive component and Corrosive Haze. The Reddit claim concerns innate scaling with drafted ultimates. Same hero only: do not treat this dependency as evidence for the reported scaling behavior."
             }
           ]
         },
@@ -233,7 +290,15 @@
               "canonicalName": "pudge_dismember",
               "catalog": "ability_tags"
             }
-          ]
+          ],
+          "reproductionPlan": {
+            "setup": "Use Pudge as the selected hero model, compare Dismember with one explicitly named non-Dismember ultimate, and keep hero level and other picks constant.",
+            "comparisons": [
+              "Draft Dismember and record the Pudge innate's displayed level/scaling.",
+              "Replace Dismember with a different ultimate and record the same innate values and actual effect."
+            ],
+            "observe": "Record whether the innate scales with the alternative ultimate, which level it follows and whether the change is visible in gameplay as well as the UI."
+          }
         }
       ]
     },
@@ -282,7 +347,15 @@
               "entityType": "innate_or_facet",
               "mappingState": "unresolved"
             }
-          ]
+          ],
+          "reproductionPlan": {
+            "setup": "Use Templar Assassin as the selected hero model and inspect the innate before and after the ability draft; keep the hero model unchanged.",
+            "comparisons": [
+              "Draft Psi Blades and inspect whether the reported innate is granted or enabled.",
+              "Repeat without Psi Blades, using the same hero model and comparable level."
+            ],
+            "observe": "Record the innate name, whether an ability slot/icon appears, its activation conditions and whether the effect persists after rescan or reconnect."
+          }
         },
         {
           "id": "reddit-1s5xflj-skywrath-mystic-flare-innate",
@@ -315,7 +388,15 @@
               "entityType": "innate_or_facet",
               "mappingState": "unresolved"
             }
-          ]
+          ],
+          "reproductionPlan": {
+            "setup": "Use Skywrath Mage as the selected hero model and inspect its innate before and after the ability draft.",
+            "comparisons": [
+              "Draft Mystic Flare and record whether a Skywrath innate is granted or enabled.",
+              "Repeat without Mystic Flare while keeping the hero model and level fixed."
+            ],
+            "observe": "Record the exact innate name, visible ability slot/modifier, activation behavior and whether the report describes a grant or only a model interaction."
+          }
         },
         {
           "id": "reddit-1s5xflj-venomancer-wards-poison-sting",
@@ -348,7 +429,15 @@
               "entityType": "unknown",
               "mappingState": "unresolved"
             }
-          ]
+          ],
+          "reproductionPlan": {
+            "setup": "Use Venomancer as the selected hero model and Plague Ward as a drafted ability. Attack the same target with wards at a fixed Venomancer level.",
+            "comparisons": [
+              "Observe ward attacks while the Venomancer Poison Sting innate is active.",
+              "Compare with a non-Venomancer hero model using the same Plague Ward ability, if the lobby permits the same pick."
+            ],
+            "observe": "Record debuff source, independent Poison Sting instances, damage ticks, slow and whether the effect is owned by the hero model or granted by Plague Ward."
+          }
         },
         {
           "id": "reddit-1s5xflj-visage-familiars-silent-as-grave",
@@ -381,7 +470,15 @@
               "entityType": "innate_or_facet",
               "mappingState": "unresolved"
             }
-          ]
+          ],
+          "reproductionPlan": {
+            "setup": "Use Visage as the selected hero model with Summon Familiars; record each Familiar's attacks, movement and the precise effect attributed to Silent as the Grave.",
+            "comparisons": [
+              "Test Familiars with the Visage hero model and the reported innate present.",
+              "Where possible, test the same summon ability without the Visage hero model or the innate interaction."
+            ],
+            "observe": "Identify the recipient (Visage, Familiar or both), trigger event, modifier and whether the effect changes Familiar stats or an ability interaction."
+          }
         },
         {
           "id": "reddit-1s5xflj-brewmaster-primal-companion",
@@ -407,7 +504,15 @@
               "entityType": "unknown",
               "mappingState": "unresolved"
             }
-          ]
+          ],
+          "reproductionPlan": {
+            "setup": "Do not infer the missing drafted ability. First request the original match/replay or exact ability picks from the reporting player.",
+            "comparisons": [
+              "Reconstruct the original pick order and hero model from the replay if it can be recovered.",
+              "Repeat the same build with the suspected granting ability omitted."
+            ],
+            "observe": "Record whether Primal Companion appears immediately, which draft selection caused it, the receiving hero model and whether it is an actual ability grant or a visual/UI artifact."
+          }
         }
       ]
     },
@@ -436,8 +541,8 @@
             "Aghanim's Scepter",
             "Plague Wards"
           ],
-          "observation": "The author reports that after Venomancer acquires Aghanim's Scepter for Fiend's Grip, casting Fiend's Grip (including on a creep) causes Plague Wards to gain additional Poison Sting damage ticks on attacks.",
-          "uncertainty": "The post supplies a Match ID but no controlled reproduction. Replies speculate about Fiend's Grip-created illusions; that explanation is not confirmed.",
+          "observation": "The author reports that after Venomancer obtains the Aghanim's Scepter upgrade for drafted Fiend's Grip, each cast of Fiend's Grip (even on a creep) causes his Plague Wards to deal two additional Poison Sting damage ticks on each attack.",
+          "uncertainty": "The post supplies Match ID 8588700876 but does not state the patch or provide a controlled reproduction. Replies speculate that Fiend's Grip's Scepter-created channeling illusions cause the extra Poison Sting instances; that explanation remains unconfirmed.",
           "matchId": "8588700876",
           "entityRefs": [
             {
@@ -471,7 +576,15 @@
               "entityType": "upgrade",
               "mappingState": "unresolved"
             }
-          ]
+          ],
+          "reproductionPlan": {
+            "setup": "Use Venomancer as the selected hero model with Plague Ward and drafted Fiend's Grip. Buy the Aghanim's Scepter upgrade for Fiend's Grip and save the supplied match 8588700876 as the first replay to inspect.",
+            "comparisons": [
+              "Compare Plague Ward attack damage ticks before and after Fiend's Grip is cast with the Scepter upgrade.",
+              "Repeat Fiend's Grip on a creep and on a hero; compare against the same build without the Fiend's Grip Scepter upgrade."
+            ],
+            "observe": "Count additional Poison Sting damage instances per ward attack, inspect whether the Grip-created channeling illusions are involved, and check whether any bonus persists after the illusions disappear."
+          }
         }
       ]
     }

@@ -7,6 +7,7 @@ import type {
   CommunityMechanicReportDataset,
 } from '../src/core/domain/community-mechanic-report-model.ts'
 import type { MechanicFactDataset } from '../src/core/domain/mechanic-fact-model.ts'
+import { auditMechanicFactDependencies } from '../src/core/domain/mechanic-fact-dependency-audit.ts'
 
 interface AbilityTagCatalog {
   abilities: Record<string, unknown>
@@ -64,6 +65,30 @@ async function main(): Promise<void> {
   }
 
   const claims = dataset.reports.flatMap((report) => report.claims)
+  const dependencyAudit = auditMechanicFactDependencies(mechanicFacts)
+  const unresolvedDependencies = dependencyAudit.unresolvedReferences
+  const staleDependencyLinks = claims.flatMap((claim) =>
+    (claim.dependencyAuditLinks ?? []).filter(
+      (link) =>
+        !unresolvedDependencies.some(
+          (reference) =>
+            reference.dependentFactId === link.dependentFactId &&
+            reference.dependentAbilityName === link.dependentAbilityName &&
+            reference.requiredAbilityName === link.requiredAbilityName,
+        ),
+    ),
+  )
+
+  if (staleDependencyLinks.length > 0) {
+    process.stderr.write('Community links no longer match unresolved dependency audit entries:\\n')
+    for (const link of staleDependencyLinks) {
+      process.stderr.write(
+        '  ' + link.dependentFactId + ' -> ' + link.requiredAbilityName + '\\n',
+      )
+    }
+    process.exitCode = 1
+    return
+  }
   const entities = claims.flatMap((claim) => claim.entityRefs)
   const mappedEntities = entities.filter((entity) =>
     isMappedEntityPresent(entity, abilityTags, heroMeta, mechanicFacts),
@@ -87,6 +112,18 @@ async function main(): Promise<void> {
   const pendingCount = claims.filter((claim) => claim.status === 'needs_reproduction').length
   const withoutPatchCount = dataset.reports.filter((report) => report.reportedPatch === null).length
   const matchIds = claims.filter((claim) => claim.matchId !== undefined).length
+  const dependencyLinkCount = claims.reduce(
+    (count, claim) => count + (claim.dependencyAuditLinks?.length ?? 0),
+    0,
+  )
+  const sameHeroContextLinkCount = claims.reduce(
+    (count, claim) =>
+      count +
+      (claim.dependencyAuditLinks ?? []).filter(
+        (link) => link.relation === 'same_hero_context',
+      ).length,
+    0,
+  )
   process.stdout.write(
     'Community mechanic intake: ' +
       dataset.reports.length +

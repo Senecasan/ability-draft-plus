@@ -2,6 +2,7 @@ import {
   COMMUNITY_MECHANIC_CLAIM_KINDS,
   COMMUNITY_MECHANIC_CLAIM_STATUSES,
   COMMUNITY_MECHANIC_CONFIDENCE,
+  COMMUNITY_MECHANIC_DEPENDENCY_LINK_RELATIONS,
   COMMUNITY_MECHANIC_ENTITY_CATALOGS,
   COMMUNITY_MECHANIC_ENTITY_MAPPING_STATES,
   COMMUNITY_MECHANIC_ENTITY_TYPES,
@@ -20,6 +21,7 @@ const entityTypes = new Set<string>(COMMUNITY_MECHANIC_ENTITY_TYPES)
 const entityCatalogs = new Set<string>(COMMUNITY_MECHANIC_ENTITY_CATALOGS)
 const mappingStates = new Set<string>(COMMUNITY_MECHANIC_ENTITY_MAPPING_STATES)
 const reproductionMethods = new Set<string>(COMMUNITY_MECHANIC_REPRODUCTION_METHODS)
+const dependencyLinkRelations = new Set<string>(COMMUNITY_MECHANIC_DEPENDENCY_LINK_RELATIONS)
 
 function isRecord(value: unknown): value is UnknownRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -30,7 +32,7 @@ function isNonEmptyString(value: unknown): value is string {
 }
 
 function isIsoDate(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false
   const parsed = new Date(value + 'T00:00:00.000Z')
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
 }
@@ -135,8 +137,18 @@ function validateEntityReference(
     if (!entityCatalogs.has(String(value.catalog))) {
       addIssue(issues, path + '.catalog', 'Mapped entities require a supported project catalog.')
     }
+    if (value.entityType === 'hero_model' && value.catalog !== 'hero_meta') {
+      addIssue(issues, path + '.catalog', 'Hero models must map through hero_meta.')
+    }
+    if (value.entityType === 'ability' && !['ability_tags', 'mechanic_facts'].includes(String(value.catalog))) {
+      addIssue(issues, path + '.catalog', 'Abilities must map through an ability catalog.')
+    }
   } else if (value.canonicalName !== undefined || value.catalog !== undefined) {
-    addIssue(issues, path, 'Unresolved entities must not contain a guessed canonical name or catalog.')
+    addIssue(
+      issues,
+      path,
+      'Unresolved entities must not contain a guessed canonical name or catalog.',
+    )
   }
 }
 
@@ -157,6 +169,61 @@ function validateReproduction(
   }
   if (!reproductionMethods.has(String(value.method))) {
     addIssue(issues, path + '.method', 'Unsupported reproduction method.')
+  }
+}
+
+function validateReproductionPlan(
+  value: unknown,
+  path: string,
+  issues: CommunityMechanicReportValidationIssue[],
+): void {
+  if (!isRecord(value)) {
+    addIssue(issues, path, 'A reproduction plan is required for every community claim.')
+    return
+  }
+
+  for (const key of ['setup', 'observe'] as const) {
+    if (!isNonEmptyString(value[key])) {
+      addIssue(issues, path + '.' + key, key + ' is required.')
+    }
+  }
+  if (!Array.isArray(value.comparisons) || value.comparisons.length < 2) {
+    addIssue(issues, path + '.comparisons', 'At least two controlled comparison cases are required.')
+  } else {
+    value.comparisons.forEach((comparison, index) => {
+      if (!isNonEmptyString(comparison)) {
+        addIssue(
+          issues,
+          path + '.comparisons[' + index + ']',
+          'Comparison cases must be non-empty strings.',
+        )
+      }
+    })
+  }
+}
+
+function validateDependencyAuditLink(
+  value: unknown,
+  path: string,
+  issues: CommunityMechanicReportValidationIssue[],
+): void {
+  if (!isRecord(value)) {
+    addIssue(issues, path, 'Dependency audit link must be an object.')
+    return
+  }
+
+  for (const key of [
+    'dependentFactId',
+    'dependentAbilityName',
+    'requiredAbilityName',
+    'rationale',
+  ] as const) {
+    if (!isNonEmptyString(value[key])) {
+      addIssue(issues, path + '.' + key, key + ' is required.')
+    }
+  }
+  if (!dependencyLinkRelations.has(String(value.relation))) {
+    addIssue(issues, path + '.relation', 'Unsupported dependency crosswalk relation.')
   }
 }
 
@@ -215,6 +282,22 @@ function validateClaim(
     value.entityRefs.forEach((entity, index) =>
       validateEntityReference(entity, path + '.entityRefs[' + index + ']', issues),
     )
+  }
+
+  validateReproductionPlan(value.reproductionPlan, path + '.reproductionPlan', issues)
+
+  if (value.dependencyAuditLinks !== undefined) {
+    if (!Array.isArray(value.dependencyAuditLinks)) {
+      addIssue(issues, path + '.dependencyAuditLinks', 'dependencyAuditLinks must be an array.')
+    } else {
+      value.dependencyAuditLinks.forEach((link, index) =>
+        validateDependencyAuditLink(
+          link,
+          path + '.dependencyAuditLinks[' + index + ']',
+          issues,
+        ),
+      )
+    }
   }
 
   if (value.matchId !== undefined && !isNonEmptyString(value.matchId)) {

@@ -11,9 +11,9 @@ This inventory reports what is encoded in the repository. It is not proof that t
 | Registry | Current count | Interpretation |
 |---|---:|---|
 | Ability-to-ability interaction rules | 2 | Both are reactive damage listeners: Sticky Napalm and Liquid Frost. |
-| Hero innate / Ability Draft adaptation rules | 18 | 11 model-bound innate rules, 6 ability-granted adaptations, 1 model adaptation. |
+| Hero innate / Ability Draft adaptation rules | 19 | 12 model-bound innate rules, 6 ability-granted adaptations, 1 model adaptation. |
 | Legacy draft-plan families | 4 | `controlledUnits`, `attackCarry`, `statusFollowup`, `statusCounter`. |
-| Rule-by-rule matrix entries | 24 | Every pair rule, innate rule and draft-plan family has 10 dimension states. |
+| Rule-by-rule matrix entries | 25 | Every pair rule, innate rule and draft-plan family has 10 dimension states. |
 | Ability mechanic registry keys | 99 | Three keys are explicitly unavailable in Ability Draft; 96 keys map to the pool. |
 | Atomic legacy ability mechanic records | 113 | These are partial facts, not 113 complete ability dossiers. |
 | Hero innate catalogue | 127 | Existing coverage ledger reports 13 catalogued innate identities with registered rules and 114 without. |
@@ -32,9 +32,9 @@ Both pair rules remain **partial**, not fully covered. Stage 3.8 makes their cur
 
 ## 2. Innate and Ability Draft adaptation rules
 
-The matrix contains every current `INNATE_RULES` entry (18 total): 11 `hero_model`, 6 `ability_granted`, and 1 `hero_model_adaptation`. It retains literal selector kinds and fields, including exact ability selectors, tags, mechanic selectors, exclusions, granting abilities, patch and evidence. These selectors are not promoted to fully typed effects.
+The matrix contains every current `INNATE_RULES` entry (19 total): 12 `hero_model`, 6 `ability_granted`, and 1 `hero_model_adaptation`. It retains literal selector kinds and fields, including exact ability selectors, tags, mechanic selectors, exclusions, granting abilities, patch, evidence and `interactionScope` (defaulting to `owner`). These selectors are not promoted to fully typed effects.
 
-The current effect-category mapping remains incomplete: all 18 innate rules are partial; the audit records zero full typed effect mappings. Verified typed sub-effects remain scoped exceptions (three ability-grant sub-effects and two directional Troll Battle Stance transformations); neither is a full innate-rule mapping.
+The current effect-category mapping remains incomplete: all 19 innate rules are partial; the audit records zero full typed effect mappings. Verified typed sub-effects remain scoped exceptions (three ability-grant sub-effects and two directional Troll Battle Stance transformations); neither is a full innate-rule mapping.
 
 ## 3. Ability mechanic fact distribution
 
@@ -142,20 +142,20 @@ Plan families are draft-time composition heuristics, not runtime event listeners
 
 ## 5. Stage 3.8 rule matrix
 
-`buildMechanicMigrationInventory().legacyRuleMatrix` produces 24 entries: 2 pair rules, 18 innate rules and 4 draft-plan families. Each entry has these ten dimensions:
+`buildMechanicMigrationInventory().legacyRuleMatrix` produces 25 entries: 2 pair rules, 19 innate rules and 4 draft-plan families. Each entry has these ten dimensions:
 
 - **Trigger:** event/trigger explicitly used by the legacy rule.
 - **Effect:** typed or legacy-category effect semantics, with numerical values when present.
 - **Target:** target team, status selector, recipient/unit selector or status polarity.
 - **Attribution:** event-source attribution where represented.
-- **Ownership:** model provenance, ability-grant ownership, team-side or unit-control details where represented.
+- **Ownership:** model provenance, ability-grant ownership, explicit interaction scope, team-side or unit-control details where represented.
 - **Dependencies:** exact abilities, selectors and other required conditions.
 - **Upgrade gate:** explicit upgrade requirement, or `unknown` when the source has none.
 - **Exceptions:** enumerated excluded events, abilities and fail-closed conditions.
 - **Patch/mode:** verified patch and explicit mode scope, without inventing a validity range.
 - **Evidence:** evidence URLs or source/test references, with unstructured evidence marked partial.
 
-Each dimension is one of `documented`, `partial`, `unknown` or `not_applicable`. The matrix carries legacy parity status from `buildLegacyParityAudit()`: all 2 pair rules remain partial, all 18 innate rules remain partial, three plan families remain partial and `attackCarry` remains unsupported. A candidate-name match or a selector fixture does not promote a rule to covered.
+Each dimension is one of `documented`, `partial`, `unknown` or `not_applicable`. The matrix carries legacy parity status from `buildLegacyParityAudit()`: all 2 pair rules remain partial, all 19 innate rules remain partial, three plan families remain partial and `attackCarry` remains unsupported. A candidate-name match or a selector fixture does not promote a rule to covered.
 
 ## 6. Stage 3.10 status parity remains partial
 

@@ -55,7 +55,7 @@ The eventual interaction graph must distinguish at least these contexts:
 
 Skywrath Mage's Shield of the Scion now has a typed rule for verified magical damage instances against enemy heroes. The scan converts existing verified damage-profile components into `damage` mechanic facts; with the current 0 verified damage profiles, it deliberately emits no speculative matches.
 
-The scan pipeline evaluates model-bound rules as directed source/target actor pairs. A recognized hero model is the source; the affected ability remains attributed to its positively identified player seat. The target actor may have an unknown hero model, but cross-seat evaluation requires known team sides. Each rule defaults to owner-only; `team`, `opponents` and `all` scopes must be explicitly declared and evidence-reviewed. The graph plumbing is implemented. The only active cross-owner rule is the narrow teammate interaction between Phantom Lancer's Illusory Armaments and Chaos Knight's Phantasm Scepter variant, which creates an illusion of each allied hero. This is not yet full gameplay model-pair coverage.
+The scan pipeline evaluates model-bound rules as directed source/target actor pairs. A recognized hero model is the source; the affected ability remains attributed to its positively identified player seat. The target actor may have an unknown hero model, but cross-seat evaluation requires known team sides. Each rule defaults to owner-only; `team`, `teammates`, `opponents` and `all` scopes must be explicitly declared and evidence-reviewed. The graph plumbing is implemented. The only active cross-owner rule is the narrow teammate interaction between Phantom Lancer's Illusory Armaments and Chaos Knight's Phantasm Scepter variant, which creates an illusion of each allied hero. This is not yet full gameplay model-pair coverage.
 
 ## Example: illusion sources are not interchangeable
 
@@ -156,7 +156,7 @@ Recheck a record when a patch changes either the innate, the ability, the releva
 1. Complete hero roster ingestion, including Bex & Bogg, through the generated data/model pipeline.
 2. Build full ability dossiers from official Valve ability/upgrade data, then enrich their mechanics from Liquipedia and Dota 2 Wiki.
 3. Review all hero innates for their true trigger, target scope, unit classes, model/ability dependencies, and Ability Draft behavior.
-4. Build the cross-model interaction graph for self, ally and enemy contexts.
+4. Expand the directed cross-model graph only with additional evidence-reviewed cross-player rule scopes.
 5. Incorporate community leads with evidence grades and reproduction states.
 6. Validate high-impact rules in Ability Draft and add regression tests for both matches and non-matches.
 7. Only then allow a confirmed mechanical interaction to affect recommendation scoring. Until then, show explanations as mechanical evidence and keep them separate from observational synergy scores.

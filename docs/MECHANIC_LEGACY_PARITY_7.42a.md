@@ -5,7 +5,7 @@
 
 This is a **partial parity gate**, not a claim that all legacy recommendation behavior has migrated. The legacy engines remain the production source of truth until every important behavior has an explicit parity result.
 
-**Full audit:** [LEGACY_PARITY_AUDIT_7.42a.md](LEGACY_PARITY_AUDIT_7.42a.md) enumerates all 2 pair rules, 18 innate/adaptation rules and 4 draft-plan families and marks each as partial or unsupported.
+**Full audit:** [LEGACY_PARITY_AUDIT_7.42a.md](LEGACY_PARITY_AUDIT_7.42a.md) enumerates all 2 pair rules, 19 innate/adaptation rules and 4 draft-plan families and marks each as partial or unsupported.
 
 ## Covered by executable parity fixtures
 
@@ -55,7 +55,7 @@ All 13 currently curated damage records now explicitly carry the three reviewed 
 
 The pair-result contract utilities `normalizeLegacyAbilityInteractionResult()` and `projectCanonicalAbilityInteractionResults()` normalize identity, source/reactor orientation, card/partner metadata, localized reason key, patch, conditions, evidence, aggregated source damage descriptors, source-event exclusions and draft/upgrade readiness. Cross-engine equality is tested for Sticky Napalm and Liquid Frost. A second Batrider fixture aggregates Flamebreak direct and periodic events, and a both-picked fixture verifies results are attached to both tiles. This closes the scoped result-contract mismatch, but not the full behavior matrix: both pair rules remain partial in the audit.
 
-The loss-aware `buildLegacyInnateRuleBridge()` preserves all 18 current legacy innate/adaptation rules and records unsupported selector/effect semantics explicitly. Every record remains `canonicalMatcherReady: false`; the bridge is not a runtime adapter or an executable `MechanicalFact` matcher. The 18 rules therefore remain unsupported for canonical execution.
+The loss-aware `buildLegacyInnateRuleBridge()` preserves all 19 current legacy innate/adaptation rules and records unsupported selector/effect semantics explicitly. Every record remains `canonicalMatcherReady: false`; the bridge is not a runtime adapter or an executable `MechanicalFact` matcher. The 19 rules therefore remain unsupported for canonical execution.
 
 ## Known parity gaps — do not remove the legacy engines
 
@@ -65,7 +65,7 @@ Sticky Napalm and Liquid Frost now have typed canonical adapters and normalized 
 
 ### Hero-model innates and Ability Draft adaptations
 
-`INNATE_RULES` contains several selector forms: exact ability names, all/any tags, exclusions, mechanic selectors, copy sources, trigger filters, model ownership, granted-by-ability gates, and selector-specific conditional explanations. `buildLegacyInnateRuleBridge()` now preserves the complete payload for all 18 rules and lists explicit losses, but it does not create executable canonical facts or imply parity. A canonical innate-modifier matcher and typed effect representation are still missing. Do not convert a tag selector into an apparently verified mechanical fact.
+`INNATE_RULES` contains several selector forms: exact ability names, all/any tags, exclusions, mechanic selectors, copy sources, trigger filters, model ownership, granted-by-ability gates, and selector-specific conditional explanations. `buildLegacyInnateRuleBridge()` now preserves the complete payload for all 19 rules and lists explicit losses, but it does not create executable canonical facts or imply parity. A production-ready typed-effect matcher and effect representation are still missing. Do not convert a tag selector into an apparently verified mechanical fact.
 
 ### Other legacy draft-plan paths
 

@@ -13,9 +13,9 @@ This is the execution report for roadmap stage **3.5 — Legacy parity**. "Parti
 | Legacy source family | Current sources | Covered | Partial | Explicitly unsupported |
 |---|---:|---:|---:|---:|
 | Pair-level ability interaction rules | 2 | 0 | 2 | 0 |
-| Hero innate / Ability Draft adaptation rules | 18 | 0 | 18 | 0 |
+| Hero innate / Ability Draft adaptation rules | 19 | 0 | 19 | 0 |
 | Draft-plan families | 4 | 0 | 3 | 1 |
-| **Total audited source entries** | **24** | **0** | **23** | **1** |
+| **Total audited source entries** | **25** | **0** | **24** | **1** |
 
 The separate `INNATE_ABILITY_MECHANICS` registry contains 94 ability keys (92 available in Ability Draft) and 107 atomic facts. All 107 source records are passed through `adaptLegacyAbilityMechanics` and the resulting schema-v1 dataset validates. This proves structural adaptation, **not** behavioral parity for every possible candidate combination.
 
@@ -44,13 +44,14 @@ The shared `AbilityInteractionResultContract` normalizes the legacy pair result 
 
 ## Hero-model innates and Ability Draft adaptations
 
-All 18 current `INNATE_RULES` entries now have **partial selector/result parity** through `evaluateCanonicalInnateModifiers()`. The new matcher consumes the loss-aware records from `buildLegacyInnateRuleBridge()` and compares its result with `evaluateInnateModifiers` for every registry rule. The 18 positive selector checks use synthetic mechanics derived from each rule's declared predicates; these fixtures prove matcher equivalence but are not evidence that the underlying ability exists in the live Ability Draft catalogue. A separate real-registry pass checks all 94 mechanic keys: 15 rules produce at least one result and three do not. It preserves model/ability-granted scope, grant gates, exact-name and tag selectors, exclusions, copy-source and target-team filters, trigger/damage filters, unit-type/resource selectors, per-selector explanation and conditionality, exact source trigger labels, and per-mechanic gates. These are selector/result semantics only: `canonicalSelectorMatcherReady` is true, while `canonicalMatcherReady` remains false because `InnateEffectKind` is still a legacy display category rather than a concrete typed `MechanicalFact` effect and magnitude. The matcher is not wired into production recommendations.
+All 19 current `INNATE_RULES` entries now have **partial selector/result parity** through `evaluateCanonicalInnateModifiers()`. The new matcher consumes the loss-aware records from `buildLegacyInnateRuleBridge()` and compares its result with `evaluateInnateModifiers` for every registry rule. The 19 positive selector checks use synthetic mechanics derived from each rule's declared predicates; these fixtures prove matcher equivalence but are not evidence that the underlying ability exists in the live Ability Draft catalogue. A separate real-registry pass checks all 94 mechanic keys: 16 rules produce at least one result and three do not. It preserves model/ability-granted scope, grant gates, exact-name and tag selectors, exclusions, copy-source and target-team filters, trigger/damage filters, unit-type/resource selectors, per-selector explanation and conditionality, exact source trigger labels, and per-mechanic gates. These are selector/result semantics only: `canonicalSelectorMatcherReady` is true, while `canonicalMatcherReady` remains false because `InnateEffectKind` is still a legacy display category rather than a concrete typed `MechanicalFact` effect and magnitude. The matcher is not wired into production recommendations.
 
 The selector matcher is currently a testable migration component, not a production recommendation path. The runtime model-fact path remains only an extension point: `MechanicFactsLookup.getHeroModelFacts` is optional, and `buildRuntimeMechanicDraftContext` reports `heroModelFacts: 'unavailable'` when no lookup is injected. The production composition in `src/main/index.ts` currently passes `loadAbilityTags()` to scan processing but no `MechanicFactsLookup`. Thus none of these matches are surfaced by the live runtime yet.
 
 | Legacy rule ID | Hero / scope | Selectors or gates | Canonical disposition |
 |---|---|---|---|
-| `phantom-lancer-illusory-armaments-illusion-creators` | Phantom Lancer / `hero_model` | Caster/allied-hero copies; target-copy variants | Partial — selector/result parity; typed effect and production wiring remain open |
+| `phantom-lancer-illusory-armaments-illusion-creators` | Phantom Lancer / `hero_model` | Caster copies; conditional target-copy variants | Partial — selector/result parity; typed effect and production wiring remain open |
+| `phantom-lancer-illusory-armaments-allied-hero-illusions` | Phantom Lancer / `hero_model`, `teammates` | Allied-hero illusions created by a teammate's Phantasm Scepter | Partial — directed actor-scope fixture; typed effect remains open |
 | `terrorblade-dark-unity-all-created-illusions` | Terrorblade / `hero_model` | Illusion creator selector | Partial — selector/result parity; typed effect and production wiring remain open |
 | `skywrath-shield-of-the-scion-magical-spell-damage` | Skywrath Mage / `ability_granted` | Mystic Flare unlock; magical enemy damage; on-cast filter | Partial — selector/result parity; typed effect and production wiring remain open |
 | `bex-mouth-of-madness-spell-damage-events` | Bex / `hero_model` | Direct/periodic enemy damage; per-event stack behavior remains partly unverified | Partial — selector/result parity; effect magnitude and Bex production model profile remain open |
@@ -69,7 +70,7 @@ The selector matcher is currently a testable migration component, not a producti
 | `lone-druid-summon-spirit-bear-spirit-link` | Lone Druid / `hero_model` | Exact Spirit Link ability | Partial — selector/result parity; typed effect and production wiring remain open |
 | `faceless-void-chronosphere-model-immunity` | Faceless Void / `hero_model_adaptation` | Exact Chronosphere model-protection adaptation | Partial — selector/result parity; typed effect and production wiring remain open |
 
-The existing `innate-engine.test.ts` suite continues to protect legacy behavior. A separate `canonical-innate-rule-matcher.test.ts` suite compares normalized legacy and canonical selector results for all 18 rules using synthetic positive fixtures, performs a second real-registry comparison, and explicitly asserts the three real-catalogue gaps: both Lone Druid Spirit Bear ability bindings and Faceless Void Chronosphere. Additional positive/negative fixtures cover model ownership, ability-granted activation, tag conjunction/disjunction, exact-name alternatives, explicit exclusions, ward unit type, exact-trigger collisions, copy-source/target-team mismatches, legacy deduplication identity and unavailable mechanics. The bridge regression suite asserts exact preservation of every source ID and selector payload, marks all 18 selector matchers ready, and keeps full typed-effect readiness at zero.
+The existing `innate-engine.test.ts` suite continues to protect legacy behavior. A separate `canonical-innate-rule-matcher.test.ts` suite compares normalized legacy and canonical selector results for all 19 rules using synthetic positive fixtures, performs a second real-registry comparison, and explicitly asserts the three real-catalogue gaps: both Lone Druid Spirit Bear ability bindings and Faceless Void Chronosphere. Additional positive/negative fixtures cover model ownership, ability-granted activation, tag conjunction/disjunction, exact-name alternatives, explicit exclusions, ward unit type, exact-trigger collisions, copy-source/target-team mismatches, legacy deduplication identity and unavailable mechanics. The bridge regression suite asserts exact preservation of every source ID and selector payload, marks all 19 selector matchers ready, and keeps full typed-effect readiness at zero.
 
 ### Normalized pair-result contract coverage
 
@@ -124,7 +125,7 @@ Both pair rules remain **partial**, not fully covered: the normalized result pro
 
 ### Loss-aware innate-rule bridge
 
-`buildLegacyInnateRuleBridge()` enumerates all 18 active `INNATE_RULES` and preserves each original `InnateRule` payload. The bridge separately records the scope (11 hero-model, 6 ability-granted, 1 hero-model adaptation), granted-by gates, ability/tag/mechanic selectors, selector-specific reason and conditionality, availability semantics, patch and source URLs. The remaining typed-effect loss is explicit on each record with its source path and impact in `losses`.
+`buildLegacyInnateRuleBridge()` enumerates all 19 active `INNATE_RULES` and preserves each original `InnateRule` payload. The bridge separately records the scope (12 hero-model, 6 ability-granted, 1 hero-model adaptation), granted-by gates, ability/tag/mechanic selectors, selector-specific reason and conditionality, availability semantics, patch and source URLs. The remaining typed-effect loss is explicit on each record with its source path and impact in `losses`.
 
 The bridge reports `canonicalSelectorMatcherReady: true` for every current rule and `canonicalMatcherReady: false` for every rule. Selector comparison is now executable, but the result still carries the legacy effect category as metadata; it is not a typed `MechanicalFact` effect. The remaining work is to define typed innate effects and magnitudes only where patch-reviewed evidence supports them, then wire hero-model fact provision in a later runtime/shadow stage.
 
@@ -139,29 +140,29 @@ The new `legacy-innate-rule-mechanical-fact-adapter.ts` links each legacy rule t
 | `no_candidate_match` | No current registry candidate matched the rule in the supplied context. No synthetic fact is manufactured. |
 | `mixed_candidate_and_fact_links` | The rule produced both fact-specific links and candidate-only matches. |
 
-The machine audit evaluates all **18** active rules against the current mechanics registry. **15** currently have at least one candidate match; the same three rules that lack registry candidates remain explicitly unlinked: Faceless Void Chronosphere model immunity and both Lone Druid Spirit Bear adaptations. The audit reports candidate matches, exact linked fact IDs, candidate-only names, and no-candidate rule IDs independently.
+The machine audit evaluates all **19** active rules against the current mechanics registry. **16** currently have at least one candidate match; the same three rules that lack registry candidates remain explicitly unlinked: Faceless Void Chronosphere model immunity and both Lone Druid Spirit Bear adaptations. The audit reports candidate matches, exact linked fact IDs, candidate-only names, and no-candidate rule IDs independently.
 
 Two real fixtures demonstrate why the distinction matters:
 
 - **Bane — Nightmare:** the Ability Draft rule matches the drafted `bane_nightmare` candidate by exact name. The existing `nightmare_sleep` status fact is retained in `candidateFacts`, but `matchedFactIds` is empty because the selector does not select a specific fact. The separate behavior that attacks do not wake Nightmare, including its Fiend's Grip exception, is not represented by this adapter.
 - **Beastmaster — Inner Beast:** the rule links only existing summon/illusion facts from 27 real Ability Draft ability candidates. Familiar, a summon with unknown unit type, and an illusion fact requiring the Grimstroke model are excluded. The candidate facts are not rewritten; the adapter preserves the matched fact IDs.
 
-Every adaptation reports `fullEffectMappingReady: false`. It retains the legacy effect category as metadata and records three semantic/linkage losses where applicable. This is a **selector-to-fact association layer**, not typed innate-effect parity, not a runtime provider, and not a production behavior change. The 18 rules therefore remain `partial`; the count of full typed mappings remains **0**.
+Every adaptation reports `fullEffectMappingReady: false`. It retains the legacy effect category as metadata and records three semantic/linkage losses where applicable. This is a **selector-to-fact association layer**, not typed innate-effect parity, not a runtime provider, and not a production behavior change. The 19 rules therefore remain `partial`; the count of full typed mappings remains **0**.
 
 ### Legacy innate effect-category inventory
 
-The 18 rules currently use six broad `InnateEffectKind` labels:
+The 19 rules currently use six broad `InnateEffectKind` labels:
 
 | Legacy category | Rules | Possible canonical kinds to investigate |
 |---|---:|---|
-| `illusion_damage` | 2 | `damage` |
+| `illusion_damage` | 3 | `damage` |
 | `mobility` | 1 | `movement_speed`, `forced_movement`, `reposition` |
 | `spell_damage` | 4 | `damage` |
 | `summon_attack_speed` | 1 | `attack_speed` |
 | `survivability` | 2 | `survivability`, `shield`, `armor`, `magic_resistance`, `status_resistance`, `evasion`, `damage_reduction`, `heal` |
 | `utility` | 8 | `ability_grant`, `resource_change`, `cooldown_interaction`, `unit_creation`, `unit_control`, `transformation`, `other` |
 
-These canonical kinds are **investigation hints, not mappings**. The machine audit exposes the exact rule IDs per category and the evidence still required. At present, **0 of 18 rules have a typed effect mapping**. A legacy category alone cannot establish the exact effect, target/recipient, ownership, trigger, conditions, magnitude or patch-specific values. For example, `spell_damage` is not enough to construct a damage fact without damage type, mechanism, attribution and magnitude; `utility` and `survivability` are broad categories that may represent multiple distinct effects.
+These canonical kinds are **investigation hints, not mappings**. The machine audit exposes the exact rule IDs per category and the evidence still required. At present, **0 of 19 rules have a typed effect mapping**. A legacy category alone cannot establish the exact effect, target/recipient, ownership, trigger, conditions, magnitude or patch-specific values. For example, `spell_damage` is not enough to construct a damage fact without damage type, mechanism, attribution and magnitude; `utility` and `survivability` are broad categories that may represent multiple distinct effects.
 
 Do not convert any hint into a `MechanicalFact` effect until the rule-specific recipient, event/trigger, conditions and magnitude are supported by reviewed evidence. This inventory is intentionally separate from selector/result parity and does not change recommendation behavior.
 
@@ -173,7 +174,7 @@ Three rules do have a **narrow, directly typed sub-effect** already represented 
 | `earth-spirit-stone-remnant-magnetize-unlock` | `earth_spirit_magnetize` | `ability_grant` → `earth_spirit_stone_caller` | The complete shared-resource lifecycle, charge behavior, recipients and all remnant-consuming ability interactions remain separate facts. [Evidence](https://liquipedia.net/dota2/Ability_Draft) |
 | `monkey-king-mischief-wukongs-command-unlock` | `monkey_king_wukongs_command` | `ability_grant` → `monkey_king_mischief`, conditioned on model `monkey_king` | The disguise behavior and model-specific tree restriction are still explanatory metadata, not a complete typed transformation contract. [Evidence](https://liquipedia.net/dota2/Monkey_King); [Valve's Ability Draft note](https://store.steampowered.com/news/posts/?appids=570&enddate=1639532671) |
 
-This yields **3 rules with verified typed sub-effects, 0 fully mapped innate rules**. The new `innateTypedSubeffectCoverage` field reports the exact fact IDs, evidence URLs and residual gaps. It deliberately does not raise `canonicalMatcherReady` or change the 18-rule `partial` disposition. The remaining five utility rules and all other legacy effect categories still require rule-specific effect evidence.
+This yields **3 rules with verified typed sub-effects, 0 fully mapped innate rules**. The new `innateTypedSubeffectCoverage` field reports the exact fact IDs, evidence URLs and residual gaps. It deliberately does not raise `canonicalMatcherReady` or change the 19-rule `partial` disposition. The remaining five utility rules and all other legacy effect categories still require rule-specific effect evidence.
 
 A fourth rule now has a pair of **directional transformation sub-effects**:
 
@@ -184,7 +185,7 @@ A fourth rule now has a pair of **directional transformation sub-effects**:
 
 Both Whirling Axes abilities are independently draftable. The canonical transformation payload records only the direction of the toggle; it does not yet model Battle Stance's melee attack-time/range changes, armor scaling, attack-form side effects or persistence. A transformation without an explicit target ID and state remains untyped. The adapter does not infer a direction from `kind: transformation` alone. [Liquipedia](https://liquipedia.net/dota2/Troll_Warlord) · [official Troll Warlord page](https://www.dota2.com/hero/trollwarlord)
 
-The separate `innateTypedTransformationCoverage` audit field asserts both fact IDs, the on/off state, the Troll model condition, Ability Draft availability and verified evidence URL. In total, **4 of 18 rules have at least one typed sub-effect (5 facts across the ability-grant and transformation mappings), while 0 of 18 rules are fully mapped**. All 18 remain `partial`; this does not change `canonicalMatcherReady`, nor does it wire the matcher into production.
+The separate `innateTypedTransformationCoverage` audit field asserts both fact IDs, the on/off state, the Troll model condition, Ability Draft availability and verified evidence URL. In total, **4 of 19 rules have at least one typed sub-effect (5 facts across the ability-grant and transformation mappings), while 0 of 19 rules are fully mapped**. All 19 remain `partial`; this does not change `canonicalMatcherReady`, nor does it wire the matcher into production.
 
 ## Legacy draft-plan families
 
@@ -209,7 +210,7 @@ The `attackCarry` limitation is an explicit scoped policy decision, not an accid
 
 ## Stage 3.5 exit decision
 
-**Stage 3.5 is not complete.** The audit now gives every current source entry a disposition. Both pair rules and all 18 innate rules have focused selector/result fixtures, but full pair behavior remains partial, typed innate effects and production provider wiring remain open, and the attack-carry plan family remains unsupported.
+**Stage 3.5 is not complete.** The audit now gives every current source entry a disposition. Both pair rules and all 19 innate rules have focused selector/result fixtures, but full pair behavior remains partial, typed innate effects and production provider wiring remain open, and the attack-carry plan family remains unsupported.
 
 The next work should follow the original roadmap:
 

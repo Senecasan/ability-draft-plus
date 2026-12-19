@@ -164,10 +164,8 @@ export function buildRecommendationCandidateSignals(args: {
     const totalPairWeight = pairWeights.reduce((sum, weight) => sum + weight, 0)
     const pairLift =
       pairEvidence.length > 0
-        ? pairEvidence.reduce(
-            (sum, item, index) => sum + item.lift * pairWeights[index],
-            0,
-          ) / totalPairWeight
+        ? pairEvidence.reduce((sum, item, index) => sum + item.lift * pairWeights[index], 0) /
+          totalPairWeight
         : null
     const pairSampleCount = pairEvidence.reduce(
       (sum, item) => sum + (item.samples !== null && item.samples > 0 ? item.samples : 0),

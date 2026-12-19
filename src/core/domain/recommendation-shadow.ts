@@ -8,6 +8,7 @@ import type {
 import { POSITION_NEEDS, type DraftPosition } from './role-scoring'
 import { calculateConsolidatedScore } from './scoring'
 import type { IdentifiedHeroModel } from './types'
+import type { UpgradeKind } from './ability-tags'
 import type { ModelAssignment } from './model-pick-attribution'
 import {
   recommendNextPick,
@@ -333,6 +334,8 @@ export function buildRecommendationShadow(args: {
   profileIndex?: RecommendationProfileIndex
   myPlayerIndex: number | null
   myHeroModelId: string | null
+  /** Positive local GSI upgrade snapshot. Omitted ownership is treated as unknown. */
+  myOwnedUpgrades?: readonly UpgradeKind[]
   pickedAbilities: readonly RecommendationShadowPickedAbility[]
   poolAbilityIds: readonly string[]
   identifiedHeroModels: readonly IdentifiedHeroModel[]
@@ -361,6 +364,9 @@ export function buildRecommendationShadow(args: {
   const players = Array.from({ length: DRAFT_SEAT_COUNT }, (_, playerIndex) => ({
     playerId: String(playerIndex),
     heroModelId: modelByPlayer.get(playerIndex) ?? null,
+    ...(playerIndex === myPlayerIndex && args.myOwnedUpgrades !== undefined
+      ? { ownedUpgrades: args.myOwnedUpgrades }
+      : {}),
     abilityIds: [
       ...new Set(
         args.pickedAbilities

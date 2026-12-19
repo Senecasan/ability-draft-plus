@@ -1,4 +1,5 @@
 import type { ScanResult } from '@shared/types'
+import type { AbilityDraftMechanicSnapshot } from './mechanic-snapshot-contract'
 import { isUnidentifiedModel } from './hero-identification'
 import type { IdentifiedHeroModel, MechanicFactsLookup } from './types'
 import {
@@ -30,6 +31,8 @@ export interface BuildMechanicDraftContextInput {
   mySelectedModelHeroOrder: number | null
   /** OCR-derived pool-tile to player-seat mapping; absent rows remain unknown. */
   modelAssignments?: readonly ModelAssignment[]
+  /** Validated local-player source of truth from the accepted scan. */
+  mechanicSnapshot?: AbilityDraftMechanicSnapshot
   facts?: MechanicFactsLookup
 }
 
@@ -74,6 +77,23 @@ function resolveModelName(
   playerIndex: number,
   input: BuildMechanicDraftContextInput,
 ): DraftContextValue<string | null> {
+  if (actorRole === 'self' && input.mechanicSnapshot !== undefined) {
+    const model = input.mechanicSnapshot.model
+    if (
+      model.recognition.state !== 'recognized' ||
+      model.modelHeroId.state !== 'known' ||
+      model.heroName.state !== 'known' ||
+      (input.mySelectedModelDbHeroId !== null &&
+        model.modelHeroId.value !== input.mySelectedModelDbHeroId)
+    ) {
+      return {
+        state: 'unknown',
+        reason: 'The typed mechanic snapshot does not contain a consistent recognized model identity.',
+      }
+    }
+    return { state: 'known', value: model.heroName.value }
+  }
+
   const assignments = (input.modelAssignments ?? []).filter(
     (assignment) => assignment.playerIndex === playerIndex,
   )
@@ -190,6 +210,22 @@ function getRowCoverage(
   return unknownCount === 0 ? { state: 'known' } : { state: 'partial', unknownCount }
 }
 
+function getSnapshotRowCoverage(
+  snapshot: AbilityDraftMechanicSnapshot,
+): CollectionCoverage {
+  const observedSlots = snapshot.abilities.filter(
+    (slot) =>
+      slot.state === 'empty_unselected' ||
+      (slot.state === 'picked' &&
+        slot.recognition.state === 'recognized' &&
+        slot.abilityName.state === 'known'),
+  ).length
+  const unknownCount = snapshot.abilities.length - observedSlots
+  if (unknownCount === 0) return { state: 'known' }
+  if (observedSlots === 0) return { state: 'unknown', unknownCount }
+  return { state: 'partial', unknownCount }
+}
+
 function buildActor(
   heroOrder: number,
   actorRole: 'self' | 'teammate' | 'opponent',
@@ -198,10 +234,21 @@ function buildActor(
   modelFactCache: Map<string, readonly MechanicalFact[]>,
 ): DraftContextActor {
   const actorId = `seat:${heroOrder}`
+  const selfSnapshot = actorRole === 'self' ? input.mechanicSnapshot : undefined
   const pickedNames = new Set(
-    input.selectedAbilities
-      .filter((slot) => slot.hero_order === heroOrder && slot.name !== null)
-      .map((slot) => slot.name as string),
+    selfSnapshot !== undefined
+      ? selfSnapshot.abilities
+          .filter(
+            (slot) =>
+              slot.state === 'picked' &&
+              slot.recognition.state === 'recognized' &&
+              slot.abilityName.state === 'known',
+          )
+          .map((slot) => (slot.abilityName.state === 'known' ? slot.abilityName.value : ''))
+          .filter((name) => name.length > 0)
+      : input.selectedAbilities
+          .filter((slot) => slot.hero_order === heroOrder && slot.name !== null)
+          .map((slot) => slot.name as string),
   )
   const facts = [...pickedNames].flatMap((name) =>
     abilityFacts(name, input.facts, abilityFactCache),
@@ -227,7 +274,10 @@ function buildActor(
     modelName,
     pickedAbilityNames: [...pickedNames],
     facts,
-    factsState: getRowCoverage(input.selectedAbilities, heroOrder).state,
+    factsState: (selfSnapshot
+      ? getSnapshotRowCoverage(selfSnapshot)
+      : getRowCoverage(input.selectedAbilities, heroOrder)
+    ).state,
   }
 }
 
@@ -286,11 +336,22 @@ export function buildRuntimeMechanicDraftContext(
 ): RuntimeMechanicDraftContext {
   const abilityFactCache = new Map<string, readonly MechanicalFact[]>()
   const modelFactCache = new Map<string, readonly MechanicalFact[]>()
-  const patch = input.facts?.getCurrentPatch?.()
+  const patch =
+    input.mechanicSnapshot !== undefined
+      ? input.mechanicSnapshot.patch.state === 'known'
+        ? input.mechanicSnapshot.patch.version
+        : null
+      : input.facts?.getCurrentPatch?.()
   const patchValue: DraftContextValue<string> =
     patch && patch.trim().length > 0
       ? { state: 'known', value: patch }
-      : { state: 'unknown', reason: 'The current Dota patch is not supplied by the scan pipeline.' }
+      : {
+          state: 'unknown',
+          reason:
+            input.mechanicSnapshot !== undefined
+              ? 'The typed mechanic snapshot does not contain an authoritative current patch.'
+              : 'The current Dota patch is not supplied by the scan pipeline.',
+        }
 
   const candidateNames = new Set<string>()
   const poolSlots = [...input.candidatePool.ultimates, ...input.candidatePool.standard]

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { ScanResult } from '@shared/types'
+import type { AbilityDetail, ScanResult, SlotCoordinate } from '@shared/types'
 import type { IdentifiedHeroModel, MechanicFactsLookup } from '@core/domain/types'
 import type { MechanicalFact } from '@core/domain/mechanic-fact-model'
 import { buildRuntimeMechanicDraftContext } from '@core/domain/mechanic-draft-context-provider'
+import { buildAbilityDraftMechanicSnapshot } from '@core/domain/mechanic-snapshot-builder'
 import { adaptAbilityInteractionRule } from '@core/domain/ability-interaction-fact-adapter'
 import { ABILITY_INTERACTION_RULES } from '@core/domain/ability-interaction-rules'
 
@@ -101,6 +102,7 @@ function baseInput(
     mySelectedModelHeroOrder?: number | null
     identifiedHeroModels?: IdentifiedHeroModel[]
     modelAssignments?: Array<{ poolHeroOrder: number; playerIndex: number }>
+    mechanicSnapshot?: ReturnType<typeof buildAbilityDraftMechanicSnapshot>
     facts?: MechanicFactsLookup
   } = {},
 ) {
@@ -116,8 +118,97 @@ function baseInput(
     mySelectedModelDbHeroId: overrides.mySelectedModelDbHeroId ?? null,
     mySelectedModelHeroOrder: overrides.mySelectedModelHeroOrder ?? null,
     modelAssignments: overrides.modelAssignments,
+    mechanicSnapshot: overrides.mechanicSnapshot,
     facts: overrides.facts,
   }
+}
+
+function buildTypedSnapshot(
+  names: readonly (string | null)[],
+  options: { ambiguousSlots?: readonly number[]; withModel?: boolean; patchKnown?: boolean } = {},
+): ReturnType<typeof buildAbilityDraftMechanicSnapshot> {
+  const selectedAbilitySlotCoords: SlotCoordinate[] = Array.from({ length: 4 }, (_, index) => ({
+    x: index * 100 + 10,
+    y: 120,
+    width: 64,
+    height: 64,
+    hero_order: 0,
+    ability_order: index,
+  }))
+  const selectedAbilities: ScanResult[] = names.map((name, index) => {
+    const ambiguous = options.ambiguousSlots?.includes(index) === true
+    return {
+      name,
+      confidence: name !== null ? 0.99 : ambiguous ? 0.8 : 0,
+      hero_order: 0,
+      ability_order: index,
+      is_ultimate: false,
+      coord: selectedAbilitySlotCoords[index],
+      ...(ambiguous
+        ? {
+            rejectedMatch: {
+              bestName: 'ambiguous_candidate',
+              secondName: 'other_candidate',
+              margin: 0.001,
+            },
+          }
+        : name === null
+          ? { boxStd: 10 }
+          : {}),
+    }
+  })
+  const abilityDetails = new Map<string, AbilityDetail>()
+  names.forEach((name, index) => {
+    if (name === null) return
+    abilityDetails.set(name, {
+      abilityId: 100 + index,
+      name,
+      displayName: name,
+      heroId: 900,
+      winrate: null,
+      highSkillWinrate: null,
+      pickRate: null,
+      hsPickRate: null,
+      isUltimate: false,
+      abilityOrder: index,
+    })
+  })
+
+  const currentPatch =
+    options.patchKnown === false
+      ? { state: 'unknown' as const, reason: 'Patch snapshot is intentionally unavailable.' }
+      : {
+          state: 'known' as const,
+          version: '7.42a',
+          title: '7.42a Gameplay Patch',
+          publishedAt: '2026-12-19T00:00:00.000Z',
+          sourceUrl: 'https://www.dota2.com/newsentry/patch',
+          fetchedAt: '2026-12-19T00:01:00.000Z',
+          source: 'steam-news' as const,
+        }
+
+  const withModel = options.withModel !== false
+  return buildAbilityDraftMechanicSnapshot({
+    selectedAbilities,
+    selectedAbilitySlotCoords,
+    identifiedHeroModels: withModel ? [model()] : [],
+    mySelectedSpotHeroOrder: 0,
+    mySelectedModelDbHeroId: withModel ? 42 : null,
+    mySelectedModelHeroOrder: withModel ? 2 : null,
+    modelAssignments: [],
+    heroes: {
+      getByAbilityName: (name) => ({
+        heroId: 900,
+        heroName: 'ability_source_' + name,
+        heroDisplayName: 'Ability Source',
+      }),
+    },
+    abilityDetails,
+    mechanicFacts: {
+      getCurrentPatchSnapshot: () => currentPatch,
+      getHeroModelFacts: () => [],
+    },
+  })
 }
 
 describe('buildRuntimeMechanicDraftContext', () => {
@@ -462,5 +553,147 @@ describe('buildRuntimeMechanicDraftContext', () => {
       patch: 'unknown',
     })
     expect(result.context.completeness.patch).toBe('unknown')
+  })
+
+  it('uses the typed snapshot as the source for self picks, model, patch, and canonical plans', () => {
+    const sourceFact = mechanicFact('typed-snapshot-source', 'snapshot_source', {
+      effects: [
+        {
+          kind: 'status',
+          status: {
+            id: 'snapshot_root',
+            type: 'root',
+            disposition: 'debuff',
+            targetTeam: 'enemy',
+            dispel: 'basic',
+          },
+        },
+      ],
+    })
+    const followUpFact = mechanicFact('typed-snapshot-follow-up', 'candidate_follow_up', {
+      relationships: [
+        {
+          kind: 'requires',
+          targetStatusId: 'snapshot_root',
+          targetStatusTeam: 'enemy',
+        },
+      ],
+    })
+    const facts: MechanicFactsLookup = {
+      getAbilityFacts: (name) =>
+        name === 'snapshot_source'
+          ? [sourceFact]
+          : name === 'candidate_follow_up'
+            ? [followUpFact]
+            : [],
+      getHeroModelFacts: () => [],
+      getCurrentPatch: () => '7.41b',
+    }
+    const mechanicSnapshot = buildTypedSnapshot([
+      'snapshot_source',
+      'snapshot_other_one',
+      'snapshot_other_two',
+      'snapshot_other_three',
+    ])
+    const selectedAbilities = seatScan({
+      0: { 0: 'raw_scan_conflict' },
+      1: { 0: 'picked_teammate' },
+    })
+    const result = buildRuntimeMechanicDraftContext(
+      baseInput({
+        selectedAbilities,
+        identifiedHeroModels: [],
+        mySelectedModelDbHeroId: null,
+        mySelectedModelHeroOrder: null,
+        mechanicSnapshot,
+        facts,
+      }),
+    )
+
+    expect(result.context.patch).toEqual({ state: 'known', value: '7.42a' })
+    expect(result.context.self).toMatchObject({
+      state: 'known',
+      value: {
+        modelName: { state: 'known', value: 'phantomlancer' },
+        pickedAbilityNames: [
+          'snapshot_source',
+          'snapshot_other_one',
+          'snapshot_other_two',
+          'snapshot_other_three',
+        ],
+      },
+    })
+    expect(result.context.draftedFacts.map((binding) => binding.fact.source.name)).toContain(
+      'snapshot_source',
+    )
+    expect(result.context.draftedFacts.map((binding) => binding.fact.source.name)).toContain(
+      'picked_teammate',
+    )
+    expect(result.context.draftedFacts.map((binding) => binding.fact.source.name)).not.toContain(
+      'raw_scan_conflict',
+    )
+    expect(
+      result.composition.plans.some((plan) =>
+        plan.matches.some(
+          (match) =>
+            match.sourceAbilityName === 'snapshot_source' &&
+            match.candidateAbilityName === 'candidate_follow_up',
+        ),
+      ),
+    ).toBe(true)
+  })
+
+  it('keeps slot-local uncertainty and unaffected typed picks when composing self facts', () => {
+    const mechanicSnapshot = buildTypedSnapshot(
+      ['snapshot_pick_one', null, 'snapshot_pick_two', null],
+      { ambiguousSlots: [1] },
+    )
+    const result = buildRuntimeMechanicDraftContext(
+      baseInput({
+        selectedAbilities: seatScan(),
+        mechanicSnapshot,
+        facts: {
+          getAbilityFacts: () => [],
+          getCurrentPatch: () => '7.41b',
+        },
+      }),
+    )
+    const self = result.context.self.state === 'known' ? result.context.self.value : undefined
+
+    expect(self?.pickedAbilityNames).toEqual(['snapshot_pick_one', 'snapshot_pick_two'])
+    expect(self?.factsState).toBe('partial')
+    expect(result.context.completeness.self).toBe('partial')
+    expect(self?.modelName).toEqual({ state: 'known', value: 'phantomlancer' })
+    expect(mechanicSnapshot.quarantine).toContainEqual(
+      expect.objectContaining({
+        target: { scope: 'ability_slot', slotIndex: 1 },
+        reasonCode: 'ocr_ambiguity',
+      }),
+    )
+  })
+
+  it('does not fall back to raw model or patch fields when the typed snapshot marks them unknown', () => {
+    const mechanicSnapshot = buildTypedSnapshot(['snapshot_pick', null, null, null], {
+      withModel: false,
+      patchKnown: false,
+    })
+    const result = buildRuntimeMechanicDraftContext(
+      baseInput({
+        selectedAbilities: seatScan(),
+        identifiedHeroModels: [model()],
+        mySelectedModelDbHeroId: 42,
+        mySelectedModelHeroOrder: 2,
+        mechanicSnapshot,
+        facts: {
+          getAbilityFacts: () => [],
+          getCurrentPatch: () => '7.42a',
+        },
+      }),
+    )
+    const self = result.context.self.state === 'known' ? result.context.self.value : undefined
+
+    expect(result.context.patch.state).toBe('unknown')
+    expect(self?.modelName.state).toBe('unknown')
+    expect(self?.pickedAbilityNames).toEqual(['snapshot_pick'])
   })
 })

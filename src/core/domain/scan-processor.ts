@@ -359,20 +359,6 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     deps.heroes,
   )
 
-  // Build a mechanic-context snapshot from the same accepted picks/pool used by
-  // the legacy scan pipeline. This is diagnostic/domain output only: it does
-  // not feed scoring, ranking, or the overlay until parity is established.
-  const mechanicDraftContext = buildRuntimeMechanicDraftContext({
-    selectedAbilities,
-    candidatePool: { standard, ultimates },
-    identifiedHeroModels: state.identifiedHeroModelsCache,
-    mySelectedSpotHeroOrder: state.mySelectedSpotHeroOrder,
-    mySelectedModelDbHeroId: state.mySelectedModelDbHeroId,
-    mySelectedModelHeroOrder: state.mySelectedModelHeroOrder,
-    modelAssignments: input.modelAssignments,
-    facts: deps.mechanicFacts,
-  })
-
   // --- Phase 2: Collect ability names ---
   const uniquePoolNames = new Set<string>()
   for (const slot of [...ultimates, ...standard]) {
@@ -418,6 +404,20 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     abilityDetails: abilityDetailsMap,
     heroMetaLookup: deps.tags,
     mechanicFacts: deps.mechanicFacts,
+  })
+
+  // The canonical composer consumes the same typed local-player facts emitted above.
+  // Teammate/opponent rows and candidate-pool coverage still come from the full scan.
+  const mechanicDraftContext = buildRuntimeMechanicDraftContext({
+    selectedAbilities,
+    candidatePool: { standard, ultimates },
+    identifiedHeroModels: state.identifiedHeroModelsCache,
+    mySelectedSpotHeroOrder: state.mySelectedSpotHeroOrder,
+    mySelectedModelDbHeroId: state.mySelectedModelDbHeroId,
+    mySelectedModelHeroOrder: state.mySelectedModelHeroOrder,
+    modelAssignments: input.modelAssignments,
+    mechanicSnapshot,
+    facts: deps.mechanicFacts,
   })
   const settings = deps.settings.getSettings()
   const { opThreshold, trapThreshold } = settings

@@ -535,6 +535,13 @@ describe('processScanResults', () => {
         'known',
         'known',
       ])
+      expect(output.mechanicDraftContext.context.self).toMatchObject({
+        state: 'known',
+        value: {
+          modelName: { state: 'known', value: 'lina' },
+          pickedAbilityNames: ['firestorm', 'blink', 'fireball', 'laguna_blade'],
+        },
+      })
       expect(validateAbilityDraftMechanicSnapshot(output.mechanicSnapshot).valid).toBe(true)
       expect(output.overlayPayload).not.toHaveProperty('mechanicSnapshot')
     })

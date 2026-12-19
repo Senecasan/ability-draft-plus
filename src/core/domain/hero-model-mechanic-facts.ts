@@ -252,7 +252,7 @@ export const HERO_MODEL_MECHANIC_FACTS = [
         kind: 'projectile',
         target: { team: 'enemy', scope: 'units_in_path' },
         notes:
-          'When a kill is credited to Earthshaker\'s abilities, the killed unit is sent flying as a projectile along a straight path from its death position.',
+          "When a kill is credited to Earthshaker's abilities, the killed unit is sent flying as a projectile along a straight path from its death position.",
       },
       {
         kind: 'damage',
@@ -264,7 +264,7 @@ export const HERO_MODEL_MECHANIC_FACTS = [
           targetTeam: 'enemy',
         },
         notes:
-          'The Slugger projectile deals magical spell damage to enemy units it collides with. Hero-kill and creep-kill damage scale differently with Earthshaker\'s level; numeric values are intentionally omitted from this interaction fact.',
+          "The Slugger projectile deals magical spell damage to enemy units it collides with. Hero-kill and creep-kill damage scale differently with Earthshaker's level; numeric values are intentionally omitted from this interaction fact.",
       },
     ],
     conditions: [{ kind: 'hero_model', heroName: 'earthshaker', state: 'required' }],
@@ -279,7 +279,7 @@ export const HERO_MODEL_MECHANIC_FACTS = [
           url: 'https://www.dota2.com/hero/earthshaker',
           reviewedAt: '2026-12-19',
           notes:
-            'Valve\'s current Earthshaker hero page lists Slugger and describes enemies killed by Enchant Totem or Earthshaker\'s other abilities being sent flying and damaging enemies they hit.',
+            "Valve's current Earthshaker hero page lists Slugger and describes enemies killed by Enchant Totem or Earthshaker's other abilities being sent flying and damaging enemies they hit.",
         },
         {
           sourceType: 'secondary_reference',
@@ -316,18 +316,18 @@ export const HERO_MODEL_MECHANIC_FACTS = [
         kind: 'shield',
         target: { team: 'self', scope: 'self', unitTypes: ['hero'] },
         notes:
-          'Each qualifying magical damage instance dealt by one of Skywrath Mage\'s abilities to an enemy hero grants a separate magic-damage barrier stack. Each stack has an independent 10-second duration in patch 7.42; base barrier value is 13.5 + 1.5 per hero level.',
+          "Each qualifying magical damage instance dealt by one of Skywrath Mage's abilities to an enemy hero grants a separate magic-damage barrier stack. Each stack has an independent 10-second duration in patch 7.42; base barrier value is 13.5 + 1.5 per hero level.",
       },
       {
         kind: 'other',
         target: { team: 'self', scope: 'self', unitTypes: ['hero'] },
         notes:
-          'In patch 7.42, each Shield of the Scion stack also grants +1 Intelligence. The barrier\'s level-scaled magnitude is documented in notes rather than encoded as a flat number.',
+          "In patch 7.42, each Shield of the Scion stack also grants +1 Intelligence. The barrier's level-scaled magnitude is documented in notes rather than encoded as a flat number.",
       },
     ],
     conditions: [{ kind: 'hero_model', heroName: 'skywrathmage', state: 'required' }],
     notes:
-      'The trigger is based on qualifying damage instances rather than casts alone. The innate\'s availability in Ability Draft is unknown; community claims that drafting Mystic Flare grants it remain unverified.',
+      "The trigger is based on qualifying damage instances rather than casts alone. The innate's availability in Ability Draft is unknown; community claims that drafting Mystic Flare grants it remain unverified.",
     evidence: {
       state: 'verified',
       confidence: 'high',
@@ -337,14 +337,14 @@ export const HERO_MODEL_MECHANIC_FACTS = [
           url: 'https://www.dota2.com/hero/skywrathmage',
           reviewedAt: '2026-12-19',
           notes:
-            'Valve\'s current Skywrath Mage page describes the passive barrier gained whenever the hero deals magical damage to an enemy hero with abilities, with independent stacking.',
+            "Valve's current Skywrath Mage page describes the passive barrier gained whenever the hero deals magical damage to an enemy hero with abilities, with independent stacking.",
         },
         {
           sourceType: 'official_patch_note',
           url: 'https://www.dota2.com/patches/7.42',
           reviewedAt: '2026-12-19',
           notes:
-            'Valve\'s 7.42 patch notes state that Shield of the Scion now also provides +1 Intelligence per stack and that its duration is reduced from 12 to 10 seconds.',
+            "Valve's 7.42 patch notes state that Shield of the Scion now also provides +1 Intelligence per stack and that its duration is reduced from 12 to 10 seconds.",
         },
         {
           sourceType: 'secondary_reference',

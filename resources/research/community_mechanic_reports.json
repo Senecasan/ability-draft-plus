@@ -1112,7 +1112,9 @@
             {
               "label": "Moon Glaives",
               "entityType": "ability",
-              "mappingState": "unresolved"
+              "mappingState": "mapped",
+              "canonicalName": "luna_moon_glaive",
+              "catalog": "ability_tags"
             },
             {
               "label": "Unspecified attack-interaction abilities",
@@ -1405,7 +1407,9 @@
             {
               "label": "Moon Glaives",
               "entityType": "ability",
-              "mappingState": "unresolved"
+              "mappingState": "mapped",
+              "canonicalName": "luna_moon_glaive",
+              "catalog": "ability_tags"
             },
             {
               "label": "Faceless Void",
@@ -1456,7 +1460,9 @@
             {
               "label": "Moon Glaives",
               "entityType": "ability",
-              "mappingState": "unresolved"
+              "mappingState": "mapped",
+              "canonicalName": "luna_moon_glaive",
+              "catalog": "ability_tags"
             },
             {
               "label": "Gyrocopter",
@@ -1482,6 +1488,115 @@
               "Repeat the same measurement for Gyrocopter Flak Cannon and compare with the modifier disabled."
             ],
             "observe": "Record which secondary hits trigger on-hit effects, the number of procs per target and any ability-specific exclusions."
+          }
+        }
+      ]
+    },
+    {
+      "id": "reddit-abilitydraft-1y9g5th",
+      "source": {
+        "type": "community_report",
+        "platform": "reddit",
+        "subreddit": "Abilitydraft",
+        "postId": "1y9g5th",
+        "url": "https://www.reddit.com/r/Abilitydraft/comments/1y9g5th/",
+        "title": "DP innate interactions",
+        "createdAt": "2026-11-30"
+      },
+      "ingestedAt": "2026-12-19",
+      "reportedPatch": null,
+      "claims": [
+        {
+          "id": "reddit-1y9g5th-death-prophet-witchcraft-attack-interactions",
+          "kind": "unexpected_interaction",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "testEnvironment": "unknown",
+          "subject": "Death Prophet Witchcraft interactions with drafted attack effects",
+          "relatedEntities": [
+            "Death Prophet",
+            "Witchcraft",
+            "Moon Glaives",
+            "Anchor Smash",
+            "God's Rebuke",
+            "Jingu Mastery",
+            "Starbreaker",
+            "Frost Arrows",
+            "Impetus"
+          ],
+          "entityRefs": [
+            {
+              "label": "Death Prophet",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "deathprophet",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Witchcraft",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Moon Glaives",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "luna_moon_glaive",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Anchor Smash",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "tidehunter_anchor_smash",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "God's Rebuke",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "mars_gods_rebuke",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Jingu Mastery",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "monkey_king_jingu_mastery",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Starbreaker",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "dawnbreaker_fire_wreath",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Frost Arrows",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "drow_ranger_frost_arrows",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Impetus",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "enchantress_impetus",
+              "catalog": "ability_tags"
+            }
+          ],
+          "observation": "A November 30, 2026 r/Abilitydraft discussion reports interactions between Death Prophet's Witchcraft innate and drafted attack-effect abilities. The named examples include Moon Glaives, Anchor Smash, God's Rebuke, Jingu Mastery, Starbreaker, Frost Arrows and Impetus.",
+          "uncertainty": "The discussion does not provide a match ID, replay or a controlled event-by-event test. It does not establish whether Witchcraft triggers once per primary attack, on secondary-target hits, or on additional attack events generated by each ability. Patch 7.42 introduced a ghost on enemy attacks, but that official change does not by itself verify the reported Ability Draft interactions or recursive behavior. The exact test patch is not supplied.",
+          "reproductionPlan": {
+            "setup": "Use Death Prophet as the hero model in an Ability Draft match or controlled lobby on a client build that includes the 7.42 Witchcraft attack-trigger behavior. Record the exact client version, keep hero level, target, attack stats and inventory fixed, and test one named drafted ability at a time.",
+            "comparisons": [
+              "Record a baseline series of Death Prophet attacks against one enemy with no named attack-effect ability; count attack events, Witchcraft spirits, spirit damage and healing.",
+              "Draft each named ability separately and repeat against one target under the same conditions; compare the number and timing of Witchcraft spirits with the baseline.",
+              "For Moon Glaives and any other multi-target or extra-attack case, repeat with secondary targets present and absent; record whether each secondary hit creates a separate attack event or Witchcraft spirit."
+            ],
+            "observe": "Identify which attack-event types trigger Witchcraft, whether secondary-target hits independently spawn spirits, whether any ability creates additional attack events, and whether the interaction can recurse. Preserve combat-log evidence and a replay or video for each comparison."
           }
         }
       ]

@@ -62,6 +62,34 @@ function describeList(values, limit = 30) {
   return visible.map((value) => "'" + value + "'").join(', ') + suffix
 }
 
+function describeRenames(values, limit = 30) {
+  if (!Array.isArray(values) || values.length === 0) return '—'
+  const visible = values.slice(0, limit).map((value) =>
+    "'" + value.from + "' → '" + value.to + "'",
+  )
+  const suffix = values.length > limit ? '; и ещё ' + (values.length - limit) : ''
+  return visible.join(', ') + suffix
+}
+
+function describeAbilitySourceChanges(values, limit = 30) {
+  if (!Array.isArray(values) || values.length === 0) return '—'
+  const visible = values.slice(0, limit).map((value) =>
+    value.id + ' (' + String(value.previous).slice(0, 10) + ' → ' + String(value.current).slice(0, 10) + ')',
+  )
+  const suffix = values.length > limit ? '; и ещё ' + (values.length - limit) : ''
+  return visible.join(', ') + suffix
+}
+
+function describeHeroChanges(values, limit = 30) {
+  if (!Array.isArray(values) || values.length === 0) return '—'
+  const visible = values.slice(0, limit).map((value) =>
+    value.heroId + '.' + value.field + ': ' +
+    (value.previous ?? '—') + ' → ' + (value.current ?? '—'),
+  )
+  const suffix = values.length > limit ? '; и ещё ' + (values.length - limit) : ''
+  return visible.join('; ') + suffix
+}
+
 export function renderUpstreamCheckMarkdown(report) {
   const summary = report.changes.summary
   const lines = [
@@ -99,6 +127,14 @@ export function renderUpstreamCheckMarkdown(report) {
       '',
       describeList(report.changes.abilities.removed),
       '',
+      '### Переименования способностей',
+      '',
+      describeRenames(report.changes.abilities.renamed),
+      '',
+      '### Изменённые upstream-записи способностей',
+      '',
+      describeAbilitySourceChanges(report.changes.abilities.sourceChanges),
+      '',
       '### Новые модели героев',
       '',
       describeList(report.changes.heroes.added),
@@ -106,6 +142,18 @@ export function renderUpstreamCheckMarkdown(report) {
       '### Удалённые модели героев',
       '',
       describeList(report.changes.heroes.removed),
+      '',
+      '### Переименования моделей героев',
+      '',
+      describeRenames(report.changes.heroes.renamed),
+      '',
+      '### Изменения числовых характеристик героев',
+      '',
+      describeHeroChanges(report.changes.heroes.numericChanges),
+      '',
+      '### Семантические изменения моделей',
+      '',
+      describeHeroChanges(report.changes.heroes.semanticChanges),
       '',
       '## Следующие действия',
       '',

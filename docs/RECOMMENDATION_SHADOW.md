@@ -42,7 +42,8 @@ The evaluator retains its Stage 3.16 gates:
 - migrated/unreviewed semantics do not become hard constraints;
 - role/model/requirement/deny constraints require explicit review for a concrete patch and at least medium confidence;
 - model-inert checks additionally require a reviewed model profile;
-- conditional `with` tags are resolved against the same player's picks.
+- conditional `with` tags are resolved against the same player's picks;
+- upgrade-gated tags are suppressed unless the corresponding item upgrade is positively observed.
 
 Profile parser diagnostics are explicit. A missing file, unsupported schema version, malformed review provenance or missing local My Spot disables the shadow rather than producing a misleading comparison.
 

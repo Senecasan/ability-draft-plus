@@ -119,6 +119,9 @@ describe('read-only game-data upstream checker', () => {
       { from: 'antimage_blink', to: 'antimage_new_blink' },
     ])
     expect(report.changes.summary.abilitiesRenamed).toBe(1)
+    expect(renderUpstreamCheckMarkdown(report)).toContain(
+      "'antimage_blink' → 'antimage_new_blink'",
+    )
   })
 
   it('renders patch-review instructions and states that no files were modified', () => {
@@ -132,6 +135,8 @@ describe('read-only game-data upstream checker', () => {
     expect(markdown).toContain('gameplay patch notes Valve')
     expect(markdown).toContain('не меняла lock, snapshot, gameplay patch или runtime')
     expect(markdown).toContain('bex_cosmic_horrors')
+    expect(markdown).toContain('antimage_blink (aaaaaaaaaa → bbbbbbbbbb)')
+    expect(markdown).toContain('antimage.baseHealth: 120 → 200')
   })
 
   it('rejects malformed or partial source revisions', () => {

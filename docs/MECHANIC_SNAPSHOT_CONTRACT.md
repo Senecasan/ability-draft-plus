@@ -78,7 +78,20 @@ pair quarantine remains local to the rule's declared dependencies.
 
 ## Current implementation boundary
 
-The snapshot validator, applicability default, and numerical eligibility gate are
-implemented and unit-tested. The scan pipeline has not yet been switched to emit or
-consume this snapshot; that is the next integration task after this contract is accepted.
-Legacy scoring and the existing shadow comparison remain unchanged.
+The scan processor now emits a typed `mechanicSnapshot` alongside the existing normalized
+mechanic context. It is built from the accepted selected-ability scan, the four per-player
+slot coordinates in the active layout, the selected model or positive OCR/GSI model assignment,
+the hero/ability catalogs, hero metadata, and the authoritative current-patch snapshot.
+
+An ability owner is resolved independently through the hero catalog; it is never inferred
+from the selected model. A slot is `empty_unselected` only when the scan supplies the
+measured empty-box pixel deviation below `PICK_TEMPLATE_EMPTY_STD`. A rejected or ambiguous
+scan is quarantined only at its slot. Missing scan evidence remains `not_scanned`.
+
+Model recognition provenance is retained as either defining-ability or portrait-tile
+identification; an explicit user model selection is recorded as `manual_review`. Missing
+metadata stays `unknown`, including numeric metadata, while known zero remains zero.
+The current-patch lookup now exposes its full authoritative snapshot to the typed contract.
+
+The snapshot remains internal to the scan processor. It is not sent to the overlay and does
+not feed legacy scoring or ranking. The existing shadow comparison remains unchanged.

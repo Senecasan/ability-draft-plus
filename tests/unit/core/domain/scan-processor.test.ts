@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { processScanResults } from '@core/domain/scan-processor'
+import { validateAbilityDraftMechanicSnapshot } from '@core/domain/mechanic-snapshot-contract'
 import type { ScanProcessorInput } from '@core/domain/scan-processor'
 import type { ScanResult, AbilityDetail, SlotCoordinate } from '@shared/types'
 import type { InitialScanResults } from '@shared/types/ml'
@@ -366,6 +367,55 @@ describe('processScanResults', () => {
           }),
         ]),
       )
+    })
+
+    it('builds a typed four-slot mechanic snapshot from the accepted local scan', () => {
+      const input = makeInitialScanInput()
+      input.isInitialScan = false
+      input.state.mySelectedSpotHeroOrder = 0
+      input.state.mySelectedModelDbHeroId = 1
+      input.state.mySelectedModelHeroOrder = 0
+      input.state.identifiedHeroModelsCache = [
+        {
+          heroOrder: 0,
+          heroName: 'lina',
+          heroDisplayName: 'Lina',
+          dbHeroId: 1,
+          winrate: 0.52,
+          highSkillWinrate: 0.54,
+          pickRate: 15,
+          hsPickRate: 12,
+          identificationConfidence: 0.99,
+        },
+      ]
+      const xs = [100, 200, 300, 400]
+      input.pickBoxCoords = xs.map((x) => ({
+        x,
+        y: 250,
+        width: 60,
+        height: 60,
+        hero_order: 0,
+      }))
+      input.rawResults = ['firestorm', 'blink', 'fireball', 'laguna_blade'].map((name, index) => ({
+        ...makeScanResult(name, 0, index, index === 3),
+        coord: { ...input.pickBoxCoords![index] },
+      }))
+
+      const output = processScanResults(input)
+      expect(output.mechanicSnapshot.model.heroName).toEqual({ state: 'known', value: 'lina' })
+      expect(output.mechanicSnapshot.model.recognition).toMatchObject({
+        state: 'recognized',
+        source: 'manual_review',
+      })
+      expect(output.mechanicSnapshot.abilities).toHaveLength(4)
+      expect(output.mechanicSnapshot.abilities.map((slot) => slot.abilityName.state)).toEqual([
+        'known',
+        'known',
+        'known',
+        'known',
+      ])
+      expect(validateAbilityDraftMechanicSnapshot(output.mechanicSnapshot).valid).toBe(true)
+      expect(output.overlayPayload).not.toHaveProperty('mechanicSnapshot')
     })
 
     it('returns a valid OverlayDataPayload', () => {

@@ -62,6 +62,7 @@ import {
   buildRuntimeMechanicDraftContext,
   type RuntimeMechanicDraftContext,
 } from './mechanic-draft-context-provider'
+import { buildAbilityDraftMechanicSnapshot } from './mechanic-snapshot-builder'
 import {
   buildMechanicShadowComparison,
   type MechanicShadowComparisonReport,
@@ -156,6 +157,8 @@ export interface ScanProcessorOutput {
   updatedState: DraftSessionState
   /** Internal normalized mechanic context; deliberately not part of the overlay payload. */
   mechanicDraftContext: RuntimeMechanicDraftContext
+  /** Typed input snapshot built from accepted scan evidence; not sent to scoring/UI. */
+  mechanicSnapshot: import('./mechanic-snapshot-contract').AbilityDraftMechanicSnapshot
   /** Internal legacy/canonical diff; never included in the overlay payload. */
   mechanicShadowComparison: MechanicShadowComparisonReport
   /**
@@ -403,6 +406,19 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
 
   // --- Phase 3: Database lookups ---
   const abilityDetailsMap = deps.abilities.getDetails(Array.from(allRelevantNames))
+  const mechanicSnapshot = buildAbilityDraftMechanicSnapshot({
+    selectedAbilities,
+    selectedAbilitySlotCoords: input.pickBoxCoords ?? [],
+    identifiedHeroModels: state.identifiedHeroModelsCache,
+    mySelectedSpotHeroOrder: state.mySelectedSpotHeroOrder,
+    mySelectedModelDbHeroId: state.mySelectedModelDbHeroId,
+    mySelectedModelHeroOrder: state.mySelectedModelHeroOrder,
+    modelAssignments: input.modelAssignments,
+    heroes: deps.heroes,
+    abilityDetails: abilityDetailsMap,
+    heroMetaLookup: deps.tags,
+    mechanicFacts: deps.mechanicFacts,
+  })
   const settings = deps.settings.getSettings()
   const { opThreshold, trapThreshold } = settings
 
@@ -1173,6 +1189,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     overlayPayload,
     updatedState: state,
     mechanicDraftContext,
+    mechanicSnapshot,
     mechanicShadowComparison,
     rescanRejected,
     rescanRebaselined,

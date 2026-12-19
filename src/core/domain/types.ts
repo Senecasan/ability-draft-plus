@@ -130,6 +130,8 @@ export interface IdentifiedHeroModel {
   pickRate: number | null
   hsPickRate: number | null
   identificationConfidence: number
+  /** Original source used to identify this pool model; absent on legacy cached entries. */
+  identificationSource?: 'hero_defining_ability' | 'model_tile'
 }
 
 // ---------------------------------------------------------------------------

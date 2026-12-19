@@ -68,6 +68,7 @@ export function createMechanicFactDatasetLookup(
       const snapshot = getCurrentPatchSnapshot()
       return snapshot.state === 'known' ? snapshot.version : null
     },
+    getCurrentPatchSnapshot,
     ...(byHeroModel.size > 0
       ? { getHeroModelFacts: (heroName: string) => byHeroModel.get(heroName) }
       : {}),

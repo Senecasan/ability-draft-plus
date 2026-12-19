@@ -340,7 +340,10 @@ export function isMechanicNumericBonusEligible(
   options: MechanicNumericBonusEligibilityOptions,
 ): boolean {
   if (
-    !isMechanicRuleAdApplicable(applicability) ||
+    applicability.state !== 'verified' ||
+    applicability.adApplicable !== true ||
+    !isNonEmptyString(applicability.verifiedPatch) ||
+    !isHttpsUrl(applicability.sourceUrl) ||
     snapshot.patch.state !== 'known' ||
     applicability.verifiedPatch !== snapshot.patch.version
   ) {

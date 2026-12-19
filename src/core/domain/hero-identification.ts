@@ -52,6 +52,7 @@ export function identifyHeroModels(
       pickRate: fullHero.pickRate,
       hsPickRate: fullHero.hsPickRate,
       identificationConfidence: ability.confidence,
+      identificationSource: 'hero_defining_ability',
     })
   }
 
@@ -131,6 +132,7 @@ export function applyModelTileFallback(
       pickRate: hero.pickRate,
       hsPickRate: hero.hsPickRate,
       identificationConfidence: match.score,
+      identificationSource: 'model_tile',
     }
   })
 }

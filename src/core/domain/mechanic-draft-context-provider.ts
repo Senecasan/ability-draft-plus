@@ -390,23 +390,21 @@ export function buildRuntimeMechanicDraftContext(
   }
 
   const selfOrder = input.mySelectedSpotHeroOrder
-  const hasKnownSelfSeat =
-    selfOrder !== null && selfOrder >= 0 && selfOrder < DRAFT_SEAT_COUNT
+  const hasKnownSelfSeat = selfOrder !== null && selfOrder >= 0 && selfOrder < DRAFT_SEAT_COUNT
   const unseatedSelf = hasKnownSelfSeat
     ? undefined
     : buildActor(null, 'self', input, abilityFactCache, modelFactCache)
-  const self =
-    hasKnownSelfSeat
-      ? {
-          state: 'known' as const,
-          value: buildActor(selfOrder, 'self', input, abilityFactCache, modelFactCache),
+  const self = hasKnownSelfSeat
+    ? {
+        state: 'known' as const,
+        value: buildActor(selfOrder, 'self', input, abilityFactCache, modelFactCache),
+      }
+    : unseatedSelf?.modelName.state === 'known' && unseatedSelf.modelName.value !== null
+      ? { state: 'known' as const, value: unseatedSelf }
+      : {
+          state: 'unknown' as const,
+          reason: 'The drafter seat and selected hero model have not both been identified.',
         }
-      : unseatedSelf?.modelName.state === 'known' && unseatedSelf.modelName.value !== null
-        ? { state: 'known' as const, value: unseatedSelf }
-        : {
-            state: 'unknown' as const,
-            reason: 'The drafter seat and selected hero model have not both been identified.',
-          }
 
   const teammates: DraftContextActor[] = []
   const opponents: DraftContextActor[] = []

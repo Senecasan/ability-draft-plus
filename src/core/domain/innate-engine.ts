@@ -361,11 +361,9 @@ function getInnateModelContextId(context: InnateModelContext): string {
     return [context.ownerSide ?? 'unknown', context.ownerId.trim(), context.heroName].join(':')
   }
   if (context.ownerSide || context.ownerRole) {
-    return [
-      context.ownerSide ?? 'unknown',
-      context.ownerRole ?? 'unknown',
-      context.heroName,
-    ].join(':')
+    return [context.ownerSide ?? 'unknown', context.ownerRole ?? 'unknown', context.heroName].join(
+      ':',
+    )
   }
   return context.heroName
 }
@@ -392,12 +390,14 @@ export function evaluateInnateModelMatrix(args: {
     const modelContextId = getInnateModelContextId(context)
     if (seenContexts.has(modelContextId)) continue
     seenContexts.add(modelContextId)
-    const allowedAbilityNames = context.candidateAbilityNames === undefined
-      ? undefined
-      : new Set(context.candidateAbilityNames)
-    const candidates = allowedAbilityNames === undefined
-      ? args.candidates
-      : args.candidates.filter((candidate) => allowedAbilityNames.has(candidate.abilityName))
+    const allowedAbilityNames =
+      context.candidateAbilityNames === undefined
+        ? undefined
+        : new Set(context.candidateAbilityNames)
+    const candidates =
+      allowedAbilityNames === undefined
+        ? args.candidates
+        : args.candidates.filter((candidate) => allowedAbilityNames.has(candidate.abilityName))
     const matches = evaluateInnateModifiers({
       heroName: context.heroName,
       candidates,
@@ -408,7 +408,7 @@ export function evaluateInnateModelMatrix(args: {
       results.push({
         ...match,
         modelContextId,
-        matchId: `${modelContextId}:${match.matchId}`,
+        matchId: \`\${modelContextId}:\${match.matchId}\`,
         ...(context.heroDisplayName ? { modelDisplayName: context.heroDisplayName } : {}),
         ...(context.ownerSide ? { ownerSide: context.ownerSide } : {}),
         ...(context.ownerId ? { ownerId: context.ownerId } : {}),

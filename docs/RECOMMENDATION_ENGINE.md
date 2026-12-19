@@ -2,7 +2,7 @@
 
 ## Scope
 
-The recommendation evaluator in src/core/domain/recommendation-engine.ts is a pure, deterministic, side-effect-free ranking core. It does not import Electron, read files, access SQLite, call a network API, or change the current scan/overlay path. It is intentionally staged as an isolated evaluator so its outputs can be tested and compared before any runtime integration.
+The recommendation evaluator in `src/core/domain/recommendation-engine.ts` is a pure, deterministic, side-effect-free ranking core. It does not import Electron, read files, access SQLite, or call a network API. Stage 3.19 connects it to the accepted scan context through a separate read-only shadow adapter. That adapter compares the evaluator's order with the legacy order and logs diagnostics locally; it does not change current scan scoring, candidate ordering, overlay payloads, DraftStore, IPC, or stream projections.
 
 ## Inputs
 
@@ -44,14 +44,15 @@ Reason keys are structured domain identifiers. Localization and presentation bel
 
 ## Non-goals
 
-This stage does not replace the legacy scoring formula, role-scoring layer, statistical repositories, scan processor, or overlay. It does not make runtime use of schema-v2 profiles, tune weights against historical match outcomes, infer mechanics from ability descriptions, or produce a full multi-turn draft plan.
+The shadow stage does not replace the legacy scoring formula, role-scoring layer, statistical repositories, or overlay. It does not promote evaluator output to user-facing runtime recommendations, tune weights against historical match outcomes, infer mechanics from ability descriptions, or produce a full multi-turn draft plan.
 
 ## Acceptance criteria
 
-- Pure domain module with no Electron or IO dependencies.
+- Pure evaluator module with no Electron or IO dependencies; IO stays in the main-process profile loader.
 - Deterministic next-pick/alternative ranking.
 - Explicit, testable factor weights and score decomposition.
 - Reviewed-only hard constraints.
 - Same-owner conditional tag semantics.
 - Neutral treatment of unknown data and a real-pool membership gate.
 - Unit coverage for scoring, reasons, uncertainty, constraints and edge cases.
+- Shadow integration is diagnostic-only and does not change existing user-visible behavior.

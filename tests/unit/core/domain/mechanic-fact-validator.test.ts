@@ -81,6 +81,42 @@ describe('validateMechanicFactDataset', () => {
     )
   })
 
+  it('records Death Prophet Witchcraft as an official patch-reviewed hero innate', () => {
+    const witchcraft = HERO_MODEL_MECHANIC_FACTS.find(
+      (fact) => fact.id === 'deathprophet:witchcraft:attack-ghost',
+    )
+    expect(witchcraft).toMatchObject({
+      source: {
+        kind: 'hero_innate',
+        name: 'death_prophet_witchcraft',
+        heroName: 'deathprophet',
+      },
+      patch: { verifiedFrom: '7.42a' },
+      abilityDraftAvailability: 'unknown',
+      trigger: { event: 'attack_landed' },
+    })
+    expect(witchcraft?.effects).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'damage',
+          notes: expect.stringContaining('15% + 1% per Death Prophet level'),
+        }),
+        expect.objectContaining({
+          kind: 'heal',
+          notes: expect.stringContaining('50% of the damage it dealt'),
+        }),
+      ]),
+    )
+    expect(witchcraft?.evidence.sources).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          sourceType: 'official_patch_note',
+          url: 'https://www.dota2.com/patches/7.42',
+        }),
+      ]),
+    )
+  })
+
   it('accepts reviewed hero-model facts and requires explicit model ownership', () => {
     expect(
       validateMechanicFactDataset({

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Stage 3.14 creates a versioned, reviewable snapshot of the Dota game catalogue without changing the live recommendation path. The current runtime continues to load the existing ability_tags.json and hero_meta.json files. Data under resources/data/current is a shadow snapshot until a later migration stage.
+Stages 3.14–3.15 create a versioned, reviewable snapshot of the Dota game catalogue and complete, normalized hero/ability profiles without changing the live recommendation path. The current runtime continues to load the existing ability_tags.json and hero_meta.json files. Data under resources/data/current is a shadow snapshot until a later migration stage.
 
 The pipeline separates three kinds of information:
 
@@ -33,8 +33,8 @@ Before updating the gameplay patch, review Valve's official gameplay patch notes
 The builder writes the following artifacts to resources/data/current:
 
 - catalog.json — normalized hero/ability identity catalogue, model ownership, review state and opaque source fingerprints.
-- ability_profiles.json — curated ability tags and reviewed relationships, kept separate from the catalogue.
-- hero_profiles.json — current Dotaconstants chassis data combined with the existing curated model metadata.
+- ability_profiles.json — one unified record for every catalogue ability. Each record joins source identity, owner models, Ability Draft availability state, profile provenance/review state and functional tags/relationships.
+- hero_profiles.json — one unified record for every model, joining Valve identity/chassis data with the migrated innate/talent tags and review provenance.
 - special_interactions.json — explicit special-interaction registry.
 - patch_changes.json — additions, removals, explicit renames, changed ability source fingerprints, and field-level numeric/semantic hero changes against the previous snapshot.
 - manifest.json — gameplay patch/source identity, raw upstream hashes, profile coverage, runtime activation state, and hashes for every artifact.
@@ -43,14 +43,24 @@ Never hand-edit generated files under resources/data/current.
 
 ## Interpretation rules
 
-1. Presence in Dotaconstants or hero_abilities.json does not prove that an ability is draftable in Ability Draft. Only an entry in the migrated profile seed is marked as having a seeded profile; other catalogue abilities remain unreviewed.
-2. A profile carried forward from the migrated seed is not automatically re-verified for the current patch. Its status records provenance, not current-patch mechanical verification.
-3. Missing tags, mechanics, or special interactions mean unknown, never no interaction.
+1. Presence in Dotaconstants or hero_abilities.json does not prove that an ability is draftable in Ability Draft. Every catalogue ability gets a profile row, but `abilityDraftAvailability: unknown` remains the default until separately verified. Profile existence is not an eligibility signal.
+2. Profiles carried forward from migrated seeds use `review.status: migrated_unverified`. This records historic curation provenance, not validation against the currently pinned gameplay patch. New records use `review.status: unreviewed`. A profile may become `reviewed` only with an explicit gameplay patch and evidence review.
+3. Missing tags, mechanics, or special interactions mean unknown, never no interaction. Functional tags are checked against the closed vocabulary copied from the seed's ability/hero vocabulary lists.
 4. Ability source fingerprints are SHA-256 hashes of upstream records. A changed fingerprint means inspect the ability; it does not publish raw numeric effects as runtime facts or decide whether a draft synergy exists.
 5. Hero numeric changes are reported field-by-field. They update only the shadow model profile; runtime role scoring is not changed in this stage.
 6. Renames are recognized only through explicit aliases. No fuzzy rename guesses are made.
 7. New hero profiles contain source-derived chassis fields only. Innate tags, role verdicts and model adaptations remain empty until reviewed.
 8. The 14 migrated Invoker/Kez Ability Draft variants that are absent from ordinary hero_abilities arrays are retained via the union with migrated profile IDs. They must not be pruned as stale abilities.
+
+## Unified profile contract (schema version 2)
+
+`catalog.json` remains the source-identity and patch-diff ledger. The two profile artifacts are self-contained lookup records that join that identity to the curated knowledge model:
+
+- Ability profiles include stable ability ID, display/image metadata, owner models, source fingerprint/status, `abilityDraftAvailability`, review provenance and the functional `profile` fields (`tags`, `requires`, `combos`, `viaUpgrade`, `with`, and role verdicts where present).
+- Hero profiles include stable hero ID, Valve ID/token/display name, attack type/primary attribute/roles/aliases, source fingerprint, review provenance and the `model` fields (base attributes/growth/chassis values plus curated hero tags and role verdicts).
+- `review.status` is `migrated_unverified`, `unreviewed`, or `reviewed`. The first two statuses carry `confidence: unverified` and `reviewedPatch: null`. A future verified status must identify the patch and confidence.
+- All 812 catalogue abilities have a profile row. This is profile-index coverage, not Ability Draft availability coverage. Migrated and unreviewed counts are separately written to the manifest.
+- Validation checks complete one-to-one profile coverage, stable catalog identity joins, closed tag vocabularies, role-position ranges, ability/model/tag references, conditional relationships and upgrade gates.
 
 ## Baseline and limitations
 
@@ -60,4 +70,4 @@ This stage intentionally does not parse patch-note prose into executable mechani
 
 ## Acceptance boundary
 
-Stage 3.14 is complete when pinned-source fetch, normalization, validation, patch diffing, stable normalized artifact generation and offline artifact checks pass. Runtime activation, tag re-review, statistics versioning and legacy-engine migration remain separate stages.
+Stages 3.14–3.15 are complete when pinned-source fetch, normalization, patch diffing, full profile coverage, schema/reference/provenance validation, stable artifact hashes and offline checks pass. Runtime activation, current-patch tag re-review, empirical-statistics versioning and legacy-engine migration remain separate stages.

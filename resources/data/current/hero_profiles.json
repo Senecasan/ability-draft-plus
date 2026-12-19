@@ -1,10 +1,41 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
+  "vocabulary": [
+    "caster_talents",
+    "innate_offense",
+    "innate_tank",
+    "innate_team",
+    "rc_talents",
+    "tank_talents",
+    "utility_talents"
+  ],
   "profiles": [
     {
       "heroId": "abaddon",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 102,
+        "internalName": "abaddon",
+        "displayName": "Abaddon",
+        "primaryAttr": "all",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Durable",
+          "Support"
+        ],
+        "aliases": [
+          "Abaddon"
+        ],
+        "sourceFingerprint": "271c5739987079a7ec20a98ad0b4281997349c3359742e4595d13cf36357dfdf"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "all",
         "baseStr": 21,
@@ -27,8 +58,34 @@
     },
     {
       "heroId": "abyssalunderlord",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 108,
+        "internalName": "abyssal_underlord",
+        "displayName": "Underlord",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Escape",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Azgalor",
+          "PitLord",
+          "ul"
+        ],
+        "sourceFingerprint": "36c20bdbeab5f907acca9e53e57e9cf6c3739eed4b4e86dd33342cb726478e6c"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 25,
@@ -53,8 +110,33 @@
     },
     {
       "heroId": "alchemist",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 73,
+        "internalName": "alchemist",
+        "displayName": "Alchemist",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Razzil"
+        ],
+        "sourceFingerprint": "8be6d673a0776fb47aab3a21ec0e109a1755569a0ab4e20af0c9407f21209608"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 23,
@@ -79,8 +161,30 @@
     },
     {
       "heroId": "ancientapparition",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 68,
+        "internalName": "ancient_apparition",
+        "displayName": "Ancient Apparition",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "aa"
+        ],
+        "sourceFingerprint": "8716690486cc7adbd2552657eae403cae226c4376c2a144f6916c67a53efbe84"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 20,
@@ -105,8 +209,31 @@
     },
     {
       "heroId": "antimage",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 1,
+        "internalName": "antimage",
+        "displayName": "Anti-Mage",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Escape",
+          "Nuker"
+        ],
+        "aliases": [
+          "am",
+          "wei"
+        ],
+        "sourceFingerprint": "86f44adffb3450aa6f6a3fb9157fc2b653cfce1aca07333ec8a41797f58997dd"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 21,
@@ -129,8 +256,31 @@
     },
     {
       "heroId": "arc_warden",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 113,
+        "internalName": "arc_warden",
+        "displayName": "Arc Warden",
+        "primaryAttr": "all",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Escape",
+          "Nuker"
+        ],
+        "aliases": [
+          "aw",
+          "zet"
+        ],
+        "sourceFingerprint": "842ab10e5311eb5baf8e3ec789e92be6938b2cd4eb01c0017b20fdfaeef82740"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "all",
         "baseStr": 20,
@@ -153,8 +303,29 @@
     },
     {
       "heroId": "axe",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 2,
+        "internalName": "axe",
+        "displayName": "Axe",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator"
+        ],
+        "aliases": [],
+        "sourceFingerprint": "1c042cfabd8a84155abfc5c6959e5176f157b3fc96f4ea5730a6ae8983abe6f0"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 25,
@@ -179,8 +350,29 @@
     },
     {
       "heroId": "bane",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 3,
+        "internalName": "bane",
+        "displayName": "Bane",
+        "primaryAttr": "all",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [],
+        "sourceFingerprint": "3147889a5dbd8131ab9b34bcf257f79270abc4d395f1f8ba7d03ea84a4bdec28"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "all",
         "baseStr": 23,
@@ -205,8 +397,30 @@
     },
     {
       "heroId": "batrider",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 65,
+        "internalName": "batrider",
+        "displayName": "Batrider",
+        "primaryAttr": "all",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Escape",
+          "Initiator"
+        ],
+        "aliases": [
+          "br"
+        ],
+        "sourceFingerprint": "50fc831aa497b8e5bb571e9229491f9deb57b42d124a9668ea9cd96d3757382d"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "all",
         "baseStr": 23,
@@ -231,8 +445,31 @@
     },
     {
       "heroId": "beastmaster",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 38,
+        "internalName": "beastmaster",
+        "displayName": "Beastmaster",
+        "primaryAttr": "all",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "bm"
+        ],
+        "sourceFingerprint": "bbdd247cf5645256db2f01750733b791d99947cb9ef36574558a0354d0717f4b"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "all",
         "baseStr": 24,
@@ -257,8 +494,30 @@
     },
     {
       "heroId": "bex",
-      "reviewStatus": "needs_review",
-      "metadata": {
+      "catalog": {
+        "valveId": 150,
+        "internalName": "bex",
+        "displayName": "Bex",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Pusher",
+          "Support"
+        ],
+        "aliases": [],
+        "sourceFingerprint": "12adb71f12f1389fed0d096ca677a2c8230bef551a243af2b59a301a7c936683"
+      },
+      "review": {
+        "status": "unreviewed",
+        "source": "catalog_default",
+        "sourceFile": null,
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "primaryAttr": "int",
         "attackType": "Ranged",
         "baseHealth": 200,
@@ -281,8 +540,31 @@
     },
     {
       "heroId": "bloodseeker",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 4,
+        "internalName": "bloodseeker",
+        "displayName": "Bloodseeker",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "bs"
+        ],
+        "sourceFingerprint": "c28e399bf17e513fa41cb112570fc36173a5317e071265a6b20d44b79aa90d7f"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 24,
@@ -307,8 +589,29 @@
     },
     {
       "heroId": "bountyhunter",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 62,
+        "internalName": "bounty_hunter",
+        "displayName": "Bounty Hunter",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Escape",
+          "Nuker"
+        ],
+        "aliases": [
+          "bh"
+        ],
+        "sourceFingerprint": "b6a226fd9fb20b984b2245f4d77f73ee3a0f84d3df4be6ae622ba6c42cc87f18"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 19,
@@ -331,8 +634,33 @@
     },
     {
       "heroId": "brewmaster",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 78,
+        "internalName": "brewmaster",
+        "displayName": "Brewmaster",
+        "primaryAttr": "all",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "Mangix",
+          "bm"
+        ],
+        "sourceFingerprint": "f1c16338409bba5fb408b5217642c94cb4792bdb5ee9ddc687f442295c0139fe"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "all",
         "baseStr": 24,
@@ -358,8 +686,32 @@
     },
     {
       "heroId": "bristleback",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 99,
+        "internalName": "bristleback",
+        "displayName": "Bristleback",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Durable",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "Rigwarl",
+          "bb"
+        ],
+        "sourceFingerprint": "33589b0540cdfc313f165029e545be2fb7ef0c136b8ebea5c6e6d80a9114014a"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 22,
@@ -386,8 +738,33 @@
     },
     {
       "heroId": "broodmother",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 61,
+        "internalName": "broodmother",
+        "displayName": "Broodmother",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Escape",
+          "Nuker",
+          "Pusher"
+        ],
+        "aliases": [
+          "Arachnia",
+          "bm",
+          "spider"
+        ],
+        "sourceFingerprint": "8eecc73a2101aa236b12cffe714f80a8449088072e10ec14389c1aa0a5d7f9d3"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 18,
@@ -410,8 +787,32 @@
     },
     {
       "heroId": "centaur",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 96,
+        "internalName": "centaur",
+        "displayName": "Centaur Warrunner",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Escape",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "centaur"
+        ],
+        "sourceFingerprint": "02b2b288f21467ee66dc871c7b7a00304a0f1849f0f2531077f054fd8b9894d4"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 28,
@@ -436,8 +837,32 @@
     },
     {
       "heroId": "chaosknight",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 81,
+        "internalName": "chaos_knight",
+        "displayName": "Chaos Knight",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Pusher"
+        ],
+        "aliases": [
+          "ck"
+        ],
+        "sourceFingerprint": "4c1c95f1fb21021f76b07c166810b43999da883555e474f1b1b4badc804c024d"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 24,
@@ -460,8 +885,29 @@
     },
     {
       "heroId": "chen",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 66,
+        "internalName": "chen",
+        "displayName": "Chen",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Pusher",
+          "Support"
+        ],
+        "aliases": [
+          "Holy Knight"
+        ],
+        "sourceFingerprint": "04f3a07fbbb41eb1c7107941121ff1ac4ffe119f43004e95ac5f0957b74b50fd"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 23,
@@ -484,8 +930,28 @@
     },
     {
       "heroId": "clinkz",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 56,
+        "internalName": "clinkz",
+        "displayName": "Clinkz",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Escape",
+          "Pusher"
+        ],
+        "aliases": [],
+        "sourceFingerprint": "31886350986a405b131868d343ea577f084da31d142549d04afc6b45c8e912c9"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 18,
@@ -510,8 +976,32 @@
     },
     {
       "heroId": "crystalmaiden",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 5,
+        "internalName": "crystal_maiden",
+        "displayName": "Crystal Maiden",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "cm",
+          "rylai",
+          "wolf"
+        ],
+        "sourceFingerprint": "e15c53a471a045548db1bd42f8e4ba0e6ea76b5593d2da222d0d7ddb1bdd7cfd"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 17,
@@ -534,8 +1024,31 @@
     },
     {
       "heroId": "darkseer",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 55,
+        "internalName": "dark_seer",
+        "displayName": "Dark Seer",
+        "primaryAttr": "int",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Escape",
+          "Initiator"
+        ],
+        "aliases": [
+          "Ishkafel",
+          "ds"
+        ],
+        "sourceFingerprint": "b71b6a2fbcb58e86f0c11be0a7cf0e5993c08a1bd01c1bb2df8757908a7c0120"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "int",
         "baseStr": 20,
@@ -558,8 +1071,32 @@
     },
     {
       "heroId": "darkwillow",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 119,
+        "internalName": "dark_willow",
+        "displayName": "Dark Willow",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Escape",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Mireska",
+          "dw"
+        ],
+        "sourceFingerprint": "470e8eb4c97706f85188183479b8e30cd58d7b376bf8b7244c3d74ee9470b4e8"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 19,
@@ -582,8 +1119,30 @@
     },
     {
       "heroId": "dawnbreaker",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 135,
+        "internalName": "dawnbreaker",
+        "displayName": "Dawnbreaker",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Durable"
+        ],
+        "aliases": [
+          "Dawnbreaker",
+          "Valora"
+        ],
+        "sourceFingerprint": "3be59ee394bcbf6eeef720539d57b053ee40fe67662da591ea721fb77bc68955"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 25,
@@ -606,8 +1165,28 @@
     },
     {
       "heroId": "dazzle",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 50,
+        "internalName": "dazzle",
+        "displayName": "Dazzle",
+        "primaryAttr": "all",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [],
+        "sourceFingerprint": "422d4de18819ccff1247b886e4df4b7c0ae50f8709dcb30437e395e3930b3e78"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "all",
         "baseStr": 19,
@@ -632,8 +1211,32 @@
     },
     {
       "heroId": "deathprophet",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 43,
+        "internalName": "death_prophet",
+        "displayName": "Death Prophet",
+        "primaryAttr": "all",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Nuker",
+          "Pusher"
+        ],
+        "aliases": [
+          "Krobelus",
+          "dp"
+        ],
+        "sourceFingerprint": "e9048dfd4ae9f826648b71ebd738eed59fb84ed3ffad5315952ac3fa8015cf50"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "all",
         "baseStr": 21,
@@ -656,8 +1259,31 @@
     },
     {
       "heroId": "disruptor",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 87,
+        "internalName": "disruptor",
+        "displayName": "Disruptor",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Initiator",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "disruptor"
+        ],
+        "sourceFingerprint": "3b12ad33e6c73cb8b208e5a34981225632b44a07aa01082b51b3c2547bb5fd1c"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 21,
@@ -680,8 +1306,32 @@
     },
     {
       "heroId": "doombringer",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 69,
+        "internalName": "doom_bringer",
+        "displayName": "Doom",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "db"
+        ],
+        "sourceFingerprint": "d4b194b43d2cc0f9bf67816ad339f174e6964584465143d396c41ce363607aa3"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 24,
@@ -706,8 +1356,35 @@
     },
     {
       "heroId": "dragonknight",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 49,
+        "internalName": "dragon_knight",
+        "displayName": "Dragon Knight",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker",
+          "Pusher"
+        ],
+        "aliases": [
+          "davion",
+          "dk",
+          "dragon's blood"
+        ],
+        "sourceFingerprint": "247c440aafe9a528357b2f4e3911a37988d81f4ec2ce6f1029139483c862edcb"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 21,
@@ -732,8 +1409,30 @@
     },
     {
       "heroId": "drowranger",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 6,
+        "internalName": "drow_ranger",
+        "displayName": "Drow Ranger",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Pusher"
+        ],
+        "aliases": [
+          "Traxex"
+        ],
+        "sourceFingerprint": "0dbddc0544e5e8c02fd73407b836df804413dab8a1b928bdae5cf2eacff1859e"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 16,
@@ -763,8 +1462,32 @@
     },
     {
       "heroId": "earthshaker",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 7,
+        "internalName": "earthshaker",
+        "displayName": "Earthshaker",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Initiator",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Raigor",
+          "es"
+        ],
+        "sourceFingerprint": "7dde5163a9533f4276e6bbf2d4a945056922b844017a053644af85121282a715"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 22,
@@ -787,8 +1510,34 @@
     },
     {
       "heroId": "earthspirit",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 107,
+        "internalName": "earth_spirit",
+        "displayName": "Earth Spirit",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Escape",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "Earth",
+          "Kaolin",
+          "es"
+        ],
+        "sourceFingerprint": "ae4706aa91cab270858fb0237041b5a2c2161d53f0a086f1efb79a79e7f26ec6"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 23,
@@ -811,8 +1560,33 @@
     },
     {
       "heroId": "eldertitan",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 103,
+        "internalName": "elder_titan",
+        "displayName": "Elder Titan",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "Cairne",
+          "TC",
+          "et"
+        ],
+        "sourceFingerprint": "0cbb0520bebce868a75f9dd1e4341468680c34e3af316c5cab5069fe189f2d27"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 26,
@@ -837,8 +1611,34 @@
     },
     {
       "heroId": "emberspirit",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 106,
+        "internalName": "ember_spirit",
+        "displayName": "Ember Spirit",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Escape",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "Ember",
+          "Xin",
+          "es"
+        ],
+        "sourceFingerprint": "4eeeb8b9d72fc41fcdedb4bf42c478c47c57a6a82e3bd10710de322bca59790d"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 21,
@@ -861,8 +1661,31 @@
     },
     {
       "heroId": "enchantress",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 58,
+        "internalName": "enchantress",
+        "displayName": "Enchantress",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Pusher",
+          "Support"
+        ],
+        "aliases": [
+          "Aiushtha"
+        ],
+        "sourceFingerprint": "4392036309e7008adbaf233f76ccc05a2733caa1c20d0d9bd3c3cae08b751eec"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 17,
@@ -885,8 +1708,28 @@
     },
     {
       "heroId": "enigma",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 33,
+        "internalName": "enigma",
+        "displayName": "Enigma",
+        "primaryAttr": "all",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Initiator",
+          "Pusher"
+        ],
+        "aliases": [],
+        "sourceFingerprint": "39d38b32abaa7bb44f85c498bcf5df770b52852266b7f52fa02d1461a880858b"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "all",
         "baseStr": 21,
@@ -909,8 +1752,32 @@
     },
     {
       "heroId": "facelessvoid",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 41,
+        "internalName": "faceless_void",
+        "displayName": "Faceless Void",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Escape",
+          "Initiator"
+        ],
+        "aliases": [
+          "fv"
+        ],
+        "sourceFingerprint": "0456111c2534d02c9b708826af803f4077083e2b85acc39993e845ef55c7ca47"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 20,
@@ -935,8 +1802,31 @@
     },
     {
       "heroId": "furion",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 53,
+        "internalName": "furion",
+        "displayName": "Nature's Prophet",
+        "primaryAttr": "all",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Escape",
+          "Nuker",
+          "Pusher"
+        ],
+        "aliases": [
+          "np"
+        ],
+        "sourceFingerprint": "2753213843d968ab752f50425343512ef7ed9971956f5052f25b5aed72c2723e"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "all",
         "baseStr": 19,
@@ -959,8 +1849,31 @@
     },
     {
       "heroId": "grimstroke",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 121,
+        "internalName": "grimstroke",
+        "displayName": "Grimstroke",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Escape",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "gs"
+        ],
+        "sourceFingerprint": "b7e10c007e9e926110802bdf564cb8708f3fded5948677285d9a175946e01194"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 21,
@@ -983,8 +1896,30 @@
     },
     {
       "heroId": "gyrocopter",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 72,
+        "internalName": "gyrocopter",
+        "displayName": "Gyrocopter",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Nuker"
+        ],
+        "aliases": [
+          "Aurel"
+        ],
+        "sourceFingerprint": "a9fb55bd997860b053fd762a47797fc711b743a821ddb66a4aec3e61020c9b31"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 22,
@@ -1007,8 +1942,32 @@
     },
     {
       "heroId": "hoodwink",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 123,
+        "internalName": "hoodwink",
+        "displayName": "Hoodwink",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Escape",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "hw",
+          "squirrel"
+        ],
+        "sourceFingerprint": "4f87c3de5492f640c545b6720e93c216c8fa8b0187bbbb89828c9eab58166aed"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 16,
@@ -1031,8 +1990,28 @@
     },
     {
       "heroId": "huskar",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 59,
+        "internalName": "huskar",
+        "displayName": "Huskar",
+        "primaryAttr": "str",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Durable",
+          "Initiator"
+        ],
+        "aliases": [],
+        "sourceFingerprint": "c48ed1c071b08ca19a3467a684301388b218e7134457b4f62df35b20a4e2f117"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "str",
         "baseStr": 22,
@@ -1055,8 +2034,32 @@
     },
     {
       "heroId": "invoker",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 74,
+        "internalName": "invoker",
+        "displayName": "Invoker",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Escape",
+          "Nuker",
+          "Pusher"
+        ],
+        "aliases": [
+          "kid"
+        ],
+        "sourceFingerprint": "53993633d3c7a274c53ad2e9e3dd04040327249e19305a969b1214855a8d0d70"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 19,
@@ -1079,8 +2082,32 @@
     },
     {
       "heroId": "jakiro",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 64,
+        "internalName": "jakiro",
+        "displayName": "Jakiro",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Nuker",
+          "Pusher",
+          "Support"
+        ],
+        "aliases": [
+          "thd",
+          "twin headed dragon"
+        ],
+        "sourceFingerprint": "19d6fd598d437c334b492ecda7ee1a94639d26e4816387bcfa7120a3faf6a47c"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 25,
@@ -1103,8 +2130,30 @@
     },
     {
       "heroId": "juggernaut",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 8,
+        "internalName": "juggernaut",
+        "displayName": "Juggernaut",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Escape",
+          "Pusher"
+        ],
+        "aliases": [
+          "Yurnero"
+        ],
+        "sourceFingerprint": "fc36fdff02a399932870e3847055637668449ed17be860eaca07d287391577a3"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 20,
@@ -1129,8 +2178,32 @@
     },
     {
       "heroId": "keeperofthelight",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 90,
+        "internalName": "keeper_of_the_light",
+        "displayName": "Keeper of the Light",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "ezalor",
+          "keeper",
+          "kotl"
+        ],
+        "sourceFingerprint": "22efa939801cba429a09ddd950a7ab8a0c626ab60990b96d8a29bd3b4b9715d1"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 18,
@@ -1153,8 +2226,31 @@
     },
     {
       "heroId": "kez",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 145,
+        "internalName": "kez",
+        "displayName": "Kez",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Escape"
+        ],
+        "aliases": [
+          "bird samurai",
+          "kestrel"
+        ],
+        "sourceFingerprint": "74e795b8293b4eee88ae3f98fa250dd294fb7bc66918dbcc07856e1e802000a4"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 20,
@@ -1177,8 +2273,33 @@
     },
     {
       "heroId": "kunkka",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 23,
+        "internalName": "kunkka",
+        "displayName": "Kunkka",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Admiral"
+        ],
+        "sourceFingerprint": "ca326c2ef22bbc3cea7825708e2c57da5dd7546aa3e8d48dc06167133ed673c7"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 24,
@@ -1201,8 +2322,30 @@
     },
     {
       "heroId": "largo",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 155,
+        "internalName": "largo",
+        "displayName": "Largo",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Support"
+        ],
+        "aliases": [
+          "bard_frog"
+        ],
+        "sourceFingerprint": "356afa35b84804f61a412444a45863e8d870df49b755ae026a5b70819fa8b223"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 24,
@@ -1228,8 +2371,34 @@
     },
     {
       "heroId": "legioncommander",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 104,
+        "internalName": "legion_commander",
+        "displayName": "Legion Commander",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "Legion",
+          "Tresdin",
+          "lc"
+        ],
+        "sourceFingerprint": "2f06456aaf6b152106b50f599fcbbeb454493d2005b8d6fa59e6f6f434a0cdb2"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 25,
@@ -1254,8 +2423,32 @@
     },
     {
       "heroId": "leshrac",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 52,
+        "internalName": "leshrac",
+        "displayName": "Leshrac",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Nuker",
+          "Pusher",
+          "Support"
+        ],
+        "aliases": [
+          "ts"
+        ],
+        "sourceFingerprint": "4f71e11db66c7d53a5485238093f7b6b7f3cd26e96699532d480489cd3b02e73"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 20,
@@ -1280,8 +2473,29 @@
     },
     {
       "heroId": "lich",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 31,
+        "internalName": "lich",
+        "displayName": "Lich",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Ethreain"
+        ],
+        "sourceFingerprint": "8466455da45ca5106cfa8e6cde62c7b3821cc831af6d9e46f7ab651145ea1e04"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 20,
@@ -1304,8 +2518,32 @@
     },
     {
       "heroId": "lifestealer",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 54,
+        "internalName": "life_stealer",
+        "displayName": "Lifestealer",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Escape"
+        ],
+        "aliases": [
+          "Naix",
+          "ls"
+        ],
+        "sourceFingerprint": "16688080e7bffc03c950f8700c6f833d26efa5992f324fe8aec448e3a01b77a1"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 23,
@@ -1330,8 +2568,31 @@
     },
     {
       "heroId": "lina",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 25,
+        "internalName": "lina",
+        "displayName": "Lina",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "slayer"
+        ],
+        "sourceFingerprint": "fe30b1ddf23647adfd14ba39f542360fbf79564a5fad77c96ca8104157178996"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 21,
@@ -1362,8 +2623,31 @@
     },
     {
       "heroId": "lion",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 26,
+        "internalName": "lion",
+        "displayName": "Lion",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Initiator",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Demon Witch"
+        ],
+        "sourceFingerprint": "7a57ec04842aa12804b22dbe1f8c20961c24b71555a58290beb79c74525fba53"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 18,
@@ -1388,8 +2672,32 @@
     },
     {
       "heroId": "lonedruid",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 80,
+        "internalName": "lone_druid",
+        "displayName": "Lone Druid",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Durable",
+          "Pusher"
+        ],
+        "aliases": [
+          "Sylla",
+          "bear",
+          "ld"
+        ],
+        "sourceFingerprint": "853b1842bee60de4745adcd7bb9457c95085cfe80697c31e59f6f7573bf07669"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 20,
@@ -1414,8 +2722,30 @@
     },
     {
       "heroId": "luna",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 48,
+        "internalName": "luna",
+        "displayName": "Luna",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Nuker",
+          "Pusher"
+        ],
+        "aliases": [
+          "Moon Rider"
+        ],
+        "sourceFingerprint": "74890d7a1e708b7bc707308d1b7c3f139ed3adf1f2cb56317b4fa479119afd6b"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 21,
@@ -1445,8 +2775,32 @@
     },
     {
       "heroId": "lycan",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 77,
+        "internalName": "lycan",
+        "displayName": "Lycan",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Durable",
+          "Escape",
+          "Pusher"
+        ],
+        "aliases": [
+          "Banehallow",
+          "wolf"
+        ],
+        "sourceFingerprint": "e11b62b7d1b7881ddd5495362ccc79bd968a59da50ba5071407d118dad8addad"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 28,
@@ -1469,8 +2823,32 @@
     },
     {
       "heroId": "magnataur",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 97,
+        "internalName": "magnataur",
+        "displayName": "Magnus",
+        "primaryAttr": "all",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Escape",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "magnataur",
+          "magnus"
+        ],
+        "sourceFingerprint": "cbe8d35a55b9fa3079a232f7b9a31884a74a1dd10524a47c2a8b12adede1e2ac"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "all",
         "baseStr": 24,
@@ -1495,8 +2873,30 @@
     },
     {
       "heroId": "marci",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 136,
+        "internalName": "marci",
+        "displayName": "Marci",
+        "primaryAttr": "all",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Escape",
+          "Initiator",
+          "Support"
+        ],
+        "aliases": [],
+        "sourceFingerprint": "bcf137e87d023e89a33942534b985471be0b321c08daf89575b56abc80bb0f07"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "all",
         "baseStr": 23,
@@ -1519,8 +2919,31 @@
     },
     {
       "heroId": "mars",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 129,
+        "internalName": "mars",
+        "displayName": "Mars",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator"
+        ],
+        "aliases": [
+          "mars"
+        ],
+        "sourceFingerprint": "5e75ee56eb635f2fb0624da02ae40c29e23d39ab7043fbc30dc5904b7aa95e58"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 23,
@@ -1545,8 +2968,31 @@
     },
     {
       "heroId": "medusa",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 94,
+        "internalName": "medusa",
+        "displayName": "Medusa",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable"
+        ],
+        "aliases": [
+          "gorgon",
+          "medusa"
+        ],
+        "sourceFingerprint": "703b51886425372299d0be3f32062743a27556f7be7bdc350c77a5fccc35f234"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 0,
@@ -1571,8 +3017,34 @@
     },
     {
       "heroId": "meepo",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 82,
+        "internalName": "meepo",
+        "displayName": "Meepo",
+        "primaryAttr": "all",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Escape",
+          "Initiator",
+          "Nuker",
+          "Pusher"
+        ],
+        "aliases": [
+          "geomancer",
+          "meepwn"
+        ],
+        "sourceFingerprint": "59a50f7df4e0406bd2a97f148253ac3afd926f940b98aee475f080d6ca0398f9"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "all",
         "baseStr": 23,
@@ -1597,8 +3069,34 @@
     },
     {
       "heroId": "mirana",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 9,
+        "internalName": "mirana",
+        "displayName": "Mirana",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Escape",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Moon",
+          "Princess",
+          "potm"
+        ],
+        "sourceFingerprint": "263371aef8dbe552307c6e4720fb6adacd733d46b2e53a9d17e1f9ee245a4536"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 20,
@@ -1621,8 +3119,32 @@
     },
     {
       "heroId": "monkey_king",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 114,
+        "internalName": "monkey_king",
+        "displayName": "Monkey King",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Escape",
+          "Initiator"
+        ],
+        "aliases": [
+          "Sun Wukong",
+          "mk"
+        ],
+        "sourceFingerprint": "7c4edbc5ec8fab51de686ba2eca843c868834a2ab537f83f6e1561dee9c86083"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 19,
@@ -1645,8 +3167,30 @@
     },
     {
       "heroId": "morphling",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 10,
+        "internalName": "morphling",
+        "displayName": "Morphling",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Escape",
+          "Nuker"
+        ],
+        "aliases": [],
+        "sourceFingerprint": "ba139964256ab1e95c09db9608bf610943fc86d635c99d408a4dfc40704335c4"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 16,
@@ -1672,8 +3216,28 @@
     },
     {
       "heroId": "muerta",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 138,
+        "internalName": "muerta",
+        "displayName": "Muerta",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Nuker"
+        ],
+        "aliases": [],
+        "sourceFingerprint": "b306baea476d29febf75ffbb333b12b11607af5d2dc758cedad14c3640954b26"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 19,
@@ -1696,8 +3260,34 @@
     },
     {
       "heroId": "nagasiren",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 89,
+        "internalName": "naga_siren",
+        "displayName": "Naga Siren",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Escape",
+          "Initiator",
+          "Pusher",
+          "Support"
+        ],
+        "aliases": [
+          "Slithice",
+          "naga"
+        ],
+        "sourceFingerprint": "30d3ae61e2b60281f46fe9569804e584b93c9f9405b8d6f6987e3562cadfb0ba"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 21,
@@ -1722,8 +3312,31 @@
     },
     {
       "heroId": "necrolyte",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 36,
+        "internalName": "necrolyte",
+        "displayName": "Necrophos",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Nuker"
+        ],
+        "aliases": [
+          "Rotundjere"
+        ],
+        "sourceFingerprint": "d2e01e44f477e62453a1b1ed0b8ed7d3a0ec62f1fbfbd60999de117fc0b54104"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 18,
@@ -1746,8 +3359,30 @@
     },
     {
       "heroId": "nevermore",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 11,
+        "internalName": "nevermore",
+        "displayName": "Shadow Fiend",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Nuker"
+        ],
+        "aliases": [
+          "nevermore",
+          "sf"
+        ],
+        "sourceFingerprint": "ce062c1523b2c33cc2dca3b052233a78123bc94b0cbf42e8fc4e1c35882fb86f"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 19,
@@ -1779,8 +3414,33 @@
     },
     {
       "heroId": "nightstalker",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 60,
+        "internalName": "night_stalker",
+        "displayName": "Night Stalker",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "Balanar",
+          "ns"
+        ],
+        "sourceFingerprint": "f9156e165e6deb030faefe5f884f4e1412b7ee043d778ebd0a756c7f237ee315"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 23,
@@ -1803,8 +3463,31 @@
     },
     {
       "heroId": "nyxassassin",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 88,
+        "internalName": "nyx_assassin",
+        "displayName": "Nyx Assassin",
+        "primaryAttr": "all",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Escape",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "na"
+        ],
+        "sourceFingerprint": "5498e9d58db8853503fd748f11745c83451988a98942df43cb2f8dfc74104c1a"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "all",
         "baseStr": 17,
@@ -1829,8 +3512,31 @@
     },
     {
       "heroId": "obsidiandestroyer",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 76,
+        "internalName": "obsidian_destroyer",
+        "displayName": "Outworld Devourer",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Nuker"
+        ],
+        "aliases": [
+          "Harbinger",
+          "od"
+        ],
+        "sourceFingerprint": "fb5f8d096ce3ddde04240f3f21305b9b38de3fead35d5e7d1ab1192a9d809c08"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 21,
@@ -1855,8 +3561,32 @@
     },
     {
       "heroId": "ogremagi",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 84,
+        "internalName": "ogre_magi",
+        "displayName": "Ogre Magi",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "om"
+        ],
+        "sourceFingerprint": "0e4362c6d4979c68e86bcf3b230899c60c0baa4c4fd87c00ed464fe320533fff"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 26,
@@ -1879,8 +3609,30 @@
     },
     {
       "heroId": "omniknight",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 57,
+        "internalName": "omniknight",
+        "displayName": "Omniknight",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Durable",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Purist Thunderwrath"
+        ],
+        "sourceFingerprint": "5fef0f8a4fb500c34d19e1e69deba686642a4b9cf573c2e9e37dc0b72a08b8e5"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 22,
@@ -1903,8 +3655,32 @@
     },
     {
       "heroId": "oracle",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 111,
+        "internalName": "oracle",
+        "displayName": "Oracle",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Escape",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Nerif",
+          "ora"
+        ],
+        "sourceFingerprint": "253e20fc52a1bd67eb771fd60eaca4fd0917bd9ff00f88062b3d6f8761df945b"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 20,
@@ -1927,8 +3703,33 @@
     },
     {
       "heroId": "pangolier",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 120,
+        "internalName": "pangolier",
+        "displayName": "Pangolier",
+        "primaryAttr": "all",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Escape",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "ar"
+        ],
+        "sourceFingerprint": "87c56ec3a63f9052f4733e851d27e027b7a712c6c8a808a7845ff8be2156f1b1"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "all",
         "baseStr": 20,
@@ -1951,8 +3752,30 @@
     },
     {
       "heroId": "phantomassassin",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 44,
+        "internalName": "phantom_assassin",
+        "displayName": "Phantom Assassin",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Escape"
+        ],
+        "aliases": [
+          "mortred",
+          "pa"
+        ],
+        "sourceFingerprint": "1445000a2b1aa1240801c21e409d756a0c5c6c827c37085948cca73c0bb3b236"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 19,
@@ -1977,8 +3800,32 @@
     },
     {
       "heroId": "phantomlancer",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 12,
+        "internalName": "phantom_lancer",
+        "displayName": "Phantom Lancer",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Escape",
+          "Nuker",
+          "Pusher"
+        ],
+        "aliases": [
+          "Azwraith",
+          "pl"
+        ],
+        "sourceFingerprint": "f0cb65dbfd81e4d0e6aff95751158a2ae3cb84f9e34fb2b0b192622d861f8db4"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 21,
@@ -2001,8 +3848,32 @@
     },
     {
       "heroId": "phoenix",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 110,
+        "internalName": "phoenix",
+        "displayName": "Phoenix",
+        "primaryAttr": "str",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Escape",
+          "Initiator",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "ph"
+        ],
+        "sourceFingerprint": "7e13b4fb065e90540ac30fd1f588ec170ce8c44f9743ac37990605c1adf1e810"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "str",
         "baseStr": 23,
@@ -2025,8 +3896,30 @@
     },
     {
       "heroId": "primal_beast",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 137,
+        "internalName": "primal_beast",
+        "displayName": "Primal Beast",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Initiator"
+        ],
+        "aliases": [
+          "pb"
+        ],
+        "sourceFingerprint": "778f33fc2c47325ae3f4b9c0bc2743bdf3d3516d606a84853df0b9f3d6cda418"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 26,
@@ -2049,8 +3942,32 @@
     },
     {
       "heroId": "puck",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 13,
+        "internalName": "puck",
+        "displayName": "Puck",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Escape",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "Faerie Dragon",
+          "fd"
+        ],
+        "sourceFingerprint": "f62fc65829a1d548e04342dab536aabe50eb7f7b5b1b33a36c6987e5b4520a57"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 17,
@@ -2073,8 +3990,31 @@
     },
     {
       "heroId": "pudge",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 14,
+        "internalName": "pudge",
+        "displayName": "Pudge",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "Toy Butcher"
+        ],
+        "sourceFingerprint": "7a3fd33e0843602b3f85c74fa5215d7cff73b5da1e18cb30e47e549a69613590"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 25,
@@ -2099,8 +4039,27 @@
     },
     {
       "heroId": "pugna",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 45,
+        "internalName": "pugna",
+        "displayName": "Pugna",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Nuker",
+          "Pusher"
+        ],
+        "aliases": [],
+        "sourceFingerprint": "c902d1954397e98302f943d71b1a863ec7a2a9c889997ad65b82adbfce496430"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 19,
@@ -2123,8 +4082,31 @@
     },
     {
       "heroId": "queenofpain",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 39,
+        "internalName": "queenofpain",
+        "displayName": "Queen of Pain",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Escape",
+          "Nuker"
+        ],
+        "aliases": [
+          "Akasha",
+          "qop"
+        ],
+        "sourceFingerprint": "9f2256dc1b5b46bc02adfefc5a20d687575f7e967007961b3d06c872279d4cd2"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 20,
@@ -2149,8 +4131,32 @@
     },
     {
       "heroId": "rattletrap",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 51,
+        "internalName": "rattletrap",
+        "displayName": "Clockwerk",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "Rattletrap",
+          "cw"
+        ],
+        "sourceFingerprint": "815077240f0f3fcde065de619c73c0eaf8020977bbf1da9ca52a410b6e84d83a"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 26,
@@ -2175,8 +4181,31 @@
     },
     {
       "heroId": "razor",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 15,
+        "internalName": "razor",
+        "displayName": "Razor",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Durable",
+          "Nuker",
+          "Pusher"
+        ],
+        "aliases": [
+          "Lightning Revenant"
+        ],
+        "sourceFingerprint": "b2321bee85a9c8f653738790c85c8a7b8a7f6cbdf0c6cffc39b5ade5faf9181f"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 22,
@@ -2201,8 +4230,31 @@
     },
     {
       "heroId": "riki",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 32,
+        "internalName": "riki",
+        "displayName": "Riki",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Escape"
+        ],
+        "aliases": [
+          "Stealth Assassin",
+          "sa"
+        ],
+        "sourceFingerprint": "36c615ffd1f462147877e3ff579cf48560712f808339bf6358afc0882ae8ce72"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 18,
@@ -2227,8 +4279,33 @@
     },
     {
       "heroId": "ringmaster",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 131,
+        "internalName": "ringmaster",
+        "displayName": "Ring Master",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Escape",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "cogliostro",
+          "marionetto",
+          "rm"
+        ],
+        "sourceFingerprint": "06054b947925bacd9837ceb1163281c9e2670fd4d603f29d7d1a413dfae4c742"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 21,
@@ -2251,8 +4328,30 @@
     },
     {
       "heroId": "rubick",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 86,
+        "internalName": "rubick",
+        "displayName": "Rubick",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "rubick"
+        ],
+        "sourceFingerprint": "bc5a2db4be234712d3e0fc7fdc1f22ae31fe5007eb1f1f846f57af1172ad240d"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 21,
@@ -2275,8 +4374,33 @@
     },
     {
       "heroId": "sandking",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 16,
+        "internalName": "sand_king",
+        "displayName": "Sand King",
+        "primaryAttr": "all",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Escape",
+          "Initiator",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Crixalis",
+          "sk"
+        ],
+        "sourceFingerprint": "8d39c63c61479fba7ebbdea95111a277030f4e093402378d2cb4ee7dce70f3f2"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "all",
         "baseStr": 23,
@@ -2301,8 +4425,31 @@
     },
     {
       "heroId": "shadowdemon",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 79,
+        "internalName": "shadow_demon",
+        "displayName": "Shadow Demon",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Initiator",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "sd"
+        ],
+        "sourceFingerprint": "1a8b4748ce04944ffbc9d6b1d8ba3e0766cb29e88ed450a26033bbe341d51abb"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 23,
@@ -2325,8 +4472,33 @@
     },
     {
       "heroId": "shadowshaman",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 27,
+        "internalName": "shadow_shaman",
+        "displayName": "Shadow Shaman",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Initiator",
+          "Nuker",
+          "Pusher",
+          "Support"
+        ],
+        "aliases": [
+          "Rhasta",
+          "ss"
+        ],
+        "sourceFingerprint": "f0bf734a6614e12bab28aaa3d524160e40b6c95c781db715d2017ec6df89cc15"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 20,
@@ -2349,8 +4521,32 @@
     },
     {
       "heroId": "shredder",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 98,
+        "internalName": "shredder",
+        "displayName": "Timbersaw",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Durable",
+          "Escape",
+          "Nuker"
+        ],
+        "aliases": [
+          "Rizzrack",
+          "Shredder",
+          "Timbersaw"
+        ],
+        "sourceFingerprint": "07fc0e10549f876c6ee1b1e67f52de68cdf16a978a70760a3de63da704a1234f"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 23,
@@ -2373,8 +4569,32 @@
     },
     {
       "heroId": "silencer",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 75,
+        "internalName": "silencer",
+        "displayName": "Silencer",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Initiator",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Nortrom"
+        ],
+        "sourceFingerprint": "0f0d11d8d2fc2d1bf03cec1134955b3c6a646c26df9192c07468a5f980bbe3b3"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 19,
@@ -2397,8 +4617,37 @@
     },
     {
       "heroId": "skeletonking",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 42,
+        "internalName": "skeleton_king",
+        "displayName": "Wraith King",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Support"
+        ],
+        "aliases": [
+          "Ostarion",
+          "one true king",
+          "sk",
+          "skeleton",
+          "snk",
+          "wk"
+        ],
+        "sourceFingerprint": "aa11fe6c44a40e5add1f3fa12345a1e0d5ef41f1b315ad3e161124488cb88f6a"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 22,
@@ -2421,8 +4670,32 @@
     },
     {
       "heroId": "skywrathmage",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 101,
+        "internalName": "skywrath_mage",
+        "displayName": "Skywrath Mage",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Dragonus",
+          "dragonus",
+          "sm"
+        ],
+        "sourceFingerprint": "8d8cf41eb7e79bf51e1155c2901927f3ee0dfc0b9e57a763bd20b26d0fff5f66"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 22,
@@ -2445,8 +4718,32 @@
     },
     {
       "heroId": "slardar",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 28,
+        "internalName": "slardar",
+        "displayName": "Slardar",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Escape",
+          "Initiator"
+        ],
+        "aliases": [
+          "Slithereen Guard"
+        ],
+        "sourceFingerprint": "7045455c5cb25453d0d25434f3c8f531ee9a799865e40422cfac33ae42bb2c17"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 21,
@@ -2469,8 +4766,31 @@
     },
     {
       "heroId": "slark",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 93,
+        "internalName": "slark",
+        "displayName": "Slark",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Escape",
+          "Nuker"
+        ],
+        "aliases": [
+          "slark"
+        ],
+        "sourceFingerprint": "c706a89fe94863f4f71ea28a99bae4af87e805fad5184917e77a1194030d07ac"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 20,
@@ -2493,8 +4813,32 @@
     },
     {
       "heroId": "snapfire",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 128,
+        "internalName": "snapfire",
+        "displayName": "Snapfire",
+        "primaryAttr": "all",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Escape",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "mortimer",
+          "snap"
+        ],
+        "sourceFingerprint": "cd135e0e6a8996e6ce6bfde0b79745e7e1c22af8e8d784b280c9fba031f620d9"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "all",
         "baseStr": 21,
@@ -2519,8 +4863,29 @@
     },
     {
       "heroId": "sniper",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 35,
+        "internalName": "sniper",
+        "displayName": "Sniper",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Nuker"
+        ],
+        "aliases": [
+          "Kardel Sharpeye"
+        ],
+        "sourceFingerprint": "8b743069c7ee147162143a6f12b6e833471ee9bfb47857e4180064cb7388313e"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 19,
@@ -2545,8 +4910,30 @@
     },
     {
       "heroId": "spectre",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 67,
+        "internalName": "spectre",
+        "displayName": "Spectre",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Durable",
+          "Escape"
+        ],
+        "aliases": [
+          "Mercurial"
+        ],
+        "sourceFingerprint": "0e98f1a11a30311a0453ff177d3d8a2b45c3953ed83924c1994bad91522a5f8f"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 22,
@@ -2571,8 +4958,33 @@
     },
     {
       "heroId": "spiritbreaker",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 71,
+        "internalName": "spirit_breaker",
+        "displayName": "Spirit Breaker",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Escape",
+          "Initiator"
+        ],
+        "aliases": [
+          "Barathrum",
+          "sb"
+        ],
+        "sourceFingerprint": "7a0be70203b47580e76613facde18d9459ae616950ae826b13324c7e7c4914e0"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 28,
@@ -2595,8 +5007,34 @@
     },
     {
       "heroId": "stormspirit",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 17,
+        "internalName": "storm_spirit",
+        "displayName": "Storm Spirit",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Escape",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "raijin",
+          "ss",
+          "thunderkeg"
+        ],
+        "sourceFingerprint": "80b7f150fb7d429562be491b5a1c4af70263d23f962e94fa558d1fee9800eaa3"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 21,
@@ -2621,8 +5059,32 @@
     },
     {
       "heroId": "sven",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 18,
+        "internalName": "sven",
+        "displayName": "Sven",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "Rogue Knight"
+        ],
+        "sourceFingerprint": "78a8ae47353c131f30ea580802a3b78bf9901261a997a22c3f1adb678d503eec"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 24,
@@ -2647,8 +5109,31 @@
     },
     {
       "heroId": "techies",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 105,
+        "internalName": "techies",
+        "displayName": "Techies",
+        "primaryAttr": "all",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Nuker"
+        ],
+        "aliases": [
+          "Spleen",
+          "Spoon",
+          "Squee"
+        ],
+        "sourceFingerprint": "c2f24ee51499c401be3d13dd3a84b934e5689cbd11e590a593e4d9f20b062bd6"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "all",
         "baseStr": 19,
@@ -2671,8 +5156,30 @@
     },
     {
       "heroId": "templarassassin",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 46,
+        "internalName": "templar_assassin",
+        "displayName": "Templar Assassin",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Escape"
+        ],
+        "aliases": [
+          "Lanaya",
+          "ta"
+        ],
+        "sourceFingerprint": "a2e7f7a9579ced030ccbe7eb194b626db5b775d4b9096134efd46b72fde18fd7"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 21,
@@ -2695,8 +5202,30 @@
     },
     {
       "heroId": "terrorblade",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 109,
+        "internalName": "terrorblade",
+        "displayName": "Terrorblade",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Nuker",
+          "Pusher"
+        ],
+        "aliases": [
+          "tb"
+        ],
+        "sourceFingerprint": "de89171ecdbb97449a47fbd64953fdcb3a1e3693a29e5d862fbb83f8b3787566"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 18,
@@ -2719,8 +5248,33 @@
     },
     {
       "heroId": "tidehunter",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 29,
+        "internalName": "tidehunter",
+        "displayName": "Tidehunter",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "Leviathan",
+          "th"
+        ],
+        "sourceFingerprint": "2152b082ee8cfcacdd1a72ff16bbb8b7c786bd88b6e4232d6cdbf9645c45f43c"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 25,
@@ -2743,8 +5297,30 @@
     },
     {
       "heroId": "tinker",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 34,
+        "internalName": "tinker",
+        "displayName": "Tinker",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Nuker",
+          "Pusher"
+        ],
+        "aliases": [
+          "Boush"
+        ],
+        "sourceFingerprint": "3fea1d1b416db395de24a943068b3696a637612e8199c7229ec66f48ded352e7"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 20,
@@ -2767,8 +5343,33 @@
     },
     {
       "heroId": "tiny",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 19,
+        "internalName": "tiny",
+        "displayName": "Tiny",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator",
+          "Nuker",
+          "Pusher"
+        ],
+        "aliases": [
+          "Stone Giant"
+        ],
+        "sourceFingerprint": "4716be3c795bf8a3f24aed20c704a45924c963e5cabae6c3b3607dbf415a4b5d"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 30,
@@ -2793,8 +5394,30 @@
     },
     {
       "heroId": "treant",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 83,
+        "internalName": "treant",
+        "displayName": "Treant Protector",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Escape",
+          "Initiator",
+          "Support"
+        ],
+        "aliases": [],
+        "sourceFingerprint": "350b362953c31de5af61179ff8049ba42a3ff35bd7c255f94cb9d73804089739"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 25,
@@ -2817,8 +5440,32 @@
     },
     {
       "heroId": "trollwarlord",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 95,
+        "internalName": "troll_warlord",
+        "displayName": "Troll Warlord",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Pusher"
+        ],
+        "aliases": [
+          "jahrakal",
+          "troll"
+        ],
+        "sourceFingerprint": "0176cbf34fc31bcd2922fc12bbde85bb7ed9ce44096342ca216667621cde0149"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 21,
@@ -2841,8 +5488,31 @@
     },
     {
       "heroId": "tusk",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 100,
+        "internalName": "tusk",
+        "displayName": "Tusk",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Initiator",
+          "Nuker"
+        ],
+        "aliases": [
+          "Tuskarr",
+          "Ymir"
+        ],
+        "sourceFingerprint": "1a07804cd96ef5bb444f7c75f08ea7d834b52fde1013ade1d5223127be9d671a"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 23,
@@ -2865,8 +5535,31 @@
     },
     {
       "heroId": "undying",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 85,
+        "internalName": "undying",
+        "displayName": "Undying",
+        "primaryAttr": "str",
+        "attackType": "Melee",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Dirge"
+        ],
+        "sourceFingerprint": "3de533deeb201aaae1996294d6bc339f9c887928351e969090b41f784adfbb6e"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "str",
         "baseStr": 22,
@@ -2889,8 +5582,30 @@
     },
     {
       "heroId": "ursa",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 70,
+        "internalName": "ursa",
+        "displayName": "Ursa",
+        "primaryAttr": "agi",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable"
+        ],
+        "aliases": [
+          "Ulfsaar"
+        ],
+        "sourceFingerprint": "5335c801d378953aa472db43fb0db5499cd91bb8748de50f41b924fdc0ce19c9"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "agi",
         "baseStr": 25,
@@ -2915,8 +5630,33 @@
     },
     {
       "heroId": "vengefulspirit",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 20,
+        "internalName": "vengefulspirit",
+        "displayName": "Vengeful Spirit",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Escape",
+          "Initiator",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Shendelzare",
+          "vs"
+        ],
+        "sourceFingerprint": "9fdec5517cfbfd49347c2e89800c77c4185c9ec43adb5b8fa4a9133ec122a0ee"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 21,
@@ -2939,8 +5679,32 @@
     },
     {
       "heroId": "venomancer",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 40,
+        "internalName": "venomancer",
+        "displayName": "Venomancer",
+        "primaryAttr": "all",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Initiator",
+          "Nuker",
+          "Pusher",
+          "Support"
+        ],
+        "aliases": [
+          "Lesale"
+        ],
+        "sourceFingerprint": "2ed0d26ffe15004562f50ba29bcde412e39f7e49122f784b37d7dc12517c534f"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "all",
         "baseStr": 19,
@@ -2965,8 +5729,31 @@
     },
     {
       "heroId": "viper",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 47,
+        "internalName": "viper",
+        "displayName": "Viper",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Durable",
+          "Initiator"
+        ],
+        "aliases": [
+          "Netherdrake"
+        ],
+        "sourceFingerprint": "4609d7f5869dfa9623102f7b0169756c60934e30d9c026c7e19d95868849c047"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 21,
@@ -2989,8 +5776,33 @@
     },
     {
       "heroId": "visage",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 92,
+        "internalName": "visage",
+        "displayName": "Visage",
+        "primaryAttr": "all",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Durable",
+          "Nuker",
+          "Pusher",
+          "Support"
+        ],
+        "aliases": [
+          "Necrolic",
+          "visage"
+        ],
+        "sourceFingerprint": "44910612487db4d6a43ab96b8708605e53066a622226aa24194ab753eec9a252"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "all",
         "baseStr": 22,
@@ -3013,8 +5825,33 @@
     },
     {
       "heroId": "voidspirit",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 126,
+        "internalName": "void_spirit",
+        "displayName": "Void Spirit",
+        "primaryAttr": "all",
+        "attackType": "Melee",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Escape",
+          "Nuker"
+        ],
+        "aliases": [
+          "Inai",
+          "VS",
+          "Void"
+        ],
+        "sourceFingerprint": "fc1ab6714eddd42a93b28e5601ef105f9dc88f4dfce17b4b856083ade7797087"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Melee",
         "primaryAttr": "all",
         "baseStr": 22,
@@ -3039,8 +5876,31 @@
     },
     {
       "heroId": "warlock",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 37,
+        "internalName": "warlock",
+        "displayName": "Warlock",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Initiator",
+          "Support"
+        ],
+        "aliases": [
+          "Demnok Lannik",
+          "wl"
+        ],
+        "sourceFingerprint": "cd7a2118113353e94ca6351a73700b9edbad405ab489ae37b2e68c651fce21a9"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 22,
@@ -3063,8 +5923,30 @@
     },
     {
       "heroId": "weaver",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 63,
+        "internalName": "weaver",
+        "displayName": "Weaver",
+        "primaryAttr": "agi",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Escape"
+        ],
+        "aliases": [
+          "Skitskurr",
+          "nw"
+        ],
+        "sourceFingerprint": "a6c9fe84cc811c5b47937eaf84a20ce4e41a1c4f2fb2a17e5822c8fc16890828"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "agi",
         "baseStr": 16,
@@ -3087,8 +5969,33 @@
     },
     {
       "heroId": "windrunner",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 21,
+        "internalName": "windrunner",
+        "displayName": "Windranger",
+        "primaryAttr": "all",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Disabler",
+          "Escape",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Lyralei",
+          "wr"
+        ],
+        "sourceFingerprint": "eae54ca198e3e939510fac4fff05656512e6a997a55ef4e261646d4b0ec8df6f"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "all",
         "baseStr": 18,
@@ -3111,8 +6018,31 @@
     },
     {
       "heroId": "winterwyvern",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 112,
+        "internalName": "winter_wyvern",
+        "displayName": "Winter Wyvern",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Auroth",
+          "ww"
+        ],
+        "sourceFingerprint": "bb009b89e978384751023e7992bafe2905f6ecb44214adc371d368b33a981c62"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 22,
@@ -3135,8 +6065,30 @@
     },
     {
       "heroId": "wisp",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 91,
+        "internalName": "wisp",
+        "displayName": "Io",
+        "primaryAttr": "all",
+        "attackType": "Ranged",
+        "roles": [
+          "Escape",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "wisp"
+        ],
+        "sourceFingerprint": "53795d857339583cbadee0a8225be895e5eda71ee3c4ae0daf47f953a22fa17b"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "all",
         "baseStr": 19,
@@ -3159,8 +6111,31 @@
     },
     {
       "heroId": "witchdoctor",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 30,
+        "internalName": "witch_doctor",
+        "displayName": "Witch Doctor",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Disabler",
+          "Nuker",
+          "Support"
+        ],
+        "aliases": [
+          "Zharvakko",
+          "wd"
+        ],
+        "sourceFingerprint": "f73beb79fb4d9131f62ee4245986df2c41d641aa3eb4addff6c1a10dad5fcaf9"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 20,
@@ -3183,8 +6158,29 @@
     },
     {
       "heroId": "zeus",
-      "reviewStatus": "migrated_seed",
-      "metadata": {
+      "catalog": {
+        "valveId": 22,
+        "internalName": "zuus",
+        "displayName": "Zeus",
+        "primaryAttr": "int",
+        "attackType": "Ranged",
+        "roles": [
+          "Carry",
+          "Nuker"
+        ],
+        "aliases": [
+          "Lord of Heaven"
+        ],
+        "sourceFingerprint": "c8d374e91d7b04aba3a0451a6e12e3dcc963af844592bdaaaaa64bd3d196bac4"
+      },
+      "review": {
+        "status": "migrated_unverified",
+        "source": "migrated_seed",
+        "sourceFile": "resources/data/source/hero_meta.seed.json",
+        "reviewedPatch": null,
+        "confidence": "unverified"
+      },
+      "model": {
         "attackType": "Ranged",
         "primaryAttr": "int",
         "baseStr": 21,

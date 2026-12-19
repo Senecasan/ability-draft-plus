@@ -54,6 +54,10 @@ const source = {
     npc_dota_hero_bex: { abilities: ['bex_cosmic_horrors', 'generic_hidden'] },
   },
   abilityProfiles: {
+    vocab: ['mobility', 'steroid'],
+    mechanicalVocab: [],
+    heroVocab: ['rc_talents'],
+    attribution: 'test seed attribution',
     abilities: {
       antimage_blink: { tags: ['mobility'], roleMust: [1, 2] },
       invoker_alacrity_ad: { tags: ['steroid'] },
@@ -77,6 +81,12 @@ describe('patch-aware game-data builder', () => {
       ownerHeroes: ['antimage'],
       profileStatus: 'seeded_profile',
     })
+    expect(data.abilityProfiles.profiles.find((item) => item.abilityId === 'antimage_blink')).toMatchObject({
+      abilityDraftAvailability: 'unknown',
+      review: { status: 'migrated_unverified', reviewedPatch: null, confidence: 'unverified' },
+      catalog: { ownerHeroes: ['antimage'], displayName: 'Blink' },
+      profile: { tags: ['mobility'], roleMust: [1, 2] },
+    })
   })
 
   it('preserves curated Ability Draft-only Invoker variants and their hero owner', () => {
@@ -90,15 +100,47 @@ describe('patch-aware game-data builder', () => {
   it('maps Valve internal token zuus to the stable Zeus hero identity', () => {
     const data = normalizeDotaconstants(source)
     expect(data.catalog.heroes.find((item) => item.internalName === 'zuus')).toMatchObject({ id: 'zeus' })
-    expect(data.heroProfiles.profiles.find((item) => item.heroId === 'zeus')).toMatchObject({ reviewStatus: 'migrated_seed' })
+    expect(data.heroProfiles.profiles.find((item) => item.heroId === 'zeus')).toMatchObject({
+      review: { status: 'migrated_unverified' },
+      catalog: { internalName: 'zuus', displayName: 'Zeus' },
+    })
   })
 
   it('creates a review-needed chassis profile for a new hero model', () => {
     const data = normalizeDotaconstants(source)
     expect(data.heroProfiles.profiles.find((item) => item.heroId === 'bex')).toMatchObject({
-      reviewStatus: 'needs_review',
-      metadata: { primaryAttr: 'int', attackType: 'Ranged', baseHealth: 200, tags: [] },
+      review: { status: 'unreviewed', source: 'catalog_default' },
+      model: { primaryAttr: 'int', attackType: 'Ranged', baseHealth: 200, tags: [] },
     })
+  })
+
+  it('creates a complete profile record for every catalogue ability without inferring draft availability', () => {
+    const data = normalizeDotaconstants(source)
+    expect(data.abilityProfiles.schemaVersion).toBe(2)
+    expect(data.abilityProfiles.profiles).toHaveLength(data.catalog.abilities.length)
+    expect(data.abilityProfiles.profiles.every((profile) => profile.abilityDraftAvailability === 'unknown')).toBe(true)
+    expect(data.abilityProfiles.profiles.find((profile) => profile.abilityId === 'bex_cosmic_horrors')).toMatchObject({
+      review: { status: 'unreviewed', source: 'catalog_default' },
+      profile: { tags: [] },
+    })
+  })
+
+  it('rejects functional tags outside the closed vocabulary', () => {
+    const data = normalizeDotaconstants(source)
+    const profile = data.abilityProfiles.profiles.find((item) => item.abilityId === 'antimage_blink')
+    profile.profile.tags = ['made_up_tag']
+    const result = validateGameData(data)
+    expect(result.valid).toBe(false)
+    expect(result.issues.some((issue) => issue.includes('outside the closed vocabulary'))).toBe(true)
+  })
+
+  it('rejects dangling ability requirements in unified profiles', () => {
+    const data = normalizeDotaconstants(source)
+    const profile = data.abilityProfiles.profiles.find((item) => item.abilityId === 'antimage_blink')
+    profile.profile.requires = ['missing_spell']
+    const result = validateGameData(data)
+    expect(result.valid).toBe(false)
+    expect(result.issues.some((issue) => issue.includes('unknown ability reference missing_spell'))).toBe(true)
   })
 
   it('validates catalog-to-profile references and rejects unknown owners', () => {

@@ -590,9 +590,9 @@ function validateAbilitySlot(
     }
   } else if (value.state === 'empty_unselected') {
     if (
-      value.abilityId?.state !== 'not_applicable' ||
-      value.abilityName?.state !== 'not_applicable' ||
-      value.sourceHeroId?.state !== 'not_applicable' ||
+      fieldState(value.abilityId) !== 'not_applicable' ||
+      fieldState(value.abilityName) !== 'not_applicable' ||
+      fieldState(value.sourceHeroId) !== 'not_applicable' ||
       !isRecord(value.recognition) ||
       value.recognition.state !== 'not_applicable'
     ) {
@@ -603,9 +603,9 @@ function validateAbilitySlot(
     }
   } else if (value.state === 'not_scanned') {
     if (
-      value.abilityId?.state !== 'unknown' ||
-      value.abilityName?.state !== 'unknown' ||
-      value.sourceHeroId?.state !== 'unknown' ||
+      fieldState(value.abilityId) !== 'unknown' ||
+      fieldState(value.abilityName) !== 'unknown' ||
+      fieldState(value.sourceHeroId) !== 'unknown' ||
       !isRecord(value.recognition) ||
       value.recognition.state !== 'unknown'
     ) {
@@ -687,18 +687,20 @@ export function validateAbilityDraftMechanicSnapshot(
   validatePatch(value.patch, issues)
   validateModel(value.model, issues)
 
-  if (!Array.isArray(value.abilities) || value.abilities.length !== 4) {
+  const abilities = value.abilities
+  if (!Array.isArray(abilities) || abilities.length !== 4) {
     issues.push({ path: 'abilities', message: 'Exactly four ability slots are required.' })
   } else {
     MECHANIC_ABILITY_SLOT_INDEXES.forEach((slotIndex) =>
-      validateAbilitySlot(value.abilities[slotIndex], slotIndex, issues),
+      validateAbilitySlot(abilities[slotIndex], slotIndex, issues),
     )
   }
 
-  if (!Array.isArray(value.quarantine)) {
+  const quarantine = value.quarantine
+  if (!Array.isArray(quarantine)) {
     issues.push({ path: 'quarantine', message: 'Quarantine must be an array.' })
   } else {
-    value.quarantine.forEach((entry, index) => validateQuarantine(entry, index, issues))
+    quarantine.forEach((entry, index) => validateQuarantine(entry, index, issues))
   }
 
   return { valid: issues.length === 0, issues }

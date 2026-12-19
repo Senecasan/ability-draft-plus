@@ -863,6 +863,60 @@ describe('buildRuntimeMechanicDraftContext', () => {
     ).toBe(false)
   })
 
+  it('keeps alternative source fact variants distinct for a dataset-backed ability dependency', () => {
+    const result = buildRuntimeMechanicDraftContext(
+      baseInput({
+        mechanicSnapshot: buildTypedSnapshot(
+          ['chaos_knight_phantasm', null, null, null],
+          { withModel: false, mechanicFacts: CANONICAL_MECHANIC_FACTS },
+        ),
+        selectedAbilities: seatScan({
+          0: { 0: 'chaos_knight_phantasm' },
+        }),
+        standard: [scanSlot(0, 0, 'chaos_knight_chaos_bolt')],
+        facts: CANONICAL_MECHANIC_FACTS,
+      }),
+    )
+
+    const dependencyMatches = result.composition.plans
+      .filter((plan) => plan.direction === 'draft_to_pool')
+      .flatMap((plan) => plan.matches)
+      .filter((match) => match.kind === 'ability_dependency')
+      .sort((left, right) => left.sourceFactId.localeCompare(right.sourceFactId))
+
+    expect(dependencyMatches).toHaveLength(2)
+    expect(dependencyMatches.map((match) => match.sourceFactId)).toEqual([
+      'chaos_knight_phantasm:0:illusion',
+      'chaos_knight_phantasm:1:illusion',
+    ])
+    for (const match of dependencyMatches) {
+      expect(match).toMatchObject({
+        sourceAbilityName: 'chaos_knight_phantasm',
+        candidateAbilityName: 'chaos_knight_chaos_bolt',
+        requiredAbilityName: 'chaos_knight_phantasm',
+        candidateFactId: 'chaos_knight_chaos_bolt:0:illusion',
+        confidence: 'possible',
+        numericBonusEligibility: 'explanatory_only',
+      })
+      expect(match.conditions).toContainEqual({
+        kind: 'upgrade',
+        upgrade: 'shard',
+        state: 'required',
+      })
+    }
+
+    expect(dependencyMatches[0].conditions).not.toContainEqual({
+      kind: 'upgrade',
+      upgrade: 'scepter',
+      state: 'required',
+    })
+    expect(dependencyMatches[1].conditions).toContainEqual({
+      kind: 'upgrade',
+      upgrade: 'scepter',
+      state: 'required',
+    })
+  })
+
   it('preserves the Shard prerequisite on the dataset-backed Bristleback Quill Spray dependency', () => {
     const result = buildRuntimeMechanicDraftContext(
       baseInput({

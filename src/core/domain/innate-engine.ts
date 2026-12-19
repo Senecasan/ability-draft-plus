@@ -392,14 +392,12 @@ export function evaluateInnateModelMatrix(args: {
     const modelContextId = getInnateModelContextId(context)
     if (seenContexts.has(modelContextId)) continue
     seenContexts.add(modelContextId)
-    const allowedAbilityNames =
-      context.candidateAbilityNames === undefined
-        ? undefined
-        : new Set(context.candidateAbilityNames)
-    const candidates =
-      allowedAbilityNames === undefined
-        ? args.candidates
-        : args.candidates.filter((candidate) => allowedAbilityNames.has(candidate.abilityName))
+    const allowedAbilityNames = context.candidateAbilityNames === undefined
+      ? undefined
+      : new Set(context.candidateAbilityNames)
+    const candidates = allowedAbilityNames === undefined
+      ? args.candidates
+      : args.candidates.filter((candidate) => allowedAbilityNames.has(candidate.abilityName))
     const matches = evaluateInnateModifiers({
       heroName: context.heroName,
       candidates,

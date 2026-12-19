@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "gamePatch": "7.42a",
+  "generatedAt": "2026-12-19T17:16:27.899Z",
+  "source": {
+    "dotaconstants": {
+      "repository": "odota/dotaconstants",
+      "revision": "f39638469a9ef3fef03222ba9dda32153924ca05",
+      "files": {
+        "build/abilities.json": "8800ca313d86f0de4d6dc5d3246a71bc18f238c9c69438db385109c1d4de47b5",
+        "build/heroes.json": "451402e4546b87f25e29f9262a3022435392add7b34e219c01facc7771865ce6",
+        "build/hero_abilities.json": "5aa0526effe0e1308af029fa30b793dacee719020448275d6a481c5f7d69b9e7"
+      }
+    },
+    "patchNotes": {
+      "provider": "Valve Dota 2 official gameplay patch notes",
+      "url": "https://www.dota2.com/newsentry/689774670193362169",
+      "title": "7.42a Gameplay Patch",
+      "publishedAt": "2026-11-24"
+    },
+    "migratedProfiles": {
+      "abilitySeed": "resources/data/source/ability_tags.seed.json",
+      "heroSeed": "resources/data/source/hero_meta.seed.json",
+      "semantics": "migrated curation; not reverified for current patch"
+    },
+    "windrun": {
+      "role": "statistics only; not catalogue or mechanics authority",
+      "api": "https://api.windrun.io/api/v2/",
+      "included": false
+    }
+  },
+  "counts": {
+    "abilities": 812,
+    "heroes": 128,
+    "abilityProfiles": 513,
+    "matchedAbilityProfiles": 513,
+    "heroProfiles": 128,
+    "migratedHeroProfiles": 126,
+    "heroesNeedingReview": 2,
+    "specialInteractions": 0
+  },
+  "compatibility": {
+    "runtimeActivated": false,
+    "note": "Shadow snapshot only. Current runtime still loads ability_tags.json and hero_meta.json."
+  },
+  "artifacts": {
+    "catalog": "a8506488be125479c1540c5f09538efc40e8be725e64e03f216e31ab8e5e7313",
+    "abilityProfiles": "1720c5c8554bce69f9dacd73743456fe9524d0a2fbc987d051a70978851202a6",
+    "heroProfiles": "2889e23499383688012a71e16508431485aa730887a4d1849b9dccca284b8e19",
+    "specialInteractions": "d4622dc16331348ac7b240a4c56523b6710c45f8a5ce7848c4ef3684ca9b1d17",
+    "patchChanges": "a3428bdb2375d367f1e0f09917f190d935e96fe05789c93641afbebcec973492"
+  },
+  "previousSnapshot": null,
+  "notes": [
+    "Catalogue membership does not prove Ability Draft eligibility.",
+    "Missing profile or interaction data means unknown, not absent or incompatible.",
+    "Special interactions require independent evidence and regression fixtures."
+  ]
+}

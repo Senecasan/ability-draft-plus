@@ -215,7 +215,7 @@ function parseAbilityProfile(
       abilityDraftAvailability: availability,
       review: alignedReview.review,
       profile: {
-        tags: [...tags],
+        tags: [...tags].filter((tag) => !viaUpgrade.suppressedTags.has(tag)),
         ...(requires !== undefined ? { requires } : {}),
         ...(combos !== undefined ? { combos } : {}),
         ...(withTags !== undefined ? { with: withTags } : {}),

@@ -102,10 +102,7 @@ function resolveModelName(
         reason: model.recognition.reason,
       }
     }
-    if (
-      model.recognition.state === 'recognized' ||
-      (model.modelHeroId.state === 'known' && model.heroName.state === 'known')
-    ) {
+    if (model.recognition.state === 'recognized') {
       return {
         state: 'unknown',
         reason: 'The typed model snapshot is incomplete despite its recognized state.',

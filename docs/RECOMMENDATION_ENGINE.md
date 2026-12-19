@@ -2,7 +2,7 @@
 
 ## Scope
 
-The recommendation evaluator in \`src/core/domain/recommendation-engine.ts\` is a pure, deterministic, side-effect-free ranking core. It does not import Electron, read files, access SQLite, call a network API, or change the current scan/overlay path. It is intentionally staged as an isolated evaluator so its outputs can be tested and compared before any runtime integration.
+The recommendation evaluator in src/core/domain/recommendation-engine.ts is a pure, deterministic, side-effect-free ranking core. It does not import Electron, read files, access SQLite, call a network API, or change the current scan/overlay path. It is intentionally staged as an isolated evaluator so its outputs can be tested and compared before any runtime integration.
 
 ## Inputs
 
@@ -29,10 +29,10 @@ The empirical statistics, ability-synergy and model-synergy signals are kept sep
 ## Patch-safety rules
 
 1. A candidate must be in the supplied unpicked pool. An explicitly unavailable ability is blocked. Unknown Ability Draft availability is a warning, not a false claim of eligibility; the actual pool scan is the operational evidence that it is currently pickable. An unavailable flag is also only a hard exclusion when its ability profile has medium/high-confidence patch review.
-2. Migrated profiles are marked \`migrated_unverified\`; semantic signals are confidence-weighted and moved toward neutral.
+2. Migrated profiles are marked migrated_unverified; semantic signals are confidence-weighted and moved toward neutral.
 3. Unreviewed profiles contribute no functional tags, and missing profiles are blocked pending a complete profile index.
-4. \`requires\`, roleAvoid, attack-type inert filtering and deny-combos are hard rules only when the relevant ability profile is reviewed for a concrete patch with medium/high confidence. Attack-type inert filtering additionally requires the hero-model profile to be patch-reviewed with medium/high confidence.
-5. Conditional tags from \`with\` count only when the dependency is owned by the same player. A teammate's dependency does not activate the user's conditional tag.
+4. requires, roleAvoid, attack-type inert filtering and deny-combos are hard rules only when the relevant ability profile is reviewed for a concrete patch with medium/high confidence. Attack-type inert filtering additionally requires the hero-model profile to be patch-reviewed with medium/high confidence.
+5. Conditional tags from with count only when the dependency is owned by the same player. A teammate's dependency does not activate the user's conditional tag.
 6. Deny-combo data is directional: the candidate's reviewed combo list is matched against enemy-held abilities/models. It is not treated as a general synergy graph.
 7. No hardcoded damage, BKB, dispel or status-duration simulation is introduced.
 

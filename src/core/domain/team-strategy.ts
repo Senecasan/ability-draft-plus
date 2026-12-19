@@ -150,6 +150,7 @@ function assessPoolSupply(
   ownPlayer: DraftPlayerState | undefined,
   draftedAbilityIds: ReadonlySet<string>,
   profiles: ReadonlyMap<string, RecommendationAbilityProfile>,
+  needs: ReadonlyMap<string, TeamNeed>,
 ): { byNeed: Map<string, string[]>; withoutProfile: number; unreviewed: number } {
   const byNeed = new Map<string, string[]>()
   const owned = new Set(ownPlayer?.abilityIds ?? [])
@@ -171,7 +172,7 @@ function assessPoolSupply(
       continue
     }
     const tags = resolveEffectiveAbilityTags(profile, owned)
-    for (const [needKey, need] of strategyNeeds) {
+    for (const [needKey, need] of needs) {
       if (tagsSatisfyNeed(tags, need)) {
         const ids = byNeed.get(needKey) ?? []
         ids.push(abilityId)
@@ -182,7 +183,6 @@ function assessPoolSupply(
   return { byNeed, withoutProfile, unreviewed }
 }
 
-let strategyNeeds = new Map<string, TeamNeed>()
 
 export function buildTeamStrategy(args: {
   context: DraftRecommendationContext

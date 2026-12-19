@@ -46,6 +46,7 @@ function candidate(
 
 const meleeHero: RecommendationHeroProfile = {
   heroId: 'my_hero',
+  review: { status: 'reviewed', confidence: 'high', reviewedPatch: '7.42a' },
   model: { attackType: 'Melee' },
 }
 
@@ -136,6 +137,56 @@ describe('patch-resilient recommendation engine', () => {
     expect(result.blocked.find((item) => item.abilityId === 'candidate_b')?.blockedReasons).toContain(
       'unmet_requirement:missing_enabler',
     )
+  })
+
+  it('does not apply an inert filter when the hero chassis profile is not patch-reviewed', () => {
+    const ability = abilityProfile('candidate_a', ['ranged_only'], {
+      review: { status: 'reviewed', confidence: 'high', reviewedPatch: '7.42a' },
+      profile: { tags: ['ranged_only'] },
+    })
+    const unreviewedHero: RecommendationHeroProfile = {
+      heroId: 'my_hero',
+      review: { status: 'migrated_unverified', confidence: 'unverified', reviewedPatch: null },
+      model: { attackType: 'Melee' },
+    }
+    const result = recommendNextPick({
+      candidates: [candidate('candidate_a')],
+      abilityProfiles: new Map([['candidate_a', ability]]),
+      heroProfiles: new Map([['my_hero', unreviewedHero]]),
+      context: context({ poolAbilityIds: ['candidate_a'] }),
+    })
+    expect(result.recommended?.eligible).toBe(true)
+    expect(result.recommended?.warnings).toContain('hero_model_not_patch_verified')
+  })
+
+  it('does not hard-exclude stale unavailable flags until the ability profile is patch-reviewed', () => {
+    const ability = abilityProfile('candidate_a', [], {
+      abilityDraftAvailability: 'unavailable',
+      review: { status: 'migrated_unverified', confidence: 'unverified', reviewedPatch: null },
+    })
+    const result = recommendNextPick({
+      candidates: [candidate('candidate_a')],
+      abilityProfiles: new Map([['candidate_a', ability]]),
+      heroProfiles: new Map(),
+      context: context({ poolAbilityIds: ['candidate_a'] }),
+    })
+    expect(result.recommended?.eligible).toBe(true)
+    expect(result.recommended?.warnings).toContain('availability_not_patch_verified')
+  })
+
+  it('keeps low-confidence patch reviews from activating hard dependency gates', () => {
+    const ability = abilityProfile('candidate_a', ['nuke'], {
+      review: { status: 'reviewed', confidence: 'low', reviewedPatch: '7.42a' },
+      profile: { tags: ['nuke'], requires: ['missing_enabler'] },
+    })
+    const result = recommendNextPick({
+      candidates: [candidate('candidate_a')],
+      abilityProfiles: new Map([['candidate_a', ability]]),
+      heroProfiles: new Map(),
+      context: context({ poolAbilityIds: ['candidate_a'] }),
+    })
+    expect(result.recommended?.eligible).toBe(true)
+    expect(result.recommended?.warnings).toContain('requires_not_used_until_patch_review')
   })
 
   it('only uses exact deny-combos after current-patch review', () => {

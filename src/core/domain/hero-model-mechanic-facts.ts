@@ -208,7 +208,8 @@ export const HERO_MODEL_MECHANIC_FACTS = [
       {
         kind: 'heal',
         target: { team: 'self', scope: 'self', unitTypes: ['hero'] },
-        notes: 'When the ghost returns to Death Prophet, it heals her for 50% of the damage it dealt.',
+        notes:
+          'When the ghost returns to Death Prophet, it heals her for 50% of the damage it dealt.',
       },
     ],
     conditions: [{ kind: 'hero_model', heroName: 'deathprophet', state: 'required' }],

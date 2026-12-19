@@ -74,6 +74,7 @@ describe('schema-v2 recommendation profile index', () => {
             },
             profile: {
               tags: ['hard_cc', 'future_tag'],
+              viaUpgrade: { hard_cc: 'shard', future_tag: 'scepter' },
               with: { hard_cc: ['pudge_meat_hook'], future_tag: ['unknown'] },
             },
           },
@@ -93,11 +94,14 @@ describe('schema-v2 recommendation profile index', () => {
     expect(index?.abilityProfiles.get('candidate')?.profile.with).toEqual({
       hard_cc: ['pudge_meat_hook'],
     })
+    expect(index?.abilityProfiles.get('candidate')?.profile.viaUpgrade).toEqual({
+      hard_cc: 'shard',
+    })
     expect(index?.abilityProfiles.has('broken')).toBe(false)
     expect(index?.diagnostics).toMatchObject({
       invalidAbilityProfileCount: 1,
       invalidHeroProfileCount: 1,
-      unknownTagCount: 1,
+      unknownTagCount: 2,
     })
   })
 

@@ -1118,6 +1118,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       profileIndex: deps.recommendationProfiles,
       myPlayerIndex: state.mySelectedSpotHeroOrder,
       myHeroModelId: myModel?.heroName ?? null,
+      myOwnedUpgrades: input.ownedUpgrades,
       pickedAbilities: selectedAbilities.flatMap((slot) =>
         slot.name ? [{ abilityId: slot.name, playerIndex: slot.hero_order }] : [],
       ),

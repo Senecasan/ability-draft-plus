@@ -12,6 +12,7 @@ import type { ModelAssignment } from './model-pick-attribution'
 import {
   recommendNextPick,
   type RecommendationCandidateSignal,
+  type CandidateRecommendation,
   type TeamNeed,
 } from './recommendation-engine'
 import { buildTeamStrategy } from './team-strategy'
@@ -33,6 +34,8 @@ export interface RecommendationShadowReport {
     candidateCount: number
     candidatesWithProfiles: number
     candidatesMissingProfiles: number
+    eligibleCandidateCount: number
+    blockedCandidateCount: number
     abilityProfileCount: number
     heroProfileCount: number
     invalidAbilityProfileCount: number
@@ -45,6 +48,29 @@ export interface RecommendationShadowReport {
   legacyTopPickRank: number | null
   legacyTopPickIds: string[]
   shadowTopPickIds: string[]
+  shadowTopCandidates: Array<{
+    rank: number
+    abilityId: string
+    score: number
+    factors: CandidateRecommendation['factors']
+    rawFactors: CandidateRecommendation['rawFactors']
+    profileConfidence: number
+    reasons: string[]
+    warnings: string[]
+    evidence: CandidateRecommendation['evidence']
+  }>
+  blockedCandidateCount: number
+  blockedCandidates: Array<{
+    abilityId: string
+    blockedReasons: string[]
+    warnings: string[]
+  }>
+  topKOverlap: {
+    legacyCount: number
+    shadowCount: number
+    intersectionCount: number
+    jaccard: number | null
+  }
   teamNeeds: Array<{
     key: string
     state: 'covered' | 'partial' | 'uncovered' | 'no_pool_supply'
@@ -263,6 +289,8 @@ function disabledReport(
       candidateCount: 0,
       candidatesWithProfiles: 0,
       candidatesMissingProfiles: 0,
+      eligibleCandidateCount: 0,
+      blockedCandidateCount: 0,
       abilityProfileCount: diagnostics?.abilityProfileCount ?? 0,
       heroProfileCount: diagnostics?.heroProfileCount ?? 0,
       invalidAbilityProfileCount: diagnostics?.invalidAbilityProfileCount ?? 0,
@@ -275,6 +303,15 @@ function disabledReport(
     legacyTopPickRank: null,
     legacyTopPickIds: [],
     shadowTopPickIds: [],
+    shadowTopCandidates: [],
+    blockedCandidateCount: 0,
+    blockedCandidates: [],
+    topKOverlap: {
+      legacyCount: 0,
+      shadowCount: 0,
+      intersectionCount: 0,
+      jaccard: null,
+    },
     teamNeeds: [],
     diagnostics: {
       ownPicksWithoutProfile: 0,
@@ -359,9 +396,13 @@ export function buildRecommendationShadow(args: {
   const legacyTopPickIds = [...new Set(args.legacyTopPickIds)]
   const legacyTopPickId = legacyTopPickIds[0] ?? null
   const shadowTopPickId = evaluated.recommended?.abilityId ?? null
-  const eligibleShadowIds = evaluated.ranked
-    .filter((candidate) => candidate.eligible)
-    .map((candidate) => candidate.abilityId)
+  const eligibleCandidates = evaluated.ranked.filter((candidate) => candidate.eligible)
+  const eligibleShadowIds = eligibleCandidates.map((candidate) => candidate.abilityId)
+  const legacyTopK = legacyTopPickIds.slice(0, 8)
+  const shadowTopK = eligibleShadowIds.slice(0, 8)
+  const overlapSet = new Set(shadowTopK)
+  const intersectionCount = legacyTopK.filter((abilityId) => overlapSet.has(abilityId)).length
+  const unionCount = new Set([...legacyTopK, ...shadowTopK]).size
   const legacyTopPickRank =
     legacyTopPickId === null
       ? null
@@ -380,6 +421,8 @@ export function buildRecommendationShadow(args: {
       candidatesMissingProfiles: args.candidates.filter(
         (candidate) => !profileIndex.abilityProfiles.has(candidate.abilityId),
       ).length,
+      eligibleCandidateCount: eligibleCandidates.length,
+      blockedCandidateCount: evaluated.blocked.length,
       abilityProfileCount: profileIndex.diagnostics.abilityProfileCount,
       heroProfileCount: profileIndex.diagnostics.heroProfileCount,
       invalidAbilityProfileCount: profileIndex.diagnostics.invalidAbilityProfileCount,
@@ -394,7 +437,30 @@ export function buildRecommendationShadow(args: {
         : null,
     legacyTopPickRank,
     legacyTopPickIds,
-    shadowTopPickIds: eligibleShadowIds.slice(0, 8),
+    shadowTopPickIds: shadowTopK,
+    shadowTopCandidates: eligibleCandidates.slice(0, 8).map((candidate, index) => ({
+      rank: index + 1,
+      abilityId: candidate.abilityId,
+      score: candidate.score,
+      factors: candidate.factors,
+      rawFactors: candidate.rawFactors,
+      profileConfidence: candidate.profileConfidence,
+      reasons: candidate.reasons,
+      warnings: candidate.warnings,
+      evidence: candidate.evidence,
+    })),
+    blockedCandidateCount: evaluated.blocked.length,
+    blockedCandidates: evaluated.blocked.slice(0, 8).map((candidate) => ({
+      abilityId: candidate.abilityId,
+      blockedReasons: candidate.blockedReasons,
+      warnings: candidate.warnings,
+    })),
+    topKOverlap: {
+      legacyCount: legacyTopK.length,
+      shadowCount: shadowTopK.length,
+      intersectionCount,
+      jaccard: unionCount > 0 ? intersectionCount / unionCount : null,
+    },
     teamNeeds: strategy.needs.map((need) => ({
       key: need.key,
       state: need.state,

@@ -159,7 +159,7 @@ function hasHardReview(review: {
     review.reviewedPatch !== null
 }
 
-function profileConfidence(profile: RecommendationAbilityProfile): number {
+export function recommendationProfileConfidence(profile: RecommendationAbilityProfile): number {
   if (profile.review.status === 'unreviewed') return 0
   if (profile.review.status === 'migrated_unverified') return 0.55
   if (profile.review.confidence === 'high') return 1
@@ -172,7 +172,7 @@ function shrinkTowardNeutral(value: number, confidence: number): number {
   return NEUTRAL + (value - NEUTRAL) * confidence
 }
 
-function getEffectiveTags(
+export function resolveEffectiveAbilityTags(
   profile: RecommendationAbilityProfile,
   ownedAbilityIds: ReadonlySet<string>,
 ): ReadonlySet<AbilityTag> {
@@ -202,7 +202,7 @@ function requirementSatisfied(
     const requiredTag = requirement.slice('tag:'.length)
     for (const abilityId of [...ownPlayer.abilityIds, ...context.poolAbilityIds]) {
       const profile = abilityProfiles.get(abilityId)
-      if (profile && getEffectiveTags(profile, owned).has(requiredTag as AbilityTag)) return true
+      if (profile && resolveEffectiveAbilityTags(profile, owned).has(requiredTag as AbilityTag)) return true
     }
     return false
   }
@@ -242,7 +242,9 @@ function countTeamNeedCoverage(
     for (const abilityId of player.abilityIds) {
       const profile = abilityProfiles.get(abilityId)
       if (!profile || profile.review.status === 'unreviewed') continue
-      if (tagsMatchNeed(getEffectiveTags(profile, owned), need)) count += 1
+      if (tagsMatchNeed(resolveEffectiveAbilityTags(profile, owned), need)) {
+        count += recommendationProfileConfidence(profile)
+      }
     }
   }
   return count
@@ -387,8 +389,8 @@ function evaluateCandidate(args: {
     abilityIds: [],
   }
   const currentModel = ownPlayer.heroModelId ? heroProfiles.get(ownPlayer.heroModelId) : undefined
-  const confidence = profileConfidence(profile)
-  const candidateTags = getEffectiveTags(profile, new Set(ownPlayer.abilityIds))
+  const confidence = recommendationProfileConfidence(profile)
+  const candidateTags = resolveEffectiveAbilityTags(profile, new Set(ownPlayer.abilityIds))
 
   if (abilityProfileReviewed && context.role !== null) {
     if (profile.profile.roleAvoid?.includes(context.role)) blockedReasons.push('role_avoided')

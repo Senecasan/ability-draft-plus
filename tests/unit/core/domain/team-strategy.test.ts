@@ -128,9 +128,10 @@ describe('draft team strategy', () => {
     expect(
       teammateOwnsDependency.teamCapabilities.some((item) => item.tag === 'reposition_enemy'),
     ).toBe(false)
-    expect(
-      sameOwnerHasDependency.teamCapabilities.find((item) => item.tag === 'reposition_enemy')?.pickCount,
-    ).toBe(1)
+    const conditionalCapability = sameOwnerHasDependency.teamCapabilities.find(
+      (item) => item.tag === 'reposition_enemy',
+    )
+    expect(conditionalCapability?.pickCount).toBe(1)
   })
 
   it('reports unmet needs with actual remaining pool supply and no-supply state', () => {

@@ -94,6 +94,27 @@ async function main(): Promise<void> {
     isMappedEntityPresent(entity, abilityTags, heroMeta, mechanicFacts),
   )
   const unresolvedEntities = entities.filter((entity) => entity.mappingState === 'unresolved')
+  const unresolvedTargetCounts = new Map<
+    string,
+    { entityType: CommunityMechanicEntityReference['entityType']; label: string; count: number }
+  >()
+  for (const entity of unresolvedEntities) {
+    const key = entity.entityType + ':' + entity.label
+    const target = unresolvedTargetCounts.get(key)
+    if (target) {
+      target.count += 1
+    } else {
+      unresolvedTargetCounts.set(key, {
+        entityType: entity.entityType,
+        label: entity.label,
+        count: 1,
+      })
+    }
+  }
+  const unresolvedTargets = [...unresolvedTargetCounts.values()].sort(
+    (left, right) =>
+      left.entityType.localeCompare(right.entityType) || left.label.localeCompare(right.label),
+  )
   const staleMappings = entities.filter(
     (entity) =>
       entity.mappingState === 'mapped' &&
@@ -149,9 +170,16 @@ async function main(): Promise<void> {
       mappedEntities.length +
       '/' +
       entities.length +
-      ' entities mapped to project catalogs; ' +
+      ' entity references mapped to project catalogs; ' +
       unresolvedEntities.length +
-      ' intentionally unresolved.\n' +
+      ' intentionally unresolved across ' +
+      unresolvedTargets.length +
+      ' distinct targets.\\n' +
+      'Dependency links: ' +
+      dependencyLinkCount +
+      ' (' +
+      sameHeroContextLinkCount +
+      ' same-hero context only).\\n' +
       'Test environments: ' +
       demoModeClaimCount +
       ' demo-mode, ' +
@@ -160,6 +188,18 @@ async function main(): Promise<void> {
       unknownEnvironmentClaimCount +
       ' unknown.\n',
   )
+  if (unresolvedTargets.length > 0) {
+    process.stdout.write(
+      'Unresolved crosswalk targets:\\n' +
+        unresolvedTargets
+          .map(
+            (target) =>
+              '  [' + target.entityType + '] ' + target.label + ' (' + target.count + ' refs)',
+          )
+          .join('\\n') +
+        '\\n',
+    )
+  }
 }
 
 main().catch((error: unknown) => {

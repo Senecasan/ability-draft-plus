@@ -77,11 +77,7 @@ function mechanicFact(
   }
 }
 
-function model(
-  heroOrder = 2,
-  heroName = 'phantomlancer',
-  dbHeroId = 42,
-): IdentifiedHeroModel {
+function model(heroOrder = 2, heroName = 'phantomlancer', dbHeroId = 42): IdentifiedHeroModel {
   return {
     heroOrder,
     heroName,
@@ -95,17 +91,19 @@ function model(
   }
 }
 
-function baseInput(overrides: {
-  selectedAbilities?: ScanResult[]
-  standard?: ScanResult[]
-  ultimates?: ScanResult[]
-  mySelectedSpotHeroOrder?: number | null
-  mySelectedModelDbHeroId?: number | null
-  mySelectedModelHeroOrder?: number | null
-  identifiedHeroModels?: IdentifiedHeroModel[]
-  modelAssignments?: Array<{ poolHeroOrder: number; playerIndex: number }>
-  facts?: MechanicFactsLookup
-} = {}) {
+function baseInput(
+  overrides: {
+    selectedAbilities?: ScanResult[]
+    standard?: ScanResult[]
+    ultimates?: ScanResult[]
+    mySelectedSpotHeroOrder?: number | null
+    mySelectedModelDbHeroId?: number | null
+    mySelectedModelHeroOrder?: number | null
+    identifiedHeroModels?: IdentifiedHeroModel[]
+    modelAssignments?: Array<{ poolHeroOrder: number; playerIndex: number }>
+    facts?: MechanicFactsLookup
+  } = {},
+) {
   return {
     selectedAbilities: overrides.selectedAbilities ?? seatScan(),
     candidatePool: {
@@ -165,12 +163,14 @@ describe('buildRuntimeMechanicDraftContext', () => {
 
     const result = buildRuntimeMechanicDraftContext(baseInput({ selectedAbilities, facts }))
 
-    expect(result.context.draftedFacts.map((binding) => [
-      binding.fact.source.name,
-      binding.ownerSide,
-      binding.ownerId,
-      binding.ownerRole,
-    ])).toEqual([
+    expect(
+      result.context.draftedFacts.map((binding) => [
+        binding.fact.source.name,
+        binding.ownerSide,
+        binding.ownerId,
+        binding.ownerRole,
+      ]),
+    ).toEqual([
       ['picked_self', 'friendly', 'seat:0', 'self'],
       ['picked_teammate', 'friendly', 'seat:1', 'teammate'],
       ['picked_opponent', 'enemy', 'seat:5', 'opponent'],
@@ -198,7 +198,9 @@ describe('buildRuntimeMechanicDraftContext', () => {
       0: { 0: 'jakiro_macropyre', 1: 'jakiro_liquid_fire' },
     })
     const listenerFacts = adaptAbilityInteractionRule(
-      ABILITY_INTERACTION_RULES.find((rule) => rule.id === 'jakiro-liquid-frost-owner-damage-events')!,
+      ABILITY_INTERACTION_RULES.find(
+        (rule) => rule.id === 'jakiro-liquid-frost-owner-damage-events',
+      )!,
     )
     const sourceDamage = mechanicFact('torrent-damage', 'kunkka_torrent', {
       trigger: { event: 'damage_dealt' },
@@ -243,9 +245,9 @@ describe('buildRuntimeMechanicDraftContext', () => {
       'jakiro_macropyre',
       'jakiro_liquid_fire',
     ])
-    expect(
-      [...new Set(result.context.self.value.facts.map((fact) => fact.source.name))],
-    ).toEqual(['jakiro_macropyre'])
+    expect([...new Set(result.context.self.value.facts.map((fact) => fact.source.name))]).toEqual([
+      'jakiro_macropyre',
+    ])
     expect(result.context.self.value.facts).toHaveLength(4)
     expect(
       result.composition.plans.some((plan) =>
@@ -265,7 +267,9 @@ describe('buildRuntimeMechanicDraftContext', () => {
       1: { 0: 'jakiro_liquid_fire' },
     })
     const listenerFacts = adaptAbilityInteractionRule(
-      ABILITY_INTERACTION_RULES.find((rule) => rule.id === 'jakiro-liquid-frost-owner-damage-events')!,
+      ABILITY_INTERACTION_RULES.find(
+        (rule) => rule.id === 'jakiro-liquid-frost-owner-damage-events',
+      )!,
     )
     const sourceDamage = mechanicFact('torrent-damage', 'kunkka_torrent', {
       effects: [
@@ -307,11 +311,12 @@ describe('buildRuntimeMechanicDraftContext', () => {
     if (result.context.self.state !== 'known') throw new Error('Expected self context.')
     expect(result.context.self.value.pickedAbilityNames).toEqual(['jakiro_macropyre'])
     expect(
-      result.composition.plans.flatMap((plan) => plan.matches).filter(
-        (match) =>
-          match.kind === 'event_reaction' &&
-          match.candidateAbilityName === 'jakiro_macropyre',
-      ),
+      result.composition.plans
+        .flatMap((plan) => plan.matches)
+        .filter(
+          (match) =>
+            match.kind === 'event_reaction' && match.candidateAbilityName === 'jakiro_macropyre',
+        ),
     ).toEqual([])
   })
 
@@ -366,16 +371,16 @@ describe('buildRuntimeMechanicDraftContext', () => {
       { 0: { 0: 'picked_self' } },
       {
         missingSlots: [{ heroOrder: 1, abilityOrder: 3 }],
-        unreadableSlots: [{ heroOrder: 5, abilityOrder: 2 }, { heroOrder: 0, abilityOrder: 3 }],
+        unreadableSlots: [
+          { heroOrder: 5, abilityOrder: 2 },
+          { heroOrder: 0, abilityOrder: 3 },
+        ],
       },
     )
     const result = buildRuntimeMechanicDraftContext(
       baseInput({
         selectedAbilities,
-        standard: [
-          scanSlot(0, 0, 'candidate_known'),
-          scanSlot(0, 1, null, 0.8),
-        ],
+        standard: [scanSlot(0, 0, 'candidate_known'), scanSlot(0, 1, null, 0.8)],
         facts: { getAbilityFacts: () => [], getCurrentPatch: () => '7.42a' },
       }),
     )
@@ -400,17 +405,15 @@ describe('buildRuntimeMechanicDraftContext', () => {
             name === 'candidate_follow_up'
               ? [mechanicFact('candidate-fact', 'candidate_follow_up')]
               : [],
-          getHeroModelFacts: () => [mechanicFact(
-          'model-fact',
-          'phantomlancer_innate',
-          {
-            source: {
-              kind: 'hero_innate',
-              name: 'phantomlancer_innate',
-              heroName: 'phantomlancer',
-            },
-          },
-        )],
+          getHeroModelFacts: () => [
+            mechanicFact('model-fact', 'phantomlancer_innate', {
+              source: {
+                kind: 'hero_innate',
+                name: 'phantomlancer_innate',
+                heroName: 'phantomlancer',
+              },
+            }),
+          ],
         },
       }),
     )
@@ -448,9 +451,11 @@ describe('buildRuntimeMechanicDraftContext', () => {
       }),
     )
 
-    expect(result.context.candidateFacts.some(
-      (binding) => binding.fact.source.name === 'naga_siren_mirror_image',
-    )).toBe(true)
+    expect(
+      result.context.candidateFacts.some(
+        (binding) => binding.fact.source.name === 'naga_siren_mirror_image',
+      ),
+    ).toBe(true)
     expect(result.coverage).toEqual({
       abilityFacts: 'legacy_curated_subset',
       heroModelFacts: 'unavailable',

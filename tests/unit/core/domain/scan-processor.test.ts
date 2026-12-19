@@ -4,11 +4,7 @@ import { validateAbilityDraftMechanicSnapshot } from '@core/domain/mechanic-snap
 import type { ScanProcessorInput } from '@core/domain/scan-processor'
 import type { ScanResult, AbilityDetail, SlotCoordinate } from '@shared/types'
 import type { InitialScanResults } from '@shared/types/ml'
-import type {
-  DraftSessionState,
-  ScanProcessorDeps,
-  MechanicFactsLookup,
-} from '@core/domain/types'
+import type { DraftSessionState, ScanProcessorDeps, MechanicFactsLookup } from '@core/domain/types'
 import type { MechanicalFact } from '@core/domain/mechanic-fact-model'
 import {
   AGHS_STACK_BOOST,
@@ -65,64 +61,148 @@ function makeCoord(heroOrder: number): SlotCoordinate {
 
 const abilityDb: Record<string, AbilityDetail> = {
   batrider_sticky_napalm: {
-    abilityId: 11, name: 'batrider_sticky_napalm', displayName: 'Sticky Napalm',
-    heroId: 11, winrate: 0.53, highSkillWinrate: 0.55,
-    pickRate: 8, hsPickRate: 7, isUltimate: false, abilityOrder: 0,
+    abilityId: 11,
+    name: 'batrider_sticky_napalm',
+    displayName: 'Sticky Napalm',
+    heroId: 11,
+    winrate: 0.53,
+    highSkillWinrate: 0.55,
+    pickRate: 8,
+    hsPickRate: 7,
+    isUltimate: false,
+    abilityOrder: 0,
   },
   batrider_firefly: {
-    abilityId: 12, name: 'batrider_firefly', displayName: 'Firefly',
-    heroId: 11, winrate: 0.54, highSkillWinrate: 0.56,
-    pickRate: 9, hsPickRate: 8, isUltimate: false, abilityOrder: 2,
+    abilityId: 12,
+    name: 'batrider_firefly',
+    displayName: 'Firefly',
+    heroId: 11,
+    winrate: 0.54,
+    highSkillWinrate: 0.56,
+    pickRate: 9,
+    hsPickRate: 8,
+    isUltimate: false,
+    abilityOrder: 2,
   },
   fireball: {
-    abilityId: 1, name: 'fireball', displayName: 'Fireball',
-    heroId: 1, winrate: 0.55, highSkillWinrate: 0.57,
-    pickRate: 10, hsPickRate: 8, isUltimate: false, abilityOrder: 0,
+    abilityId: 1,
+    name: 'fireball',
+    displayName: 'Fireball',
+    heroId: 1,
+    winrate: 0.55,
+    highSkillWinrate: 0.57,
+    pickRate: 10,
+    hsPickRate: 8,
+    isUltimate: false,
+    abilityOrder: 0,
   },
   ice_blast: {
-    abilityId: 2, name: 'ice_blast', displayName: 'Ice Blast',
-    heroId: 2, winrate: 0.52, highSkillWinrate: 0.54,
-    pickRate: 15, hsPickRate: 12, isUltimate: false, abilityOrder: 1,
+    abilityId: 2,
+    name: 'ice_blast',
+    displayName: 'Ice Blast',
+    heroId: 2,
+    winrate: 0.52,
+    highSkillWinrate: 0.54,
+    pickRate: 15,
+    hsPickRate: 12,
+    isUltimate: false,
+    abilityOrder: 1,
   },
   laguna_blade: {
-    abilityId: 3, name: 'laguna_blade', displayName: 'Laguna Blade',
-    heroId: 1, winrate: 0.60, highSkillWinrate: 0.62,
-    pickRate: 5, hsPickRate: 3, isUltimate: true, abilityOrder: 3,
+    abilityId: 3,
+    name: 'laguna_blade',
+    displayName: 'Laguna Blade',
+    heroId: 1,
+    winrate: 0.6,
+    highSkillWinrate: 0.62,
+    pickRate: 5,
+    hsPickRate: 3,
+    isUltimate: true,
+    abilityOrder: 3,
   },
   firestorm: {
-    abilityId: 4, name: 'firestorm', displayName: 'Firestorm',
-    heroId: 1, winrate: 0.48, highSkillWinrate: 0.50,
-    pickRate: 25, hsPickRate: 22, isUltimate: false, abilityOrder: 2,
+    abilityId: 4,
+    name: 'firestorm',
+    displayName: 'Firestorm',
+    heroId: 1,
+    winrate: 0.48,
+    highSkillWinrate: 0.5,
+    pickRate: 25,
+    hsPickRate: 22,
+    isUltimate: false,
+    abilityOrder: 2,
   },
   faceless_void_time_walk: {
-    abilityId: 9, name: 'faceless_void_time_walk', displayName: 'Time Walk',
-    heroId: 6, winrate: 0.53, highSkillWinrate: 0.55,
-    pickRate: 9, hsPickRate: 8, isUltimate: false, abilityOrder: 0,
+    abilityId: 9,
+    name: 'faceless_void_time_walk',
+    displayName: 'Time Walk',
+    heroId: 6,
+    winrate: 0.53,
+    highSkillWinrate: 0.55,
+    pickRate: 9,
+    hsPickRate: 8,
+    isUltimate: false,
+    abilityOrder: 0,
   },
   faceless_void_time_lock: {
-    abilityId: 10, name: 'faceless_void_time_lock', displayName: 'Time Lock',
-    heroId: 6, winrate: 0.53, highSkillWinrate: 0.55,
-    pickRate: 9, hsPickRate: 8, isUltimate: false, abilityOrder: 2,
+    abilityId: 10,
+    name: 'faceless_void_time_lock',
+    displayName: 'Time Lock',
+    heroId: 6,
+    winrate: 0.53,
+    highSkillWinrate: 0.55,
+    pickRate: 9,
+    hsPickRate: 8,
+    isUltimate: false,
+    abilityOrder: 2,
   },
   beastmaster_summon_razorback: {
-    abilityId: 7, name: 'beastmaster_summon_razorback', displayName: 'Summon Razorback',
-    heroId: 4, winrate: 0.51, highSkillWinrate: 0.53,
-    pickRate: 8, hsPickRate: 7, isUltimate: false, abilityOrder: 1,
+    abilityId: 7,
+    name: 'beastmaster_summon_razorback',
+    displayName: 'Summon Razorback',
+    heroId: 4,
+    winrate: 0.51,
+    highSkillWinrate: 0.53,
+    pickRate: 8,
+    hsPickRate: 7,
+    isUltimate: false,
+    abilityOrder: 1,
   },
   broodmother_spawn_spiderlings: {
-    abilityId: 8, name: 'broodmother_spawn_spiderlings', displayName: 'Spawn Spiderlings',
-    heroId: 5, winrate: 0.52, highSkillWinrate: 0.54,
-    pickRate: 9, hsPickRate: 8, isUltimate: false, abilityOrder: 2,
+    abilityId: 8,
+    name: 'broodmother_spawn_spiderlings',
+    displayName: 'Spawn Spiderlings',
+    heroId: 5,
+    winrate: 0.52,
+    highSkillWinrate: 0.54,
+    pickRate: 9,
+    hsPickRate: 8,
+    isUltimate: false,
+    abilityOrder: 2,
   },
   naga_siren_mirror_image: {
-    abilityId: 6, name: 'naga_siren_mirror_image', displayName: 'Mirror Image',
-    heroId: 4, winrate: 0.54, highSkillWinrate: 0.56,
-    pickRate: 12, hsPickRate: 10, isUltimate: false, abilityOrder: 1,
+    abilityId: 6,
+    name: 'naga_siren_mirror_image',
+    displayName: 'Mirror Image',
+    heroId: 4,
+    winrate: 0.54,
+    highSkillWinrate: 0.56,
+    pickRate: 12,
+    hsPickRate: 10,
+    isUltimate: false,
+    abilityOrder: 1,
   },
   blink: {
-    abilityId: 5, name: 'blink', displayName: 'Blink',
-    heroId: 3, winrate: 0.50, highSkillWinrate: 0.52,
-    pickRate: 20, hsPickRate: 18, isUltimate: false, abilityOrder: 2,
+    abilityId: 5,
+    name: 'blink',
+    displayName: 'Blink',
+    heroId: 3,
+    winrate: 0.5,
+    highSkillWinrate: 0.52,
+    pickRate: 20,
+    hsPickRate: 18,
+    isUltimate: false,
+    abilityOrder: 2,
   },
 }
 
@@ -138,7 +218,10 @@ const mockDeps: ScanProcessorDeps = {
       ]
     },
     getByAbilityName(abilityName: string) {
-      const map: Record<string, { heroId: number; heroName: string; heroDisplayName: string | null }> = {
+      const map: Record<
+        string,
+        { heroId: number; heroName: string; heroDisplayName: string | null }
+      > = {
         firestorm: { heroId: 1, heroName: 'lina', heroDisplayName: 'Lina' },
         blink: { heroId: 3, heroName: 'antimage', heroDisplayName: 'Anti-Mage' },
       }
@@ -152,13 +235,36 @@ const mockDeps: ScanProcessorDeps = {
       return map[heroName] ?? null
     },
     getById(heroId: number) {
-      const map: Record<number, {
-        heroId: number; name: string; displayName: string;
-        winrate: number | null; highSkillWinrate: number | null;
-        pickRate: number | null; hsPickRate: number | null;
-      }> = {
-        1: { heroId: 1, name: 'lina', displayName: 'Lina', winrate: 0.52, highSkillWinrate: 0.54, pickRate: 15, hsPickRate: 12 },
-        3: { heroId: 3, name: 'antimage', displayName: 'Anti-Mage', winrate: 0.48, highSkillWinrate: 0.50, pickRate: 20, hsPickRate: 18 },
+      const map: Record<
+        number,
+        {
+          heroId: number
+          name: string
+          displayName: string
+          winrate: number | null
+          highSkillWinrate: number | null
+          pickRate: number | null
+          hsPickRate: number | null
+        }
+      > = {
+        1: {
+          heroId: 1,
+          name: 'lina',
+          displayName: 'Lina',
+          winrate: 0.52,
+          highSkillWinrate: 0.54,
+          pickRate: 15,
+          hsPickRate: 12,
+        },
+        3: {
+          heroId: 3,
+          name: 'antimage',
+          displayName: 'Anti-Mage',
+          winrate: 0.48,
+          highSkillWinrate: 0.5,
+          pickRate: 20,
+          hsPickRate: 18,
+        },
       }
       return map[heroId] ?? null
     },
@@ -187,15 +293,24 @@ const mockDeps: ScanProcessorDeps = {
   synergies: {
     getHighWinrateCombinations(): SynergyPartner[] {
       return [
-        { partnerDisplayName: 'Ice Blast', partnerInternalName: 'ice_blast', synergyWinrate: 0.58, synergyIncrease: 0.08 },
+        {
+          partnerDisplayName: 'Ice Blast',
+          partnerInternalName: 'ice_blast',
+          synergyWinrate: 0.58,
+          synergyIncrease: 0.08,
+        },
       ]
     },
     getAllOPCombinations(): AbilitySynergyPair[] {
-      return [{
-        ability1InternalName: 'fireball', ability1DisplayName: 'Fireball',
-        ability2InternalName: 'ice_blast', ability2DisplayName: 'Ice Blast',
-        synergyWinrate: 0.68,
-      }]
+      return [
+        {
+          ability1InternalName: 'fireball',
+          ability1DisplayName: 'Fireball',
+          ability2InternalName: 'ice_blast',
+          ability2DisplayName: 'Ice Blast',
+          synergyWinrate: 0.68,
+        },
+      ]
     },
     getAllTrapCombinations(): AbilitySynergyPair[] {
       return []
@@ -208,7 +323,13 @@ const mockDeps: ScanProcessorDeps = {
     },
     getAllHeroAbilitySynergiesUnfiltered(): HeroAbilitySynergyRow[] {
       return [
-        { heroInternalName: 'lina', heroDisplayName: 'Lina', abilityInternalName: 'fireball', abilityDisplayName: 'Fireball', synergyWinrate: 0.62 },
+        {
+          heroInternalName: 'lina',
+          heroDisplayName: 'Lina',
+          abilityInternalName: 'fireball',
+          abilityDisplayName: 'Fireball',
+          synergyWinrate: 0.62,
+        },
       ]
     },
   },
@@ -503,9 +624,7 @@ describe('processScanResults', () => {
         confidence: 0.2,
       }
       const initial = processScanResults(initialInput)
-      expect(initial.updatedState.identifiedHeroModelsCache[0].heroDisplayName).toBe(
-        'Unknown Hero',
-      )
+      expect(initial.updatedState.identifiedHeroModelsCache[0].heroDisplayName).toBe('Unknown Hero')
 
       const rescan = processScanResults({
         rawResults: [],
@@ -645,9 +764,10 @@ describe('processScanResults', () => {
       const initialResult = processScanResults(makeInitialScanInput())
       // Baseline: with this tiny pool every scored entity is top-tier,
       // including both hero models
-      expect(
-        initialResult.overlayPayload.heroModels.map((m) => m.isGeneralTopTier),
-      ).toEqual([true, true])
+      expect(initialResult.overlayPayload.heroModels.map((m) => m.isGeneralTopTier)).toEqual([
+        true,
+        true,
+      ])
 
       const rescan = processScanResults({
         rawResults: [makeScanResult('fireball', 0, 1, false)],
@@ -684,9 +804,7 @@ describe('processScanResults', () => {
         scaleFactor: 1.0,
       })
       expect(rescan.rescanRejected).toBe(false)
-      expect(
-        rescan.updatedState.selectedAbilitiesCache.map((s) => s.name),
-      ).toEqual(['fireball'])
+      expect(rescan.updatedState.selectedAbilitiesCache.map((s) => s.name)).toEqual(['fireball'])
     })
 
     describe('contamination guard', () => {
@@ -732,13 +850,13 @@ describe('processScanResults', () => {
         expect(contaminated.rescanRejected).toBe(true)
         // State untouched: pool not further subtracted, picks cache unchanged
         expect(contaminated.updatedState.initialPoolAbilitiesCache).toEqual(poolBefore)
-        expect(
-          contaminated.updatedState.selectedAbilitiesCache.map((s) => s.name),
-        ).toEqual(['fireball'])
+        expect(contaminated.updatedState.selectedAbilitiesCache.map((s) => s.name)).toEqual([
+          'fireball',
+        ])
         // Payload still renders the last accepted picks
-        expect(
-          contaminated.overlayPayload.scanData!.selectedAbilities.map((s) => s.name),
-        ).toEqual(['fireball'])
+        expect(contaminated.overlayPayload.scanData!.selectedAbilities.map((s) => s.name)).toEqual([
+          'fireball',
+        ])
       })
 
       it('accepts a PARTIAL rescan covering only one player row (targeted scan)', () => {
@@ -746,18 +864,15 @@ describe('processScanResults', () => {
         // pick is absent from the scan — that is valid coverage, not
         // contamination, and the results merge into the baseline.
         const first = acceptedFirstRescan()
-        const partial = rescanWith(first.updatedState, [
-          makeScanResult('ice_blast', 1, 1, false),
-        ])
+        const partial = rescanWith(first.updatedState, [makeScanResult('ice_blast', 1, 1, false)])
         expect(partial.rescanRejected).toBe(false)
         expect(partial.rescanHasty).toBe(false)
-        expect(
-          partial.updatedState.selectedAbilitiesCache.map((s) => s.name).sort(),
-        ).toEqual(['fireball', 'ice_blast'])
+        expect(partial.updatedState.selectedAbilitiesCache.map((s) => s.name).sort()).toEqual([
+          'fireball',
+          'ice_blast',
+        ])
         // Pool subtraction covers ALL known picks, not just this scan's subset
-        const poolNames = partial.updatedState.initialPoolAbilitiesCache.standard.map(
-          (s) => s.name,
-        )
+        const poolNames = partial.updatedState.initialPoolAbilitiesCache.standard.map((s) => s.name)
         expect(poolNames).not.toContain('ice_blast')
         expect(poolNames).not.toContain('fireball')
         // Enriched payload renders the full merged pick state
@@ -783,12 +898,11 @@ describe('processScanResults', () => {
           makeScanResult('ice_blast', 1, 1, false),
         ])
         expect(next.rescanRejected).toBe(false)
-        expect(
-          next.updatedState.selectedAbilitiesCache.map((s) => s.name).sort(),
-        ).toEqual(['fireball', 'ice_blast'])
-        const poolNames = next.updatedState.initialPoolAbilitiesCache.standard.map(
-          (s) => s.name,
-        )
+        expect(next.updatedState.selectedAbilitiesCache.map((s) => s.name).sort()).toEqual([
+          'fireball',
+          'ice_blast',
+        ])
+        const poolNames = next.updatedState.initialPoolAbilitiesCache.standard.map((s) => s.name)
         expect(poolNames).not.toContain('ice_blast')
       })
 
@@ -811,13 +925,11 @@ describe('processScanResults', () => {
 
       it('accepts a slot changing to a different confident name (misread correction)', () => {
         const first = acceptedFirstRescan()
-        const corrected = rescanWith(first.updatedState, [
-          makeScanResult('firestorm', 0, 1, false),
-        ])
+        const corrected = rescanWith(first.updatedState, [makeScanResult('firestorm', 0, 1, false)])
         expect(corrected.rescanRejected).toBe(false)
-        expect(
-          corrected.updatedState.selectedAbilitiesCache.map((s) => s.name),
-        ).toEqual(['firestorm'])
+        expect(corrected.updatedState.selectedAbilitiesCache.map((s) => s.name)).toEqual([
+          'firestorm',
+        ])
       })
 
       it('treats a contaminated scan with NO new picks as a hasty no-op (no streak)', () => {
@@ -825,17 +937,13 @@ describe('processScanResults', () => {
         const poolBefore = first.updatedState.initialPoolAbilitiesCache
 
         // Baseline pick reads unknown, and nothing new appeared — hasty capture
-        const hasty = rescanWith(first.updatedState, [
-          makeScanResult(null, 0, 1, false, 0.4),
-        ])
+        const hasty = rescanWith(first.updatedState, [makeScanResult(null, 0, 1, false, 0.4)])
 
         expect(hasty.rescanHasty).toBe(true)
         expect(hasty.rescanRejected).toBe(false)
         expect(hasty.updatedState.rescanRejectionStreak).toBe(0)
         expect(hasty.updatedState.initialPoolAbilitiesCache).toEqual(poolBefore)
-        expect(
-          hasty.updatedState.selectedAbilitiesCache.map((s) => s.name),
-        ).toEqual(['fireball'])
+        expect(hasty.updatedState.selectedAbilitiesCache.map((s) => s.name)).toEqual(['fireball'])
 
         // The next clean scan works completely fresh
         const clean = rescanWith(hasty.updatedState, [
@@ -844,9 +952,10 @@ describe('processScanResults', () => {
         ])
         expect(clean.rescanRejected).toBe(false)
         expect(clean.rescanHasty).toBe(false)
-        expect(
-          clean.updatedState.selectedAbilitiesCache.map((s) => s.name).sort(),
-        ).toEqual(['fireball', 'ice_blast'])
+        expect(clean.updatedState.selectedAbilitiesCache.map((s) => s.name).sort()).toEqual([
+          'fireball',
+          'ice_blast',
+        ])
       })
 
       it('accepts and re-baselines after the consecutive-rejection cap', () => {
@@ -871,9 +980,10 @@ describe('processScanResults', () => {
         expect(rebaselined.rescanRejected).toBe(false)
         expect(rebaselined.rescanRebaselined).toBe(true)
         expect(rebaselined.updatedState.rescanRejectionStreak).toBe(0)
-        expect(
-          rebaselined.updatedState.selectedAbilitiesCache.map((s) => s.name),
-        ).toEqual([null, 'ice_blast'])
+        expect(rebaselined.updatedState.selectedAbilitiesCache.map((s) => s.name)).toEqual([
+          null,
+          'ice_blast',
+        ])
       })
 
       it('a clean scan resets the rejection streak', () => {
@@ -884,9 +994,7 @@ describe('processScanResults', () => {
         ])
         expect(rejected.updatedState.rescanRejectionStreak).toBe(1)
 
-        const clean = rescanWith(rejected.updatedState, [
-          makeScanResult('fireball', 0, 1, false),
-        ])
+        const clean = rescanWith(rejected.updatedState, [makeScanResult('fireball', 0, 1, false)])
         expect(clean.rescanRejected).toBe(false)
         expect(clean.rescanRebaselined).toBe(false)
         expect(clean.updatedState.rescanRejectionStreak).toBe(0)
@@ -971,7 +1079,9 @@ describe('processScanResults', () => {
       })
 
       // Original state should be unchanged
-      expect(initialResult.updatedState.initialPoolAbilitiesCache.standard).toHaveLength(originalPoolCount)
+      expect(initialResult.updatedState.initialPoolAbilitiesCache.standard).toHaveLength(
+        originalPoolCount,
+      )
     })
   })
 
@@ -1024,15 +1134,11 @@ describe('processScanResults', () => {
 
       const input = makeInitialScanInput()
       input.deps = withPersonalStats(
-        new Map([
-          ['fireball', { games: 30, wins: 25, winrate: 25 / 30, avgPickPosition: 4 }],
-        ]),
+        new Map([['fireball', { games: 30, wins: 25, winrate: 25 / 30, avgPickPosition: 4 }]]),
         new Map(),
       )
       const { overlayPayload } = processScanResults(input)
-      const fireball = overlayPayload.scanData!.standard.find(
-        (s) => s.name === 'fireball',
-      )!
+      const fireball = overlayPayload.scanData!.standard.find((s) => s.name === 'fireball')!
 
       expect(fireball.consolidatedScore).toBeGreaterThan(baseFireball.consolidatedScore)
       expect(fireball.personalGames).toBe(30)
@@ -1053,15 +1159,11 @@ describe('processScanResults', () => {
 
       const input = makeInitialScanInput()
       input.deps = withPersonalStats(
-        new Map([
-          ['fireball', { games: 30, wins: 25, winrate: 25 / 30, avgPickPosition: 4 }],
-        ]),
+        new Map([['fireball', { games: 30, wins: 25, winrate: 25 / 30, avgPickPosition: 4 }]]),
         new Map(),
       )
       const { overlayPayload } = processScanResults(input)
-      const iceBlast = overlayPayload.scanData!.standard.find(
-        (s) => s.name === 'ice_blast',
-      )!
+      const iceBlast = overlayPayload.scanData!.standard.find((s) => s.name === 'ice_blast')!
 
       expect(iceBlast.consolidatedScore).toBe(baseIceBlast.consolidatedScore)
       expect(iceBlast.personalGames).toBeUndefined()
@@ -1074,9 +1176,7 @@ describe('processScanResults', () => {
     function makeBigPoolInput(
       personalAbilityStats: Map<string, import('@shared/types').PersonalAbilityStats>,
     ): ScanProcessorInput {
-      const names = Array.from({ length: 12 }, (_, i) =>
-        `a${String(i + 1).padStart(2, '0')}`,
-      )
+      const names = Array.from({ length: 12 }, (_, i) => `a${String(i + 1).padStart(2, '0')}`)
       const details = new Map<string, AbilityDetail>(
         names.map((name, i) => [
           name,
@@ -1150,9 +1250,7 @@ describe('processScanResults', () => {
       // a12 is globally worst (0.49) but has a dominant personal record
       const { overlayPayload } = processScanResults(
         makeBigPoolInput(
-          new Map([
-            ['a12', { games: 50, wins: 45, winrate: 0.9, avgPickPosition: 25 }],
-          ]),
+          new Map([['a12', { games: 50, wins: 45, winrate: 0.9, avgPickPosition: 25 }]]),
         ),
       )
       const standard = overlayPayload.scanData!.standard
@@ -1180,9 +1278,7 @@ describe('processScanResults', () => {
       // a01 is already #1 globally; a strong personal record must not flag it
       const { overlayPayload } = processScanResults(
         makeBigPoolInput(
-          new Map([
-            ['a01', { games: 50, wins: 45, winrate: 0.9, avgPickPosition: 25 }],
-          ]),
+          new Map([['a01', { games: 50, wins: 45, winrate: 0.9, avgPickPosition: 25 }]]),
         ),
       )
       const a01 = overlayPayload.scanData!.standard.find((s) => s.name === 'a01')!
@@ -1192,9 +1288,7 @@ describe('processScanResults', () => {
 
     it('personalizes hero model scores from personal hero stats', () => {
       const base = processScanResults(makeInitialScanInput())
-      const baseLina = base.overlayPayload.heroModels.find(
-        (m) => m.heroName === 'lina',
-      )!
+      const baseLina = base.overlayPayload.heroModels.find((m) => m.heroName === 'lina')!
 
       const input = makeInitialScanInput()
       input.deps = withPersonalStats(
@@ -1214,65 +1308,62 @@ describe('processScanResults', () => {
   })
 })
 
-  it('surfaces Ability Draft companion requirements as soft hints without gating the spell', () => {
-    const input = makeInitialScanInput()
-    ;(input.rawResults as InitialScanResults).standard.push(
-      makeScanResult('faceless_void_time_walk', 2, 0, false),
-    )
+it('surfaces Ability Draft companion requirements as soft hints without gating the spell', () => {
+  const input = makeInitialScanInput()
+  ;(input.rawResults as InitialScanResults).standard.push(
+    makeScanResult('faceless_void_time_walk', 2, 0, false),
+  )
 
-    const first = processScanResults(input)
-    const timeWalk = first.overlayPayload.scanData!.standard.find(
-      (slot) => slot.name === 'faceless_void_time_walk',
-    )!
-    expect(timeWalk.mechanicDependencies).toEqual([
-      {
-        abilityName: 'faceless_void_time_lock',
-        displayName: 'Time Lock',
-        satisfied: false,
-        upgrade: 'scepter',
-      },
-    ])
-    expect(timeWalk.unmetRequirement).toBeUndefined()
-    expect(first.overlayPayload.scanData!.standard.some(
-      (slot) => slot.name === 'faceless_void_time_walk',
-    )).toBe(true)
+  const first = processScanResults(input)
+  const timeWalk = first.overlayPayload.scanData!.standard.find(
+    (slot) => slot.name === 'faceless_void_time_walk',
+  )!
+  expect(timeWalk.mechanicDependencies).toEqual([
+    {
+      abilityName: 'faceless_void_time_lock',
+      displayName: 'Time Lock',
+      satisfied: false,
+      upgrade: 'scepter',
+    },
+  ])
+  expect(timeWalk.unmetRequirement).toBeUndefined()
+  expect(
+    first.overlayPayload.scanData!.standard.some((slot) => slot.name === 'faceless_void_time_walk'),
+  ).toBe(true)
 
-    const stateWithCompanion: DraftSessionState = {
-      ...first.updatedState,
-      mySelectedSpotDbId: 1,
-      mySelectedSpotHeroOrder: 0,
-      selectedAbilitiesCache: [makeScanResult('faceless_void_time_lock', 0, 1, false)],
-    }
-    const second = processScanResults({
-      rawResults: [] as ScanResult[],
-      isInitialScan: false,
-      state: stateWithCompanion,
-      deps: mockDeps,
-      modelCoords: [makeCoord(0), makeCoord(1)],
-      heroesCoords: [makeCoord(0), makeCoord(1)],
-      heroesParams: { width: 358, height: 170 },
-      targetResolution: '1920x1080',
-      scaleFactor: 1.0,
-    })
-    const satisfiedTimeWalk = second.overlayPayload.scanData!.standard.find(
-      (slot) => slot.name === 'faceless_void_time_walk',
-    )!
-    expect(satisfiedTimeWalk.mechanicDependencies).toEqual([
-      {
-        abilityName: 'faceless_void_time_lock',
-        displayName: 'Time Lock',
-        satisfied: true,
-        upgrade: 'scepter',
-      },
-    ])
-    expect(satisfiedTimeWalk.unmetRequirement).toBeUndefined()
+  const stateWithCompanion: DraftSessionState = {
+    ...first.updatedState,
+    mySelectedSpotDbId: 1,
+    mySelectedSpotHeroOrder: 0,
+    selectedAbilitiesCache: [makeScanResult('faceless_void_time_lock', 0, 1, false)],
+  }
+  const second = processScanResults({
+    rawResults: [] as ScanResult[],
+    isInitialScan: false,
+    state: stateWithCompanion,
+    deps: mockDeps,
+    modelCoords: [makeCoord(0), makeCoord(1)],
+    heroesCoords: [makeCoord(0), makeCoord(1)],
+    heroesParams: { width: 358, height: 170 },
+    targetResolution: '1920x1080',
+    scaleFactor: 1.0,
   })
+  const satisfiedTimeWalk = second.overlayPayload.scanData!.standard.find(
+    (slot) => slot.name === 'faceless_void_time_walk',
+  )!
+  expect(satisfiedTimeWalk.mechanicDependencies).toEqual([
+    {
+      abilityName: 'faceless_void_time_lock',
+      displayName: 'Time Lock',
+      satisfied: true,
+      upgrade: 'scepter',
+    },
+  ])
+  expect(satisfiedTimeWalk.unmetRequirement).toBeUndefined()
+})
 
 describe('role-aware suggestions', () => {
-  function depsWithRole(
-    roleMode: string,
-    roleFixedPositions: number[] = [],
-  ): ScanProcessorDeps {
+  function depsWithRole(roleMode: string, roleFixedPositions: number[] = []): ScanProcessorDeps {
     return {
       ...mockDeps,
       settings: {
@@ -1386,9 +1477,7 @@ describe('role-aware suggestions', () => {
     expect(overlayPayload.roleContext).toBeDefined()
     expect(overlayPayload.roleContext!.mode).toBe('fixed')
     expect(overlayPayload.roleContext!.effectivePositions).toEqual([5])
-    expect(overlayPayload.roleContext!.teammates.map((t) => t.heroOrder)).toEqual([
-      1, 2, 3, 4,
-    ])
+    expect(overlayPayload.roleContext!.teammates.map((t) => t.heroOrder)).toEqual([1, 2, 3, 4])
     for (const slot of overlayPayload.scanData!.standard) {
       expect(slot.roleScoreDelta).toBeDefined()
       expect(slot.roleBestPosition).toBe(5)
@@ -1416,7 +1505,9 @@ describe('role-aware suggestions', () => {
         laguna_blade: ['nuke'],
       }
       const tags = table[name]
-      return tags ? (new Set(tags) as ReturnType<NonNullable<ScanProcessorDeps['tags']>['getTags']>) : undefined
+      return tags
+        ? (new Set(tags) as ReturnType<NonNullable<ScanProcessorDeps['tags']>['getTags']>)
+        : undefined
     },
     getRoleMust() {
       return undefined
@@ -1433,14 +1524,24 @@ describe('role-aware suggestions', () => {
     getHeroMeta(heroName: string) {
       const table: Record<string, import('@core/domain/ability-tags').HeroMeta> = {
         lina: {
-          attackType: 'Ranged', primaryAttr: 'int',
-          baseStr: 18, baseAgi: 23, baseInt: 25,
-          strGain: 2.2, agiGain: 2.3, intGain: 3.7,
+          attackType: 'Ranged',
+          primaryAttr: 'int',
+          baseStr: 18,
+          baseAgi: 23,
+          baseInt: 25,
+          strGain: 2.2,
+          agiGain: 2.3,
+          intGain: 3.7,
         },
         antimage: {
-          attackType: 'Melee', primaryAttr: 'agi',
-          baseStr: 21, baseAgi: 24, baseInt: 12,
-          strGain: 1.6, agiGain: 2.8, intGain: 1.8,
+          attackType: 'Melee',
+          primaryAttr: 'agi',
+          baseStr: 21,
+          baseAgi: 24,
+          baseInt: 12,
+          strGain: 1.6,
+          agiGain: 2.8,
+          intGain: 1.8,
         },
       }
       return table[heroName]
@@ -1479,8 +1580,11 @@ describe('role-aware suggestions', () => {
     const withoutModel = processScanResults(baseInput)
     const selectedState: DraftSessionState = {
       ...stateWithoutModel,
-      identifiedHeroModelsCache: initial.updatedState.identifiedHeroModelsCache.map((model, index) =>
-        index === 0 ? { ...model, heroName: 'beastmaster', heroDisplayName: 'Beastmaster' } : model,
+      identifiedHeroModelsCache: initial.updatedState.identifiedHeroModelsCache.map(
+        (model, index) =>
+          index === 0
+            ? { ...model, heroName: 'beastmaster', heroDisplayName: 'Beastmaster' }
+            : model,
       ),
       mySelectedSpotDbId: 1,
       mySelectedSpotHeroOrder: 0,
@@ -1518,8 +1622,9 @@ describe('role-aware suggestions', () => {
     }
     const afterModelCorrection = processScanResults({ ...baseInput, state: changedModelState })
     expect(
-      afterModelCorrection.overlayPayload.scanData!.standard.find((slot) => slot.name === 'beastmaster_summon_razorback')!
-        .innateMatches,
+      afterModelCorrection.overlayPayload.scanData!.standard.find(
+        (slot) => slot.name === 'beastmaster_summon_razorback',
+      )!.innateMatches,
     ).toBeUndefined()
     expect(
       afterModelCorrection.overlayPayload.scanData!.selectedAbilities.find(
@@ -1544,10 +1649,11 @@ describe('role-aware suggestions', () => {
           makeScanResult('beastmaster_summon_razorback', 0, 3, false),
         ],
       },
-      identifiedHeroModelsCache: initial.updatedState.identifiedHeroModelsCache.map((model, index) =>
-        index === 0
-          ? { ...model, heroName: 'beastmaster', heroDisplayName: 'Beastmaster' }
-          : model,
+      identifiedHeroModelsCache: initial.updatedState.identifiedHeroModelsCache.map(
+        (model, index) =>
+          index === 0
+            ? { ...model, heroName: 'beastmaster', heroDisplayName: 'Beastmaster' }
+            : model,
       ),
     }
     const input: ScanProcessorInput = {
@@ -1603,8 +1709,11 @@ describe('role-aware suggestions', () => {
     const withoutModel = processScanResults(baseInput)
     const selectedState: DraftSessionState = {
       ...stateWithoutModel,
-      identifiedHeroModelsCache: initial.updatedState.identifiedHeroModelsCache.map((model, index) =>
-        index === 0 ? { ...model, heroName: 'phantomlancer', heroDisplayName: 'Phantom Lancer' } : model,
+      identifiedHeroModelsCache: initial.updatedState.identifiedHeroModelsCache.map(
+        (model, index) =>
+          index === 0
+            ? { ...model, heroName: 'phantomlancer', heroDisplayName: 'Phantom Lancer' }
+            : model,
       ),
       mySelectedModelDbHeroId: 1,
       mySelectedModelHeroOrder: 0,
@@ -1738,8 +1847,7 @@ describe('role-aware suggestions', () => {
             if (name === 'blink' && !mobilityInPool) return new Set() as never
             return mockTags.getTags(name)
           },
-          getRequires: (name: string) =>
-            name === 'ice_blast' ? ['tag:mobility'] : undefined,
+          getRequires: (name: string) => (name === 'ice_blast' ? ['tag:mobility'] : undefined),
         },
       }
       const input: ScanProcessorInput = {
@@ -1925,9 +2033,7 @@ describe('role-aware suggestions', () => {
         targetResolution: '1920x1080',
         scaleFactor: 1.0,
       }
-      return processScanResults(input).overlayPayload.heroModels.find(
-        (m) => m.heroName === 'lina',
-      )!
+      return processScanResults(input).overlayPayload.heroModels.find((m) => m.heroName === 'lina')!
     }
 
     expect(run([]).roleAvoided).toBe(true)
@@ -2177,8 +2283,9 @@ describe('role-aware suggestions', () => {
       const enemyDemand = slot(enemy, 'ice_blast').dispelDemand!
       expect(enemyDemand.kind).toBe('dispel')
       expect(enemyDemand.against).toEqual(['Firestorm'])
-      expect(slot(enemy, 'ice_blast').consolidatedScore - slot(none, 'ice_blast').consolidatedScore)
-        .toBeCloseTo(expectedBoost(enemyDemand) - expectedBoost({ against: [], poolCount: 1 }), 6)
+      expect(
+        slot(enemy, 'ice_blast').consolidatedScore - slot(none, 'ice_blast').consolidatedScore,
+      ).toBeCloseTo(expectedBoost(enemyDemand) - expectedBoost({ against: [], poolCount: 1 }), 6)
       // A teammate's debuff creates no demand: it left the pool and the enemy
       // does not hold it, so the boost disappears entirely.
       expect(slot(teammate, 'ice_blast').dispelDemand).toBeUndefined()
@@ -2198,8 +2305,9 @@ describe('role-aware suggestions', () => {
       expect(slot(teammate, 'blink').dispelDemand).toBeUndefined()
       const d = slot(enemy, 'blink').dispelDemand!
       expect(d).toEqual({ kind: 'purge', against: ['Fireball'], poolCount: 0 })
-      expect(slot(enemy, 'blink').consolidatedScore - slot(none, 'blink').consolidatedScore)
-        .toBeCloseTo(expectedBoost(d), 6)
+      expect(
+        slot(enemy, 'blink').consolidatedScore - slot(none, 'blink').consolidatedScore,
+      ).toBeCloseTo(expectedBoost(d), 6)
     })
 
     it('is role-independent: mode off and absent stay bit-identical', () => {
@@ -2293,10 +2401,14 @@ describe('role-aware suggestions', () => {
       // A teamfight role tag without a verified damage profile creates no demand.
       const roleOnly = runWithPicks([['role_only', 3]], 'off')
       expect(slot(roleOnly, 'blink').ampDemand).toBeUndefined()
-      expect(slot(teammate, 'ice_blast').consolidatedScore - slot(none, 'ice_blast').consolidatedScore)
-        .toBeCloseTo(AMP_TEAM_WEIGHT * Math.min(1, 1 / AMP_TEAM_DEMAND_REF), 6)
+      expect(
+        slot(teammate, 'ice_blast').consolidatedScore - slot(none, 'ice_blast').consolidatedScore,
+      ).toBeCloseTo(AMP_TEAM_WEIGHT * Math.min(1, 1 / AMP_TEAM_DEMAND_REF), 6)
       // A steroid feeds physical and all, not magical.
-      expect(slot(teammate, 'firestorm').ampDemand).toEqual({ kind: 'all', amplifies: ['Fireball'] })
+      expect(slot(teammate, 'firestorm').ampDemand).toEqual({
+        kind: 'all',
+        amplifies: ['Fireball'],
+      })
       expect(slot(teammate, 'blink').ampDemand).toBeUndefined()
     })
 
@@ -2309,10 +2421,14 @@ describe('role-aware suggestions', () => {
       // Own nuke: the self amp (ref 2) outweighs the team magic amp (ref 3)
       // on the same candidate, so the tooltip names my spell.
       expect(slot(mine, 'blink').ampDemand).toEqual({ kind: 'spell', amplifies: ['Laguna Blade'] })
-      expect(slot(mine, 'blink').consolidatedScore - slot(none, 'blink').consolidatedScore)
-        .toBeCloseTo(AMP_TEAM_WEIGHT * Math.min(1, 1 / SPELL_STEROID_DEMAND_REF), 6)
+      expect(
+        slot(mine, 'blink').consolidatedScore - slot(none, 'blink').consolidatedScore,
+      ).toBeCloseTo(AMP_TEAM_WEIGHT * Math.min(1, 1 / SPELL_STEROID_DEMAND_REF), 6)
       // Teammate's nuke: only the team magic amp fires.
-      expect(slot(teammate, 'blink').ampDemand).toEqual({ kind: 'magical', amplifies: ['Laguna Blade'] })
+      expect(slot(teammate, 'blink').ampDemand).toEqual({
+        kind: 'magical',
+        amplifies: ['Laguna Blade'],
+      })
     })
 
     it('keeps damage type and mechanism paired for mixed and pure conditional damage', () => {
@@ -2399,8 +2515,9 @@ describe('role-aware suggestions', () => {
       expect(slot(teammate, 'ice_blast').denyCombo).toBeUndefined()
       const d = slot(enemy, 'ice_blast').denyCombo!
       expect(d).toEqual({ completes: ['Fireball'], boosted: true })
-      expect(slot(enemy, 'ice_blast').consolidatedScore - slot(none, 'ice_blast').consolidatedScore)
-        .toBeCloseTo(DENY_BOOST, 6)
+      expect(
+        slot(enemy, 'ice_blast').consolidatedScore - slot(none, 'ice_blast').consolidatedScore,
+      ).toBeCloseTo(DENY_BOOST, 6)
       // combos without good_deny never fire; good_deny without combos neither.
       expect(slot(enemy, 'blink').denyCombo).toBeUndefined()
     })
@@ -2410,7 +2527,10 @@ describe('role-aware suggestions', () => {
       const notPicked = run([], { mySpot: 7, roleMode: 'off' })
       const picked = run([], { mySpot: 7, pickedModels: [1], roleMode: 'off' })
       expect(slot(notPicked, 'ice_blast').denyCombo).toBeUndefined()
-      expect(slot(picked, 'ice_blast').denyCombo).toEqual({ completes: ['Anti-Mage'], boosted: true })
+      expect(slot(picked, 'ice_blast').denyCombo).toEqual({
+        completes: ['Anti-Mage'],
+        boosted: true,
+      })
     })
 
     it('does not count an enemy model selection as an unused ability turn', () => {
@@ -2444,7 +2564,9 @@ describe('role-aware suggestions', () => {
       ...mockTags,
       getTags(name: string) {
         return name === 'ice_blast'
-          ? (new Set(['pick_asap']) as ReturnType<NonNullable<ScanProcessorDeps['tags']>['getTags']>)
+          ? (new Set(['pick_asap']) as ReturnType<
+              NonNullable<ScanProcessorDeps['tags']>['getTags']
+            >)
           : undefined
       },
     }
@@ -2589,9 +2711,7 @@ describe('role-aware suggestions', () => {
     expect(lagunaOff.roleScoreDelta).toBeUndefined()
     // The nudge is part of the role delta; a standard ability with similar greed
     // does not receive it
-    const iceBlast = withRole.overlayPayload.scanData!.standard.find(
-      (s) => s.name === 'ice_blast',
-    )!
+    const iceBlast = withRole.overlayPayload.scanData!.standard.find((s) => s.name === 'ice_blast')!
     expect(laguna.roleScoreDelta! - iceBlast.roleScoreDelta!).toBeGreaterThan(0.03)
   })
 
@@ -2663,13 +2783,28 @@ describe('role-aware suggestions', () => {
           getHighWinrateCombinations(baseAbilityName: string): SynergyPartner[] {
             if (baseAbilityName === 'fireball') {
               return [
-                { partnerDisplayName: 'Ice Blast', partnerInternalName: 'ice_blast', synergyWinrate: 0.58, synergyIncrease: 0.08 },
-                { partnerDisplayName: 'Firestorm', partnerInternalName: 'firestorm', synergyWinrate: 0.54, synergyIncrease: -0.02 },
+                {
+                  partnerDisplayName: 'Ice Blast',
+                  partnerInternalName: 'ice_blast',
+                  synergyWinrate: 0.58,
+                  synergyIncrease: 0.08,
+                },
+                {
+                  partnerDisplayName: 'Firestorm',
+                  partnerInternalName: 'firestorm',
+                  synergyWinrate: 0.54,
+                  synergyIncrease: -0.02,
+                },
               ]
             }
             if (baseAbilityName === 'blink') {
               return [
-                { partnerDisplayName: 'Laguna Blade', partnerInternalName: 'laguna_blade', synergyWinrate: 0.65, synergyIncrease: 0.15 },
+                {
+                  partnerDisplayName: 'Laguna Blade',
+                  partnerInternalName: 'laguna_blade',
+                  synergyWinrate: 0.65,
+                  synergyIncrease: 0.15,
+                },
               ]
             }
             return []
@@ -2678,10 +2813,7 @@ describe('role-aware suggestions', () => {
       }
 
       const rescan = processScanResults({
-        rawResults: [
-          makeScanResult('fireball', 0, 0, false),
-          makeScanResult('blink', 2, 1, false),
-        ],
+        rawResults: [makeScanResult('fireball', 0, 0, false), makeScanResult('blink', 2, 1, false)],
         isInitialScan: false,
         state,
         deps: depsWithMixedSynergies,
@@ -2693,8 +2825,12 @@ describe('role-aware suggestions', () => {
       })
 
       const iceBlast = rescan.overlayPayload.scanData!.standard.find((s) => s.name === 'ice_blast')!
-      const firestorm = rescan.overlayPayload.scanData!.standard.find((s) => s.name === 'firestorm')!
-      const laguna = rescan.overlayPayload.scanData!.ultimates.find((s) => s.name === 'laguna_blade')!
+      const firestorm = rescan.overlayPayload.scanData!.standard.find(
+        (s) => s.name === 'firestorm',
+      )!
+      const laguna = rescan.overlayPayload.scanData!.ultimates.find(
+        (s) => s.name === 'laguna_blade',
+      )!
 
       expect(iceBlast.isSynergySuggestionForMySpot).toBe(true)
       // >50% combined WR with negative lift must NEVER be highlighted as My Spot synergy.
@@ -2720,8 +2856,18 @@ describe('role-aware suggestions', () => {
             for (const name of baseNames) {
               if (name === 'fireball') {
                 out.set(name, [
-                  { partnerDisplayName: 'Ice Blast', partnerInternalName: 'ice_blast', synergyWinrate: 0.58, synergyIncrease: 0.08 },
-                  { partnerDisplayName: 'Firestorm', partnerInternalName: 'firestorm', synergyWinrate: 0.44, synergyIncrease: -0.02 },
+                  {
+                    partnerDisplayName: 'Ice Blast',
+                    partnerInternalName: 'ice_blast',
+                    synergyWinrate: 0.58,
+                    synergyIncrease: 0.08,
+                  },
+                  {
+                    partnerDisplayName: 'Firestorm',
+                    partnerInternalName: 'firestorm',
+                    synergyWinrate: 0.44,
+                    synergyIncrease: -0.02,
+                  },
                 ])
               }
             }

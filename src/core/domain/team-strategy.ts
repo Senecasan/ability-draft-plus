@@ -1,5 +1,6 @@
 import type { AbilityTag } from './ability-tags'
 import {
+  recommendationHasHardReview,
   recommendationProfileConfidence,
   resolveEffectiveAbilityTags,
   type DraftPlayerState,
@@ -168,7 +169,10 @@ function assessPoolSupply(
       withoutProfile += 1
       continue
     }
-    if (profile.abilityDraftAvailability === 'unavailable') continue
+    if (
+      profile.abilityDraftAvailability === 'unavailable' &&
+      recommendationHasHardReview(profile.review)
+    ) continue
     if (profile.review.status === 'unreviewed') {
       unreviewed += 1
       continue

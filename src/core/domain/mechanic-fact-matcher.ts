@@ -309,8 +309,7 @@ function matchAbilityDependencies(
   const sourceAbilityName = source.fact.source.name
   const requiredByRelationship = (candidate.fact.relationships ?? []).some(
     (relationship) =>
-      relationship.kind === 'requires' &&
-      relationship.targetAbilityName === sourceAbilityName,
+      relationship.kind === 'requires' && relationship.targetAbilityName === sourceAbilityName,
   )
   const requiredByCondition = (candidate.fact.conditions ?? []).some(
     (condition) =>
@@ -522,12 +521,7 @@ function matchUnitRecipients(
       const selector = getEffectTarget(effect, candidate.fact)
       if (
         !selector ||
-        !selectorAcceptsUnit(
-          selector,
-          created.unitType,
-          created.ownership,
-          created.copySource,
-        )
+        !selectorAcceptsUnit(selector, created.unitType, created.ownership, created.copySource)
       ) {
         continue
       }

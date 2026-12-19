@@ -141,8 +141,8 @@ describe('validateCommunityMechanicReportDataset', () => {
     ])
     expect(reportDataset.reports.every((report) => report.reportedPatch === null)).toBe(true)
     expect(claims.find((claim) => claim.matchId === '8588700876')).toBeDefined()
-    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(75)
-    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(35)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(78)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(32)
   })
 
   it('rejects unsupported reported test environments', () => {

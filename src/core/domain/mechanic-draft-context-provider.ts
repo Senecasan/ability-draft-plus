@@ -79,20 +79,38 @@ function resolveModelName(
 ): DraftContextValue<string | null> {
   if (actorRole === 'self' && input.mechanicSnapshot !== undefined) {
     const model = input.mechanicSnapshot.model
+    const hasRecognizedModel =
+      model.recognition.state === 'recognized' &&
+      model.modelHeroId.state === 'known' &&
+      model.heroName.state === 'known'
+
     if (
-      model.recognition.state !== 'recognized' ||
-      model.modelHeroId.state !== 'known' ||
-      model.heroName.state !== 'known' ||
-      (input.mySelectedModelDbHeroId !== null &&
-        model.modelHeroId.value !== input.mySelectedModelDbHeroId)
+      hasRecognizedModel &&
+      input.mySelectedModelDbHeroId !== null &&
+      model.modelHeroId.value !== input.mySelectedModelDbHeroId
     ) {
       return {
         state: 'unknown',
-        reason:
-          'The typed mechanic snapshot does not contain a consistent recognized model identity.',
+        reason: 'The typed model snapshot conflicts with the selected model identity.',
       }
     }
-    return { state: 'known', value: model.heroName.value }
+
+    if (hasRecognizedModel) {
+      return { state: 'known', value: model.heroName.value }
+    }
+
+    if (
+      model.modelHeroId.state === 'known' &&
+      input.mySelectedModelDbHeroId !== null &&
+      model.modelHeroId.value !== input.mySelectedModelDbHeroId
+    ) {
+      return {
+        state: 'unknown',
+        reason: 'The typed model snapshot conflicts with the selected model identity.',
+      }
+    }
+    // A partial/unrecognized snapshot may be supplemented by an explicit
+    // selected model below, but only when the drafter's seat is known.
   }
 
   const assignments =
@@ -130,7 +148,11 @@ function resolveModelName(
       }
     }
     model = poolModels[0]
-  } else if (actorRole === 'self' && input.mySelectedModelDbHeroId !== null) {
+  } else if (
+    actorRole === 'self' &&
+    playerIndex !== null &&
+    input.mySelectedModelDbHeroId !== null
+  ) {
     const ownModels = input.identifiedHeroModels.filter(
       (candidate) =>
         candidate.dbHeroId === input.mySelectedModelDbHeroId &&

@@ -1806,6 +1806,7 @@ describe('role-aware suggestions', () => {
             ? { ...model, heroName: 'phantomlancer', heroDisplayName: 'Phantom Lancer' }
             : model,
       ),
+      mySelectedSpotHeroOrder: 0,
       mySelectedModelDbHeroId: 1,
       mySelectedModelHeroOrder: 0,
     }

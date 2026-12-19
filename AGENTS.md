@@ -97,7 +97,7 @@ Four Electron / Vite targets + one Node worker + standalone Twitch extension sub
 - Keep empirical base statistics, empirical ability synergy and empirical model synergy as separate inputs/factors from functional tags and exact special interactions. Do not silently fold a profile judgement into the base statistic.
 - Team-need weights are explicit inputs; missing profile/tag data must contribute neutral evidence, not a negative verdict. Migrated-unverified profile semantics are shrunk toward neutral.
 - Enforce Ability Draft availability only from an explicit unavailable state or exclusion from the actual scanned pool. Unknown availability is a warning, not a rejection.
-- Exact requires, roleAvoid, model-inert filters and deny combos may become hard constraints only after their profile is reviewed for a concrete patch. Resolve conditional with-tags against the same player's picks, never across teammates.
+- Exact requires, roleAvoid, model-inert filters and deny combos may become hard constraints only after their profile is reviewed for a concrete patch with medium/high confidence; model-inert checks also require a medium/high-confidence review of the hero-model profile. Resolve conditional with-tags against the same player's picks, never across teammates.
 - Any future runtime integration must be a separate change with legacy-parity tests, reviewed-patch coverage checks, and an explanation/reason contract for the overlay.
 
 ### Localization (`i18n`)

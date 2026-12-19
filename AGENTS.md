@@ -100,6 +100,16 @@ Four Electron / Vite targets + one Node worker + standalone Twitch extension sub
 - Exact requires, roleAvoid, model-inert filters and deny combos may become hard constraints only after their profile is reviewed for a concrete patch with medium/high confidence; model-inert checks also require a medium/high-confidence review of the hero-model profile. Resolve conditional with-tags against the same player's picks, never across teammates.
 - Any future runtime integration must be a separate change with legacy-parity tests, reviewed-patch coverage checks, and an explanation/reason contract for the overlay.
 
+
+### Team strategy aggregation
+
+- `src/core/domain/team-strategy.ts` aggregates profile evidence; keep it pure and separate allied and enemy capabilities.
+- Do not infer precise spell counters, BKB/dispel interactions or damage mechanics from functional tags. Enemy tag counts are factual capabilities only.
+- Resolve conditional `with` tags against the same player's picks; pool candidates use only the drafter's dependencies.
+- Keep migrated/unreviewed confidence visible in coverage. Unknown profile/tag data must be reported in diagnostics, not treated as proof that a team lacks the capability.
+- Pool supply must be based on the actual observed unpicked pool and must use the same medium/high-confidence patch-review gate for unavailable metadata as the recommendation evaluator.
+- Team-need priority is a contextual ranking signal only; it must not override empirical statistics or become a hard draft rule.
+
 ### Localization (`i18n`)
 - **8 supported languages** in `SUPPORTED_LANGUAGES` (`src/shared/constants/defaults.ts`): `en`, `ru`, `zh-CN`, `es`, `pt-BR`, `uk`, `fil`, `fi`, across 10 namespaces (80 JSON files across `control-panel`, `overlay`, `stream`, `picks`).
 - `tests/unit/renderer/i18n-locales.test.ts` fails on any key or interpolation drift from `en`.

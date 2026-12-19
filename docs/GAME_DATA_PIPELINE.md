@@ -15,10 +15,27 @@ Windrun remains the empirical statistics source. It is not treated as an authori
 ## Commands
 
 - npm run data:game:build — build from the immutable Dotaconstants revision pinned in the lock file.
-- npm run data:game:refresh — resolve the latest Dotaconstants master commit, validate it, pin the revision and rebuild.
+- npm run data:game:refresh — explicitly resolve the latest Dotaconstants master commit, update the source pin and rebuild. Run only after reviewing the upstream diff and confirming the gameplay-patch alignment.
 - npm run data:game:check — offline schema, reference, source-pin and artifact-hash checks.
+- npm run data:game:upstream-check — read-only comparison of the pinned Dotaconstants revision with upstream master.
 
-Before updating the gameplay patch, review Valve's official gameplay patch notes and update both gamePatch and patchNotes in resources/data/source/game-data.lock.json. Then run the normal build command. Do not infer the gameplay patch from a Dotaconstants commit date, app version, client build, or Windrun's latest patch value. Refreshing Dotaconstants updates only its own source revision.
+Before updating the gameplay patch, review Valve's official gameplay patch notes and update both gamePatch and patchNotes in resources/data/source/game-data.lock.json. Then run the normal build command. Do not infer the gameplay patch from a Dotaconstants commit date, app version, client build, or Windrun's latest patch value. Refreshing Dotaconstants updates only its own source revision and never verifies the patch alignment by itself. The refresh command is an explicit maintainer operation, not a scheduled workflow.
+
+
+## Upstream monitoring and manual patch promotion (stage 3.18)
+
+The `data:game:upstream-check` command and `.github/workflows/game-data-upstream-watch.yml` workflow detect when Dotaconstants master differs from the pinned SHA. The workflow can be started manually and is scheduled weekly after it is merged to the default branch.
+
+The monitor is deliberately read-only:
+
+- It fetches the latest upstream SHA, downloads the candidate catalogue and validates it against the current profile seeds.
+- It compares the candidate catalogue with the current snapshot and reports additions, removals, explicit aliases, source-record changes and hero field changes.
+- It writes only a GitHub Actions step summary/output. It does not update the source lock, generated snapshot, gameplay patch metadata, ability profile semantics or runtime package.
+- When the upstream revision differs, it opens or comments on one GitHub issue for manual review. It does not open a code PR or auto-run `data:game:refresh`.
+
+A changed Dotaconstants SHA is not proof of a new Dota gameplay patch. Before promoting a source revision, manually inspect the Valve patch notes, confirm Ability Draft eligibility for added/removed abilities, review renames and model ownership, and decide whether the pinned gameplay patch has changed. Only then update the lock and run `npm run data:game:build` or the explicit `npm run data:game:refresh` command.
+
+Scheduled monitoring becomes active only after this workflow is merged into the repository's default branch. Running it from a feature branch is supported through `workflow_dispatch`.
 
 ## Inputs
 

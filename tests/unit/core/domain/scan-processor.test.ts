@@ -483,11 +483,14 @@ describe('processScanResults', () => {
       const recommendationProfiles = {
         abilityProfiles,
         heroProfiles: new Map<string, RecommendationHeroProfile>(),
+        currentPatch: '7.42a',
         diagnostics: {
           abilityProfileCount: abilityProfiles.size,
           heroProfileCount: 0,
           invalidAbilityProfileCount: 0,
           invalidHeroProfileCount: 0,
+          staleAbilityProfileCount: 0,
+          staleHeroProfileCount: 0,
           unknownTagCount: 0,
         },
       }
@@ -534,11 +537,14 @@ describe('processScanResults', () => {
       const recommendationProfiles = {
         abilityProfiles,
         heroProfiles: new Map<string, RecommendationHeroProfile>(),
+        currentPatch: '7.42a',
         diagnostics: {
           abilityProfileCount: abilityProfiles.size,
           heroProfileCount: 0,
           invalidAbilityProfileCount: 0,
           invalidHeroProfileCount: 0,
+          staleAbilityProfileCount: 0,
+          staleHeroProfileCount: 0,
           unknownTagCount: 0,
         },
       }

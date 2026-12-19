@@ -110,6 +110,14 @@ Four Electron / Vite targets + one Node worker + standalone Twitch extension sub
 - Pool supply must be based on the actual observed unpicked pool and must use the same medium/high-confidence patch-review gate for unavailable metadata as the recommendation evaluator.
 - Team-need priority is a contextual ranking signal only; it must not override empirical statistics or become a hard draft rule.
 
+
+### Upstream game-data monitoring and promotion
+
+- `npm run data:game:upstream-check` and `.github/workflows/game-data-upstream-watch.yml` are read-only monitors. They may create/update a GitHub issue when the pinned Dotaconstants revision differs from upstream, but must never update the source lock, generated catalogue, gameplay patch metadata or runtime.
+- A Dotaconstants SHA change is not proof of a new Dota gameplay patch. Never derive `gamePatch` or Valve patch-note metadata from a commit timestamp, application version, Windrun patch list or upstream content date.
+- `npm run data:game:refresh` is an explicit maintainer operation. Run it only after inspecting the candidate catalogue diff and manually verifying Valve patch notes/Ability Draft eligibility. Do not call it from a schedule or CI job.
+- Every promotion must preserve the read-only review report, inspect additions/removals/renames/model ownership and keep unverified semantic data as unknown. Do not auto-approve tags, requirements, role verdicts, interactions or availability flags.
+
 ### Localization (`i18n`)
 - **8 supported languages** in `SUPPORTED_LANGUAGES` (`src/shared/constants/defaults.ts`): `en`, `ru`, `zh-CN`, `es`, `pt-BR`, `uk`, `fil`, `fi`, across 10 namespaces (80 JSON files across `control-panel`, `overlay`, `stream`, `picks`).
 - `tests/unit/renderer/i18n-locales.test.ts` fails on any key or interpolation drift from `en`.

@@ -97,6 +97,55 @@ describe('composeMechanicPlans', () => {
     expect(result.truncated).toBe(false)
   })
 
+  it('retains explanatory-only ability dependencies and their conditions in the composed plan', () => {
+    const stickyNapalm = fact('sticky-napalm', 'batrider_sticky_napalm')
+    const flamebreak = fact('flamebreak', 'batrider_flamebreak', {
+      abilityDraftAvailability: 'unknown',
+      conditions: [
+        { kind: 'ability', abilityName: 'batrider_sticky_napalm', state: 'required' },
+      ],
+      relationships: [
+        {
+          kind: 'requires',
+          targetAbilityName: 'batrider_sticky_napalm',
+          conditions: [
+            { kind: 'hero_model', heroName: 'batrider', state: 'unknown' },
+          ],
+        },
+      ],
+    })
+
+    const result = composeMechanicPlans({
+      draftedFacts: [binding(stickyNapalm)],
+      candidateFacts: [binding(flamebreak)],
+      patch: '7.42a',
+    })
+    const plan = result.plans.find(
+      (candidate) =>
+        candidate.steps.some((step) => step.abilityName === 'batrider_flamebreak'),
+    )
+
+    expect(plan).toBeDefined()
+    expect(plan?.confidence).toBe('possible')
+    expect(plan?.matches).toHaveLength(1)
+    expect(plan?.matches[0]).toMatchObject({
+      kind: 'ability_dependency',
+      requiredAbilityName: 'batrider_sticky_napalm',
+      confidence: 'possible',
+      numericBonusEligibility: 'explanatory_only',
+    })
+    expect(plan?.matches[0].conditions).toContainEqual({
+      kind: 'hero_model',
+      heroName: 'batrider',
+      state: 'unknown',
+    })
+    expect(plan?.conditions).toContainEqual({
+      kind: 'ability',
+      abilityName: 'batrider_sticky_napalm',
+      state: 'required',
+    })
+  })
+
   it('respects the configured maximum chain depth', () => {
     const result = composeMechanicPlans({
       draftedFacts: [binding(producer('root-fact', 'draft_root', 'status_a'))],

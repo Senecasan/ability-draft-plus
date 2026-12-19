@@ -820,16 +820,34 @@ describe('buildRuntimeMechanicDraftContext', () => {
       )
 
     const stickyNapalm = compose('batrider_sticky_napalm')
-    expect(
-      stickyNapalm.composition.plans.flatMap((plan) => plan.matches).some(
+    const stickyNapalmPlan = stickyNapalm.composition.plans.find((plan) =>
+      plan.matches.some(
         (match) =>
           match.kind === 'ability_dependency' &&
           match.sourceAbilityName === 'batrider_sticky_napalm' &&
-          match.candidateAbilityName === 'batrider_flamebreak' &&
-          match.requiredAbilityName === 'batrider_sticky_napalm' &&
-          match.confidence === 'possible',
+          match.candidateAbilityName === 'batrider_flamebreak',
       ),
-    ).toBe(true)
+    )
+    const stickyNapalmMatch = stickyNapalmPlan?.matches.find(
+      (match) => match.kind === 'ability_dependency',
+    )
+    expect(stickyNapalmMatch).toMatchObject({
+      sourceAbilityName: 'batrider_sticky_napalm',
+      candidateAbilityName: 'batrider_flamebreak',
+      requiredAbilityName: 'batrider_sticky_napalm',
+      confidence: 'possible',
+      numericBonusEligibility: 'explanatory_only',
+    })
+    expect(stickyNapalmMatch?.conditions).toContainEqual({
+      kind: 'ability',
+      abilityName: 'batrider_sticky_napalm',
+      state: 'required',
+    })
+    expect(stickyNapalmPlan?.conditions).toContainEqual({
+      kind: 'ability',
+      abilityName: 'batrider_sticky_napalm',
+      state: 'required',
+    })
 
     const macropyre = compose('jakiro_macropyre')
     expect(

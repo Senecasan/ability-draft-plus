@@ -71,7 +71,9 @@ function readReview(value: unknown): RecommendationAbilityProfile['review'] | nu
   }
   if (
     status === 'reviewed' &&
-    (typeof reviewedPatch !== 'string' || reviewedPatch.trim().length === 0 || confidence === 'unverified')
+    (typeof reviewedPatch !== 'string' ||
+      !/^[0-9]+[.][0-9]+[a-z]?$/.test(reviewedPatch) ||
+      confidence === 'unverified')
   ) {
     return null
   }
@@ -125,6 +127,12 @@ function parseAbilityProfile(
     tags.add(rawTag as AbilityTag)
   }
 
+  const requires = readNames(value.profile.requires)
+  const combos = readNames(value.profile.combos)
+  const withTags = readConditionalTags(value.profile.with, knownTags)
+  const roleMust = readPositions(value.profile.roleMust)
+  const roleAvoid = readPositions(value.profile.roleAvoid)
+
   return {
     profile: {
       abilityId: value.abilityId,
@@ -132,21 +140,11 @@ function parseAbilityProfile(
       review,
       profile: {
         tags: [...tags],
-        ...(readNames(value.profile.requires) !== undefined
-          ? { requires: readNames(value.profile.requires) }
-          : {}),
-        ...(readNames(value.profile.combos) !== undefined
-          ? { combos: readNames(value.profile.combos) }
-          : {}),
-        ...(readConditionalTags(value.profile.with, knownTags)
-          ? { with: readConditionalTags(value.profile.with, knownTags) }
-          : {}),
-        ...(readPositions(value.profile.roleMust) !== undefined
-          ? { roleMust: readPositions(value.profile.roleMust) }
-          : {}),
-        ...(readPositions(value.profile.roleAvoid) !== undefined
-          ? { roleAvoid: readPositions(value.profile.roleAvoid) }
-          : {}),
+        ...(requires !== undefined ? { requires } : {}),
+        ...(combos !== undefined ? { combos } : {}),
+        ...(withTags !== undefined ? { with: withTags } : {}),
+        ...(roleMust !== undefined ? { roleMust } : {}),
+        ...(roleAvoid !== undefined ? { roleAvoid } : {}),
       },
     },
     unknownTags,

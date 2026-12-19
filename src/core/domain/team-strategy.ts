@@ -86,8 +86,10 @@ function assertNeed(need: TeamNeed): void {
   ) {
     throw new Error('Team need contains an invalid tag: ' + need.key)
   }
-  if (need.targetCount !== undefined &&
-      (!Number.isFinite(need.targetCount) || need.targetCount <= 0)) {
+  if (
+    need.targetCount !== undefined &&
+    (!Number.isFinite(need.targetCount) || need.targetCount <= 0)
+  ) {
     throw new RangeError('Team need targetCount must be positive and finite: ' + need.key)
   }
 }
@@ -172,7 +174,8 @@ function assessPoolSupply(
     if (
       profile.abilityDraftAvailability === 'unavailable' &&
       recommendationHasHardReview(profile.review)
-    ) continue
+    )
+      continue
     if (profile.review.status === 'unreviewed') {
       unreviewed += 1
       continue
@@ -188,7 +191,6 @@ function assessPoolSupply(
   }
   return { byNeed, withoutProfile, unreviewed }
 }
-
 
 export function buildTeamStrategy(args: {
   context: DraftRecommendationContext
@@ -221,47 +223,50 @@ export function buildTeamStrategy(args: {
     needMap,
   )
 
-  const needs = [...needMap.values()].map((need): TeamNeedAssessment => {
-    const targetCount = Math.max(1, Math.floor(need.targetCount ?? 1))
-    let currentCount = 0
-    let confidenceWeightedCoverage = 0
-    for (const player of context.ownTeam) {
-      const owned = new Set(player.abilityIds)
-      for (const abilityId of owned) {
-        const profile = abilityProfiles.get(abilityId)
-        if (!profile || profile.review.status === 'unreviewed') continue
-        if (!tagsSatisfyNeed(resolveEffectiveAbilityTags(profile, owned), need)) continue
-        currentCount += 1
-        confidenceWeightedCoverage += recommendationProfileConfidence(profile)
+  const needs = [...needMap.values()]
+    .map((need): TeamNeedAssessment => {
+      const targetCount = Math.max(1, Math.floor(need.targetCount ?? 1))
+      let currentCount = 0
+      let confidenceWeightedCoverage = 0
+      for (const player of context.ownTeam) {
+        const owned = new Set(player.abilityIds)
+        for (const abilityId of owned) {
+          const profile = abilityProfiles.get(abilityId)
+          if (!profile || profile.review.status === 'unreviewed') continue
+          if (!tagsSatisfyNeed(resolveEffectiveAbilityTags(profile, owned), need)) continue
+          currentCount += 1
+          confidenceWeightedCoverage += recommendationProfileConfidence(profile)
+        }
       }
-    }
-    const remainingCount = Math.max(0, targetCount - confidenceWeightedCoverage)
-    const remainingFraction = Math.max(0, Math.min(1, remainingCount / targetCount))
-    const poolSupplyAbilityIds = pool.byNeed.get(need.key) ?? []
-    const poolSupplyCount = poolSupplyAbilityIds.length
-    const state: TeamNeedState = remainingCount <= 0
-      ? 'covered'
-      : poolSupplyCount === 0
-        ? 'no_pool_supply'
-        : currentCount > 0
-          ? 'partial'
-          : 'uncovered'
-    const scarcityMultiplier = poolSupplyCount === 0 ? 0 : 1 + 1 / poolSupplyCount
-    const priorityScore = need.weight * remainingFraction * scarcityMultiplier
+      const remainingCount = Math.max(0, targetCount - confidenceWeightedCoverage)
+      const remainingFraction = Math.max(0, Math.min(1, remainingCount / targetCount))
+      const poolSupplyAbilityIds = pool.byNeed.get(need.key) ?? []
+      const poolSupplyCount = poolSupplyAbilityIds.length
+      const state: TeamNeedState =
+        remainingCount <= 0
+          ? 'covered'
+          : poolSupplyCount === 0
+            ? 'no_pool_supply'
+            : currentCount > 0
+              ? 'partial'
+              : 'uncovered'
+      const scarcityMultiplier = poolSupplyCount === 0 ? 0 : 1 + 1 / poolSupplyCount
+      const priorityScore = need.weight * remainingFraction * scarcityMultiplier
 
-    return {
-      ...need,
-      currentCount,
-      confidenceWeightedCoverage,
-      targetCount,
-      remainingCount,
-      poolSupplyCount,
-      poolSupplyAbilityIds,
-      state,
-      scarcityMultiplier,
-      priorityScore,
-    }
-  }).sort((a, b) => b.priorityScore - a.priorityScore || a.key.localeCompare(b.key))
+      return {
+        ...need,
+        currentCount,
+        confidenceWeightedCoverage,
+        targetCount,
+        remainingCount,
+        poolSupplyCount,
+        poolSupplyAbilityIds,
+        state,
+        scarcityMultiplier,
+        priorityScore,
+      }
+    })
+    .sort((a, b) => b.priorityScore - a.priorityScore || a.key.localeCompare(b.key))
 
   const priorityNeeds = needs.filter((need) => need.remainingCount > 0 && need.poolSupplyCount > 0)
   const teamNeedsForRanking: TeamNeed[] = priorityNeeds.map((need) => ({
@@ -271,8 +276,8 @@ export function buildTeamStrategy(args: {
     targetCount: need.targetCount,
   }))
 
-  const poolUniqueCount = unique(context.poolAbilityIds).filter((abilityId) =>
-    !draftedAbilityIds.has(abilityId),
+  const poolUniqueCount = unique(context.poolAbilityIds).filter(
+    (abilityId) => !draftedAbilityIds.has(abilityId),
   ).length
 
   return {

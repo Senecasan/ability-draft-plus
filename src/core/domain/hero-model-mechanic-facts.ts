@@ -543,11 +543,7 @@ export const HERO_MODEL_MECHANIC_FACTS = [
       {
         kind: 'movement_speed',
         target: { team: 'self', scope: 'self', unitTypes: ['hero'] },
-        magnitude: {
-          valuesByLevel: [12],
-          unit: 'percent',
-          operation: 'add',
-        },
+        magnitude: { valuesByLevel: [12], unit: 'percent', operation: 'add' },
         notes:
           'Silent as the Grave grants Visage 12% bonus movement speed for its duration (20 seconds at base).',
       },
@@ -565,11 +561,7 @@ export const HERO_MODEL_MECHANIC_FACTS = [
           ownership: 'caster_controlled',
           unitTypes: ['familiar'],
         },
-        magnitude: {
-          valuesByLevel: [12],
-          unit: 'percent',
-          operation: 'add',
-        },
+        magnitude: { valuesByLevel: [12], unit: 'percent', operation: 'add' },
         notes:
           'Silent as the Grave grants Visage Familiars 12% bonus movement speed for its duration (20 seconds at base).',
       },

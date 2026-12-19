@@ -408,7 +408,7 @@ export function evaluateInnateModelMatrix(args: {
       results.push({
         ...match,
         modelContextId,
-        matchId: \`\${modelContextId}:\${match.matchId}\`,
+        matchId: `${modelContextId}:${match.matchId}`,
         ...(context.heroDisplayName ? { modelDisplayName: context.heroDisplayName } : {}),
         ...(context.ownerSide ? { ownerSide: context.ownerSide } : {}),
         ...(context.ownerId ? { ownerId: context.ownerId } : {}),

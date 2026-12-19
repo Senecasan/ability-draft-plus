@@ -6,6 +6,7 @@ import type {
   SynergyPartner,
 } from '@core/database/repositories/synergy-repository'
 import { POSITION_NEEDS, type DraftPosition } from './role-scoring'
+import { calculateConsolidatedScore } from './scoring'
 import type { IdentifiedHeroModel } from './types'
 import type { ModelAssignment } from './model-pick-attribution'
 import {
@@ -153,11 +154,7 @@ export function buildRecommendationCandidateSignals(args: {
       statisticalScore:
         detail === undefined
           ? null
-          : 0.4 * (detail.winrate ?? 0.5) +
-            0.6 *
-              (detail.pickRate === null
-                ? 0.5
-                : (50 - Math.max(1, Math.min(50, detail.pickRate))) / 49),
+          : calculateConsolidatedScore(detail.winrate, detail.pickRate),
       ...(pairLift !== null
         ? {
             statisticalSynergy: {

@@ -3,6 +3,7 @@ import {
   type AbilityTag,
   type HeroAttackType,
   type RoleMustPosition,
+  type UpgradeKind,
 } from './ability-tags'
 
 // @DEV-GUIDE: Pure recommendation evaluator for TDD stage 3.16.
@@ -50,6 +51,8 @@ export interface DraftPlayerState {
   playerId: string
   heroModelId: string | null
   abilityIds: readonly string[]
+  /** Positively observed local GSI item upgrades; unknown ownership stays omitted. */
+  ownedUpgrades?: readonly UpgradeKind[]
 }
 
 export interface DraftRecommendationContext {
@@ -177,9 +180,17 @@ function shrinkTowardNeutral(value: number, confidence: number): number {
 export function resolveEffectiveAbilityTags(
   profile: RecommendationAbilityProfile,
   ownedAbilityIds: ReadonlySet<string>,
+  ownedUpgrades: readonly UpgradeKind[] = [],
 ): ReadonlySet<AbilityTag> {
   if (profile.review.status === 'unreviewed') return new Set<AbilityTag>()
   const tags = new Set(profile.profile.tags)
+  const upgradeSet = new Set(ownedUpgrades)
+  for (const [tag, upgrade] of Object.entries(profile.profile.viaUpgrade ?? {}) as [
+    AbilityTag,
+    UpgradeKind,
+  ][]) {
+    if (!upgradeSet.has(upgrade)) tags.delete(tag)
+  }
   for (const [tag, dependencies] of Object.entries(profile.profile.with ?? {}) as [
     AbilityTag,
     readonly string[],
@@ -204,7 +215,12 @@ function requirementSatisfied(
     const requiredTag = requirement.slice('tag:'.length)
     for (const abilityId of [...ownPlayer.abilityIds, ...context.poolAbilityIds]) {
       const profile = abilityProfiles.get(abilityId)
-      if (profile && resolveEffectiveAbilityTags(profile, owned).has(requiredTag as AbilityTag))
+      if (
+        profile &&
+        resolveEffectiveAbilityTags(profile, owned, ownPlayer.ownedUpgrades).has(
+          requiredTag as AbilityTag,
+        )
+      )
         return true
     }
     return false
@@ -248,7 +264,7 @@ function countTeamNeedCoverage(
     for (const abilityId of player.abilityIds) {
       const profile = abilityProfiles.get(abilityId)
       if (!profile || profile.review.status === 'unreviewed') continue
-      if (tagsMatchNeed(resolveEffectiveAbilityTags(profile, owned), need)) {
+      if (tagsMatchNeed(resolveEffectiveAbilityTags(profile, owned, player.ownedUpgrades), need)) {
         count += recommendationProfileConfidence(profile)
       }
     }
@@ -402,7 +418,11 @@ function evaluateCandidate(args: {
   }
   const currentModel = ownPlayer.heroModelId ? heroProfiles.get(ownPlayer.heroModelId) : undefined
   const confidence = recommendationProfileConfidence(profile)
-  const candidateTags = resolveEffectiveAbilityTags(profile, new Set(ownPlayer.abilityIds))
+  const candidateTags = resolveEffectiveAbilityTags(
+    profile,
+    new Set(ownPlayer.abilityIds),
+    ownPlayer.ownedUpgrades,
+  )
 
   if (abilityProfileReviewed && context.role !== null) {
     if (profile.profile.roleAvoid?.includes(context.role)) blockedReasons.push('role_avoided')

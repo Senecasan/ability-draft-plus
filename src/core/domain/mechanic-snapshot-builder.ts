@@ -32,10 +32,7 @@ export interface BuildAbilityDraftMechanicSnapshotInput {
   heroes: Pick<HeroLookup, 'getByAbilityName'>
   abilityDetails: ReadonlyMap<string, AbilityDetail>
   heroMetaLookup?: Pick<AbilityTagsLookup, 'getHeroMeta' | 'getHeroAttackType'>
-  mechanicFacts?: Pick<
-    MechanicFactsLookup,
-    'getHeroModelFacts' | 'getCurrentPatchSnapshot'
-  >
+  mechanicFacts?: Pick<MechanicFactsLookup, 'getHeroModelFacts' | 'getCurrentPatchSnapshot'>
 }
 
 const known = <T>(value: T): MechanicSnapshotValue<T> => ({ state: 'known', value })

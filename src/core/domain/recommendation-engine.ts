@@ -255,7 +255,11 @@ function calculateTeamNeedScore(
   ownTeam: readonly DraftPlayerState[],
   abilityProfiles: ReadonlyMap<string, RecommendationAbilityProfile>,
 ): { score: number; covered: string[] } {
-  if (candidateProfile.review.status === 'unreviewed' || candidateTags.size === 0 || needs.length === 0) {
+  if (
+    candidateProfile.review.status === 'unreviewed' ||
+    candidateTags.size === 0 ||
+    needs.length === 0
+  ) {
     return { score: NEUTRAL, covered: [] }
   }
   let weightedScore = 0
@@ -379,7 +383,9 @@ function evaluateCandidate(args: {
     warnings.push('ability_draft_availability_unknown')
   }
   if (profile.review.status === 'unreviewed') warnings.push('profile_unreviewed')
-  else if (profile.review.status === 'migrated_unverified') warnings.push('profile_not_reverified_for_current_patch')
+  else if (profile.review.status === 'migrated_unverified') {
+    warnings.push('profile_not_reverified_for_current_patch')
+  }
 
   const ownPlayer = context.ownTeam.find((player) => player.playerId === context.myPlayerId) ?? {
     playerId: context.myPlayerId,
@@ -408,7 +414,9 @@ function evaluateCandidate(args: {
 
   const unmetRequirements = requirementFailures(profile, context, abilityProfiles, ownPlayer)
   if (unmetRequirements.length > 0) {
-    blockedReasons.push(...unmetRequirements.map((requirement) => 'unmet_requirement:' + requirement))
+    blockedReasons.push(
+      ...unmetRequirements.map((requirement) => 'unmet_requirement:' + requirement),
+    )
   } else if (profile.profile.requires?.length && !abilityProfileReviewed) {
     warnings.push('requires_not_used_until_patch_review')
   }
@@ -445,10 +453,14 @@ function evaluateCandidate(args: {
     factors.counter * weights.counter,
   )
   if (rawFactors.statistics >= 0.65) reasons.push('strong_empirical_performance')
-  if (teamNeed.covered.length > 0) reasons.push(...teamNeed.covered.map((key) => 'fills_team_need:' + key))
+  if (teamNeed.covered.length > 0) {
+    reasons.push(...teamNeed.covered.map((key) => 'fills_team_need:' + key))
+  }
   if (synergy >= 0.65) reasons.push('empirical_synergy_with_drafted_build')
   if (modelFit >= 0.65) reasons.push('empirical_model_synergy')
-  if (counter.partners.length > 0) reasons.push(...counter.partners.map((partner) => 'deny_combo:' + partner))
+  if (counter.partners.length > 0) {
+    reasons.push(...counter.partners.map((partner) => 'deny_combo:' + partner))
+  }
 
   return {
     abilityId: candidate.abilityId,
@@ -482,7 +494,10 @@ export function recommendNextPick(args: {
   const weights = args.weights ?? { ...DEFAULT_RECOMMENDATION_WEIGHTS }
   validateWeights(weights)
   const teamNeeds = args.teamNeeds ?? []
-  const alternativeCount = Math.max(0, Math.floor(args.alternativeCount ?? DEFAULT_ALTERNATIVE_COUNT))
+  const alternativeCount = Math.max(
+    0,
+    Math.floor(args.alternativeCount ?? DEFAULT_ALTERNATIVE_COUNT),
+  )
   const seen = new Set<string>()
   const uniqueCandidates = args.candidates.filter((candidate) => {
     if (seen.has(candidate.abilityId)) return false

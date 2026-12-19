@@ -1,0 +1,71 @@
+# Recommendation Shadow / Runtime Parity — Stage 3.19
+
+## Goal
+
+Stage 3.19 introduces a read-only adapter from the accepted live Ability Draft scan state to the schema-v2 recommendation evaluator. It records side-by-side diagnostics against the existing recommendation order without changing a score, top-tier result, overlay payload, DraftStore value, streamer payload, or user-facing control.
+
+This is an integration and instrumentation stage, not the cut-over to the new evaluator.
+
+## Data flow
+
+1. `recommendation-profile-service.ts` loads the generated `resources/data/current/ability_profiles.json` and `hero_profiles.json` artifacts at startup.
+2. `recommendation-profile-index.ts` parses the schema-v2 documents into immutable-by-contract lookup maps. Ability profile keys use the generated stable ability IDs. Hero profiles are indexed by both the stable profile ID and the live catalogue's internal hero name.
+3. Invalid profile records are omitted and counted. Unknown functional tags are dropped and counted. Missing/invalid artifacts disable the shadow evaluator; the adapter never silently substitutes the legacy `ability_tags.json` dataset.
+4. `scan-processor.ts` builds an ephemeral shadow input from the accepted, contamination-guarded selected slots, the actual remaining pool, positive model-seat attribution, global ability statistics, and empirical Windrun synergy lifts.
+5. The shadow evaluator receives the same ten player seats used by the draft screen. Rows 0–4 and 5–9 form the two teams. `hero_order` is the player-seat index; a model is assigned to a player only through an explicit model assignment or the already selected local model. Unassigned pool models remain unknown.
+6. The existing legacy top-tier order is compared with the shadow order. Coverage, disabled reason, disagreement, legacy rank in the shadow list, and team-need states are returned as an internal report.
+7. `scan-processing-service.ts` writes a bounded local log snapshot only when the report changes. It never forwards the report to renderers or broadcast consumers.
+
+## Inputs and evidence rules
+
+### Candidate pool and ability statistics
+
+The only shadow candidates are abilities present in the accepted, unpicked scan pool. Candidate statistical score uses `calculateConsolidatedScore` with the global Windrun win rate and pick position. It does not import the current live/personal/role score, so the comparison keeps independent factors separate.
+
+An ability omitted from the observed pool cannot become a shadow pick. Missing profile rows are blocked by the recommendation evaluator and surfaced in coverage diagnostics.
+
+### Ability and model synergies
+
+Ability synergy uses measured `synergyIncrease` (lift over baseline), not the raw pair win rate. If multiple own-pick pair rows support a candidate, the lift is sample-weighted by `numPicks`. A missing lift is omitted rather than replaced with a positive-looking win rate.
+
+Model synergy uses the corresponding empirical hero–ability lift and sample count for the selected/positively attributed model. The database repository exposes the lift alongside its existing display fields; this does not change legacy tooltip or top-tier logic.
+
+### Team context
+
+The accepted picked abilities are grouped by their `hero_order` player index and then split by side. Unknown/unreadable slots are not guessed into an ability identity. Team needs are derived only from currently active role positions. For a multi-position selection the adapter does not invent a single position; evaluator role-specific hard gates remain inactive until there is one unambiguous active role.
+
+### Profile review and patch safety
+
+The evaluator retains its Stage 3.16 gates:
+- unknown Ability Draft availability is a warning, not a rejection;
+- missing profile coverage is a blocker for that candidate;
+- migrated/unreviewed semantics do not become hard constraints;
+- role/model/requirement/deny constraints require explicit review for a concrete patch and at least medium confidence;
+- model-inert checks additionally require a reviewed model profile;
+- conditional `with` tags are resolved against the same player's picks.
+
+Profile parser diagnostics are explicit. A missing file, unsupported schema version, malformed review provenance or missing local My Spot disables the shadow rather than producing a misleading comparison.
+
+## Report contract
+
+`RecommendationShadowReport` is part of `ScanProcessorOutput` only. It contains:
+- evaluator state and disable reason;
+- live pool and profile coverage counts;
+- legacy first ability, shadow first ability, first-pick agreement and legacy rank in the shadow list;
+- compact shadow top-pick IDs;
+- team-need state and supply counts;
+- missing/unreviewed profile counts for picked/pool abilities.
+
+It is deliberately absent from `OverlayDataPayload`, IPC maps, DraftStore, Twitch/stream projections and user settings.
+
+## Parity criteria and next stage
+
+Stage 3.19 proves that the evaluator can consume real scan facts conservatively and exposes measurable disagreement. It does **not** declare parity or justify cut-over.
+
+Before any UI/runtime scoring migration:
+1. collect replayable draft fixtures across different draft phases, both team sides, known/unknown My Spot, missing OCR rows, model-seat ambiguity, different model picks and actual pool depletion;
+2. compare candidate membership, first pick, top-k overlap, block reasons and reason provenance across those fixtures;
+3. validate selected mechanical restrictions on patch-reviewed profiles and ensure unreviewed semantics stay neutral;
+4. document tolerated differences and thresholds, and obtain explicit approval for a separate shadow-to-runtime promotion stage.
+
+Until those checks pass, the legacy score and overlay remain the sole user-visible behavior.

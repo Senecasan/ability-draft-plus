@@ -32,7 +32,8 @@
     "data:mechanic-facts:community-check": "tsx scripts/audit-community-mechanic-reports.ts",
     "data:game:build": "node scripts/build-game-data.mjs",
     "data:game:refresh": "node scripts/build-game-data.mjs --refresh",
-    "data:game:check": "node scripts/build-game-data.mjs --check"
+    "data:game:check": "node scripts/build-game-data.mjs --check",
+    "data:game:upstream-check": "node scripts/check-game-data-upstream.mjs"
   },
   "dependencies": {
     "@sentry/electron": "^7.8.0",

@@ -182,77 +182,57 @@ export const HERO_MODEL_MECHANIC_FACTS = [
     ),
   },
   {
-    "id": "deathprophet:witchcraft:attack-ghost",
-    "source": {
-      "kind": "hero_innate",
-      "name": "death_prophet_witchcraft",
-      "heroName": "deathprophet"
+    id: 'deathprophet:witchcraft:attack-ghost',
+    source: {
+      kind: 'hero_innate',
+      name: 'death_prophet_witchcraft',
+      heroName: 'deathprophet',
     },
-    "patch": {
-      "verifiedFrom": "7.42a",
-      "verifiedThrough": "7.42a"
-    },
-    "abilityDraftAvailability": "unknown",
-    "trigger": {
-      "event": "attack_landed",
-      "sourceAttribution": "ability_owner"
-    },
-    "target": {
-      "team": "enemy",
-      "scope": "primary_target"
-    },
-    "effects": [
+    patch: { verifiedFrom: '7.42a' },
+    abilityDraftAvailability: 'unknown',
+    trigger: { event: 'attack_landed', sourceAttribution: 'ability_owner' },
+    target: { team: 'enemy', scope: 'primary_target' },
+    effects: [
       {
-        "kind": "damage",
-        "target": {
-          "team": "enemy",
-          "scope": "primary_target"
+        kind: 'damage',
+        target: { team: 'enemy', scope: 'primary_target' },
+        damage: {
+          type: 'physical',
+          mechanism: 'summon',
+          attribution: 'ability_owner',
+          targetTeam: 'enemy',
         },
-        "damage": {
-          "type": "physical",
-          "mechanism": "summon",
-          "attribution": "ability_owner",
-          "targetTeam": "enemy"
-        },
-        "notes": "Witchcraft creates a ghost on attacks against enemies. The ghost deals 15% + 1% per Death Prophet level of her attack damage; damage against buildings is halved."
+        notes:
+          'Witchcraft creates a ghost on attacks against enemies. The ghost deals 15% + 1% per Death Prophet level of her attack damage; damage against buildings is halved.',
       },
       {
-        "kind": "heal",
-        "target": {
-          "team": "self",
-          "scope": "self",
-          "unitTypes": [
-            "hero"
-          ]
-        },
-        "notes": "When the ghost returns to Death Prophet, it heals her for 50% of the damage it dealt."
-      }
+        kind: 'heal',
+        target: { team: 'self', scope: 'self', unitTypes: ['hero'] },
+        notes: 'When the ghost returns to Death Prophet, it heals her for 50% of the damage it dealt.',
+      },
     ],
-    "conditions": [
-      {
-        "kind": "hero_model",
-        "heroName": "deathprophet",
-        "state": "required"
-      }
-    ],
-    "notes": "Death Prophet illusions also summon Witchcraft ghosts on attack. Ability Draft availability of Witchcraft itself is unknown; this fact documents the hero-owned baseline mechanic, not the community-reported interactions with drafted attack abilities.",
-    "evidence": {
-      "state": "verified",
-      "confidence": "high",
-      "sources": [
+    conditions: [{ kind: 'hero_model', heroName: 'deathprophet', state: 'required' }],
+    notes:
+      'Death Prophet illusions also summon Witchcraft ghosts on attack. Ability Draft availability of Witchcraft itself is unknown; this fact documents the hero-owned baseline mechanic, not the community-reported interactions with drafted attack abilities.',
+    evidence: {
+      state: 'verified',
+      confidence: 'high',
+      sources: [
         {
-          "sourceType": "official_patch_note",
-          "url": "https://www.dota2.com/patches/7.42",
-          "reviewedAt": "2026-12-19",
-          "notes": "Valve's 7.42 notes state that Witchcraft creates a ghost whenever Death Prophet attacks an enemy, give ghost damage as 15% + 1% per level, halve damage against buildings, and state that Death Prophet illusions also summon ghosts on attack."
+          sourceType: 'official_patch_note',
+          url: 'https://www.dota2.com/patches/7.42',
+          reviewedAt: '2026-12-19',
+          notes:
+            "Valve's 7.42 notes state that Witchcraft creates a ghost whenever Death Prophet attacks an enemy, give ghost damage as 15% + 1% per level, halve damage against buildings, and state that Death Prophet illusions also summon ghosts on attack.",
         },
         {
-          "sourceType": "secondary_reference",
-          "url": "https://liquipedia.net/dota2/Death_Prophet",
-          "reviewedAt": "2026-12-19",
-          "notes": "The current Death Prophet page documents the attack-landed event trigger and the ghost's damage/return-heal behavior."
-        }
-      ]
-    }
+          sourceType: 'secondary_reference',
+          url: 'https://liquipedia.net/dota2/Death_Prophet',
+          reviewedAt: '2026-12-19',
+          notes:
+            "The current Death Prophet page documents the attack-landed event trigger and the ghost's damage/return-heal behavior.",
+        },
+      ],
+    },
   },
 ] satisfies readonly MechanicalFact[]

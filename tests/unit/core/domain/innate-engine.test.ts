@@ -1478,6 +1478,68 @@ describe('directed cross-model interaction scopes', () => {
     expect(crossOwnerRules[0].evidence).toContain('Phantasm with Aghanim')
   })
 
+  it('restricts teammates scope to other actors on the same known side', () => {
+    const teammateRule: InnateRule = {
+      ...exactMatchRule,
+      heroName: 'source_model',
+      id: 'teammate-only-model-rule',
+      abilityNames: ['shared_spell'],
+      interactionScope: 'teammates',
+    }
+    const results = evaluateInnateModelMatrix({
+      modelContexts: [
+        {
+          contextId: 'source-seat',
+          heroName: 'source_model',
+          ownerSide: 'friendly',
+          ownerId: 'source-seat',
+          ownerRole: 'self',
+          candidateAbilityNames: ['shared_spell'],
+          draftedAbilityNames: [],
+        },
+        {
+          contextId: 'ally-seat',
+          heroName: null,
+          ownerSide: 'friendly',
+          ownerId: 'ally-seat',
+          ownerRole: 'teammate',
+          candidateAbilityNames: ['shared_spell'],
+          draftedAbilityNames: [],
+        },
+        {
+          contextId: 'opponent-seat',
+          heroName: null,
+          ownerSide: 'enemy',
+          ownerId: 'opponent-seat',
+          ownerRole: 'opponent',
+          candidateAbilityNames: ['shared_spell'],
+          draftedAbilityNames: [],
+        },
+        {
+          contextId: 'unknown-seat',
+          heroName: null,
+          ownerSide: 'unknown',
+          ownerId: 'unknown-seat',
+          ownerRole: 'unknown',
+          candidateAbilityNames: ['shared_spell'],
+          draftedAbilityNames: [],
+        },
+      ],
+      candidates: [{ abilityName: 'shared_spell', displayName: 'Shared Spell' }],
+      rules: [teammateRule],
+    })
+
+    expect(results).toHaveLength(1)
+    expect(results[0]).toMatchObject({
+      ruleId: 'teammate-only-model-rule',
+      modelContextId: 'source-seat',
+      affectedContextId: 'ally-seat',
+      affectedOwnerSide: 'friendly',
+      affectedOwnerRole: 'teammate',
+      abilityName: 'shared_spell',
+    })
+  })
+
   it('routes team and opponent model effects to the correct ability owners', () => {
     const teamRule: InnateRule = {
       ...exactMatchRule,

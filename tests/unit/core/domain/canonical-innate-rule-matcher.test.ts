@@ -187,12 +187,27 @@ function evaluateBoth(
 }
 
 describe('canonical innate rule selector parity', () => {
-  it.each(INNATE_RULES)('$id matches the legacy selector result', (rule) => {
+  const modelLocalRules = INNATE_RULES.filter(
+    (rule) => rule.interactionScope !== 'teammates' && rule.interactionScope !== 'opponents',
+  )
+
+  it.each(modelLocalRules)('$id matches the legacy selector result', (rule) => {
     const { legacy, canonical } = evaluateBoth(rule)
 
     expect(legacy.length, rule.id).toBeGreaterThan(0)
     expect(canonical.map(comparableCanonical), rule.id).toEqual(legacy.map(comparableLegacy))
     expect(canonical.every((match) => match.kind === 'innate_modifier')).toBe(true)
+  })
+
+  it('defers teammate-only rules until an actor matrix supplies the target relationship', () => {
+    const rule = INNATE_RULES.find(
+      (entry) => entry.id === 'phantom-lancer-illusory-armaments-allied-hero-illusions',
+    )
+    if (!rule) throw new Error('Missing Phantom Lancer teammate-scope rule.')
+
+    const { legacy, canonical } = evaluateBoth(rule)
+    expect(legacy).toEqual([])
+    expect(canonical).toEqual([])
   })
 
   it('matches the complete legacy registry in the same candidate/rule order', () => {
@@ -212,17 +227,17 @@ describe('canonical innate rule selector parity', () => {
     expect(canonical.map(comparableCanonical)).toEqual(legacy.map(comparableLegacy))
   })
 
-  it('matches all 16 rules with real registry candidates against legacy', () => {
+  it('matches all 15 owner-local rules with real registry candidates against legacy', () => {
     const noRegistryCandidateRuleIds = new Set([
       'lone-druid-summon-spirit-bear-savage-roar',
       'lone-druid-summon-spirit-bear-spirit-link',
       'faceless-void-chronosphere-model-immunity',
     ])
-    const rulesWithRegistryCandidates = INNATE_RULES.filter(
+    const rulesWithRegistryCandidates = modelLocalRules.filter(
       (rule) => !noRegistryCandidateRuleIds.has(rule.id),
     )
 
-    expect(rulesWithRegistryCandidates).toHaveLength(16)
+    expect(rulesWithRegistryCandidates).toHaveLength(15)
     for (const rule of rulesWithRegistryCandidates) {
       const result = evaluateBoth(rule, {
         legacy: legacyCandidates,

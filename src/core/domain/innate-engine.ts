@@ -267,27 +267,28 @@ function ruleMatches(
 }
 
 /**
- * Re-evaluate the current candidate set whenever the model or the user's
- * drafted abilities change. Every actual hero innate is gated by the selected
- * hero model and may match relevant drafted abilities regardless of native owner.
- * The ability_granted scope is reserved for separate AD adaptations activated
- * by drafting a particular spell; it is not a hero-innate ownership rule.
- *
- * No score is modified here: callers can display the mechanical explanation
- * separately from Windrun's observational pair/triplet statistics.
+ * Evaluate a single model owner's candidate abilities. This function has no
+ * player-seat relationship data, so teammate-only and opponent-only rules
+ * are intentionally withheld here and are evaluated only by the actor matrix.
  */
-export function evaluateInnateModifiers(args: {
-  heroName: string | null
-  candidates: readonly InnateAbilityCandidate[]
-  rules: readonly InnateRule[]
-  draftedAbilityNames?: readonly string[]
-}): InnateMatch[] {
+function evaluateInnateModifiersForActor(
+  args: {
+    heroName: string | null
+    candidates: readonly InnateAbilityCandidate[]
+    rules: readonly InnateRule[]
+    draftedAbilityNames?: readonly string[]
+  },
+  allowCrossOwnerRules: boolean,
+): InnateMatch[] {
   const { heroName, candidates, rules } = args
   const draftedAbilityNames = new Set(args.draftedAbilityNames ?? [])
   const applicableRules = rules.filter((rule) =>
     rule.scope === 'ability_granted'
       ? rule.grantedByAbilityNames?.some((name) => draftedAbilityNames.has(name)) === true
-      : heroName !== null && rule.heroName === heroName,
+      : heroName !== null &&
+        rule.heroName === heroName &&
+        (allowCrossOwnerRules ||
+          (rule.interactionScope !== 'teammates' && rule.interactionScope !== 'opponents')),
   )
   if (applicableRules.length === 0) return []
 
@@ -339,6 +340,19 @@ export function evaluateInnateModifiers(args: {
   }
 
   return matches
+}
+
+/**
+ * Evaluate only the supplied model owner's own candidate context. Cross-seat
+ * scopes require evaluateInnateModelMatrix, which has confirmed actor identity.
+ */
+export function evaluateInnateModifiers(args: {
+  heroName: string | null
+  candidates: readonly InnateAbilityCandidate[]
+  rules: readonly InnateRule[]
+  draftedAbilityNames?: readonly string[]
+}): InnateMatch[] {
+  return evaluateInnateModifiersForActor(args, false)
 }
 
 /** One concrete hero model evaluated against the current draft-pool candidates. */
@@ -447,12 +461,15 @@ export function evaluateInnateModelMatrix(args: {
           allowedAbilityNames === undefined
             ? args.candidates
             : args.candidates.filter((candidate) => allowedAbilityNames.has(candidate.abilityName))
-        const matches = evaluateInnateModifiers({
-          heroName: source.heroName,
-          candidates: targetCandidates,
-          rules: [rule],
-          draftedAbilityNames: source.draftedAbilityNames ?? args.draftedAbilityNames,
-        })
+        const matches = evaluateInnateModifiersForActor(
+          {
+            heroName: source.heroName,
+            candidates: targetCandidates,
+            rules: [rule],
+            draftedAbilityNames: source.draftedAbilityNames ?? args.draftedAbilityNames,
+          },
+          true,
+        )
         for (const match of matches) {
           results.push({
             ...match,

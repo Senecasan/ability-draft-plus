@@ -215,9 +215,10 @@ function matchForMechanicSelector(
 }
 
 /**
- * Match preserved innate rules against canonical ability facts. This is a
- * selector/result matcher only: the legacy effect category remains explicitly
- * untyped and is not converted into a guessed MechanicalFact effect.
+ * Match preserved innate rules against one model owner's canonical ability facts.
+ * Teammate-only and opponent-only scopes are withheld because this API has no
+ * actor-seat relationship input; those edges belong to the directed model matrix.
+ * This remains a selector/result matcher: legacy effect categories stay untyped.
  */
 export function evaluateCanonicalInnateModifiers(args: {
   heroName: string | null
@@ -234,7 +235,10 @@ export function evaluateCanonicalInnateModifiers(args: {
       rule.availability !== 'unavailable' &&
       (rule.source.scope === 'ability_granted'
         ? rule.source.grantedByAbilityNames.some((abilityName) => drafted.has(abilityName))
-        : args.heroName !== null && rule.source.heroName === args.heroName),
+        : args.heroName !== null &&
+          rule.source.heroName === args.heroName &&
+          rule.legacyRule.interactionScope !== 'teammates' &&
+          rule.legacyRule.interactionScope !== 'opponents'),
   )
   const matches: CanonicalInnateModifierMatch[] = []
   const seenMatchIds = new Set<string>()

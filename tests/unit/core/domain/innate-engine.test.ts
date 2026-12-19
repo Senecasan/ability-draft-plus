@@ -130,6 +130,24 @@ describe('evaluateInnateModifiers', () => {
     })
   })
 
+  it.each(['teammates', 'opponents'] as const)(
+    'withholds %s-only model rules until actor relationships are known',
+    (interactionScope) => {
+      const rule: InnateRule = {
+        ...exactMatchRule,
+        id: `test-${interactionScope}-only`,
+        interactionScope,
+      }
+      expect(
+        evaluateInnateModifiers({
+          heroName: 'test_hero',
+          candidates: [{ abilityName: 'test_spell', displayName: 'Test Spell' }],
+          rules: [rule],
+        }),
+      ).toEqual([])
+    },
+  )
+
   it('applies a model-bound innate to a non-native drafted ability only on its owning model', () => {
     const modelInnateRule: InnateRule = {
       heroName: 'bex',

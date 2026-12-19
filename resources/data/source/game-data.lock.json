@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "gamePatch": "7.42a",
+  "patchNotes": {
+    "provider": "Valve Dota 2 official gameplay patch notes",
+    "url": "https://www.dota2.com/newsentry/689774670193362169",
+    "title": "7.42a Gameplay Patch",
+    "publishedAt": "2026-11-24"
+  },
+  "sources": {
+    "dotaconstants": {
+      "repository": "odota/dotaconstants",
+      "ref": "f39638469a9ef3fef03222ba9dda32153924ca05"
+    }
+  }
+}

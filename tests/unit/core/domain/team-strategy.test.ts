@@ -261,7 +261,7 @@ describe('draft team strategy', () => {
           },
           { playerId: 'player-2', heroModelId: 'ally_hero', abilityIds: [] },
         ],
-        poolAbilityIds: ['pending_pool', 'known'],
+        poolAbilityIds: ['pending', 'pending_pool', 'known'],
       }),
       abilityProfiles: profiles,
       teamNeeds: [],

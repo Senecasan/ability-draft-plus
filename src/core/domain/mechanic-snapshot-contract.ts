@@ -131,7 +131,10 @@ export type MechanicQuarantineReasonCode =
 export type MechanicSnapshotQuarantineTarget =
   | { scope: 'model' }
   | { scope: 'ability_slot'; slotIndex: MechanicAbilitySlotIndex }
-  | { scope: 'ability_pair'; slotIndexes: readonly [MechanicAbilitySlotIndex, MechanicAbilitySlotIndex] }
+  | {
+      scope: 'ability_pair'
+      slotIndexes: readonly [MechanicAbilitySlotIndex, MechanicAbilitySlotIndex]
+    }
 
 export interface MechanicSnapshotQuarantine {
   target: MechanicSnapshotQuarantineTarget
@@ -636,7 +639,15 @@ function validateQuarantine(
     !isRecord(value.target) ||
     !isNonEmptyString(value.reasonCode) ||
     !isNonEmptyString(value.reason) ||
-    !['tooltip_occlusion', 'ocr_ambiguity', 'model_identity_conflict', 'ability_catalog_mismatch', 'dependency_unresolved', 'manual_review', 'other'].includes(String(value.reasonCode)) ||
+    ![
+      'tooltip_occlusion',
+      'ocr_ambiguity',
+      'model_identity_conflict',
+      'ability_catalog_mismatch',
+      'dependency_unresolved',
+      'manual_review',
+      'other',
+    ].includes(String(value.reasonCode)) ||
     !['scanner', 'catalog', 'mechanic_validator', 'manual_review'].includes(String(value.source))
   ) {
     issues.push({ path, message: 'Quarantine record is malformed.' })

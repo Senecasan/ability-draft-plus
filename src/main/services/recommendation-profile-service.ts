@@ -21,12 +21,18 @@ export function loadRecommendationProfiles() {
     const heroProfiles = JSON.parse(
       readFileSync(join(base, 'data', 'current', 'hero_profiles.json'), 'utf8'),
     ) as unknown
-    const parsed = parseRecommendationProfileIndex({ abilityProfiles, heroProfiles })
+    const manifest = JSON.parse(
+      readFileSync(join(base, 'data', 'current', 'manifest.json'), 'utf8'),
+    ) as unknown
+    const parsed = parseRecommendationProfileIndex({ abilityProfiles, heroProfiles, manifest })
     if (parsed === null) {
       logger.warn('Schema-v2 recommendation profiles invalid — shadow evaluation disabled')
       return undefined
     }
-    logger.info('Schema-v2 recommendation profiles loaded', parsed.diagnostics)
+    logger.info('Schema-v2 recommendation profiles loaded', {
+      currentPatch: parsed.currentPatch,
+      ...parsed.diagnostics,
+    })
     if (
       parsed.diagnostics.invalidAbilityProfileCount > 0 ||
       parsed.diagnostics.invalidHeroProfileCount > 0 ||
@@ -35,6 +41,8 @@ export function loadRecommendationProfiles() {
       logger.warn('Recommendation profile parser dropped unsupported or invalid records', {
         invalidAbilityProfiles: parsed.diagnostics.invalidAbilityProfileCount,
         invalidHeroProfiles: parsed.diagnostics.invalidHeroProfileCount,
+        staleAbilityProfiles: parsed.diagnostics.staleAbilityProfileCount,
+        staleHeroProfiles: parsed.diagnostics.staleHeroProfileCount,
         unknownTags: parsed.diagnostics.unknownTagCount,
       })
     }

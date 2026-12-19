@@ -74,7 +74,7 @@ function abilityFacts(
 
 function resolveModelName(
   actorRole: 'self' | 'teammate' | 'opponent',
-  playerIndex: number,
+  playerIndex: number | null,
   input: BuildMechanicDraftContextInput,
 ): DraftContextValue<string | null> {
   if (actorRole === 'self' && input.mechanicSnapshot !== undefined) {
@@ -95,9 +95,12 @@ function resolveModelName(
     return { state: 'known', value: model.heroName.value }
   }
 
-  const assignments = (input.modelAssignments ?? []).filter(
-    (assignment) => assignment.playerIndex === playerIndex,
-  )
+  const assignments =
+    playerIndex === null
+      ? []
+      : (input.modelAssignments ?? []).filter(
+          (assignment) => assignment.playerIndex === playerIndex,
+        )
   if (assignments.length > 1) {
     return {
       state: 'unknown',
@@ -226,13 +229,13 @@ function getSnapshotRowCoverage(snapshot: AbilityDraftMechanicSnapshot): Collect
 }
 
 function buildActor(
-  heroOrder: number,
+  heroOrder: number | null,
   actorRole: 'self' | 'teammate' | 'opponent',
   input: BuildMechanicDraftContextInput,
   abilityFactCache: Map<string, readonly MechanicalFact[]>,
   modelFactCache: Map<string, readonly MechanicalFact[]>,
 ): DraftContextActor {
-  const actorId = `seat:${heroOrder}`
+  const actorId = heroOrder === null ? 'self' : `seat:${heroOrder}`
   const selfSnapshot = actorRole === 'self' ? input.mechanicSnapshot : undefined
   const pickedNames = new Set(
     selfSnapshot !== undefined
@@ -245,9 +248,11 @@ function buildActor(
           )
           .map((slot) => (slot.abilityName.state === 'known' ? slot.abilityName.value : ''))
           .filter((name) => name.length > 0)
-      : input.selectedAbilities
-          .filter((slot) => slot.hero_order === heroOrder && slot.name !== null)
-          .map((slot) => slot.name as string),
+      : heroOrder === null
+        ? []
+        : input.selectedAbilities
+            .filter((slot) => slot.hero_order === heroOrder && slot.name !== null)
+            .map((slot) => slot.name as string),
   )
   const facts = [...pickedNames].flatMap((name) =>
     abilityFacts(name, input.facts, abilityFactCache),
@@ -280,10 +285,11 @@ function buildActor(
       : {}),
     pickedAbilityNames: [...pickedNames],
     facts,
-    factsState: (selfSnapshot
-      ? getSnapshotRowCoverage(selfSnapshot)
-      : getRowCoverage(input.selectedAbilities, heroOrder)
-    ).state,
+    factsState: selfSnapshot
+      ? getSnapshotRowCoverage(selfSnapshot).state
+      : heroOrder === null
+        ? 'unknown'
+        : getRowCoverage(input.selectedAbilities, heroOrder).state,
   }
 }
 
@@ -384,16 +390,23 @@ export function buildRuntimeMechanicDraftContext(
   }
 
   const selfOrder = input.mySelectedSpotHeroOrder
+  const hasKnownSelfSeat =
+    selfOrder !== null && selfOrder >= 0 && selfOrder < DRAFT_SEAT_COUNT
+  const unseatedSelf = hasKnownSelfSeat
+    ? undefined
+    : buildActor(null, 'self', input, abilityFactCache, modelFactCache)
   const self =
-    selfOrder === null || selfOrder < 0 || selfOrder >= DRAFT_SEAT_COUNT
+    hasKnownSelfSeat
       ? {
-          state: 'unknown' as const,
-          reason: 'The drafter seat has not been identified.',
-        }
-      : {
           state: 'known' as const,
           value: buildActor(selfOrder, 'self', input, abilityFactCache, modelFactCache),
         }
+      : unseatedSelf?.modelName.state === 'known' && unseatedSelf.modelName.value !== null
+        ? { state: 'known' as const, value: unseatedSelf }
+        : {
+            state: 'unknown' as const,
+            reason: 'The drafter seat and selected hero model have not both been identified.',
+          }
 
   const teammates: DraftContextActor[] = []
   const opponents: DraftContextActor[] = []

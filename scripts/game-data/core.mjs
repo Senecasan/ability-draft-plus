@@ -117,7 +117,7 @@ export function normalizeDotaconstants(input) {
   const abilityProfiles = Object.entries(abilitySeed.abilities).sort(([a], [b]) => a.localeCompare(b))
     .map(([abilityId, profile]) => ({
       abilityId,
-      reviewStatus: 'reviewed_migrated_seed',
+      reviewStatus: 'migrated_seed',
       profile: profileFields(profile),
     }))
 

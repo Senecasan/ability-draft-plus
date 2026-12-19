@@ -146,6 +146,77 @@ describe('composeMechanicPlans', () => {
     })
   })
 
+  it('keeps multiple ability dependencies paired with their exact drafted sources', () => {
+    const sourceA = fact('source-a', 'drafted_ability_a')
+    const sourceB = fact('source-b', 'drafted_ability_b')
+    const candidateA = fact('candidate-a', 'candidate_ability_a', {
+      relationships: [{ kind: 'requires', targetAbilityName: 'drafted_ability_a' }],
+    })
+    const candidateB = fact('candidate-b', 'candidate_ability_b', {
+      relationships: [{ kind: 'requires', targetAbilityName: 'drafted_ability_b' }],
+    })
+
+    const result = composeMechanicPlans({
+      draftedFacts: [binding(sourceA), binding(sourceB)],
+      candidateFacts: [binding(candidateA), binding(candidateB)],
+      patch: '7.42a',
+    })
+
+    const dependencyPairs = result.plans
+      .filter((plan) => plan.direction === 'draft_to_pool')
+      .map((plan) => [plan.sourceAbilityName, plan.steps[0]?.abilityName])
+      .sort((left, right) => String(left[0]).localeCompare(String(right[0])))
+
+    expect(dependencyPairs).toEqual([
+      ['drafted_ability_a', 'candidate_ability_a'],
+      ['drafted_ability_b', 'candidate_ability_b'],
+    ])
+    expect(
+      result.plans.every((plan) =>
+        plan.matches.every(
+          (match) =>
+            match.kind !== 'ability_dependency' ||
+            match.requiredAbilityName === match.sourceAbilityName,
+        ),
+      ),
+    ).toBe(true)
+  })
+
+  it('retains friendly teammate ownership on a cross-owner ability dependency', () => {
+    const teammateSource: MechanicFactBinding = {
+      fact: fact('teammate-source', 'teammate_dependency'),
+      ownerSide: 'friendly',
+      ownerId: 'ally-1',
+      ownerRole: 'teammate',
+    }
+    const selfCandidate: MechanicFactBinding = {
+      fact: fact('self-candidate', 'self_follow_up', {
+        relationships: [{ kind: 'requires', targetAbilityName: 'teammate_dependency' }],
+      }),
+      ownerSide: 'friendly',
+      ownerId: 'self',
+      ownerRole: 'self',
+    }
+
+    const result = composeMechanicPlans({
+      draftedFacts: [teammateSource],
+      candidateFacts: [selfCandidate],
+      patch: '7.42a',
+    })
+    const match = result.plans.flatMap((plan) => plan.matches).find(
+      (candidate) => candidate.kind === 'ability_dependency',
+    )
+
+    expect(match).toMatchObject({
+      kind: 'ability_dependency',
+      sourceOwnerId: 'ally-1',
+      sourceOwnerRole: 'teammate',
+      candidateOwnerId: 'self',
+      candidateOwnerRole: 'self',
+      numericBonusEligibility: 'explanatory_only',
+    })
+  })
+
   it('respects the configured maximum chain depth', () => {
     const result = composeMechanicPlans({
       draftedFacts: [binding(producer('root-fact', 'draft_root', 'status_a'))],
@@ -233,6 +304,9 @@ describe('composeMechanicPlans', () => {
     const followUpCandidate = fact('followup', 'followup_ability', {
       relationships: [{ kind: 'requires', targetStatusId: 'enemy_silence' }],
     })
+    const dependencyCandidate = fact('dependency', 'dependency_candidate', {
+      relationships: [{ kind: 'requires', targetAbilityName: 'enemy_ability' }],
+    })
     const cleanseCandidate = fact('cleanse', 'cleanse_ability', {
       effects: [
         {
@@ -248,11 +322,15 @@ describe('composeMechanicPlans', () => {
       candidateFacts: [
         binding(followUpCandidate),
         binding(cleanseCandidate),
+        binding(dependencyCandidate),
       ],
     })
 
     expect(result.plans).toHaveLength(1)
     expect(result.plans[0].matches[0].kind).toBe('dispel_counter')
+    expect(result.plans.flatMap((plan) => plan.matches).some(
+      (match) => match.kind === 'ability_dependency',
+    )).toBe(false)
     expect(result.plans[0].steps[0].abilityName).toBe('cleanse_ability')
   })
 

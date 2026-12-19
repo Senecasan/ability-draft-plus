@@ -421,6 +421,30 @@ describe('matchMechanicFactInteractions', () => {
     ).toEqual([])
   })
 
+  it('rejects ability dependencies when either fact declares an explicit conflict', () => {
+    const sourceConflicts = fact('source-conflicts', 'source_conflicts', {
+      relationships: [{ kind: 'conflicts_with', targetAbilityName: 'candidate_requires_source' }],
+    })
+    const candidateRequiresSource = fact('candidate-requires-source', 'candidate_requires_source', {
+      relationships: [{ kind: 'requires', targetAbilityName: 'source_conflicts' }],
+    })
+    const source = fact('source', 'source')
+    const candidateConflicts = fact('candidate-conflicts', 'candidate_conflicts', {
+      relationships: [
+        { kind: 'requires', targetAbilityName: 'source' },
+        { kind: 'conflicts_with', targetAbilityName: 'source' },
+      ],
+    })
+
+    expect(
+      matchMechanicFactInteractions({
+        sourceFacts: [binding(sourceConflicts), binding(source)],
+        candidateFacts: [binding(candidateRequiresSource), binding(candidateConflicts)],
+        patch: '7.42a',
+      }),
+    ).toEqual([])
+  })
+
   it('downgrades dependency matches with unknown qualifiers to possible', () => {
     const source = fact('sticky-napalm', 'batrider_sticky_napalm')
     const candidate = fact('unknown-qualified', 'unknown_qualified', {

@@ -316,6 +316,20 @@ function matchAbilityDependencies(
   patchUnknown: boolean,
 ): MechanicFactMatch[] {
   const sourceAbilityName = source.fact.source.name
+  const candidateAbilityName = candidate.fact.source.name
+  const conflictsWithAbility = (fact: MechanicalFactBinding['fact'], abilityName: string) =>
+    (fact.relationships ?? []).some(
+      (relationship) =>
+        relationship.kind === 'conflicts_with' && relationship.targetAbilityName === abilityName,
+    )
+  // Conflicts are pair-level constraints and may be authored on either fact.
+  if (
+    conflictsWithAbility(source.fact, candidateAbilityName) ||
+    conflictsWithAbility(candidate.fact, sourceAbilityName)
+  ) {
+    return []
+  }
+
   const requiredRelationships = (candidate.fact.relationships ?? []).filter(
     (relationship) =>
       relationship.kind === 'requires' && relationship.targetAbilityName === sourceAbilityName,

@@ -79,23 +79,20 @@ function resolveModelName(
 ): DraftContextValue<string | null> {
   if (actorRole === 'self' && input.mechanicSnapshot !== undefined) {
     const model = input.mechanicSnapshot.model
-    const hasRecognizedModel =
+    if (
       model.recognition.state === 'recognized' &&
       model.modelHeroId.state === 'known' &&
       model.heroName.state === 'known'
-
-    if (
-      hasRecognizedModel &&
-      input.mySelectedModelDbHeroId !== null &&
-      model.modelHeroId.value !== input.mySelectedModelDbHeroId
     ) {
-      return {
-        state: 'unknown',
-        reason: 'The typed model snapshot conflicts with the selected model identity.',
+      if (
+        input.mySelectedModelDbHeroId !== null &&
+        model.modelHeroId.value !== input.mySelectedModelDbHeroId
+      ) {
+        return {
+          state: 'unknown',
+          reason: 'The typed model snapshot conflicts with the selected model identity.',
+        }
       }
-    }
-
-    if (hasRecognizedModel) {
       return { state: 'known', value: model.heroName.value }
     }
 

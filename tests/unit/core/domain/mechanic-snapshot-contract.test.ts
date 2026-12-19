@@ -10,11 +10,19 @@ import {
   type MechanicDraftAbilitySlot,
   type MechanicDraftModelSnapshot,
   type MechanicModelBaseStats,
+  type MechanicRuleAdApplicability,
   type MechanicSnapshotValue,
 } from '@core/domain/mechanic-snapshot-contract'
 
 const known = <T>(value: T): MechanicSnapshotValue<T> => ({ state: 'known', value })
 const unknown = <T>(reason: string): MechanicSnapshotValue<T> => ({ state: 'unknown', reason })
+
+const applicableRule = (): MechanicRuleAdApplicability => ({
+  state: 'verified',
+  adApplicable: true,
+  verifiedPatch: '7.42a',
+  sourceUrl: 'https://www.dota2.com/newsentry/test',
+})
 
 const baseStats = (): MechanicModelBaseStats => ({
   primaryAttribute: known('agi'),
@@ -108,7 +116,7 @@ describe('Ability Draft mechanic snapshot contract', () => {
     ])
     expect(validateAbilityDraftMechanicSnapshot(snapshot)).toEqual({ valid: true, issues: [] })
     expect(
-      isMechanicNumericBonusEligible(snapshot, {
+      isMechanicNumericBonusEligible(applicableRule(), snapshot, {
         requiresModelIdentity: true,
         slotIndexes: [0, 1],
       }),
@@ -178,7 +186,7 @@ describe('Ability Draft mechanic snapshot contract', () => {
       reason: 'Steam News could not resolve the current gameplay patch.',
     }
     expect(
-      isMechanicNumericBonusEligible(snapshot, {
+      isMechanicNumericBonusEligible(applicableRule(), snapshot, {
         requiresModelIdentity: false,
         slotIndexes: [0, 1],
       }),
@@ -220,6 +228,86 @@ describe('Ability Draft mechanic snapshot contract', () => {
     ).toBe(false)
   })
 
+  it('lets a verified model innate work independently of foreign ability slots', () => {
+    const snapshot = createSnapshot()
+
+    expect(
+      isMechanicNumericBonusEligible(applicableRule(), snapshot, {
+        requiresModelIdentity: true,
+        requiresModelInnate: true,
+        slotIndexes: [],
+      }),
+    ).toBe(true)
+
+    snapshot.model.innate = {
+      state: 'unknown',
+      reason: 'The selected model innate has not been verified.',
+    }
+    expect(
+      isMechanicNumericBonusEligible(applicableRule(), snapshot, {
+        requiresModelIdentity: true,
+        requiresModelInnate: true,
+        slotIndexes: [],
+      }),
+    ).toBe(false)
+
+    // Other model-based rules do not inherit an unrelated innate-data gap.
+    expect(
+      isMechanicNumericBonusEligible(applicableRule(), snapshot, {
+        requiresModelIdentity: true,
+        slotIndexes: [],
+      }),
+    ).toBe(true)
+  })
+
+  it('requires native-hero provenance only for rules that explicitly depend on it', () => {
+    const snapshot = createSnapshot()
+    snapshot.abilities[0].sourceHeroId = unknown('Catalog ownership is unresolved.')
+
+    expect(
+      isMechanicNumericBonusEligible(applicableRule(), snapshot, {
+        requiresModelIdentity: false,
+        slotIndexes: [0],
+      }),
+    ).toBe(true)
+    expect(
+      isMechanicNumericBonusEligible(applicableRule(), snapshot, {
+        requiresModelIdentity: false,
+        requiresAbilitySourceHeroIdentity: true,
+        slotIndexes: [0],
+      }),
+    ).toBe(false)
+  })
+
+  it('rejects numerical bonuses when Ability Draft verification is missing or stale', () => {
+    const snapshot = createSnapshot()
+    const unverified = defaultMechanicRuleAdApplicability()
+
+    expect(
+      isMechanicNumericBonusEligible(unverified, snapshot, {
+        requiresModelIdentity: true,
+        requiresModelInnate: true,
+        slotIndexes: [],
+      }),
+    ).toBe(false)
+    expect(
+      isMechanicNumericBonusEligible(
+        {
+          state: 'verified',
+          adApplicable: true,
+          verifiedPatch: '7.41d',
+          sourceUrl: 'https://www.dota2.com/newsentry/test',
+        },
+        snapshot,
+        {
+          requiresModelIdentity: true,
+          requiresModelInnate: true,
+          slotIndexes: [],
+        },
+      ),
+    ).toBe(false)
+  })
+
   it('quarantines one slot without blocking unrelated ability pairs', () => {
     const snapshot = createSnapshot()
     snapshot.quarantine = [
@@ -232,13 +320,13 @@ describe('Ability Draft mechanic snapshot contract', () => {
     ]
 
     expect(
-      isMechanicNumericBonusEligible(snapshot, {
+      isMechanicNumericBonusEligible(applicableRule(), snapshot, {
         requiresModelIdentity: false,
         slotIndexes: [0, 1],
       }),
     ).toBe(false)
     expect(
-      isMechanicNumericBonusEligible(snapshot, {
+      isMechanicNumericBonusEligible(applicableRule(), snapshot, {
         requiresModelIdentity: false,
         slotIndexes: [0, 2],
       }),
@@ -258,13 +346,13 @@ describe('Ability Draft mechanic snapshot contract', () => {
     ]
 
     expect(
-      isMechanicNumericBonusEligible(snapshot, {
+      isMechanicNumericBonusEligible(applicableRule(), snapshot, {
         requiresModelIdentity: true,
         slotIndexes: [0, 1],
       }),
     ).toBe(false)
     expect(
-      isMechanicNumericBonusEligible(snapshot, {
+      isMechanicNumericBonusEligible(applicableRule(), snapshot, {
         requiresModelIdentity: false,
         slotIndexes: [0, 1],
       }),
@@ -283,13 +371,13 @@ describe('Ability Draft mechanic snapshot contract', () => {
     ]
 
     expect(
-      isMechanicNumericBonusEligible(snapshot, {
+      isMechanicNumericBonusEligible(applicableRule(), snapshot, {
         requiresModelIdentity: false,
         slotIndexes: [2, 0],
       }),
     ).toBe(false)
     expect(
-      isMechanicNumericBonusEligible(snapshot, {
+      isMechanicNumericBonusEligible(applicableRule(), snapshot, {
         requiresModelIdentity: false,
         slotIndexes: [0, 1],
       }),
@@ -319,13 +407,13 @@ describe('Ability Draft mechanic snapshot contract', () => {
 
     expect(validateAbilityDraftMechanicSnapshot(partiallyIdentified).valid).toBe(true)
     expect(
-      isMechanicNumericBonusEligible(partiallyIdentified, {
+      isMechanicNumericBonusEligible(applicableRule(), partiallyIdentified, {
         requiresModelIdentity: false,
         slotIndexes: [0, 2],
       }),
     ).toBe(false)
     expect(
-      isMechanicNumericBonusEligible(partiallyIdentified, {
+      isMechanicNumericBonusEligible(applicableRule(), partiallyIdentified, {
         requiresModelIdentity: false,
         slotIndexes: [0, 1],
       }),

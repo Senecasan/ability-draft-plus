@@ -48,8 +48,20 @@ The empty and not-scanned states must not be conflated.
 
 A rule is inactive by default. It can become active only through the explicit
 `{ state: 'verified', adApplicable: true, verifiedPatch, sourceUrl }` state.
-`needs_retest`, `unknown`, and `disabled` are never active. This prevents a native-hero
-or native-ability dependency from being silently assumed to work in Ability Draft.
+`needs_retest`, `unknown`, and `disabled` are never active.
+
+Use `isMechanicNumericBonusEligible(applicability, snapshot, options)` as the sole numeric
+bonus gate. It combines explicit Ability Draft applicability with the snapshot checks and
+requires `verifiedPatch` to equal the snapshot's current patch exactly. A rule verified
+for an older patch cannot silently remain active after a patch change.
+
+Rules that depend only on the selected hero model use `slotIndexes: []`; this includes
+model-native effects and avoids accidentally binding them to the original owners of drafted
+abilities. Such rules set `requiresModelIdentity: true`, and innate-specific rules also set
+`requiresModelInnate: true`. The latter requires an innate fact verified on the same patch.
+Native ability ownership is checked only when a rule sets
+`requiresAbilitySourceHeroIdentity: true`; unknown ownership does not poison unrelated
+rules whose mechanics depend only on the identified ability itself.
 
 ## Quarantine
 
@@ -60,9 +72,9 @@ Quarantine has three scopes:
 - `ability_pair`: blocks only the specified pair; slot order does not matter.
 
 An unreadable slot does not quarantine unrelated slots or every interaction in the
-player's build. The gate `isMechanicNumericBonusEligible` also requires a known patch,
-a recognized model when the rule depends on it, and recognized ability identities for
-all participating slots.
+player's build. The numeric gate also requires a known patch, a recognized model when the rule
+depends on it, and recognized ability identities for all participating slots. Slot and
+pair quarantine remains local to the rule's declared dependencies.
 
 ## Current implementation boundary
 

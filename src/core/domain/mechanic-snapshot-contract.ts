@@ -186,7 +186,11 @@ export type MechanicRuleAdApplicability =
 export interface MechanicNumericBonusEligibilityOptions {
   /** Set true only when the rule's effect depends on the selected hero model. */
   requiresModelIdentity: boolean
-  /** Slots participating in the rule; the helper accepts one slot or one pair. */
+  /** Set true when the numeric effect specifically comes from the model's innate. */
+  requiresModelInnate?: boolean
+  /** Set true only when this rule depends on the ability's native owner hero. */
+  requiresAbilitySourceHeroIdentity?: boolean
+  /** Slots participating in the rule; model-only rules (including innates) use []. */
   slotIndexes: readonly MechanicAbilitySlotIndex[]
 }
 
@@ -252,11 +256,12 @@ function pairMatches(
  * rule that depends on that information. Slot and pair quarantines do not
  * poison unrelated abilities elsewhere in the same build.
  */
-export function isMechanicNumericBonusEligible(
+function isMechanicSnapshotContextEligible(
   snapshot: AbilityDraftMechanicSnapshot,
   options: MechanicNumericBonusEligibilityOptions,
 ): boolean {
   if (snapshot.patch.state !== 'known') return false
+  if (options.requiresModelInnate && !options.requiresModelIdentity) return false
 
   if (options.requiresModelIdentity) {
     if (
@@ -269,17 +274,35 @@ export function isMechanicNumericBonusEligible(
     if (snapshot.quarantine.some((entry) => entry.target.scope === 'model')) return false
   }
 
+  if (options.requiresModelInnate) {
+    const innate = snapshot.model.innate
+    if (
+      innate.state !== 'known' ||
+      innate.verifiedPatch !== snapshot.patch.version ||
+      !isHttpsUrl(innate.sourceUrl)
+    ) {
+      return false
+    }
+  }
+
   const uniqueSlots = [...new Set(options.slotIndexes)]
-  if (uniqueSlots.length === 0 || uniqueSlots.length > 2) return false
+  if (
+    uniqueSlots.length !== options.slotIndexes.length ||
+    uniqueSlots.length > 2 ||
+    (uniqueSlots.length === 0 && !options.requiresModelIdentity)
+  ) {
+    return false
+  }
 
   for (const slotIndex of uniqueSlots) {
+    if (!MECHANIC_ABILITY_SLOT_INDEXES.includes(slotIndex)) return false
     const slot = snapshot.abilities[slotIndex]
     if (
       slot.state !== 'picked' ||
       slot.recognition.state !== 'recognized' ||
       slot.abilityId.state !== 'known' ||
       slot.abilityName.state !== 'known' ||
-      slot.sourceHeroId.state !== 'known'
+      (options.requiresAbilitySourceHeroIdentity && slot.sourceHeroId.state !== 'known')
     ) {
       return false
     }
@@ -305,6 +328,26 @@ export function isMechanicNumericBonusEligible(
   }
 
   return true
+}
+
+/**
+ * The only public gate for a numeric rule bonus. Ability Draft applicability
+ * must be explicitly verified for the exact patch in the input snapshot.
+ */
+export function isMechanicNumericBonusEligible(
+  applicability: MechanicRuleAdApplicability,
+  snapshot: AbilityDraftMechanicSnapshot,
+  options: MechanicNumericBonusEligibilityOptions,
+): boolean {
+  if (
+    !isMechanicRuleAdApplicable(applicability) ||
+    snapshot.patch.state !== 'known' ||
+    applicability.verifiedPatch !== snapshot.patch.version
+  ) {
+    return false
+  }
+
+  return isMechanicSnapshotContextEligible(snapshot, options)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

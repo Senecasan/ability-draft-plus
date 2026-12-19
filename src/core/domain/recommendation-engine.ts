@@ -154,9 +154,11 @@ function hasHardReview(review: {
   confidence: 'unverified' | 'low' | 'medium' | 'high'
   reviewedPatch: string | null
 }): boolean {
-  return review.status === 'reviewed' &&
+  return (
+    review.status === 'reviewed' &&
     (review.confidence === 'medium' || review.confidence === 'high') &&
     review.reviewedPatch !== null
+  )
 }
 
 function profileConfidence(profile: RecommendationAbilityProfile): number {
@@ -221,9 +223,12 @@ function requirementFailures(
   const requirements = profile.profile.requires ?? []
   // The legacy tag contract defines requires as alternatives: any satisfied
   // entry opens the gate. It is not an AND-list.
-  if (requirements.some((requirement) =>
-    requirementSatisfied(requirement, context, abilityProfiles, ownPlayer),
-  )) return []
+  if (
+    requirements.some((requirement) =>
+      requirementSatisfied(requirement, context, abilityProfiles, ownPlayer),
+    )
+  )
+    return []
   return [...requirements]
 }
 
@@ -295,7 +300,7 @@ function calculateCounterScore(
   }
   const enemyAbilityIds = new Set(enemyTeam.flatMap((player) => player.abilityIds))
   const enemyModelIds = new Set(
-    enemyTeam.flatMap((player) => player.heroModelId ? [player.heroModelId] : []),
+    enemyTeam.flatMap((player) => (player.heroModelId ? [player.heroModelId] : [])),
   )
   const partners = profile.profile.combos.filter((partner) => {
     if (partner.startsWith('model:')) return enemyModelIds.has(partner.slice('model:'.length))
@@ -350,10 +355,10 @@ function evaluateCandidate(args: {
     const factors = { ...rawFactors }
     const score = roundScore(
       factors.statistics * weights.statistics +
-      factors.teamNeeds * weights.teamNeeds +
-      factors.synergy * weights.synergy +
-      factors.modelFit * weights.modelFit +
-      factors.counter * weights.counter,
+        factors.teamNeeds * weights.teamNeeds +
+        factors.synergy * weights.synergy +
+        factors.modelFit * weights.modelFit +
+        factors.counter * weights.counter,
     )
     return {
       abilityId: candidate.abilityId,
@@ -402,8 +407,12 @@ function evaluateCandidate(args: {
   }
 
   const modelProfileReviewed = currentModel !== undefined && hasHardReview(currentModel.review)
-  if (abilityProfileReviewed && modelProfileReviewed && currentModel?.model.attackType &&
-      isInertOnModel(candidateTags, currentModel.model.attackType)) {
+  if (
+    abilityProfileReviewed &&
+    modelProfileReviewed &&
+    currentModel?.model.attackType &&
+    isInertOnModel(candidateTags, currentModel.model.attackType)
+  ) {
     blockedReasons.push('inert_on_current_model')
   } else if (candidateTags.has('melee_only') || candidateTags.has('ranged_only')) {
     warnings.push('model_restriction_not_patch_verified')
@@ -447,10 +456,10 @@ function evaluateCandidate(args: {
   }
   const score = roundScore(
     factors.statistics * weights.statistics +
-    factors.teamNeeds * weights.teamNeeds +
-    factors.synergy * weights.synergy +
-    factors.modelFit * weights.modelFit +
-    factors.counter * weights.counter,
+      factors.teamNeeds * weights.teamNeeds +
+      factors.synergy * weights.synergy +
+      factors.modelFit * weights.modelFit +
+      factors.counter * weights.counter,
   )
   if (rawFactors.statistics >= 0.65) reasons.push('strong_empirical_performance')
   if (teamNeed.covered.length > 0) {
@@ -505,14 +514,16 @@ export function recommendNextPick(args: {
     return true
   })
   const ranked = uniqueCandidates
-    .map((candidate) => evaluateCandidate({
-      candidate,
-      abilityProfiles: args.abilityProfiles,
-      heroProfiles: args.heroProfiles,
-      context: args.context,
-      teamNeeds,
-      weights,
-    }))
+    .map((candidate) =>
+      evaluateCandidate({
+        candidate,
+        abilityProfiles: args.abilityProfiles,
+        heroProfiles: args.heroProfiles,
+        context: args.context,
+        teamNeeds,
+        weights,
+      }),
+    )
     .sort((a, b) => {
       if (a.eligible !== b.eligible) return a.eligible ? -1 : 1
       if (a.score !== b.score) return b.score - a.score

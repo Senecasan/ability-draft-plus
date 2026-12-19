@@ -124,3 +124,15 @@ change and 10-second duration. Both facts set Ability Draft availability to `unk
 claims about innate availability/granting remain `needs_reproduction` and do not establish draft
 behavior. The Earthshaker and Skywrath community crosswalk labels now resolve to these canonical
 hero-owned facts rather than guessed ability-tag keys.
+
+
+Chen's Zealot and Visage's Silent as the Grave are now represented as hero-owned facts against the
+7.42a dataset snapshot. Chen's Zealot is split into its controlled-creep passive bonuses and the
+Anointed Zealot lifecycle; its active resurrection details remain descriptive where the current
+event schema cannot represent the exact state transition. Silent as the Grave records the
+movement-speed and flying-movement effects for Visage and his Familiars. It explicitly distinguishes
+flying movement from flying vision, and keeps the post-flight attack-damage transition descriptive
+until a status-specific trigger can be represented. Both innates retain unknown Ability Draft
+availability. The Chen Zealot and Visage Silent as the Grave community entity references now map to
+these canonical hero-owned facts, while the related Reddit bug reports remain
+`needs_reproduction` and do not establish Ability Draft behavior.

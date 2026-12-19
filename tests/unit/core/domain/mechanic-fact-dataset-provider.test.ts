@@ -66,8 +66,8 @@ describe('createMechanicFactDatasetLookup', () => {
     expect(result).toMatchObject({
       abilityCount: 2,
       factCount: abilityFacts.length + HERO_MODEL_MECHANIC_FACTS.length,
-      heroModelFactCount: 7,
-      heroModelCount: 6,
+      heroModelFactCount: 10,
+      heroModelCount: 8,
       heroModelFactsAvailable: true,
     })
     const phantomLancerFacts = result.lookup.getHeroModelFacts?.('phantomlancer')
@@ -104,6 +104,15 @@ describe('createMechanicFactDatasetLookup', () => {
     ])
     expect(result.lookup.getHeroModelFacts?.('skywrathmage')).toEqual([
       expect.objectContaining({ id: 'skywrathmage:shield-of-the-scion:damage-stack' }),
+    ])
+    expect(result.lookup.getHeroModelFacts?.('chen')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: 'chen:zealot:controlled-unit-bonuses' }),
+        expect.objectContaining({ id: 'chen:zealot:anointed-zealot' }),
+      ]),
+    )
+    expect(result.lookup.getHeroModelFacts?.('visage')).toEqual([
+      expect.objectContaining({ id: 'visage:silent-as-the-grave:flying-movement' }),
     ])
     expect(result.lookup.getHeroModelFacts?.('naga_siren')).toBeUndefined()
     expect(result.lookup.getAbilityFacts?.('phantomlancer_illusory_armaments')).toBeUndefined()

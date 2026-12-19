@@ -120,7 +120,7 @@ describe('createMechanicFactsService', () => {
       factCount: service.dataset.factCount,
       heroModelFactsIncluded: true,
       heroModelFactCount: HERO_MODEL_MECHANIC_FACTS.length,
-      heroModelCount: 6,
+      heroModelCount: 8,
     })
     expect(service.lookup.getAbilityFacts?.('bane_nightmare')).toHaveLength(1)
     const tinkerFacts = service.lookup.getAbilityFacts?.('tinker_rearm') ?? []
@@ -164,6 +164,15 @@ describe('createMechanicFactsService', () => {
     ])
     expect(service.lookup.getHeroModelFacts?.('skywrathmage')).toEqual([
       expect.objectContaining({ id: 'skywrathmage:shield-of-the-scion:damage-stack' }),
+    ])
+    expect(service.lookup.getHeroModelFacts?.('chen')).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: 'chen:zealot:controlled-unit-bonuses' }),
+        expect.objectContaining({ id: 'chen:zealot:anointed-zealot' }),
+      ]),
+    )
+    expect(service.lookup.getHeroModelFacts?.('visage')).toEqual([
+      expect.objectContaining({ id: 'visage:silent-as-the-grave:flying-movement' }),
     ])
     expect(service.lookup.getHeroModelFacts?.('unknown_hero')).toBeUndefined()
     expect(service.dataset).toMatchObject({

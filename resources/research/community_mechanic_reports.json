@@ -523,7 +523,9 @@
             {
               "label": "Silent as the Grave",
               "entityType": "innate_or_facet",
-              "mappingState": "unresolved"
+              "mappingState": "mapped",
+              "canonicalName": "visage_silent_as_the_grave",
+              "catalog": "mechanic_facts"
             }
           ],
           "reproductionPlan": {
@@ -1041,7 +1043,9 @@
             {
               "label": "Zealot",
               "entityType": "innate_or_facet",
-              "mappingState": "unresolved"
+              "mappingState": "mapped",
+              "canonicalName": "chen_zealot",
+              "catalog": "mechanic_facts"
             }
           ],
           "observation": "The December 10 community update list reports that Chen's Zealot innate failure was fixed.",
@@ -1248,7 +1252,9 @@
             {
               "label": "Silent as the Grave",
               "entityType": "innate_or_facet",
-              "mappingState": "unresolved"
+              "mappingState": "mapped",
+              "canonicalName": "visage_silent_as_the_grave",
+              "catalog": "mechanic_facts"
             },
             {
               "label": "Flying vision effect",

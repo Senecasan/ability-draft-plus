@@ -32,7 +32,10 @@ export interface BuildAbilityDraftMechanicSnapshotInput {
   heroes: Pick<HeroLookup, 'getByAbilityName'>
   abilityDetails: ReadonlyMap<string, AbilityDetail>
   heroMetaLookup?: Pick<AbilityTagsLookup, 'getHeroMeta' | 'getHeroAttackType'>
-  mechanicFacts?: Pick<MechanicFactsLookup, 'getHeroModelFacts' | 'getCurrentPatchSnapshot'>
+  mechanicFacts?: Pick<
+    MechanicFactsLookup,
+    'getHeroModelFacts' | 'getCurrentPatchSnapshot'
+  >
 }
 
 const known = <T>(value: T): MechanicSnapshotValue<T> => ({ state: 'known', value })
@@ -111,7 +114,8 @@ function resolveModel(input: BuildAbilityDraftMechanicSnapshotInput): ResolvedMo
         quarantine,
       }
     }
-    const reason = 'The manually selected model does not resolve to exactly one matching model-pool entry.'
+    const reason =
+      'The manually selected model does not resolve to exactly one matching model-pool entry.'
     quarantine.push({
       target: { scope: 'model' },
       reasonCode: 'model_identity_conflict',
@@ -453,7 +457,9 @@ export function buildAbilityDraftMechanicSnapshot(
       recognition: resolved.recognition,
       baseStats: toModelStats(meta, 'The selected model metadata lookup is unavailable.'),
       attack: {
-        attackType: attackType ? known(attackType) : unknown('The selected model attack type is unavailable.'),
+        attackType: attackType
+          ? known(attackType)
+          : unknown('The selected model attack type is unavailable.'),
         attackRange:
           typeof attackRange === 'number' && Number.isFinite(attackRange) && attackRange >= 0
             ? known(attackRange)

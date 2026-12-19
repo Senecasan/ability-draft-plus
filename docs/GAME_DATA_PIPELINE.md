@@ -24,7 +24,7 @@ Before updating the gameplay patch, review Valve's official gameplay patch notes
 
 ## Upstream monitoring and manual patch promotion (stage 3.18)
 
-The `data:game:upstream-check` command and `.github/workflows/game-data-upstream-watch.yml` workflow detect when Dotaconstants master differs from the pinned SHA. The workflow can be started manually and is scheduled weekly after it is merged to the default branch.
+The `data:game:upstream-check` command and `.github/workflows/game-data-upstream-watch.yml` workflow detect when Dotaconstants master differs from the pinned SHA. The workflow can be started manually, runs on pushes to the stage-3.18 working branch for validation, and is scheduled weekly after it is merged to the default branch.
 
 The monitor is deliberately read-only:
 

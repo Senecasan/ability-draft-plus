@@ -218,9 +218,13 @@ function requirementFailures(
   // Migrated and unreviewed dependencies may have changed in a later patch.
   // Never hard-gate a candidate on them until the profile was reviewed.
   if (!hasHardReview(profile.review)) return []
-  return (profile.profile.requires ?? []).filter((requirement) =>
-    !requirementSatisfied(requirement, context, abilityProfiles, ownPlayer),
-  )
+  const requirements = profile.profile.requires ?? []
+  // The legacy tag contract defines requires as alternatives: any satisfied
+  // entry opens the gate. It is not an AND-list.
+  if (requirements.some((requirement) =>
+    requirementSatisfied(requirement, context, abilityProfiles, ownPlayer),
+  )) return []
+  return [...requirements]
 }
 
 function tagsMatchNeed(tags: ReadonlySet<AbilityTag>, need: TeamNeed): boolean {
@@ -294,7 +298,8 @@ function calculateCounterScore(
     return enemyAbilityIds.has(partner)
   })
   return {
-    score: clamp01(partners.length / profile.profile.combos.length),
+    // No matched deny partner means "no extra counter value", not a penalty.
+    score: NEUTRAL + 0.5 * clamp01(partners.length / profile.profile.combos.length),
     partners: [...partners],
   }
 }

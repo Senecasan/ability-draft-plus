@@ -281,7 +281,7 @@ export function validateGameData(artifacts) {
         !['migrated_unverified', 'unreviewed', 'reviewed'].includes(review.status) ||
         !['migrated_seed', 'catalog_default', 'manual_review'].includes(review.source) ||
         !['unverified', 'low', 'medium', 'high'].includes(review.confidence) ||
-        (review.reviewedPatch !== null && (typeof review.reviewedPatch !== 'string' || !/^\\d+\\.\\d+[a-z]?$/.test(review.reviewedPatch)))) {
+        (review.reviewedPatch !== null && (typeof review.reviewedPatch !== 'string' || !/^[0-9]+[.][0-9]+[a-z]?$/.test(review.reviewedPatch)))) {
       issues.push(label + ': invalid review provenance')
       return
     }

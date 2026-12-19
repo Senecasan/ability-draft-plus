@@ -68,13 +68,37 @@ describe('validateCommunityMechanicReportDataset', () => {
     })
 
     const claims = reportDataset.reports.flatMap((report) => report.claims)
-    expect(reportDataset.reports).toHaveLength(7)
-    expect(claims).toHaveLength(30)
+    expect(reportDataset.reports).toHaveLength(8)
+    expect(claims).toHaveLength(31)
     expect(claims.every((claim) => claim.testEnvironment !== undefined)).toBe(true)
     expect(claims.filter((claim) => claim.testEnvironment === 'demo_mode')).toHaveLength(4)
     expect(claims.filter((claim) => claim.testEnvironment === 'ability_draft_match')).toHaveLength(4)
     expect(claims.filter((claim) => claim.id.startsWith('reddit-1y9ka44-'))).toHaveLength(2)
     expect(claims.filter((claim) => claim.id.startsWith('reddit-1yhie2f-'))).toHaveLength(8)
+    const dpClaim = claims.find((claim) => claim.id === 'reddit-1y9g5th-death-prophet-witchcraft-attack-interactions')
+    expect(dpClaim?.testEnvironment).toBe('unknown')
+    expect(dpClaim?.entityRefs).toContainEqual(
+      expect.objectContaining({
+        label: 'Witchcraft',
+        entityType: 'innate_or_facet',
+        mappingState: 'unresolved',
+      }),
+    )
+    expect(dpClaim?.entityRefs).toContainEqual(
+      expect.objectContaining({
+        label: 'Nothl Projection',
+        canonicalName: 'dazzle_nothl_projection',
+        catalog: 'ability_tags',
+        mappingState: 'mapped',
+      }),
+    )
+    const moonGlaivesRefs = entityRefs.filter((entity) => entity.label === 'Moon Glaives')
+    expect(moonGlaivesRefs).toHaveLength(4)
+    expect(
+      moonGlaivesRefs.every(
+        (entity) => entity.mappingState === 'mapped' && entity.canonicalName === 'luna_moon_glaive',
+      ),
+    ).toBe(true)
     expect(claims.every((claim) => claim.status === 'needs_reproduction')).toBe(true)
     expect(claims.every((claim) => claim.reproductionPlan.comparisons.length >= 2)).toBe(true)
     const slardarClaim = claims.find((claim) => claim.id === 'reddit-1lhio6i-slardar-innate-scaling')
@@ -88,8 +112,8 @@ describe('validateCommunityMechanicReportDataset', () => {
     expect(reportDataset.reports.every((report) => report.reportedPatch === null)).toBe(true)
     expect(claims.find((claim) => claim.matchId === '8588700876')).toBeDefined()
     const entityRefs = claims.flatMap((claim) => claim.entityRefs)
-    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(60)
-    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(41)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(72)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(38)
   })
 
   it('rejects unsupported reported test environments', () => {

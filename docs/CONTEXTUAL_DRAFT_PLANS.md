@@ -105,7 +105,8 @@ A separate November 30, 2026 r/Abilitydraft report records claimed interactions 
 Prophet's Witchcraft innate and drafted attack-effect abilities, naming Moon Glaives, Anchor Smash,
 God's Rebuke, Jingu Mastery, Starbreaker, Frost Arrows and Impetus. The current entity catalog has
 no canonical Witchcraft innate key, so that reference remains unresolved while the named drafted
-abilities use their existing catalog keys. The report's environment and exact client patch are
+abilities use their existing catalog keys. The December 10 community report's Nothl Projection
+reference is mapped to the catalog entry `dazzle_nothl_projection`. The report's environment and exact client patch are
 unknown; all claims remain research-only and require per-attack/per-secondary-hit reproduction.
 Valve's official [7.42 gameplay update](https://www.dota2.com/newsentry/689773669992367212), dated
 November 18, 2026, introduced the Witchcraft ghost on enemy attacks. This provides version context

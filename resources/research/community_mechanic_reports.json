@@ -1200,7 +1200,9 @@
             {
               "label": "Nothl Projection",
               "entityType": "ability",
-              "mappingState": "unresolved"
+              "mappingState": "mapped",
+              "canonicalName": "dazzle_nothl_projection",
+              "catalog": "ability_tags"
             },
             {
               "label": "Other castable abilities",

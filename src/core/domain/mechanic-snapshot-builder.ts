@@ -269,8 +269,7 @@ function toModelInnate(
       fact.source.heroName === heroName &&
       fact.evidence.state === 'verified' &&
       fact.patch.verifiedFrom === patch.version &&
-      (fact.patch.verifiedThrough === undefined ||
-        fact.patch.verifiedThrough === patch.version),
+      (fact.patch.verifiedThrough === undefined || fact.patch.verifiedThrough === patch.version),
   )
   if (verified.length !== 1) {
     return {
@@ -462,11 +461,7 @@ export function buildAbilityDraftMechanicSnapshot(
             ? known(attackRange)
             : unknown('The selected model attack range is unavailable.'),
       },
-      innate: toModelInnate(
-        modelName,
-        patch,
-        input.mechanicFacts?.getHeroModelFacts?.(modelName),
-      ),
+      innate: toModelInnate(modelName, patch, input.mechanicFacts?.getHeroModelFacts?.(modelName)),
     }
   } else {
     model = unknownModel(

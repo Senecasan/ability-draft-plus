@@ -80,7 +80,9 @@ function assertNeed(need: TeamNeed): void {
   if (need.anyOf.length === 0 || need.anyOf.some((group) => group.length === 0)) {
     throw new Error('Team need must define non-empty tag requirements: ' + need.key)
   }
-  if (need.anyOf.some((group) => group.some((tag) => typeof tag !== 'string' || tag.length === 0))) {
+  if (
+    need.anyOf.some((group) => group.some((tag) => typeof tag !== 'string' || tag.length === 0))
+  ) {
     throw new Error('Team need contains an invalid tag: ' + need.key)
   }
   if (need.targetCount !== undefined &&

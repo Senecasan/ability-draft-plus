@@ -143,9 +143,15 @@ describe('schema-v2 recommendation profile index', () => {
         vocabulary: [],
         profiles: [
           {
-            abilityId: 'candidate',
+            abilityId: 'bad_review',
             abilityDraftAvailability: 'unknown',
             review: { status: 'reviewed', confidence: 'high', reviewedPatch: null },
+            profile: { tags: [] },
+          },
+          {
+            abilityId: 'candidate',
+            abilityDraftAvailability: 'unknown',
+            review: reviewed,
             profile: { tags: [] },
           },
           {
@@ -160,7 +166,8 @@ describe('schema-v2 recommendation profile index', () => {
       manifest: currentManifest,
     })
 
-    expect(index?.abilityProfiles.has('candidate')).toBe(false)
+    expect(index?.abilityProfiles.has('bad_review')).toBe(false)
+    expect(index?.abilityProfiles.has('candidate')).toBe(true)
     expect(index?.diagnostics.invalidAbilityProfileCount).toBe(2)
   })
 

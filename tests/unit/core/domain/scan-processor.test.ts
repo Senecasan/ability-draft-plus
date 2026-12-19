@@ -507,6 +507,70 @@ describe('processScanResults', () => {
       expect(output.overlayPayload).not.toHaveProperty('recommendationShadow')
     })
 
+    it('passes only confirmed local GSI upgrades to upgrade-gated shadow requirements', () => {
+      const input = makeInitialScanInput()
+      const initial = processScanResults(input)
+      const abilityProfiles = new Map<string, RecommendationAbilityProfile>()
+      for (const abilityId of Object.keys(abilityDb)) {
+        abilityProfiles.set(abilityId, {
+          abilityId,
+          abilityDraftAvailability: 'unknown',
+          review: {
+            status: 'reviewed',
+            confidence: 'high',
+            reviewedPatch: '7.42a',
+          },
+          profile:
+            abilityId === 'fireball'
+              ? {
+                  tags: ['reposition_ally'],
+                  viaUpgrade: { reposition_ally: 'shard' },
+                }
+              : abilityId === 'ice_blast'
+                ? { tags: ['nuke'], requires: ['tag:reposition_ally'] }
+                : { tags: [] },
+        })
+      }
+      const recommendationProfiles = {
+        abilityProfiles,
+        heroProfiles: new Map<string, RecommendationHeroProfile>(),
+        diagnostics: {
+          abilityProfileCount: abilityProfiles.size,
+          heroProfileCount: 0,
+          invalidAbilityProfileCount: 0,
+          invalidHeroProfileCount: 0,
+          unknownTagCount: 0,
+        },
+      }
+      const state = {
+        ...initial.updatedState,
+        mySelectedSpotHeroOrder: 0,
+        selectedAbilitiesCache: [makeScanResult('fireball', 0, 0, false)],
+      }
+      const base = {
+        ...input,
+        rawResults: [],
+        isInitialScan: false,
+        state,
+        deps: { ...mockDeps, recommendationProfiles },
+      }
+      const withoutUpgrade = processScanResults(base)
+      const withShard = processScanResults({ ...base, ownedUpgrades: ['shard'] })
+
+      expect(withoutUpgrade.recommendationShadow.blockedCandidates).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            abilityId: 'ice_blast',
+            blockedReasons: expect.arrayContaining(['unmet_requirement:tag:reposition_ally']),
+          }),
+        ]),
+      )
+      expect(withShard.recommendationShadow.blockedCandidates).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ abilityId: 'ice_blast' })]),
+      )
+      expect(withShard.recommendationShadow.shadowTopPickIds).toContain('ice_blast')
+    })
+
     it('uses OCR model assignments when building the scan runtime context', () => {
       const input = makeInitialScanInput()
       input.isInitialScan = false

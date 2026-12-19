@@ -1540,6 +1540,55 @@ describe('directed cross-model interaction scopes', () => {
     })
   })
 
+  it.each(['team', 'all'] as const)(
+    'requires a known team side for the source actor in %s scope',
+    (interactionScope) => {
+      const rule: InnateRule = {
+        ...exactMatchRule,
+        heroName: 'source_model',
+        id: `known-side-${interactionScope}-rule`,
+        abilityNames: ['source_spell'],
+        interactionScope,
+      }
+      const sourceContext: InnateModelContext = {
+        contextId: 'source-seat',
+        heroName: 'source_model',
+        ownerSide: 'unknown',
+        ownerId: 'source-seat',
+        ownerRole: 'self',
+        candidateAbilityNames: ['source_spell'],
+        draftedAbilityNames: [],
+      }
+      const candidates = [{ abilityName: 'source_spell', displayName: 'Source Spell' }]
+
+      expect(
+        evaluateInnateModelMatrix({
+          modelContexts: [sourceContext],
+          candidates,
+          rules: [rule],
+        }),
+      ).toEqual([])
+
+      const knownSideContext: InnateModelContext = {
+        ...sourceContext,
+        ownerSide: 'friendly',
+      }
+      const knownSideMatches = evaluateInnateModelMatrix({
+        modelContexts: [knownSideContext],
+        candidates,
+        rules: [rule],
+      })
+
+      expect(knownSideMatches).toHaveLength(1)
+      expect(knownSideMatches[0]).toMatchObject({
+        ruleId: `known-side-${interactionScope}-rule`,
+        modelContextId: 'source-seat',
+        affectedContextId: 'source-seat',
+        ownerRole: 'self',
+      })
+    },
+  )
+
   it('routes team and opponent model effects to the correct ability owners', () => {
     const teamRule: InnateRule = {
       ...exactMatchRule,

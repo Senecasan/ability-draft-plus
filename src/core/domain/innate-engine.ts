@@ -408,7 +408,6 @@ function canModelInteractWithTarget(
   const targetId = getInnateModelContextId(target)
   const sameActor = sourceId === targetId
   if (scope === 'owner') return sameActor
-  if (sameActor) return scope === 'team' || scope === 'all'
 
   const sourceSide = source.ownerSide
   const targetSide = target.ownerSide
@@ -416,6 +415,7 @@ function canModelInteractWithTarget(
     (sourceSide === 'friendly' || sourceSide === 'enemy') &&
     (targetSide === 'friendly' || targetSide === 'enemy')
   if (!sidesKnown) return false
+  if (sameActor) return scope === 'team' || scope === 'all'
   if (scope === 'team' || scope === 'teammates') return sourceSide === targetSide
   if (scope === 'opponents') return sourceSide !== targetSide
   return scope === 'all'

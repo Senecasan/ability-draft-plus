@@ -34,6 +34,7 @@ export const HERO_MODEL_MECHANIC_FACTS = [
       scope: 'created_units',
       ownership: 'caster_created',
       unitTypes: ['illusion', 'hero_illusion', 'strong_illusion'],
+      copySources: ['caster', 'ally_heroes'],
     },
     effects: [
       {
@@ -43,6 +44,7 @@ export const HERO_MODEL_MECHANIC_FACTS = [
           scope: 'created_units',
           ownership: 'caster_created',
           unitTypes: ['illusion', 'hero_illusion', 'strong_illusion'],
+          copySources: ['caster', 'ally_heroes'],
         },
         notes:
           'Illusory Armaments applies its damage-floor behavior to eligible Phantom Lancer illusions. The numeric floor is intentionally omitted because this fact records the interaction, not a separately validated magnitude.',
@@ -71,6 +73,7 @@ export const HERO_MODEL_MECHANIC_FACTS = [
       scope: 'created_units',
       ownership: 'caster_created',
       unitTypes: ['illusion', 'hero_illusion', 'strong_illusion'],
+      copySources: ['target'],
     },
     effects: [
       {
@@ -80,6 +83,7 @@ export const HERO_MODEL_MECHANIC_FACTS = [
           scope: 'created_units',
           ownership: 'caster_created',
           unitTypes: ['illusion', 'hero_illusion', 'strong_illusion'],
+          copySources: ['target'],
         },
         notes:
           'Illusory Armaments applies its damage-floor behavior to eligible Phantom Lancer illusions. The numeric floor is intentionally omitted because this fact records the interaction, not a separately validated magnitude.',
@@ -111,6 +115,7 @@ export const HERO_MODEL_MECHANIC_FACTS = [
       scope: 'created_units',
       ownership: 'caster_created',
       unitTypes: ['illusion', 'hero_illusion', 'strong_illusion'],
+      copySources: ['caster', 'enemy_heroes', 'enemy_heroes_crossing_wall'],
     },
     effects: [
       {
@@ -120,6 +125,7 @@ export const HERO_MODEL_MECHANIC_FACTS = [
           scope: 'created_units',
           ownership: 'caster_created',
           unitTypes: ['illusion', 'hero_illusion', 'strong_illusion'],
+          copySources: ['caster', 'enemy_heroes', 'enemy_heroes_crossing_wall'],
         },
         notes:
           'Dark Unity increases damage for Terrorblade-created illusions, including enemy-hero copies produced by Reflection. The numeric bonus is intentionally omitted.',

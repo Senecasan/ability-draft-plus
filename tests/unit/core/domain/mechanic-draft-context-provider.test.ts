@@ -1,11 +1,29 @@
 import { describe, expect, it } from 'vitest'
+import mechanicFactData from '../../../../resources/data/mechanic_facts.json'
 import type { AbilityDetail, ScanResult, SlotCoordinate } from '@shared/types'
 import type { IdentifiedHeroModel, MechanicFactsLookup } from '@core/domain/types'
-import type { MechanicalFact } from '@core/domain/mechanic-fact-model'
+import type { MechanicFactDataset, MechanicalFact } from '@core/domain/mechanic-fact-model'
+import type { CurrentDotaPatchSnapshot } from '@core/domain/current-dota-patch'
+import { createMechanicFactDatasetLookup } from '@core/domain/mechanic-fact-dataset-provider'
 import { buildRuntimeMechanicDraftContext } from '@core/domain/mechanic-draft-context-provider'
 import { buildAbilityDraftMechanicSnapshot } from '@core/domain/mechanic-snapshot-builder'
 import { adaptAbilityInteractionRule } from '@core/domain/ability-interaction-fact-adapter'
 import { ABILITY_INTERACTION_RULES } from '@core/domain/ability-interaction-rules'
+
+const CURRENT_PATCH_SNAPSHOT: CurrentDotaPatchSnapshot = {
+  state: 'known',
+  version: '7.42a',
+  title: '7.42a Gameplay Patch',
+  publishedAt: '2026-11-24T00:00:00.000Z',
+  sourceUrl: 'https://www.dota2.com/newsentry/689774670193362169',
+  fetchedAt: '2026-12-19T00:00:00.000Z',
+  source: 'steam-news',
+}
+
+const CANONICAL_MECHANIC_FACTS = createMechanicFactDatasetLookup(
+  mechanicFactData as unknown as MechanicFactDataset,
+  () => CURRENT_PATCH_SNAPSHOT,
+).lookup
 
 function scanSlot(
   heroOrder: number,
@@ -82,7 +100,7 @@ function model(heroOrder = 2, heroName = 'phantomlancer', dbHeroId = 42): Identi
   return {
     heroOrder,
     heroName,
-    heroDisplayName: heroName === 'phantomlancer' ? 'Phantom Lancer' : 'Naga Siren',
+    heroDisplayName: heroName === 'phantomlancer' ? 'Phantom Lancer' : heroName,
     dbHeroId,
     winrate: null,
     highSkillWinrate: null,
@@ -125,7 +143,13 @@ function baseInput(
 
 function buildTypedSnapshot(
   names: readonly (string | null)[],
-  options: { ambiguousSlots?: readonly number[]; withModel?: boolean; patchKnown?: boolean } = {},
+  options: {
+    ambiguousSlots?: readonly number[]
+    withModel?: boolean
+    patchKnown?: boolean
+    modelHeroName?: string
+    mechanicFacts?: MechanicFactsLookup
+  } = {},
 ): ReturnType<typeof buildAbilityDraftMechanicSnapshot> {
   const selectedAbilitySlotCoords: SlotCoordinate[] = Array.from({ length: 4 }, (_, index) => ({
     x: index * 100 + 10,
@@ -191,7 +215,9 @@ function buildTypedSnapshot(
   return buildAbilityDraftMechanicSnapshot({
     selectedAbilities,
     selectedAbilitySlotCoords,
-    identifiedHeroModels: withModel ? [model()] : [],
+    identifiedHeroModels: withModel
+      ? [model(2, options.modelHeroName ?? 'phantomlancer')]
+      : [],
     mySelectedSpotHeroOrder: 0,
     mySelectedModelDbHeroId: withModel ? 42 : null,
     mySelectedModelHeroOrder: withModel ? 2 : null,
@@ -204,10 +230,11 @@ function buildTypedSnapshot(
       }),
     },
     abilityDetails,
-    mechanicFacts: {
-      getCurrentPatchSnapshot: () => currentPatch,
-      getHeroModelFacts: () => [],
-    },
+    mechanicFacts:
+      options.mechanicFacts ?? {
+        getCurrentPatchSnapshot: () => currentPatch,
+        getHeroModelFacts: () => [],
+      },
   })
 }
 
@@ -698,5 +725,121 @@ describe('buildRuntimeMechanicDraftContext', () => {
     expect(result.context.patch.state).toBe('unknown')
     expect(self?.modelName.state).toBe('unknown')
     expect(self?.pickedAbilityNames).toEqual(['snapshot_pick'])
+  })
+
+  it('composes Phantom Lancer target-copy innates with Disruption, but not Reflection', () => {
+    const compose = (abilityName: string) =>
+      buildRuntimeMechanicDraftContext(
+        baseInput({
+          mechanicSnapshot: buildTypedSnapshot([null, null, null, null], {
+            modelHeroName: 'phantomlancer',
+            mechanicFacts: CANONICAL_MECHANIC_FACTS,
+          }),
+          selectedAbilities: seatScan(),
+          standard: [scanSlot(0, 0, abilityName)],
+          facts: CANONICAL_MECHANIC_FACTS,
+        }),
+      )
+
+    const disruption = compose('shadow_demon_disruption')
+    const disruptionMatch = disruption.composition.plans
+      .flatMap((plan) => plan.matches)
+      .find(
+        (match) =>
+          match.kind === 'unit_recipient' &&
+          match.sourceAbilityName === 'shadow_demon_disruption' &&
+          match.candidateAbilityName === 'phantomlancer_illusory_armaments',
+      )
+    expect(disruptionMatch?.confidence).toBe('possible')
+    expect(disruptionMatch?.conditions).toContainEqual({
+      kind: 'target_hero_model',
+      heroName: 'phantomlancer',
+      state: 'required',
+    })
+
+    const reflection = compose('terrorblade_reflection')
+    expect(
+      reflection.composition.plans.flatMap((plan) => plan.matches).some(
+        (match) =>
+          match.kind === 'unit_recipient' &&
+          match.sourceAbilityName === 'terrorblade_reflection' &&
+          match.candidateAbilityName === 'phantomlancer_illusory_armaments',
+      ),
+    ).toBe(false)
+  })
+
+  it('composes Terrorblade Reflection and Beastmaster controlled summons with their own model mechanics', () => {
+    const compose = (modelHeroName: string, abilityName: string) =>
+      buildRuntimeMechanicDraftContext(
+        baseInput({
+          mechanicSnapshot: buildTypedSnapshot([null, null, null, null], {
+            modelHeroName,
+            mechanicFacts: CANONICAL_MECHANIC_FACTS,
+          }),
+          selectedAbilities: seatScan(),
+          standard: [scanSlot(0, 0, abilityName)],
+          facts: CANONICAL_MECHANIC_FACTS,
+        }),
+      )
+
+    const reflection = compose('terrorblade', 'terrorblade_reflection')
+    expect(
+      reflection.composition.plans.flatMap((plan) => plan.matches).some(
+        (match) =>
+          match.kind === 'unit_recipient' &&
+          match.sourceAbilityName === 'terrorblade_reflection' &&
+          match.candidateAbilityName === 'terrorblade_dark_unity' &&
+          match.confidence === 'possible',
+      ),
+    ).toBe(true)
+
+    const beastmaster = compose('beastmaster', 'beastmaster_summon_razorback')
+    expect(
+      beastmaster.composition.plans.flatMap((plan) => plan.matches).some(
+        (match) =>
+          match.kind === 'unit_recipient' &&
+          match.sourceAbilityName === 'beastmaster_summon_razorback' &&
+          match.candidateAbilityName === 'beastmaster_inner_beast' &&
+          match.confidence === 'possible',
+      ),
+    ).toBe(true)
+  })
+
+  it('matches Sticky Napalm to Flamebreak by exact requirement and rejects Macropyre and missing Liquid Frost facts', () => {
+    const compose = (pickedAbilityName: string) =>
+      buildRuntimeMechanicDraftContext(
+        baseInput({
+          mechanicSnapshot: buildTypedSnapshot(
+            [pickedAbilityName, null, null, null],
+            { withModel: false, mechanicFacts: CANONICAL_MECHANIC_FACTS },
+          ),
+          selectedAbilities: seatScan({ 0: { 0: pickedAbilityName } }),
+          standard: [scanSlot(0, 0, 'batrider_flamebreak')],
+          facts: CANONICAL_MECHANIC_FACTS,
+        }),
+      )
+
+    const stickyNapalm = compose('batrider_sticky_napalm')
+    expect(
+      stickyNapalm.composition.plans.flatMap((plan) => plan.matches).some(
+        (match) =>
+          match.kind === 'ability_dependency' &&
+          match.sourceAbilityName === 'batrider_sticky_napalm' &&
+          match.candidateAbilityName === 'batrider_flamebreak' &&
+          match.requiredAbilityName === 'batrider_sticky_napalm' &&
+          match.confidence === 'possible',
+      ),
+    ).toBe(true)
+
+    const macropyre = compose('jakiro_macropyre')
+    expect(
+      macropyre.composition.plans.flatMap((plan) => plan.matches).some(
+        (match) =>
+          match.kind === 'ability_dependency' &&
+          match.sourceAbilityName === 'jakiro_macropyre' &&
+          match.candidateAbilityName === 'batrider_flamebreak',
+      ),
+    ).toBe(false)
+    expect(CANONICAL_MECHANIC_FACTS.getAbilityFacts?.('jakiro_liquid_frost')).toBeUndefined()
   })
 })

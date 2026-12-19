@@ -234,6 +234,24 @@ function validateTarget(value: unknown, path: string, issues: MechanicFactValida
       })
     }
   }
+  if (value.copySources !== undefined) {
+    const allowedCopySources = [
+      'caster',
+      'target',
+      'ally_heroes',
+      'enemy_heroes',
+      'enemy_heroes_crossing_wall',
+    ]
+    if (!Array.isArray(value.copySources) || value.copySources.length === 0) {
+      addError(issues, `${path}.copySources`, 'copySources must be a non-empty array.')
+    } else {
+      value.copySources.forEach((copySource, index) => {
+        if (typeof copySource !== 'string' || !allowedCopySources.includes(copySource)) {
+          addError(issues, `${path}.copySources[${index}]`, 'Unknown illusion copy source.')
+        }
+      })
+    }
+  }
   for (const key of ['heroOnly', 'buildingOnly'] as const) {
     if (value[key] !== undefined && typeof value[key] !== 'boolean') {
       addError(issues, `${path}.${key}`, `${key} must be boolean.`)

@@ -144,6 +144,15 @@ export interface InnateAbilityMechanic {
   kind: AbilityMechanicKind
   /** Which unit is copied; this is not the same as who controls the illusion. */
   copySource?: IllusionCopySource
+  /** Explicit controller of a created unit; omitted remains unknown. */
+  unitOwnership?:
+    | 'caster'
+    | 'caster_controlled'
+    | 'caster_created'
+    | 'target'
+    | 'target_controlled'
+    | 'neutral'
+    | 'unknown'
   /** Team of the target for copy or damage mechanics. */
   targetTeam?: IllusionTargetTeam
   /** Strength of the dispel supplied by this ability mechanic. */
@@ -287,6 +296,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
       {
         kind: 'illusion',
         copySource: 'target',
+        unitOwnership: 'caster_created',
         targetTeam: 'ally_or_enemy',
         trigger: 'cast',
         verifiedPatch: '7.42a',
@@ -339,6 +349,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
       {
         kind: 'illusion',
         copySource: 'enemy_heroes',
+        unitOwnership: 'caster_created',
         targetTeam: 'enemy',
         trigger: 'cast',
         verifiedPatch: '7.42a',

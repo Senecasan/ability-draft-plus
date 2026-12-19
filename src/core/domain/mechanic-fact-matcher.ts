@@ -7,6 +7,7 @@ import type {
   MechanicEffect,
   MechanicFactDataset,
   MechanicTargetSelector,
+  MechanicUnitCopySource,
   MechanicUnitOwnership,
   MechanicUnitType,
   MechanicTargetTeam,
@@ -31,6 +32,7 @@ export type MechanicInteractionKind =
   | 'status_follow_up'
   | 'dispel_counter'
   | 'unit_recipient'
+  | 'ability_dependency'
   | 'event_reaction'
 
 export type MechanicMatchConfidence = 'verified' | 'conditional' | 'possible'
@@ -61,6 +63,7 @@ export interface MechanicFactMatch {
   damageType?: string
   damageMechanism?: string
   requiredTargetStatusIds?: readonly string[]
+  requiredAbilityName?: string
   excludedDamageProperties?: readonly AbilityDamageEventProperty[]
 }
 
@@ -298,6 +301,44 @@ function statusMatchesRelationship(
   )
 }
 
+function matchAbilityDependencies(
+  source: MechanicFactBinding,
+  candidate: MechanicFactBinding,
+  patchUnknown: boolean,
+): MechanicFactMatch[] {
+  const sourceAbilityName = source.fact.source.name
+  const requiredByRelationship = (candidate.fact.relationships ?? []).some(
+    (relationship) =>
+      relationship.kind === 'requires' &&
+      relationship.targetAbilityName === sourceAbilityName,
+  )
+  const requiredByCondition = (candidate.fact.conditions ?? []).some(
+    (condition) =>
+      condition.kind === 'ability' &&
+      condition.state === 'required' &&
+      condition.abilityName === sourceAbilityName,
+  )
+  if (!requiredByRelationship && !requiredByCondition) return []
+
+  const conditions = collectConditions([source, candidate])
+  return [
+    {
+      id: `ability_dependency:${source.fact.id}:${candidate.fact.id}:${sourceAbilityName}`,
+      kind: 'ability_dependency',
+      sourceFactId: source.fact.id,
+      candidateFactId: candidate.fact.id,
+      sourceAbilityName,
+      candidateAbilityName: candidate.fact.source.name,
+      ...ownerMetadata(source, candidate),
+      confidence: confidenceFor([source, candidate], conditions, patchUnknown),
+      reason: `Candidate explicitly requires the drafted ability ${sourceAbilityName}.`,
+      evidenceUrls: evidenceUrls([source, candidate]),
+      conditions,
+      requiredAbilityName: sourceAbilityName,
+    },
+  ]
+}
+
 function matchStatusFollowUps(
   source: MechanicFactBinding,
   candidate: MechanicFactBinding,
@@ -435,7 +476,17 @@ function selectorAcceptsUnit(
   selector: MechanicTargetSelector,
   unitType: MechanicUnitType,
   ownership: MechanicUnitOwnership | undefined,
+  copySource: MechanicUnitCopySource | undefined,
 ): boolean {
+  if (
+    (selector.copySources?.length ?? 0) > 0 &&
+    (copySource === undefined ||
+      copySource === 'unknown' ||
+      !selector.copySources!.includes(copySource as Exclude<MechanicUnitCopySource, 'unknown'>))
+  ) {
+    return false
+  }
+
   const hasExplicitUnitTypes = (selector.unitTypes?.length ?? 0) > 0
   let matchesUnit = hasExplicitUnitTypes ? selector.unitTypes!.includes(unitType) : false
 
@@ -469,7 +520,15 @@ function matchUnitRecipients(
   for (const { created } of createdUnits) {
     for (const effect of recipientEffects) {
       const selector = getEffectTarget(effect, candidate.fact)
-      if (!selector || !selectorAcceptsUnit(selector, created.unitType, created.ownership)) {
+      if (
+        !selector ||
+        !selectorAcceptsUnit(
+          selector,
+          created.unitType,
+          created.ownership,
+          created.copySource,
+        )
+      ) {
         continue
       }
 
@@ -708,6 +767,7 @@ export function matchMechanicFactInteractions(
       const patchUnknown =
         hasUnknownPatchBound(source, input.patch) || hasUnknownPatchBound(candidate, input.patch)
       output.push(
+        ...matchAbilityDependencies(source, candidate, patchUnknown),
         ...matchStatusFollowUps(source, candidate, patchUnknown),
         ...matchDispelCounters(source, candidate, patchUnknown),
         ...matchUnitRecipients(source, candidate, patchUnknown),

@@ -299,11 +299,15 @@ export interface MechanicPatchRange {
   verifiedThrough?: string
 }
 
+export type MechanicUnitCopySource = IllusionCopySource | 'unknown'
+
 export interface MechanicTargetSelector {
   team?: MechanicTargetTeam
   scope?: MechanicTargetScope
   unitTypes?: readonly MechanicUnitType[]
   ownership?: MechanicUnitOwnership
+  /** Restrict created-illusion interactions to explicitly reviewed copy sources. */
+  copySources?: readonly IllusionCopySource[]
   heroOnly?: boolean
   buildingOnly?: boolean
 }
@@ -412,13 +416,7 @@ export interface MechanicEffect {
   unitCreation?: {
     unitType: MechanicUnitType
     ownership?: MechanicUnitOwnership
-    copySource?:
-      | 'caster'
-      | 'target'
-      | 'ally_heroes'
-      | 'enemy_heroes'
-      | 'enemy_heroes_crossing_wall'
-      | 'unknown'
+    copySource?: MechanicUnitCopySource
     strong?: boolean
   }
   /** Explicit state transition for a named toggle/form transformation. */

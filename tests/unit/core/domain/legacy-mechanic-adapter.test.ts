@@ -211,6 +211,31 @@ describe('adaptLegacyAbilityMechanics', () => {
     expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [fact] }).valid).toBe(true)
   })
 
+  it('preserves explicitly reviewed illusion ownership separately from the copy source', () => {
+    const [fact] = adaptLegacyAbilityMechanics('shadow_demon_disruption', [
+      {
+        kind: 'illusion',
+        trigger: 'cast',
+        unitType: 'illusion',
+        unitOwnership: 'caster_created',
+        copySource: 'target',
+        availableInAbilityDraft: true,
+        verifiedPatch: '7.42a',
+        evidence: 'https://liquipedia.net/dota2/Shadow_Demon — Disruption creates target-copy illusions controlled by its caster.',
+      },
+    ])
+
+    expect(fact.effects[0]).toMatchObject({
+      kind: 'unit_creation',
+      unitCreation: {
+        unitType: 'illusion',
+        ownership: 'caster_created',
+        copySource: 'target',
+      },
+    })
+    expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [fact] }).valid).toBe(true)
+  })
+
   it('preserves Ability Draft, model and upgrade gates as independent conditions', () => {
     const mechanics: InnateAbilityMechanic[] = [
       {

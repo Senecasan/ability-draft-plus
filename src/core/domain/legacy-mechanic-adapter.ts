@@ -244,13 +244,12 @@ export function adaptLegacyAbilityMechanics(
               : 'illusion'
           : undefined)
       if (unitType) {
+        const unitOwnership = mechanic.unitOwnership ?? ownershipForUnitType(unitType)
         effects.push({
           kind: 'unit_creation',
           unitCreation: {
             unitType,
-            ...(ownershipForUnitType(unitType)
-              ? { ownership: ownershipForUnitType(unitType) }
-              : {}),
+            ...(unitOwnership ? { ownership: unitOwnership } : {}),
             ...(mechanic.copySource ? { copySource: mechanic.copySource } : {}),
             ...(mechanic.strong !== undefined ? { strong: mechanic.strong } : {}),
           },

@@ -251,6 +251,99 @@ describe('matchMechanicFactInteractions', () => {
     })
   })
 
+  it('restricts illusion recipient matches to the explicitly selected copy source', () => {
+    const disruption = fact('disruption', 'shadow_demon_disruption', {
+      effects: [
+        {
+          kind: 'unit_creation',
+          unitCreation: {
+            unitType: 'illusion',
+            ownership: 'caster_created',
+            copySource: 'target',
+          },
+        },
+      ],
+    })
+    const reflection = fact('reflection', 'terrorblade_reflection', {
+      effects: [
+        {
+          kind: 'unit_creation',
+          unitCreation: {
+            unitType: 'illusion',
+            ownership: 'caster_created',
+            copySource: 'enemy_heroes',
+          },
+        },
+      ],
+    })
+    const targetCopyInnate = fact('pl-target-copy-innate', 'phantomlancer_illusory_armaments', {
+      source: {
+        kind: 'hero_innate',
+        name: 'phantomlancer_illusory_armaments',
+        heroName: 'phantomlancer',
+      },
+      conditions: [
+        { kind: 'hero_model', heroName: 'phantomlancer', state: 'required' },
+        { kind: 'target_hero_model', heroName: 'phantomlancer', state: 'required' },
+      ],
+      effects: [
+        {
+          kind: 'attack_damage',
+          target: {
+            team: 'ally',
+            scope: 'created_units',
+            ownership: 'caster_created',
+            unitTypes: ['illusion'],
+            copySources: ['target'],
+          },
+        },
+      ],
+    })
+
+    const matches = matchMechanicFactInteractions({
+      sourceFacts: [binding(disruption), binding(reflection)],
+      candidateFacts: [binding(targetCopyInnate)],
+      patch: '7.42a',
+    })
+
+    expect(matches).toHaveLength(1)
+    expect(matches[0]).toMatchObject({
+      kind: 'unit_recipient',
+      sourceAbilityName: 'shadow_demon_disruption',
+      candidateAbilityName: 'phantomlancer_illusory_armaments',
+      confidence: 'conditional',
+    })
+    expect(matches[0].conditions).toContainEqual({
+      kind: 'target_hero_model',
+      heroName: 'phantomlancer',
+      state: 'required',
+    })
+  })
+
+  it('matches an exact required drafted ability and rejects unrelated ability names', () => {
+    const stickyNapalm = fact('sticky-napalm', 'batrider_sticky_napalm')
+    const flamebreak = fact('flamebreak', 'batrider_flamebreak', {
+      abilityDraftAvailability: 'unknown',
+      relationships: [{ kind: 'requires', targetAbilityName: 'batrider_sticky_napalm' }],
+    })
+    const macropyre = fact('macropyre', 'jakiro_macropyre')
+
+    const matches = matchMechanicFactInteractions({
+      sourceFacts: [binding(stickyNapalm), binding(macropyre)],
+      candidateFacts: [binding(flamebreak)],
+      patch: '7.42a',
+    })
+
+    expect(matches).toHaveLength(1)
+    expect(matches[0]).toMatchObject({
+      kind: 'ability_dependency',
+      sourceAbilityName: 'batrider_sticky_napalm',
+      candidateAbilityName: 'batrider_flamebreak',
+      requiredAbilityName: 'batrider_sticky_napalm',
+      confidence: 'possible',
+    })
+  })
+
   it('matches source damage events only with exact attribution and compatible delivery', () => {
     const source = fact('periodic-damage', 'test_periodic_damage', {
       effects: [{ kind: 'damage', damage }],

@@ -188,6 +188,18 @@ const abilityDb: Record<string, AbilityDetail> = {
     isUltimate: false,
     abilityOrder: 2,
   },
+  chaos_knight_phantasm: {
+    abilityId: 13,
+    name: 'chaos_knight_phantasm',
+    displayName: 'Phantasm',
+    heroId: 7,
+    winrate: 0.53,
+    highSkillWinrate: 0.55,
+    pickRate: 9,
+    hsPickRate: 8,
+    isUltimate: true,
+    abilityOrder: 3,
+  },
   naga_siren_mirror_image: {
     abilityId: 6,
     name: 'naga_siren_mirror_image',

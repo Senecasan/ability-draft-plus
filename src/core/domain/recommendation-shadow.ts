@@ -31,6 +31,7 @@ export interface RecommendationShadowReport {
   status: 'ready' | 'disabled'
   disabledReason?: 'profile_index_unavailable' | 'my_spot_unknown'
   coverage: {
+    currentPatch: string | null
     poolAbilityCount: number
     candidateCount: number
     candidatesWithProfiles: number
@@ -41,6 +42,8 @@ export interface RecommendationShadowReport {
     heroProfileCount: number
     invalidAbilityProfileCount: number
     invalidHeroProfileCount: number
+    staleAbilityProfileCount: number
+    staleHeroProfileCount: number
     unknownTagCount: number
   }
   legacyTopPickId: string | null
@@ -286,6 +289,7 @@ function disabledReport(
     status: 'disabled',
     disabledReason: reason,
     coverage: {
+      currentPatch: profileIndex?.currentPatch ?? null,
       poolAbilityCount: 0,
       candidateCount: 0,
       candidatesWithProfiles: 0,
@@ -296,6 +300,8 @@ function disabledReport(
       heroProfileCount: diagnostics?.heroProfileCount ?? 0,
       invalidAbilityProfileCount: diagnostics?.invalidAbilityProfileCount ?? 0,
       invalidHeroProfileCount: diagnostics?.invalidHeroProfileCount ?? 0,
+      staleAbilityProfileCount: diagnostics?.staleAbilityProfileCount ?? 0,
+      staleHeroProfileCount: diagnostics?.staleHeroProfileCount ?? 0,
       unknownTagCount: diagnostics?.unknownTagCount ?? 0,
     },
     legacyTopPickId: null,
@@ -419,6 +425,7 @@ export function buildRecommendationShadow(args: {
   return {
     status: 'ready',
     coverage: {
+      currentPatch: profileIndex.currentPatch,
       poolAbilityCount: context.poolAbilityIds.length,
       candidateCount: args.candidates.length,
       candidatesWithProfiles: args.candidates.filter((candidate) =>
@@ -433,6 +440,8 @@ export function buildRecommendationShadow(args: {
       heroProfileCount: profileIndex.diagnostics.heroProfileCount,
       invalidAbilityProfileCount: profileIndex.diagnostics.invalidAbilityProfileCount,
       invalidHeroProfileCount: profileIndex.diagnostics.invalidHeroProfileCount,
+      staleAbilityProfileCount: profileIndex.diagnostics.staleAbilityProfileCount,
+      staleHeroProfileCount: profileIndex.diagnostics.staleHeroProfileCount,
       unknownTagCount: profileIndex.diagnostics.unknownTagCount,
     },
     legacyTopPickId,

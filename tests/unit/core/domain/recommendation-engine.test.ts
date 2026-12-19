@@ -189,6 +189,23 @@ describe('patch-resilient recommendation engine', () => {
     expect(result.recommended?.warnings).toContain('requires_not_used_until_patch_review')
   })
 
+  it('treats requires entries as alternatives rather than an AND-list', () => {
+    const ability = abilityProfile('candidate_a', ['nuke'], {
+      review: { status: 'reviewed', confidence: 'high', reviewedPatch: '7.42a' },
+      profile: { tags: ['nuke'], requires: ['missing_enabler', 'available_enabler'] },
+    })
+    const result = recommendNextPick({
+      candidates: [candidate('candidate_a')],
+      abilityProfiles: new Map([['candidate_a', ability]]),
+      heroProfiles: new Map(),
+      context: context({
+        poolAbilityIds: ['candidate_a', 'available_enabler'],
+      }),
+    })
+    expect(result.recommended?.eligible).toBe(true)
+    expect(result.recommended?.blockedReasons).toEqual([])
+  })
+
   it('only uses exact deny-combos after current-patch review', () => {
     const migrated = abilityProfile('candidate_a', ['good_deny'], {
       profile: { tags: ['good_deny'], combos: ['enemy_spell'] },

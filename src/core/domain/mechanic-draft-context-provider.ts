@@ -132,7 +132,10 @@ function resolveModelName(
     model = poolModels[0]
   } else if (actorRole === 'self' && input.mySelectedModelDbHeroId !== null) {
     const ownModels = input.identifiedHeroModels.filter(
-      (candidate) => candidate.dbHeroId === input.mySelectedModelDbHeroId,
+      (candidate) =>
+        candidate.dbHeroId === input.mySelectedModelDbHeroId &&
+        (input.mySelectedModelHeroOrder === null ||
+          candidate.heroOrder === input.mySelectedModelHeroOrder),
     )
     if (ownModels.length !== 1) {
       return {

@@ -30,7 +30,7 @@ function isNonEmptyString(value: unknown): value is string {
 }
 
 function isIsoDate(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
   const parsed = new Date(value + 'T00:00:00.000Z')
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
 }
@@ -122,18 +122,21 @@ function validateEntityReference(
   }
 
   if (value.mappingState === 'mapped') {
-    if (!isNonEmptyString(value.canonicalName) || !/^[a-z0-9_]+$/.test(String(value.canonicalName))) {
-      addIssue(issues, path + '.canonicalName', 'Mapped entities require a canonical snake_case key.')
+    if (
+      !isNonEmptyString(value.canonicalName) ||
+      !/^[a-z0-9_]+$/.test(String(value.canonicalName))
+    ) {
+      addIssue(
+        issues,
+        path + '.canonicalName',
+        'Mapped entities require a canonical snake_case key.',
+      )
     }
     if (!entityCatalogs.has(String(value.catalog))) {
       addIssue(issues, path + '.catalog', 'Mapped entities require a supported project catalog.')
     }
   } else if (value.canonicalName !== undefined || value.catalog !== undefined) {
-    addIssue(
-      issues,
-      path,
-      'Unresolved entities must not contain a guessed canonical name or catalog.',
-    )
+    addIssue(issues, path, 'Unresolved entities must not contain a guessed canonical name or catalog.')
   }
 }
 
@@ -226,7 +229,11 @@ function validateClaim(
   }
   if (value.reproduction !== undefined) {
     if (value.status !== 'reproduced') {
-      addIssue(issues, path + '.reproduction', 'Reproduction details are only valid for reproduced claims.')
+      addIssue(
+        issues,
+        path + '.reproduction',
+        'Reproduction details are only valid for reproduced claims.',
+      )
     }
     validateReproduction(value.reproduction, path + '.reproduction', issues)
   }

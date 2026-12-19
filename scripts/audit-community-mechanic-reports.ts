@@ -55,9 +55,9 @@ async function main(): Promise<void> {
   const result = validateCommunityMechanicReportDataset(dataset)
 
   if (!result.valid) {
-    process.stderr.write('Community mechanic report validation failed:\\n')
+    process.stderr.write('Community mechanic report validation failed:\n')
     for (const issue of result.issues) {
-      process.stderr.write('  ' + issue.path + ': ' + issue.message + '\\n')
+      process.stderr.write('  ' + issue.path + ': ' + issue.message + '\n')
     }
     process.exitCode = 1
     return
@@ -70,14 +70,15 @@ async function main(): Promise<void> {
   )
   const unresolvedEntities = entities.filter((entity) => entity.mappingState === 'unresolved')
   const staleMappings = entities.filter(
-    (entity) => entity.mappingState === 'mapped' &&
+    (entity) =>
+      entity.mappingState === 'mapped' &&
       !isMappedEntityPresent(entity, abilityTags, heroMeta, mechanicFacts),
   )
 
   if (staleMappings.length > 0) {
-    process.stderr.write('Community entity mappings missing from project catalogs:\\n')
+    process.stderr.write('Community entity mappings missing from project catalogs:\n')
     for (const entity of staleMappings) {
-      process.stderr.write('  ' + entity.label + ' -> ' + entity.canonicalName + '\\n')
+      process.stderr.write('  ' + entity.label + ' -> ' + entity.canonicalName + '\n')
     }
     process.exitCode = 1
     return
@@ -97,20 +98,20 @@ async function main(): Promise<void> {
       withoutPatchCount +
       ' threads without a reported patch, ' +
       matchIds +
-      ' claims with a Match ID.\\n' +
+      ' claims with a Match ID.\n' +
       'Entity crosswalk: ' +
       mappedEntities.length +
       '/' +
       entities.length +
       ' entities mapped to project catalogs; ' +
       unresolvedEntities.length +
-      ' intentionally unresolved.\\n',
+      ' intentionally unresolved.\n',
   )
 }
 
 main().catch((error: unknown) => {
   process.stderr.write(
-    (error instanceof Error ? (error.stack ?? error.message) : String(error)) + '\\n',
+    (error instanceof Error ? (error.stack ?? error.message) : String(error)) + '\n',
   )
   process.exitCode = 1
 })

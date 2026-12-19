@@ -68,8 +68,8 @@ describe('validateCommunityMechanicReportDataset', () => {
     expect(reportDataset.reports.every((report) => report.reportedPatch === null)).toBe(true)
     expect(claims.find((claim) => claim.matchId === '8588700876')).toBeDefined()
     const entityRefs = claims.flatMap((claim) => claim.entityRefs)
-    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(20)
-    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(15)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'mapped')).toHaveLength(22)
+    expect(entityRefs.filter((entity) => entity.mappingState === 'unresolved')).toHaveLength(17)
   })
 
   it('rejects duplicate IDs, unsupported statuses and non-Reddit source URLs', () => {

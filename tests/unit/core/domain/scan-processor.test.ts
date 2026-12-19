@@ -13,6 +13,10 @@ import type {
   MechanicFactsLookup,
   IdentifiedHeroModel,
 } from '@core/domain/types'
+import type {
+  RecommendationAbilityProfile,
+  RecommendationHeroProfile,
+} from '@core/domain/recommendation-engine'
 import type { MechanicalFact } from '@core/domain/mechanic-fact-model'
 import {
   AGHS_STACK_BOOST,
@@ -458,6 +462,49 @@ describe('processScanResults', () => {
         patch: 'unknown',
       })
       expect(overlayPayload).not.toHaveProperty('mechanicDraftContext')
+    })
+
+    it('runs schema-v2 recommendations in shadow while preserving the legacy overlay payload', () => {
+      const input = makeInitialScanInput()
+      const initial = processScanResults(input)
+      const abilityProfiles = new Map<string, RecommendationAbilityProfile>()
+      for (const abilityId of Object.keys(abilityDb)) {
+        abilityProfiles.set(abilityId, {
+          abilityId,
+          abilityDraftAvailability: 'unknown',
+          review: {
+            status: 'reviewed',
+            confidence: 'high',
+            reviewedPatch: '7.42a',
+          },
+          profile: { tags: [] },
+        })
+      }
+      const recommendationProfiles = {
+        abilityProfiles,
+        heroProfiles: new Map<string, RecommendationHeroProfile>(),
+        diagnostics: {
+          abilityProfileCount: abilityProfiles.size,
+          heroProfileCount: 0,
+          invalidAbilityProfileCount: 0,
+          invalidHeroProfileCount: 0,
+          unknownTagCount: 0,
+        },
+      }
+
+      const output = processScanResults({
+        ...input,
+        rawResults: [],
+        isInitialScan: false,
+        state: { ...initial.updatedState, mySelectedSpotHeroOrder: 0 },
+        deps: { ...mockDeps, recommendationProfiles },
+      })
+
+      expect(output.recommendationShadow.status).toBe('ready')
+      expect(output.recommendationShadow.coverage.candidateCount).toBeGreaterThan(0)
+      expect(output.recommendationShadow.coverage.candidatesMissingProfiles).toBe(0)
+      expect(output.recommendationShadow.shadowTopPickId).not.toBeNull()
+      expect(output.overlayPayload).not.toHaveProperty('recommendationShadow')
     })
 
     it('uses OCR model assignments when building the scan runtime context', () => {

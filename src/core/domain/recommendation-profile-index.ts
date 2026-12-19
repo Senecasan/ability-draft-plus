@@ -47,16 +47,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function readNames(value: unknown): string[] | undefined {
   if (!Array.isArray(value)) return undefined
-  return [...new Set(value.filter((entry): entry is string =>
-    typeof entry === 'string' && entry.trim().length > 0,
-  ))]
+  return [
+    ...new Set(
+      value.filter(
+        (entry): entry is string => typeof entry === 'string' && entry.trim().length > 0,
+      ),
+    ),
+  ]
 }
 
 function readPositions(value: unknown): RoleMustPosition[] | undefined {
   if (!Array.isArray(value)) return undefined
-  return [...new Set(value.filter((entry): entry is RoleMustPosition =>
-    Number.isInteger(entry) && Number(entry) >= 1 && Number(entry) <= 5,
-  ))]
+  return [
+    ...new Set(
+      value.filter(
+        (entry): entry is RoleMustPosition =>
+          Number.isInteger(entry) && Number(entry) >= 1 && Number(entry) <= 5,
+      ),
+    ),
+  ]
 }
 
 function readReview(value: unknown): RecommendationAbilityProfile['review'] | null {
@@ -131,7 +140,10 @@ function readViaUpgrade(
   value: unknown,
   knownTags: ReadonlySet<string>,
   profileTags: ReadonlySet<AbilityTag>,
-): { viaUpgrade: Partial<Record<AbilityTag, UpgradeKind>> | undefined; unknownTags: number } {
+): {
+  viaUpgrade: Partial<Record<AbilityTag, UpgradeKind>> | undefined
+  unknownTags: number
+} {
   if (!isRecord(value)) return { viaUpgrade: undefined, unknownTags: 0 }
   const viaUpgrade: Partial<Record<AbilityTag, UpgradeKind>> = {}
   let unknownTags = 0
@@ -157,7 +169,11 @@ function parseAbilityProfile(
   value: unknown,
   knownTags: ReadonlySet<string>,
   currentPatch: string,
-): { profile: RecommendationAbilityProfile | null; unknownTags: number; staleReview: boolean } {
+): {
+  profile: RecommendationAbilityProfile | null
+  unknownTags: number
+  staleReview: boolean
+} {
   if (!isRecord(value) || typeof value.abilityId !== 'string' || !isRecord(value.profile)) {
     return { profile: null, unknownTags: 0, staleReview: false }
   }
@@ -203,7 +219,9 @@ function parseAbilityProfile(
         ...(requires !== undefined ? { requires } : {}),
         ...(combos !== undefined ? { combos } : {}),
         ...(withTags !== undefined ? { with: withTags } : {}),
-        ...(viaUpgrade.viaUpgrade !== undefined ? { viaUpgrade: viaUpgrade.viaUpgrade } : {}),
+        ...(viaUpgrade.viaUpgrade !== undefined
+          ? { viaUpgrade: viaUpgrade.viaUpgrade }
+          : {}),
         ...(roleMust !== undefined ? { roleMust } : {}),
         ...(roleAvoid !== undefined ? { roleAvoid } : {}),
       },
@@ -216,7 +234,11 @@ function parseAbilityProfile(
 function parseHeroProfile(
   value: unknown,
   currentPatch: string,
-): { profile: RecommendationHeroProfile | null; indexKeys: string[]; staleReview: boolean } {
+): {
+  profile: RecommendationHeroProfile | null
+  indexKeys: string[]
+  staleReview: boolean
+} {
   if (
     !isRecord(value) ||
     typeof value.heroId !== 'string' ||
@@ -227,7 +249,9 @@ function parseHeroProfile(
     return { profile: null, indexKeys: [], staleReview: false }
   }
   const sourceReview = readReview(value.review)
-  if (sourceReview === null) return { profile: null, indexKeys: [], staleReview: false }
+  if (sourceReview === null) {
+    return { profile: null, indexKeys: [], staleReview: false }
+  }
   const alignedReview = alignReviewToSnapshot(sourceReview, currentPatch)
   const attackType: HeroAttackType | null =
     value.model.attackType === 'Melee' || value.model.attackType === 'Ranged'
@@ -308,7 +332,9 @@ export function parseRecommendationProfileIndex(input: {
     currentPatch,
     diagnostics: {
       abilityProfileCount: abilityProfiles.size,
-      heroProfileCount: new Set([...heroProfiles.values()].map((profile) => profile.heroId)).size,
+      heroProfileCount: new Set(
+        [...heroProfiles.values()].map((profile) => profile.heroId),
+      ).size,
       invalidAbilityProfileCount,
       invalidHeroProfileCount,
       staleAbilityProfileCount,

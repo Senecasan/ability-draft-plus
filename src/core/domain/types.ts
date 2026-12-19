@@ -234,6 +234,8 @@ export interface MechanicFactsLookup {
   getHeroModelFacts?(heroName: string): readonly MechanicalFact[] | undefined
   /** Current Dota patch; omitted until supplied by an authoritative runtime source. */
   getCurrentPatch?(): string | null | undefined
+  /** Full authoritative patch provenance for the typed mechanic input snapshot. */
+  getCurrentPatchSnapshot?(): import('./current-dota-patch').CurrentDotaPatchSnapshot
 }
 
 export interface ScanProcessorDeps {

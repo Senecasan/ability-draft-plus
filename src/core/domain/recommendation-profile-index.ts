@@ -34,12 +34,7 @@ const PROFILE_STATUSES: ReadonlySet<string> = new Set([
   'unreviewed',
   'reviewed',
 ])
-const REVIEW_CONFIDENCES: ReadonlySet<string> = new Set([
-  'unverified',
-  'low',
-  'medium',
-  'high',
-])
+const REVIEW_CONFIDENCES: ReadonlySet<string> = new Set(['unverified', 'low', 'medium', 'high'])
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -159,10 +154,10 @@ function readViaUpgrade(
     }
     if (!profileTags.has(rawTag as AbilityTag)) continue
 
-    suppressedTags.add(rawTag as AbilityTag)
     if (rawUpgrade === 'shard' || rawUpgrade === 'scepter') {
       viaUpgrade[rawTag as AbilityTag] = rawUpgrade
     } else {
+      suppressedTags.add(rawTag as AbilityTag)
       unknownTags += 1
     }
   }
@@ -235,9 +230,7 @@ function parseAbilityProfile(
         ...(requires !== undefined ? { requires } : {}),
         ...(combos !== undefined ? { combos } : {}),
         ...(withTags !== undefined ? { with: withTags } : {}),
-        ...(viaUpgrade.viaUpgrade !== undefined
-          ? { viaUpgrade: viaUpgrade.viaUpgrade }
-          : {}),
+        ...(viaUpgrade.viaUpgrade !== undefined ? { viaUpgrade: viaUpgrade.viaUpgrade } : {}),
         ...(roleMust !== undefined ? { roleMust } : {}),
         ...(roleAvoid !== undefined ? { roleAvoid } : {}),
       },
@@ -331,10 +324,7 @@ export function parseRecommendationProfileIndex(input: {
 
   for (const entry of heroDocument.profiles) {
     const parsed = parseHeroProfile(entry, currentPatch)
-    if (
-      parsed.profile === null ||
-      parsed.indexKeys.some((key) => heroProfiles.has(key))
-    ) {
+    if (parsed.profile === null || parsed.indexKeys.some((key) => heroProfiles.has(key))) {
       invalidHeroProfileCount += 1
       continue
     }
@@ -348,9 +338,7 @@ export function parseRecommendationProfileIndex(input: {
     currentPatch,
     diagnostics: {
       abilityProfileCount: abilityProfiles.size,
-      heroProfileCount: new Set(
-        [...heroProfiles.values()].map((profile) => profile.heroId),
-      ).size,
+      heroProfileCount: new Set([...heroProfiles.values()].map((profile) => profile.heroId)).size,
       invalidAbilityProfileCount,
       invalidHeroProfileCount,
       staleAbilityProfileCount,

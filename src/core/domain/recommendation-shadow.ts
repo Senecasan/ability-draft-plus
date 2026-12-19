@@ -11,9 +11,7 @@ import type { IdentifiedHeroModel } from './types'
 import type { ModelAssignment } from './model-pick-attribution'
 import {
   recommendNextPick,
-  type RecommendationAbilityProfile,
   type RecommendationCandidateSignal,
-  type RecommendationHeroProfile,
   type TeamNeed,
 } from './recommendation-engine'
 import { buildTeamStrategy } from './team-strategy'
@@ -220,10 +218,23 @@ function resolvePlayerModels(args: {
   if (myHeroModelId !== null) result.set(myPlayerIndex, myHeroModelId)
 
   for (const [playerIndex, assignments] of byPlayer) {
-    if (assignments.length !== 1 || (playerIndex === myPlayerIndex && result.has(playerIndex))) {
+    if (
+      !Number.isInteger(playerIndex) ||
+      playerIndex < 0 ||
+      playerIndex >= DRAFT_SEAT_COUNT ||
+      assignments.length !== 1 ||
+      (playerIndex === myPlayerIndex && result.has(playerIndex))
+    ) {
       continue
     }
     const assignment = assignments[0]
+    if (
+      !Number.isInteger(assignment.poolHeroOrder) ||
+      assignment.poolHeroOrder < 0 ||
+      assignment.poolHeroOrder > 11
+    ) {
+      continue
+    }
     const claimedBy = modelAssignments.filter(
       (candidate) => candidate.poolHeroOrder === assignment.poolHeroOrder,
     )
@@ -340,11 +351,8 @@ export function buildRecommendationShadow(args: {
   })
   const evaluated = recommendNextPick({
     candidates: args.candidates,
-    abilityProfiles: profileIndex.abilityProfiles as ReadonlyMap<
-      string,
-      RecommendationAbilityProfile
-    >,
-    heroProfiles: profileIndex.heroProfiles as ReadonlyMap<string, RecommendationHeroProfile>,
+    abilityProfiles: profileIndex.abilityProfiles,
+    heroProfiles: profileIndex.heroProfiles,
     context,
     teamNeeds: strategy.teamNeedsForRanking,
   })

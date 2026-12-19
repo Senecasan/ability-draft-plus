@@ -90,6 +90,16 @@ Four Electron / Vite targets + one Node worker + standalone Twitch extension sub
 - Keep functional ability tags and hero-model tags inside their closed vocabularies. Validate `requires`, `combos`, `with`, `viaUpgrade`, role position lists and model references before snapshot publication.
 - Never synthesize a functional tag, role verdict, Ability Draft availability flag or exact special interaction from a name, description, owner, or profile absence. Missing knowledge is unknown.
 
+
+### Recommendation engine boundary
+
+- `src/core/domain/recommendation-engine.ts` is a pure shadow evaluator, not the live scan/overlay scorer. Keep it free of Electron, filesystem, network and direct database imports.
+- Keep empirical base statistics, empirical ability synergy and empirical model synergy as separate inputs/factors from functional tags and exact special interactions. Do not silently fold a profile judgement into the base statistic.
+- Team-need weights are explicit inputs; missing profile/tag data must contribute neutral evidence, not a negative verdict. Migrated-unverified profile semantics are shrunk toward neutral.
+- Enforce Ability Draft availability only from an explicit unavailable state or exclusion from the actual scanned pool. Unknown availability is a warning, not a rejection.
+- Exact requires, roleAvoid, model-inert filters and deny combos may become hard constraints only after their profile is reviewed for a concrete patch. Resolve conditional with-tags against the same player's picks, never across teammates.
+- Any future runtime integration must be a separate change with legacy-parity tests, reviewed-patch coverage checks, and an explanation/reason contract for the overlay.
+
 ### Localization (`i18n`)
 - **8 supported languages** in `SUPPORTED_LANGUAGES` (`src/shared/constants/defaults.ts`): `en`, `ru`, `zh-CN`, `es`, `pt-BR`, `uk`, `fil`, `fi`, across 10 namespaces (80 JSON files across `control-panel`, `overlay`, `stream`, `picks`).
 - `tests/unit/renderer/i18n-locales.test.ts` fails on any key or interpolation drift from `en`.

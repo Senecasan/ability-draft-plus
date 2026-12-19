@@ -65,14 +65,14 @@ function reviewedVisageSilentAsTheGraveEvidence(): MechanicalFact['evidence'] {
         url: 'https://liquipedia.net/dota2/Visage',
         reviewedAt: '2026-12-19',
         notes:
-          "Current Silent as the Grave details list Visage and Familiars as recipients, 12% bonus movement speed, 20-second duration, the post-flight attack damage bonus, and level-scaled cooldown.",
+          'Current Silent as the Grave details list Visage and Familiars as recipients, 12% bonus movement speed, 20-second duration, the post-flight attack damage bonus, and level-scaled cooldown.',
       },
       {
         sourceType: 'secondary_reference',
         url: 'https://liquipedia.net/dota2/Visage/Changelogs',
         reviewedAt: '2026-12-19',
         notes:
-          "The 7.41 entry records the change from Lurker to the Silent as the Grave innate and its flying-movement behavior; the 7.42a entry records the current cooldown formula.",
+          'The 7.41 entry records the change from Lurker to the Silent as the Grave innate and its flying-movement behavior; the 7.42a entry records the current cooldown formula.',
       },
     ],
   }

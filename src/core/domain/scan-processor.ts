@@ -1132,10 +1132,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     }
 
     // Do not query extra empirical synergy rows when the shadow cannot run.
-    if (
-      deps.recommendationProfiles === undefined ||
-      state.mySelectedSpotHeroOrder === null
-    ) {
+    if (deps.recommendationProfiles === undefined || state.mySelectedSpotHeroOrder === null) {
       return buildRecommendationShadow({ ...shadowArgs, candidates: [] })
     }
 

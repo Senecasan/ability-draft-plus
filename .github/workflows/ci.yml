@@ -27,11 +27,6 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
-      - name: Temporary Prettier diff for Stage 3.19
-        shell: pwsh
-        run: |
-          npx prettier --write src/core/domain/recommendation-profile-index.ts src/core/domain/recommendation-shadow.ts src/core/domain/scan-processor.ts
-          git diff --unified=3 -- src/core/domain/recommendation-profile-index.ts src/core/domain/recommendation-shadow.ts src/core/domain/scan-processor.ts
       - name: Audit npm dependencies (report)
         shell: pwsh
         run: |

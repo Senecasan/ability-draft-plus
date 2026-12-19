@@ -167,7 +167,7 @@ function parseAbilityProfile(
     availability !== 'available' &&
     availability !== 'unavailable'
   ) {
-    return { profile: null, unknownTags: 0 }
+    return { profile: null, unknownTags: 0, staleReview: false }
   }
   const sourceReview = readReview(value.review)
   const rawTags = value.profile.tags

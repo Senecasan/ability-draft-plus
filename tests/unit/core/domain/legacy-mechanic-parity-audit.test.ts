@@ -218,15 +218,25 @@ describe('full legacy mechanic parity audit', () => {
 
     expect(coverage).toMatchObject({
       totalRules: 19,
-      rulesWithCandidateMatches: 16,
+      rulesWithCandidateMatches: 15,
+      rulesRequiringActorContext: 1,
       rulesWithoutCandidateMatches: 3,
       fullEffectMappings: 0,
       scope: 'links_existing_mechanical_facts_without_inventing_innate_effects',
     })
     expect(coverage.rulesWithMechanicalFactLinks).toBeGreaterThan(0)
     expect(coverage.rulesWithCandidateOnlyLinks).toBeGreaterThan(0)
-    expect(coverage.candidateMatchCount).toBeGreaterThanOrEqual(16)
+    expect(coverage.candidateMatchCount).toBeGreaterThanOrEqual(15)
     expect(coverage.matchedFactCount).toBeGreaterThan(0)
+    expect(
+      coverage.rules.find(
+        (rule) => rule.ruleId === 'phantom-lancer-illusory-armaments-allied-hero-illusions',
+      ),
+    ).toMatchObject({
+      status: 'actor_context_required',
+      candidateMatchCount: 0,
+      matchedFactCount: 0,
+    })
     expect(
       coverage.rules
         .filter((rule) => rule.status === 'no_candidate_match')

@@ -123,6 +123,7 @@ export interface LegacyParityAudit {
   innateMechanicalFactAdapterCoverage: {
     totalRules: number
     rulesWithCandidateMatches: number
+    rulesRequiringActorContext: number
     rulesWithMechanicalFactLinks: number
     rulesWithCandidateOnlyLinks: number
     rulesWithoutCandidateMatches: number
@@ -551,6 +552,9 @@ function buildInnateMechanicalFactAdapterCoverage(): LegacyParityAudit['innateMe
     totalRules: adaptations.length,
     rulesWithCandidateMatches: adaptations.filter((adaptation) => adaptation.matches.length > 0)
       .length,
+    rulesRequiringActorContext: adaptations.filter(
+      (adaptation) => adaptation.status === 'actor_context_required',
+    ).length,
     rulesWithMechanicalFactLinks: adaptations.filter(
       (adaptation) => factLinked(adaptation).length > 0,
     ).length,
@@ -558,7 +562,7 @@ function buildInnateMechanicalFactAdapterCoverage(): LegacyParityAudit['innateMe
       (adaptation) => candidateOnly(adaptation).length > 0,
     ).length,
     rulesWithoutCandidateMatches: adaptations.filter(
-      (adaptation) => adaptation.matches.length === 0,
+      (adaptation) => adaptation.status === 'no_candidate_match',
     ).length,
     candidateMatchCount: adaptations.reduce(
       (total, adaptation) => total + adaptation.candidateMatchCount,

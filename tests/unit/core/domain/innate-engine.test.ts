@@ -417,7 +417,7 @@ describe('illusion mechanic metadata and innate selectors', () => {
     })
   })
 
-  it('matches self and allied-hero illusion sources for Illusory Armaments', () => {
+  it('matches caster-owned illusion sources for Illusory Armaments in a single actor context', () => {
     const result = evaluateInnateModifiers({
       heroName: 'phantomlancer',
       candidates: [
@@ -438,12 +438,8 @@ describe('illusion mechanic metadata and innate selectors', () => {
       'phantom_lancer_doppelwalk',
       'phantom_lancer_juxtapose',
       'chaos_knight_phantasm',
-      'chaos_knight_phantasm',
     ])
-    expect(result.find((match) => match.upgrade === 'scepter')).toMatchObject({
-      abilityName: 'chaos_knight_phantasm',
-      variantDisplayName: 'Allied hero illusions',
-    })
+    expect(result.find((match) => match.upgrade === 'scepter')).toBeUndefined()
     expect(result.every((match) => match.effect === 'illusion_damage')).toBe(true)
   })
 

@@ -19,6 +19,7 @@ export type LegacyInnateRuleFactLinkKind = 'mechanic_selector' | 'candidate_sele
 
 export type LegacyInnateRuleFactAdapterStatus =
   | 'no_candidate_match'
+  | 'actor_context_required'
   | 'candidate_only'
   | 'mechanical_facts_linked'
   | 'mixed_candidate_and_fact_links'
@@ -28,6 +29,7 @@ export interface LegacyInnateRuleFactAdapterLoss {
     | 'legacy_effect_category_not_a_mechanical_effect'
     | 'selector_does_not_define_innate_effect_semantics'
     | 'candidate_selector_has_no_specific_fact_link'
+    | 'actor_context_required_for_cross_owner_scope'
   path: string
   impact: 'semantic_classification' | 'fact_linkage'
   reason: string
@@ -113,18 +115,24 @@ export function adaptLegacyInnateRuleToMechanicalFacts(
   input: AdaptLegacyInnateRuleToMechanicalFactsInput,
 ): LegacyInnateRuleMechanicalFactAdaptation {
   const bridgeRecord = adaptLegacyInnateRuleToBridge(input.rule)
-  const canonicalMatches = evaluateCanonicalInnateModifiers({
-    heroName: input.heroName,
-    candidates: input.candidates,
-    rules: [bridgeRecord],
-    draftedAbilityNames: input.draftedAbilityNames,
-  })
+  const requiresActorContext =
+    input.rule.scope !== 'ability_granted' &&
+    (input.rule.interactionScope === 'teammates' || input.rule.interactionScope === 'opponents')
+  const canonicalMatches = requiresActorContext
+    ? []
+    : evaluateCanonicalInnateModifiers({
+        heroName: input.heroName,
+        candidates: input.candidates,
+        rules: [bridgeRecord],
+        draftedAbilityNames: input.draftedAbilityNames,
+      })
   const matches = canonicalMatches.map((match) => candidateFactsForMatch(match, input.candidates))
   const factLinkedMatches = matches.filter((match) => match.matchedFacts.length > 0)
   const candidateOnlyMatches = matches.filter((match) => match.matchedFacts.length === 0)
 
-  const status: LegacyInnateRuleFactAdapterStatus =
-    matches.length === 0
+  const status: LegacyInnateRuleFactAdapterStatus = requiresActorContext
+    ? 'actor_context_required'
+    : matches.length === 0
       ? 'no_candidate_match'
       : factLinkedMatches.length > 0 && candidateOnlyMatches.length > 0
         ? 'mixed_candidate_and_fact_links'
@@ -155,6 +163,17 @@ export function adaptLegacyInnateRuleToMechanicalFacts(
             impact: 'fact_linkage' as const,
             reason:
               'An exact ability-name or tag selector matched a candidate without identifying a specific MechanicalFact; candidate facts are retained as context, not claimed as matched facts.',
+          },
+        ]
+      : []),
+    ...(requiresActorContext
+      ? [
+          {
+            code: 'actor_context_required_for_cross_owner_scope' as const,
+            path: 'interactionScope',
+            impact: 'fact_linkage' as const,
+            reason:
+              'This single-actor adapter cannot evaluate teammate-only or opponent-only rules without the source and target seat contexts. The directed model matrix must validate their relationship before linking a candidate fact.',
           },
         ]
       : []),

@@ -63,8 +63,17 @@ describe('adaptLegacyInnateRuleToMechanicalFacts', () => {
       INNATE_RULES.map((rule) => rule.id),
     )
     expect(
-      adaptations.filter((adaptation) => adaptation.status !== 'no_candidate_match'),
-    ).toHaveLength(16)
+      adaptations.filter(
+        (adaptation) =>
+          adaptation.status !== 'no_candidate_match' &&
+          adaptation.status !== 'actor_context_required',
+      ),
+    ).toHaveLength(15)
+    expect(
+      adaptations
+        .filter((adaptation) => adaptation.status === 'actor_context_required')
+        .map((adaptation) => adaptation.ruleId),
+    ).toEqual(['phantom-lancer-illusory-armaments-allied-hero-illusions'])
     expect(
       adaptations
         .filter((adaptation) => adaptation.status === 'no_candidate_match')
@@ -84,6 +93,13 @@ describe('adaptLegacyInnateRuleToMechanicalFacts', () => {
           expect.objectContaining({ code: 'selector_does_not_define_innate_effect_semantics' }),
         ]),
       )
+      if (adaptation.status === 'actor_context_required') {
+        expect(adaptation.losses).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ code: 'actor_context_required_for_cross_owner_scope' }),
+          ]),
+        )
+      }
       expect(adaptation.matchedFactCount).toBe(
         adaptation.matches.reduce((total, match) => total + match.matchedFacts.length, 0),
       )

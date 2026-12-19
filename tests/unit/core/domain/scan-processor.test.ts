@@ -1830,6 +1830,74 @@ describe('role-aware suggestions', () => {
     expect(innateSlot.consolidatedScore).toBe(plainSlot.consolidatedScore)
   })
 
+  it('surfaces a teammate Phantasm Scepter interaction when the teammate model is unknown', () => {
+    const initial = processScanResults(makeInitialScanInput())
+    const stateWithoutModel: DraftSessionState = {
+      ...initial.updatedState,
+      initialPoolAbilitiesCache: {
+        ...initial.updatedState.initialPoolAbilitiesCache,
+        standard: initial.updatedState.initialPoolAbilitiesCache.standard.filter(
+          (slot) => slot.name !== 'chaos_knight_phantasm',
+        ),
+      },
+      selectedAbilitiesCache: [makeScanResult('chaos_knight_phantasm', 1, 0, false)],
+      mySelectedSpotHeroOrder: null,
+    }
+    const input: ScanProcessorInput = {
+      rawResults: [] as ScanResult[],
+      isInitialScan: false,
+      state: stateWithoutModel,
+      deps: { ...depsWithRole('off'), tags: mockTags },
+      modelCoords: [makeCoord(0), makeCoord(1)],
+      heroesCoords: [makeCoord(0), makeCoord(1)],
+      heroesParams: { width: 358, height: 170 },
+      targetResolution: '1920x1080',
+      scaleFactor: 1.0,
+    }
+    const withoutModel = processScanResults(input)
+    const stateWithModel: DraftSessionState = {
+      ...stateWithoutModel,
+      identifiedHeroModelsCache: stateWithoutModel.identifiedHeroModelsCache.map(
+        (model, index) =>
+          index === 0
+            ? { ...model, heroName: 'phantomlancer', heroDisplayName: 'Phantom Lancer', dbHeroId: 1 }
+            : index === 1
+              ? { ...model, heroName: 'unknown_model_1', heroDisplayName: 'Unknown Hero', dbHeroId: null }
+              : model,
+      ),
+      mySelectedSpotHeroOrder: 0,
+      mySelectedModelDbHeroId: 1,
+      mySelectedModelHeroOrder: 0,
+    }
+    const withModel = processScanResults({ ...input, state: stateWithModel })
+
+    const baselineSlot = withoutModel.overlayPayload.scanData!.selectedAbilities.find(
+      (slot) => slot.name === 'chaos_knight_phantasm',
+    )!
+    const teammateSlot = withModel.overlayPayload.scanData!.selectedAbilities.find(
+      (slot) => slot.name === 'chaos_knight_phantasm',
+    )!
+    const teammate = withModel.mechanicDraftContext.context.teammates.items.find(
+      (actor) => actor.id === 'seat:1',
+    )
+
+    expect(teammate?.modelName.state).toBe('unknown')
+    expect(baselineSlot.innateMatches).toBeUndefined()
+    expect(teammateSlot.innateMatches).toEqual([
+      expect.objectContaining({
+        ruleId: 'phantom-lancer-illusory-armaments-allied-hero-illusions',
+        modelContextId: 'seat:0',
+        ownerRole: 'self',
+        affectedContextId: 'seat:1',
+        affectedOwnerRole: 'teammate',
+        abilityName: 'chaos_knight_phantasm',
+        upgrade: 'scepter',
+        variantDisplayName: 'Allied hero illusions',
+      }),
+    ])
+    expect(teammateSlot.consolidatedScore).toBe(baselineSlot.consolidatedScore)
+  })
+
   it('excludes melee-only abilities from top-tier on a ranged model and marks the slot', () => {
     const initial = processScanResults(makeInitialScanInput())
     const state = initial.updatedState

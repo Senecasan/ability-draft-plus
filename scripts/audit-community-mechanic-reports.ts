@@ -27,9 +27,9 @@ function isMappedEntityPresent(
 
   switch (entity.catalog) {
     case 'hero_meta':
-      return Object.hasOwn(heroMeta, entity.canonicalName)
+      return entity.entityType === 'hero_model' && Object.hasOwn(heroMeta, entity.canonicalName)
     case 'ability_tags':
-      return Object.hasOwn(abilityTags.abilities, entity.canonicalName)
+      return entity.entityType === 'ability' && Object.hasOwn(abilityTags.abilities, entity.canonicalName)
     case 'mechanic_facts':
       return mechanicFacts.facts.some(
         (fact) =>

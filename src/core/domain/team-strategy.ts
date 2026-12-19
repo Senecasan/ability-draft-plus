@@ -238,7 +238,9 @@ export function buildTeamStrategy(args: {
               resolveEffectiveAbilityTags(profile, owned, player.ownedUpgrades),
               need,
             )
-          ) continue
+          ) {
+            continue
+          }
           currentCount += 1
           confidenceWeightedCoverage += recommendationProfileConfidence(profile)
         }

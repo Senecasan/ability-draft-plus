@@ -1000,6 +1000,372 @@
           "status": "needs_reproduction"
         }
       ]
+    },
+    {
+      "id": "reddit-abilitydraft-1yhie2f",
+      "source": {
+        "type": "community_report",
+        "platform": "reddit",
+        "subreddit": "Abilitydraft",
+        "postId": "1yhie2f",
+        "url": "https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability_draft_updates_in_last_patch/",
+        "title": "Ability Draft Updates in last patch!",
+        "createdAt": "2026-12-10"
+      },
+      "ingestedAt": "2026-12-19",
+      "reportedPatch": null,
+      "claims": [
+        {
+          "id": "reddit-1yhie2f-chen-zealot-innate-fix",
+          "kind": "unexpected_interaction",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "testEnvironment": "unknown",
+          "subject": "Chen Zealot innate not working",
+          "relatedEntities": [
+            "Chen",
+            "Zealot"
+          ],
+          "entityRefs": [
+            {
+              "label": "Chen",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "chen",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Zealot",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            }
+          ],
+          "observation": "The December 10 community update list reports that Chen's Zealot innate failure was fixed.",
+          "uncertainty": "The post does not identify a patch number, match, exact failure mode or official changelog URL. It is a community summary, not independent reproduction.",
+          "reproductionPlan": {
+            "setup": "Use Chen as the hero model on the exact build claimed to contain the fix; first identify the Zealot effect and its normal trigger.",
+            "comparisons": [
+              "Check the Zealot effect on the reported fixed build under its stated trigger.",
+              "Compare with an earlier affected build or a controlled case where its trigger is absent, if that build is available."
+            ],
+            "observe": "Record the innate modifier, its trigger and the corresponding gameplay effect; distinguish a UI icon from an actual functional proc."
+          }
+        },
+        {
+          "id": "reddit-1yhie2f-jakiro-liquid-fire-fix",
+          "kind": "unexpected_interaction",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "testEnvironment": "unknown",
+          "subject": "Jakiro Liquid Fire application failure",
+          "relatedEntities": [
+            "Jakiro",
+            "Liquid Fire"
+          ],
+          "entityRefs": [
+            {
+              "label": "Jakiro",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "jakiro",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Liquid Fire",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "jakiro_liquid_fire",
+              "catalog": "mechanic_facts"
+            }
+          ],
+          "observation": "The December 10 community update list reports that a bug preventing Jakiro from applying Liquid Fire was fixed.",
+          "uncertainty": "No patch identifier, affected target type, match or official changelog link is supplied in the Reddit post.",
+          "reproductionPlan": {
+            "setup": "Use Jakiro with Liquid Fire available on the build said to contain the fix; record the exact ability level and attack target.",
+            "comparisons": [
+              "Attack a valid target with Liquid Fire enabled and inspect the modifier and damage events.",
+              "Repeat with Liquid Fire disabled or on a target that should not receive its effect to confirm the trigger boundary."
+            ],
+            "observe": "Verify that Liquid Fire is applied once per qualifying attack and that the modifier, damage-over-time and attack cooldown behavior are correct."
+          }
+        },
+        {
+          "id": "reddit-1yhie2f-luna-moon-glaives-infinite-attacks",
+          "kind": "unexpected_interaction",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "testEnvironment": "unknown",
+          "subject": "Luna Moon Glaives causing infinite attacks with certain abilities",
+          "relatedEntities": [
+            "Luna",
+            "Moon Glaives",
+            "Unspecified attack-interaction abilities"
+          ],
+          "entityRefs": [
+            {
+              "label": "Luna",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "luna",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Moon Glaives",
+              "entityType": "ability",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Unspecified attack-interaction abilities",
+              "entityType": "ability_group",
+              "mappingState": "unresolved"
+            }
+          ],
+          "observation": "The December 10 community update list reports a fix for infinite attacks caused by Luna's Moon Glaives when combined with certain abilities.",
+          "uncertainty": "The post does not identify the interacting abilities, exact reproduction sequence, patch number or match. No ability-specific dependency can be inferred from this report.",
+          "reproductionPlan": {
+            "setup": "Use Luna and reconstruct the exact attacking ability combination from the source report or current patch notes before running a controlled draft test.",
+            "comparisons": [
+              "Test Moon Glaives with the suspected interacting ability combination and monitor attack event counts.",
+              "Repeat with one interacting ability omitted at a time and compare attack orders, projectiles and damage events."
+            ],
+            "observe": "Determine whether the loop occurs in attack orders, projectile creation, bounce recursion or damage callbacks; confirm the fixed build terminates each attack chain."
+          }
+        },
+        {
+          "id": "reddit-1yhie2f-antimage-counterspell-shard-fix",
+          "kind": "unexpected_interaction",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "testEnvironment": "unknown",
+          "subject": "Anti-Mage Counterspell Aghanim's Shard effect not working",
+          "relatedEntities": [
+            "Anti-Mage",
+            "Counterspell",
+            "Aghanim's Shard"
+          ],
+          "entityRefs": [
+            {
+              "label": "Anti-Mage",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "antimage",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Counterspell",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "antimage_counterspell",
+              "catalog": "mechanic_facts"
+            },
+            {
+              "label": "Aghanim's Shard upgrade",
+              "entityType": "upgrade",
+              "mappingState": "unresolved"
+            }
+          ],
+          "observation": "The December 10 community update list reports that Anti-Mage's Counterspell Shard upgrade not working was fixed.",
+          "uncertainty": "The post does not describe the missing effect, affected projectile or spell, patch number or replay.",
+          "reproductionPlan": {
+            "setup": "Use Anti-Mage with Counterspell and Aghanim's Shard in the build said to contain the fix; choose a spell/projectile known to meet Counterspell's trigger.",
+            "comparisons": [
+              "Trigger Counterspell against a qualifying incoming spell with the Shard upgrade.",
+              "Repeat without the Shard or against a spell that should not qualify, to isolate the upgrade-specific effect."
+            ],
+            "observe": "Record whether the Shard effect activates, the reflected or copied spell source, target ownership and cooldown/resource changes."
+          }
+        },
+        {
+          "id": "reddit-1yhie2f-huskar-nothl-projection-cast-lock",
+          "kind": "unexpected_interaction",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "testEnvironment": "unknown",
+          "subject": "Huskar unable to cast abilities during Nothl Projection",
+          "relatedEntities": [
+            "Huskar",
+            "Nothl Projection",
+            "Other castable abilities"
+          ],
+          "entityRefs": [
+            {
+              "label": "Huskar",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "huskar",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Nothl Projection",
+              "entityType": "ability",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Other castable abilities",
+              "entityType": "ability_group",
+              "mappingState": "unresolved"
+            }
+          ],
+          "observation": "The December 10 community update list reports that a bug preventing Huskar from casting abilities during Nothl Projection was fixed.",
+          "uncertainty": "The post does not name which abilities were blocked, whether the issue depended on a cast state or movement state, or which patch fixed it.",
+          "reproductionPlan": {
+            "setup": "Use Huskar with Nothl Projection and at least one independently castable ability on the build said to contain the fix.",
+            "comparisons": [
+              "Enter Nothl Projection and attempt the same cast sequence that previously failed.",
+              "Repeat the casts outside Nothl Projection to verify their normal availability and cooldown state."
+            ],
+            "observe": "Record cast acceptance, ability phase, mana/cooldown consumption and whether the cast effect resolves while projection is active."
+          }
+        },
+        {
+          "id": "reddit-1yhie2f-visage-silent-as-grave-vision",
+          "kind": "unexpected_interaction",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "testEnvironment": "unknown",
+          "subject": "Visage Silent as the Grave incorrectly granting flying vision",
+          "relatedEntities": [
+            "Visage",
+            "Silent as the Grave",
+            "Flying vision"
+          ],
+          "entityRefs": [
+            {
+              "label": "Visage",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "visage",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Silent as the Grave",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Flying vision effect",
+              "entityType": "unknown",
+              "mappingState": "unresolved"
+            }
+          ],
+          "observation": "The December 10 community update list reports a fix for Visage's Silent as the Grave incorrectly granting flying vision.",
+          "uncertainty": "The post does not name the intended vision type, affected unit, exact trigger or patch. The distinction between ground and flying vision needs measurement rather than inference.",
+          "reproductionPlan": {
+            "setup": "Use Visage with the Silent as the Grave interaction on the build said to contain the fix; place controlled vision-obstructing terrain and a visible target.",
+            "comparisons": [
+              "Activate the reported interaction and compare vision over terrain/obstacles with the expected ground-vision boundary.",
+              "Repeat without the interaction or on a control unit whose flying vision is known, if available."
+            ],
+            "observe": "Measure actual vision radius and obstacle occlusion for Visage and Familiars; record whether the source is the innate, the familiar unit or an unrelated modifier."
+          }
+        },
+        {
+          "id": "reddit-1yhie2f-largo-encore-grimstroke-dark-portrait",
+          "kind": "unexpected_interaction",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "testEnvironment": "unknown",
+          "subject": "Largo Encore copying Grimstroke Dark Portrait illusion buff",
+          "relatedEntities": [
+            "Largo",
+            "Encore",
+            "Grimstroke",
+            "Dark Portrait",
+            "Illusion buff"
+          ],
+          "entityRefs": [
+            {
+              "label": "Largo",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "largo",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Encore",
+              "entityType": "ability",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Grimstroke",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "grimstroke",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Dark Portrait",
+              "entityType": "ability",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Dark Portrait illusion buff",
+              "entityType": "unknown",
+              "mappingState": "unresolved"
+            }
+          ],
+          "observation": "The December 10 community update list reports that Largo's Encore incorrectly copied the Grimstroke Dark Portrait illusion buff and that this was fixed.",
+          "uncertainty": "The Reddit summary does not give a reproduction sequence, the exact buff or patch. It does not establish whether Encore copied the buff itself, a modifier owner or an illusion property.",
+          "reproductionPlan": {
+            "setup": "Use Largo and Grimstroke in a controlled test; create Dark Portrait illusions and trigger Encore under the conditions described by the update.",
+            "comparisons": [
+              "Trigger Encore while a Dark Portrait illusion has the relevant buff and inspect the copied modifier.",
+              "Repeat with the same Encore source but without Dark Portrait or after removing the illusion buff."
+            ],
+            "observe": "Record copied ability/modifier ownership, duration, stacks and whether the buff attaches to Largo's copy, the illusion or the original target."
+          }
+        },
+        {
+          "id": "reddit-1yhie2f-broodmother-web-movement-speed",
+          "kind": "facet_interaction",
+          "status": "needs_reproduction",
+          "confidence": "low",
+          "testEnvironment": "unknown",
+          "subject": "Broodmother Web movement-speed bonus working on any web",
+          "relatedEntities": [
+            "Broodmother",
+            "Spin Web",
+            "Web movement-speed bonus",
+            "Other web sources"
+          ],
+          "entityRefs": [
+            {
+              "label": "Broodmother",
+              "entityType": "hero_model",
+              "mappingState": "mapped",
+              "canonicalName": "broodmother",
+              "catalog": "hero_meta"
+            },
+            {
+              "label": "Spin Web",
+              "entityType": "ability",
+              "mappingState": "mapped",
+              "canonicalName": "broodmother_spin_web",
+              "catalog": "ability_tags"
+            },
+            {
+              "label": "Web movement-speed bonus",
+              "entityType": "innate_or_facet",
+              "mappingState": "unresolved"
+            },
+            {
+              "label": "Other web sources",
+              "entityType": "ability_group",
+              "mappingState": "unresolved"
+            }
+          ],
+          "observation": "The December 10 community update list reports that Broodmother's Web movement-speed bonus now works on any web.",
+          "uncertainty": "The post does not identify the exact innate/facet, the other web sources, radius or patch number. 'Any web' must not be interpreted as every allied or enemy web without testing.",
+          "reproductionPlan": {
+            "setup": "Use Broodmother and identify the precise movement-speed bonus; create webs from Spin Web and any independently available web sources.",
+            "comparisons": [
+              "Measure Broodmother's movement speed while standing in a Spin Web-created web.",
+              "Repeat inside each other identified web source and outside all webs under the same movement conditions."
+            ],
+            "observe": "Record whether the bonus applies based on web ownership, creator, team, overlap and web radius, and whether it is one stack or multiple."
+          }
+        }
+      ]
     }
   ]
 }

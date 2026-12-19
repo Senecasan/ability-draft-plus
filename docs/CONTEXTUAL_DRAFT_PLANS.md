@@ -86,3 +86,10 @@ The intake includes further reports about facet scaling, innate availability in 
 and Largo Shard buff-transfer behavior. The Largo reports are marked `demo_mode` because the
 author described demo-mode tests with Largo and Lotus Orb. These observations must be reproduced
 in Ability Draft before they can support a draft plan.
+
+The December 10, 2026 Reddit patch-summary thread is retained as a separate patch-regression
+research entry. It reports fixes involving Chen Zealot, Jakiro Liquid Fire, Luna Moon Glaives,
+Anti-Mage Counterspell Shard, Huskar Nothl Projection, Visage Silent as the Grave, Largo Encore
+with Grimstroke Dark Portrait, and Broodmother web movement speed. The source does not identify
+the exact patch id; these remain community-sourced, unknown-environment regression candidates and
+must not be treated as official patch notes or verified facts.

@@ -52,7 +52,9 @@ Profile parser diagnostics are explicit. A missing file, unsupported schema vers
 - evaluator state and disable reason;
 - live pool and profile coverage counts;
 - legacy first ability, shadow first ability, first-pick agreement and legacy rank in the shadow list;
-- compact shadow top-pick IDs;
+- compact shadow top-pick IDs with rank, score-factor breakdown, profile confidence, reason keys, warnings and empirical evidence;
+- a bounded list of blocked candidates and their explicit blocking reasons;
+- top-8 legacy/shadow Jaccard overlap alongside first-pick agreement and legacy rank;
 - team-need state and supply counts;
 - missing/unreviewed profile counts for picked/pool abilities.
 

@@ -45,7 +45,7 @@ export const INNATE_RULES: readonly InnateRule[] = [
     reason: 'tooltip.innateReasons.phantomLancerIllusions',
     verifiedPatch: '7.42a',
     evidence:
-      'https://liquipedia.net/dota2/Phantom_Lancer — Illusory Armaments applies to illusions of Azwraith when created; https://liquipedia.net/dota2/Chaos_Knight — Phantasm with Aghanim\'s Scepter creates an illusion of each allied hero, including an allied Phantom Lancer.',
+      "https://liquipedia.net/dota2/Phantom_Lancer — Illusory Armaments applies to illusions of Azwraith when created; https://liquipedia.net/dota2/Chaos_Knight — Phantasm with Aghanim's Scepter creates an illusion of each allied hero, including an allied Phantom Lancer.",
   },
   {
     heroName: 'terrorblade',

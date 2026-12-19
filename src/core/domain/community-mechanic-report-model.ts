@@ -33,8 +33,7 @@ export const COMMUNITY_MECHANIC_TEST_ENVIRONMENTS = [
   'custom_lobby',
   'unknown',
 ] as const
-export type CommunityMechanicTestEnvironment =
-  (typeof COMMUNITY_MECHANIC_TEST_ENVIRONMENTS)[number]
+export type CommunityMechanicTestEnvironment = (typeof COMMUNITY_MECHANIC_TEST_ENVIRONMENTS)[number]
 
 export const COMMUNITY_MECHANIC_ENTITY_TYPES = [
   'hero_model',

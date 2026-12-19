@@ -417,7 +417,6 @@ export const HERO_MODEL_MECHANIC_FACTS = [
       ],
     },
   },
-
   {
     id: 'chen:zealot:controlled-unit-bonuses',
     source: {

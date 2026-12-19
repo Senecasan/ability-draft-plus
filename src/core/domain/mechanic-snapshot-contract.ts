@@ -285,8 +285,7 @@ export function isMechanicNumericBonusEligible(
     }
     if (
       snapshot.quarantine.some(
-        (entry) =>
-          entry.target.scope === 'ability_slot' && entry.target.slotIndex === slotIndex,
+        (entry) => entry.target.scope === 'ability_slot' && entry.target.slotIndex === slotIndex,
       )
     ) {
       return false
@@ -456,8 +455,9 @@ function validateModel(value: unknown, issues: MechanicSnapshotValidationIssue[]
   if (
     isRecord(value.recognition) &&
     value.recognition.state === 'recognized' &&
-    (!isKnownValue(value.modelHeroId, (candidate): candidate is number =>
-      Number.isInteger(candidate) && Number(candidate) > 0,
+    (!isKnownValue(
+      value.modelHeroId,
+      (candidate): candidate is number => Number.isInteger(candidate) && Number(candidate) > 0,
     ) ||
       !isKnownValue(value.heroName, isNonEmptyString))
   ) {
@@ -563,13 +563,19 @@ function validateAbilitySlot(
     issues.push({ path: `${path}.state`, message: 'Unknown ability-slot state.' })
   }
 
-  validateSnapshotValue(value.abilityId, `${path}.abilityId`, (candidate) =>
-    Number.isInteger(candidate) && Number(candidate) > 0,
-  issues)
+  validateSnapshotValue(
+    value.abilityId,
+    `${path}.abilityId`,
+    (candidate) => Number.isInteger(candidate) && Number(candidate) > 0,
+    issues,
+  )
   validateSnapshotValue(value.abilityName, `${path}.abilityName`, isNonEmptyString, issues)
-  validateSnapshotValue(value.sourceHeroId, `${path}.sourceHeroId`, (candidate) =>
-    Number.isInteger(candidate) && Number(candidate) > 0,
-  issues)
+  validateSnapshotValue(
+    value.sourceHeroId,
+    `${path}.sourceHeroId`,
+    (candidate) => Number.isInteger(candidate) && Number(candidate) > 0,
+    issues,
+  )
   validateRecognition(
     value.recognition,
     `${path}.recognition`,

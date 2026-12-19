@@ -27,6 +27,13 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
+      - name: Normalize innate engine formatting (temporary CI diagnostic)
+        run: npx prettier --write src/core/domain/innate-engine.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prettier-innate-engine
+          path: src/core/domain/innate-engine.ts
+          retention-days: 1
       - name: Audit npm dependencies (report)
         shell: pwsh
         run: |

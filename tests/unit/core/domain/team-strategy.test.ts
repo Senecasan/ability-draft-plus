@@ -113,7 +113,11 @@ describe('draft team strategy', () => {
     const sameOwnerHasDependency = buildTeamStrategy({
       context: context({
         ownTeam: [
-          { playerId: 'player-1', heroModelId: 'my_hero', abilityIds: ['conditional_hook', 'blink'] },
+          {
+            playerId: 'player-1',
+            heroModelId: 'my_hero',
+            abilityIds: ['conditional_hook', 'blink'],
+          },
           { playerId: 'player-2', heroModelId: 'ally_hero', abilityIds: [] },
         ],
       }),
@@ -121,8 +125,12 @@ describe('draft team strategy', () => {
       teamNeeds: needs,
     })
 
-    expect(teammateOwnsDependency.teamCapabilities.some((item) => item.tag === 'reposition_enemy')).toBe(false)
-    expect(sameOwnerHasDependency.teamCapabilities.find((item) => item.tag === 'reposition_enemy')?.pickCount).toBe(1)
+    expect(
+      teammateOwnsDependency.teamCapabilities.some((item) => item.tag === 'reposition_enemy'),
+    ).toBe(false)
+    expect(
+      sameOwnerHasDependency.teamCapabilities.find((item) => item.tag === 'reposition_enemy')?.pickCount,
+    ).toBe(1)
   })
 
   it('reports unmet needs with actual remaining pool supply and no-supply state', () => {
@@ -213,7 +221,7 @@ describe('draft team strategy', () => {
     expect(byNeed(withBlink.needs, 'catch').poolSupplyCount).toBe(1)
   })
 
-  it('tracks missing and unreviewed profiles instead of interpreting them as absent capabilities', () => {
+  it('tracks missing and unreviewed profiles without inferring absent capabilities', () => {
     const profiles = new Map([
       ['known', profile('known', ['hard_cc'])],
       ['pending', profile('pending', ['waveclear'], {
@@ -223,7 +231,11 @@ describe('draft team strategy', () => {
     const result = buildTeamStrategy({
       context: context({
         ownTeam: [
-          { playerId: 'player-1', heroModelId: 'my_hero', abilityIds: ['known', 'pending', 'no_profile'] },
+          {
+            playerId: 'player-1',
+            heroModelId: 'my_hero',
+            abilityIds: ['known', 'pending', 'no_profile'],
+          },
           { playerId: 'player-2', heroModelId: 'ally_hero', abilityIds: [] },
         ],
         poolAbilityIds: ['pending_pool', 'known'],

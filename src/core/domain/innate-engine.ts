@@ -278,7 +278,7 @@ function evaluateInnateModifiersForActor(
     rules: readonly InnateRule[]
     draftedAbilityNames?: readonly string[]
   },
-  allowCrossOwnerRules: boolean,
+  actorRelationValidated: boolean,
 ): InnateMatch[] {
   const { heroName, candidates, rules } = args
   const draftedAbilityNames = new Set(args.draftedAbilityNames ?? [])
@@ -287,7 +287,7 @@ function evaluateInnateModifiersForActor(
       ? rule.grantedByAbilityNames?.some((name) => draftedAbilityNames.has(name)) === true
       : heroName !== null &&
         rule.heroName === heroName &&
-        (allowCrossOwnerRules ||
+        (actorRelationValidated ||
           (rule.interactionScope !== 'teammates' && rule.interactionScope !== 'opponents')),
   )
   if (applicableRules.length === 0) return []
@@ -344,7 +344,7 @@ function evaluateInnateModifiersForActor(
 
 /**
  * Evaluate only the supplied model owner's own candidate context. Cross-seat
- * scopes require evaluateInnateModelMatrix, which has confirmed actor identity.
+ * scopes require evaluateInnateModelMatrix, which has validated the actor relationship.
  */
 export function evaluateInnateModifiers(args: {
   heroName: string | null

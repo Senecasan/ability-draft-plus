@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { processScanResults } from '@core/domain/scan-processor'
+import { evaluateInnateModelMatrix } from '@core/domain/innate-engine'
+import { getInnateAbilityMechanics } from '@core/domain/innate-ability-mechanics'
+import { INNATE_RULES } from '@core/domain/innate-rules'
 import { validateAbilityDraftMechanicSnapshot } from '@core/domain/mechanic-snapshot-contract'
 import type { ScanProcessorInput } from '@core/domain/scan-processor'
 import type { ScanResult, AbilityDetail, SlotCoordinate } from '@shared/types'
@@ -1890,6 +1893,49 @@ describe('role-aware suggestions', () => {
     })
     expect(teammate?.modelName.state).toBe('unknown')
     expect(teammate?.pickedAbilityNames).toContain('chaos_knight_phantasm')
+    const self = withModel.mechanicDraftContext.context.self
+    if (self.state !== 'known' || !teammate) {
+      throw new Error('Expected known Phantom Lancer self and a positively seated teammate.')
+    }
+    const directMatrixMatches = evaluateInnateModelMatrix({
+      modelContexts: [
+        {
+          contextId: self.value.id,
+          heroName: self.value.modelName.state === 'known' ? self.value.modelName.value : null,
+          ownerSide: 'friendly',
+          ownerId: self.value.id,
+          ownerRole: 'self',
+          candidateAbilityNames: self.value.pickedAbilityNames,
+          draftedAbilityNames: self.value.pickedAbilityNames,
+        },
+        {
+          contextId: teammate.id,
+          heroName: teammate.modelName.state === 'known' ? teammate.modelName.value : null,
+          ownerSide: 'friendly',
+          ownerId: teammate.id,
+          ownerRole: 'teammate',
+          candidateAbilityNames: teammate.pickedAbilityNames,
+          draftedAbilityNames: teammate.pickedAbilityNames,
+        },
+      ],
+      candidates: [
+        {
+          abilityName: 'chaos_knight_phantasm',
+          displayName: 'Phantasm',
+          mechanics: getInnateAbilityMechanics('chaos_knight_phantasm'),
+        },
+      ],
+      rules: INNATE_RULES,
+    })
+    expect(directMatrixMatches).toEqual([
+      expect.objectContaining({
+        ruleId: 'phantom-lancer-illusory-armaments-allied-hero-illusions',
+        modelContextId: 'seat:0',
+        affectedContextId: 'seat:1',
+        abilityName: 'chaos_knight_phantasm',
+        upgrade: 'scepter',
+      }),
+    ])
     expect(baselineSlot.innateMatches).toBeUndefined()
     expect(teammateSlot.innateMatches).toEqual([
       expect.objectContaining({

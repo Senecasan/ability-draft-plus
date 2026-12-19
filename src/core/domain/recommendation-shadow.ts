@@ -1,6 +1,4 @@
-import type {
-  AbilityDetail,
-} from '@shared/types'
+import type { AbilityDetail } from '@shared/types'
 import type {
   HeroAbilitySynergyRow,
   SynergyPartner,
@@ -214,8 +212,13 @@ function buildTeamNeeds(positions: readonly DraftPosition[]): TeamNeed[] {
       const groups = current?.anyOf ?? []
       const combinedGroups = [...groups]
       for (const group of need.anyOf) {
-        if (!combinedGroups.some((existing) => existing.length === group.length &&
-          existing.every((tag, index) => tag === group[index]))) {
+        if (
+          !combinedGroups.some(
+            (existing) =>
+              existing.length === group.length &&
+              existing.every((tag, index) => tag === group[index]),
+          )
+        ) {
           combinedGroups.push([...group])
         }
       }
@@ -446,8 +449,7 @@ export function buildRecommendationShadow(args: {
     },
     legacyTopPickId,
     shadowTopPickId,
-    topPickAgreement:
-      legacyTopPickId !== null ? legacyTopPickId === shadowTopPickId : null,
+    topPickAgreement: legacyTopPickId !== null ? legacyTopPickId === shadowTopPickId : null,
     legacyTopPickRank,
     legacyTopPickIds,
     shadowTopPickIds: shadowTopK,

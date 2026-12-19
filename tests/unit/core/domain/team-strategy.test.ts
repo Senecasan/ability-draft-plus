@@ -169,6 +169,28 @@ describe('draft team strategy', () => {
     expect(result.teamNeedsForRanking.map((need) => need.key)).toEqual(['disable', 'save'])
   })
 
+  it('does not drop a pool candidate from stale unavailable metadata', () => {
+    const staleUnavailable = profile('candidate', ['hard_cc'], {
+      abilityDraftAvailability: 'unavailable',
+      review: { status: 'migrated_unverified', confidence: 'unverified', reviewedPatch: null },
+    })
+    const reviewedUnavailable = profile('verified_unavailable', ['hard_cc'], {
+      abilityDraftAvailability: 'unavailable',
+      review: { status: 'reviewed', confidence: 'high', reviewedPatch: '7.42a' },
+    })
+    const result = buildTeamStrategy({
+      context: context({
+        poolAbilityIds: ['candidate', 'verified_unavailable'],
+      }),
+      abilityProfiles: new Map([
+        ['candidate', staleUnavailable],
+        ['verified_unavailable', reviewedUnavailable],
+      ]),
+      teamNeeds: [{ key: 'disable', anyOf: [['hard_cc']], weight: 1 }],
+    })
+    expect(byNeed(result.needs, 'disable').poolSupplyAbilityIds).toEqual(['candidate'])
+  })
+
   it('raises the priority of a capability with fewer remaining candidates', () => {
     const profiles = new Map([
       ['rare_disable', profile('rare_disable', ['hard_cc'])],

@@ -863,6 +863,51 @@ describe('buildRuntimeMechanicDraftContext', () => {
     ).toBe(false)
   })
 
+  it('preserves the Shard prerequisite on the dataset-backed Bristleback Quill Spray dependency', () => {
+    const result = buildRuntimeMechanicDraftContext(
+      baseInput({
+        mechanicSnapshot: buildTypedSnapshot(
+          ['bristleback_viscous_nasal_goo', null, null, null],
+          { withModel: false, mechanicFacts: CANONICAL_MECHANIC_FACTS },
+        ),
+        selectedAbilities: seatScan({
+          0: { 0: 'bristleback_viscous_nasal_goo' },
+        }),
+        standard: [scanSlot(0, 0, 'bristleback_quill_spray')],
+        facts: CANONICAL_MECHANIC_FACTS,
+      }),
+    )
+
+    const dependencyMatches = result.composition.plans
+      .filter((plan) => plan.direction === 'draft_to_pool')
+      .flatMap((plan) => plan.matches)
+      .filter((match) => match.kind === 'ability_dependency')
+
+    expect(dependencyMatches).toHaveLength(1)
+    expect(dependencyMatches[0]).toMatchObject({
+      sourceFactId: 'bristleback_viscous_nasal_goo:0:debuff',
+      candidateFactId: 'bristleback_quill_spray:0:ability_dependency',
+      sourceAbilityName: 'bristleback_viscous_nasal_goo',
+      candidateAbilityName: 'bristleback_quill_spray',
+      requiredAbilityName: 'bristleback_viscous_nasal_goo',
+      confidence: 'possible',
+      numericBonusEligibility: 'explanatory_only',
+    })
+    expect(dependencyMatches[0].conditions).toContainEqual({
+      kind: 'upgrade',
+      upgrade: 'shard',
+      state: 'required',
+    })
+    const dependencyPlan = result.composition.plans.find((plan) =>
+      plan.matches.some((match) => match.id === dependencyMatches[0].id),
+    )
+    expect(dependencyPlan?.conditions).toContainEqual({
+      kind: 'upgrade',
+      upgrade: 'shard',
+      state: 'required',
+    })
+  })
+
   it('matches Sticky Napalm to Flamebreak by exact requirement and rejects Macropyre and missing Liquid Frost facts', () => {
     const compose = (pickedAbilityName: string) =>
       buildRuntimeMechanicDraftContext(

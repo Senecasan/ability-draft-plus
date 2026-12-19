@@ -579,13 +579,16 @@ describe('buildRuntimeMechanicDraftContext', () => {
         },
       ],
     })
+    const teammateFact = mechanicFact('typed-snapshot-teammate', 'picked_teammate')
     const facts: MechanicFactsLookup = {
       getAbilityFacts: (name) =>
         name === 'snapshot_source'
           ? [sourceFact]
           : name === 'candidate_follow_up'
             ? [followUpFact]
-            : [],
+            : name === 'picked_teammate'
+              ? [teammateFact]
+              : [],
       getHeroModelFacts: () => [],
       getCurrentPatch: () => '7.41b',
     }

@@ -112,7 +112,10 @@ export function createScanProcessingService(
     try {
       const state = store.getState()
       const gsiState = streamService?.getGsiState()
-      if (isInitialScan || currentDraftSessionId === null) {
+      if (
+        recommendationReplayCapture?.enabled &&
+        (isInitialScan || currentDraftSessionId === null)
+      ) {
         currentDraftSessionId = randomUUID()
       }
       const replayDraftPhase =

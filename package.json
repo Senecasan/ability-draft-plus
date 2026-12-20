@@ -33,7 +33,8 @@
     "data:game:build": "node scripts/build-game-data.mjs",
     "data:game:refresh": "node scripts/build-game-data.mjs --refresh",
     "data:game:check": "node scripts/build-game-data.mjs --check",
-    "data:game:upstream-check": "node scripts/check-game-data-upstream.mjs"
+    "data:game:upstream-check": "node scripts/check-game-data-upstream.mjs",
+    "data:recommendation-replays:audit": "tsx scripts/audit-recommendation-replays.ts"
   },
   "dependencies": {
     "@sentry/electron": "^7.8.0",

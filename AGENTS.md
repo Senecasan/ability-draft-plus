@@ -115,6 +115,8 @@ Four Electron / Vite targets + one Node worker + standalone Twitch extension sub
 - Stage 3.20 synthetic replay fixtures are contract tests only; never describe their aggregate agreement/overlap as real-match parity. Record actual accepted scan/replay traces separately before setting promotion thresholds.
 - Stage 3.21 replay capture is disabled by default and only available in unpackaged builds with **ABILITY_DRAFT_REPLAY_CAPTURE=1**. It must write only normalized, local-only snapshots with seat indices; never capture screenshots, raw OCR, player names, Steam/account IDs or match IDs, and never upload the records.
 - Keep replay capture bounded, atomic and deduplicated. It must remain outside overlay payloads, IPC, DraftStore, stream/Twitch projections and live scoring. Synthetic fixtures and real captured traces must remain clearly distinguished.
+- Stage 3.22 offline replay audit must accept only snapshots with the explicit accepted-runtime-scan marker and schema-version validation. It must never count synthetic contract fixtures as real captures or mutate/upload collected files.
+- Keep replay audit metrics descriptive. Exact replay proves determinism only; first-pick agreement, top-k overlap, profile coverage and blocker rates are not automatic promotion thresholds.
 - Keep unreadable OCR slots anonymous. Replay fixtures must not synthesize ability IDs for unknown rows or add candidates that are absent from the accepted, observed unpicked pool.
 - Replay coverage should include both five-seat teams, draft phases, known/unknown My Spot, positive and ambiguous model attribution, observed pool depletion, unreviewed profile semantics and positively observed local GSI upgrades.
 

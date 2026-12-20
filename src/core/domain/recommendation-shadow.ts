@@ -233,7 +233,10 @@ function resolvePlayerModels(args: {
   myPlayerIndex: number
   myHeroModelId: string | null
   modelAssignments: readonly ModelAssignment[]
-  identifiedHeroModels: readonly IdentifiedHeroModel[]
+  identifiedHeroModels: readonly Pick<
+    IdentifiedHeroModel,
+    'heroOrder' | 'heroName' | 'dbHeroId'
+  >[]
 }): Map<number, string> {
   const { myPlayerIndex, myHeroModelId, modelAssignments, identifiedHeroModels } = args
   const byPlayer = new Map<number, ModelAssignment[]>()

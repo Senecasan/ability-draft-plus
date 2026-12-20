@@ -113,6 +113,8 @@ Four Electron / Vite targets + one Node worker + standalone Twitch extension sub
 - Only a single unambiguous active role may activate role-specific evaluator constraints. Multi-position selections must not be collapsed into a guessed role.
 - Shadow disagreement is diagnostic, not a bug verdict. Do not change or remove legacy score paths until replay-fixture parity, candidate coverage, reason provenance, and explicit promotion approval are completed in a separate stage.
 - Stage 3.20 synthetic replay fixtures are contract tests only; never describe their aggregate agreement/overlap as real-match parity. Record actual accepted scan/replay traces separately before setting promotion thresholds.
+- Stage 3.21 replay capture is disabled by default and only available in unpackaged builds with **ABILITY_DRAFT_REPLAY_CAPTURE=1**. It must write only normalized, local-only snapshots with seat indices; never capture screenshots, raw OCR, player names, Steam/account IDs or match IDs, and never upload the records.
+- Keep replay capture bounded, atomic and deduplicated. It must remain outside overlay payloads, IPC, DraftStore, stream/Twitch projections and live scoring. Synthetic fixtures and real captured traces must remain clearly distinguished.
 - Keep unreadable OCR slots anonymous. Replay fixtures must not synthesize ability IDs for unknown rows or add candidates that are absent from the accepted, observed unpicked pool.
 - Replay coverage should include both five-seat teams, draft phases, known/unknown My Spot, positive and ambiguous model attribution, observed pool depletion, unreviewed profile semantics and positively observed local GSI upgrades.
 

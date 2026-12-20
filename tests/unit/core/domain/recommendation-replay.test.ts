@@ -4,11 +4,16 @@ import {
   type RecommendationShadowReport,
 } from '@core/domain/recommendation-shadow'
 import type { RecommendationProfileIndex } from '@core/domain/recommendation-profile-index'
+import {
+  createRecommendationReplaySnapshotDraft,
+  replayRecommendationSnapshot,
+  type RecommendationReplaySnapshotDraft,
+} from '@core/domain/recommendation-replay'
 import { RECOMMENDATION_REPLAY_FIXTURES } from './recommendation-replay-fixtures'
 
-function replay(
+function replayInput(
   fixture: (typeof RECOMMENDATION_REPLAY_FIXTURES)[number],
-): RecommendationShadowReport {
+) {
   const abilityProfiles = new Map(
     fixture.abilityProfiles.map((profile) => [profile.abilityId, profile]),
   )
@@ -30,7 +35,7 @@ function replay(
     },
   }
 
-  return buildRecommendationShadow({
+  return {
     profileIndex,
     myPlayerIndex: fixture.myPlayerIndex,
     myHeroModelId: fixture.myHeroModelId,
@@ -42,10 +47,39 @@ function replay(
     candidates: fixture.candidates,
     rolePositions: fixture.rolePositions,
     legacyTopPickIds: fixture.legacyTopPickIds,
-  })
+  }
+}
+
+function replay(
+  fixture: (typeof RECOMMENDATION_REPLAY_FIXTURES)[number],
+): RecommendationShadowReport {
+  return buildRecommendationShadow(replayInput(fixture))
 }
 
 describe('recommendation replay contract fixtures', () => {
+  it('round-trips an opt-in replay snapshot without retaining raw or identifying scan data', () => {
+    const fixture = RECOMMENDATION_REPLAY_FIXTURES.find(
+      (item) => item.id === 'dire-midgame-enemy-combo',
+    )!
+    const input = replayInput(fixture)
+    const baseline = buildRecommendationShadow(input)
+    const snapshot = createRecommendationReplaySnapshotDraft(input, baseline)
+
+    expect(snapshot).not.toBeNull()
+    expect(snapshot?.schemaVersion).toBe(1)
+    expect(snapshot?.input.identifiedHeroModels[0]).toHaveProperty('heroName')
+    expect(Object.keys(snapshot?.input.identifiedHeroModels[0] ?? {}).sort()).toEqual([
+      'dbHeroId',
+      'heroName',
+      'heroOrder',
+    ])
+    const serialized = JSON.stringify(snapshot)
+    expect(serialized).not.toMatch(/steam.?id|account.?id|player.?name|match.?id|screenshot|imageBase64/i)
+
+    const restored = JSON.parse(serialized) as RecommendationReplaySnapshotDraft
+    expect(replayRecommendationSnapshot(restored)).toEqual(baseline)
+  })
+
   it.each(RECOMMENDATION_REPLAY_FIXTURES)(
     '$id — $description',
     (fixture) => {

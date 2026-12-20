@@ -60,9 +60,8 @@ describe('recommendation replay contract fixtures', () => {
       } else {
         expect(report.topKOverlap.jaccard).toBeCloseTo(fixture.expected.topKJaccard, 6)
       }
-      expect(report.legacyTopPickId).toBe(fixture.legacyTopPickIds[0] ?? null)
-
       if (report.status === 'ready') {
+        expect(report.legacyTopPickId).toBe(fixture.legacyTopPickIds[0] ?? null)
         expect(fixture.candidates.map((candidate) => candidate.abilityId)).toEqual(
           fixture.poolAbilityIds,
         )
@@ -78,6 +77,7 @@ describe('recommendation replay contract fixtures', () => {
           report.blockedCandidates.every((item) => fixture.poolAbilityIds.includes(item.abilityId)),
         ).toBe(true)
       } else {
+        expect(report.legacyTopPickId).toBeNull()
         expect(report.coverage.candidateCount).toBe(0)
         expect(report.shadowTopPickIds).toEqual([])
       }

@@ -112,3 +112,19 @@ Files are written locally to **<userData>/recommendation-replays/**. The recorde
 It does **not** store screenshots, raw OCR text, player names, Steam/account IDs, match IDs, filesystem paths or network destinations. It does not upload data. Writes are atomic, consecutive duplicates are ignored, and retention is capped at **30 captures per app launch / 100 local files**.
 
 The capture service is diagnostic-only. It does not feed snapshots back into live scoring, overlay, IPC, DraftStore or streamer projections. Captures are useful as real-match evidence only after a maintainer has inspected the files and confirmed the expected privacy/content boundary; synthetic fixtures must remain a separately labelled test corpus.
+
+## Stage 3.22 — Offline replay audit
+
+The offline audit re-runs accepted runtime captures through the same pure recommendation evaluator and compares the resulting report against the baseline embedded at capture time.
+
+Run it from PowerShell after Stage 3.21 has collected local files:
+
+~~~powershell
+npm run data:recommendation-replays:audit -- --input "$env:APPDATA\ability-draft-plus\recommendation-replays" --format markdown --output .\recommendation-replay-audit.md
+~~~
+
+The input may be a capture directory or a single JSON file. The command only reads replay JSON files, does not contact the network, does not modify captures, and does not require Electron or the game to be running. It excludes files that lack the explicit accepted-runtime-scan capture marker, so synthetic fixtures are never silently counted as real matches.
+
+The report includes exact replay reproducibility, legacy-versus-shadow first-pick agreement, mean top-8 Jaccard, candidate profile coverage, blocked-candidate rate and per-patch breakdowns. It also reports malformed, unsupported, unverified and non-reproducible captures by filename.
+
+A zero-mismatch report proves deterministic replay only. Recommendation quality, match outcomes, data correctness and runtime promotion remain separate review questions; this audit does not apply promotion thresholds or switch live scoring.

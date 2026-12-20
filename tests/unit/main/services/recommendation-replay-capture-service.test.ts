@@ -132,6 +132,9 @@ describe('recommendation replay capture service', () => {
       '2026-12-20T05:30:00.000Z',
       '2026-12-20T05:30:00.000Z',
     ])
+    expect(records.every((record) => record.captureSource === 'accepted-runtime-scan')).toBe(
+      true,
+    )
     const serialized = JSON.stringify(records)
     expect(serialized).toContain('spell_a')
     expect(serialized).toContain('spell_b')

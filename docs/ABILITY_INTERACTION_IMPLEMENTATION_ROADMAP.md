@@ -1,0 +1,380 @@
+# Ability Interaction System — Implementation Roadmap
+
+**Document type:** Living implementation guide and development decision record  
+**Last verified:** 2026-12-20  
+**Code baseline:** 85a48b70422740ec29c5acab2145c2fa826f1be5  
+**Baseline branch:** work/stage-324-resource-cooldown-matching  
+**Current implementation PR:** [#12 — Resource & Cooldown Interaction Matching](https://github.com/Senecasan/ability-draft-plus/pull/12)  
+**Conceptual specification:** [ABILITY_INTERACTION_SYSTEM_DESIGN.md](ABILITY_INTERACTION_SYSTEM_DESIGN.md)
+
+> This document records what is implemented, what is only partially covered by data, and the order in which the remaining system should be built. It supplements the conceptual design; it does not authorize runtime cut-over.
+
+## 1. Mission and scope
+
+Build a deterministic, evidence-backed Ability Draft mechanic graph. A graph edge must explain a real relationship between typed facts, not merely a statistical correlation, shared tag, ability-name similarity, or hand-written hero-pair association.
+
+The system must answer:
+
+- What does an ability, model innate, model adaptation, or granted ability actually do?
+- Which event, state, resource, unit, status, target, or owner is involved?
+- Which other fact can use, benefit from, counter, consume, restore, reset, grant, or invalidate it?
+- Is the interaction valid for the current Dota patch and Ability Draft mode?
+- What is known, conditional, unknown, stale, rejected, or explicitly incompatible?
+- Which facts and evidence justify the match, and which context is still missing?
+
+The output is a mechanical explanation and a draft-time plan hypothesis. It is not, by itself, proof that a pick is strategically strong. Empirical Windrun data, functional profiles, hero-model synergy, team needs, and mechanic facts remain separate evidence channels.
+
+## 2. Repository and PR status
+
+As of 2026-12-20:
+
+| Item | Status |
+|---|---|
+| Latest mechanic stage | Stage 3.24 |
+| Branch | work/stage-324-resource-cooldown-matching |
+| Head commit | 85a48b70422740ec29c5acab2145c2fa826f1be5 |
+| PR | [#12](https://github.com/Senecasan/ability-draft-plus/pull/12), open, Draft, mergeable |
+| CI | Run #50622406479 / run number 1155: quality and Windows build jobs passed |
+| main | Unchanged; no merge or runtime promotion |
+
+Stages 3.14–3.24 have been developed as a stacked PR sequence. The active sequence includes PRs #1–#3 and #5–#12; PR #4 is a superseded/closed Stage 3.17 attempt. These PRs have not been merged into main. Always inspect the live GitHub state before making a merge or restack decision.
+
+The next stage described below is a proposed work item, not an already implemented change. Assigning a stage number or writing this plan does not imply approval to change code.
+
+## 3. Current architecture — verified implementation
+
+### 3.1 Data and evidence layer
+
+| Component | Responsibility | Current boundary |
+|---|---|---|
+| mechanic-fact-model.ts | Versioned atomic facts: sources, triggers, effects, targets, ownership, conditions, relationships, patch validity, evidence | Canonical fact schema v1 |
+| mechanic-fact-validator.ts | Structural, enum, relationship, patch, and evidence validation | Invalid datasets fail closed |
+| ability-interaction-fact-adapter.ts | Loss-aware conversion from reviewed legacy mechanic records to canonical facts | Missing legacy fields remain missing |
+| mechanic-fact-dataset-provider.ts | Validates and indexes the shipped fact dataset by ability and hero model | Provides a MechanicFactsLookup |
+| mechanic-facts-service.ts | Loads dataset + manifest in Main and resolves the authoritative current patch asynchronously | Missing/invalid dataset disables this provider; patch can remain unknown |
+| MECHANIC_MIGRATION_INVENTORY_7.42a.md | Machine-generated inventory of encoded rules and fact dimensions | Inventory of repository data, not exhaustive game research |
+
+The game-data catalogue/profile work in Stages 3.14–3.15 and the canonical mechanic-fact dataset are related but distinct data products. Dotaconstants/catalogue presence does not prove Ability Draft availability or an interaction. The mechanic fact dataset remains selective; the provider's legacy fallback is not a complete dossier.
+
+### 3.2 Accepted scan snapshot and normalized draft context
+
+The accepted scan path now has a typed mechanic input contract:
+
+- mechanic-snapshot-contract.ts describes patch, model identity, four ability slots, recognition provenance, and quarantine.
+- mechanic-snapshot-builder.ts builds the snapshot from accepted scan state.
+- mechanic-draft-context-provider.ts builds the runtime context from the scan processor's accepted picks and remaining observed pool.
+- mechanic-draft-context.ts represents self, teammates, opponents, and candidate pool separately, with known/partial/unknown completeness.
+- ModelAssignment is the explicit bridge from a pool model tile to a draft player seat. Model ownership is not inferred by elimination or by matching an ability's source hero.
+
+The context provider receives MechanicFactsLookup. It uses canonical facts when available and falls back, per ability, to the loss-aware legacy adapter when no canonical facts are supplied. It records that coverage as injected_with_legacy_fallback; this must never be reported as complete coverage.
+
+The current patch is resolved only from the authoritative Valve/Steam patch provider. Until that lookup succeeds, patch state remains unknown and confidence must be downgraded. Network refresh is not performed by the matcher during every scan.
+
+### 3.3 Canonical matcher and graph composer
+
+The reusable matcher lives in mechanic-fact-matcher.ts. The implemented interaction kinds are:
+
+| Matcher kind | Required evidence / matching rule | Important fail-closed behavior |
+|---|---|---|
+| status_follow_up | Exact status ID, exact status type, or explicitly reviewed status family | Broad role tags are not proof; target side and status semantics matter |
+| dispel_counter | Status dispel class + candidate dispel strength + target side | Unknown, death-only, undispellable, wrong-side, or insufficient-strength cases do not match |
+| unit_recipient | Created unit class/ownership + explicitly compatible recipient effect | Summon, illusion, clone, and other unit classes are not interchangeable |
+| event_reaction | Typed damage event + source attribution + mechanism + target/status conditions | Unknown attribution or excluded damage properties are not wildcards |
+| resource_interaction | Exact resource ID + explicit provider operation + explicit consumer operation | Same team is insufficient; the same positively identified drafter is required |
+| ability_grant | Exact granted ability identity | No fuzzy name match; same-player ownership is required |
+| cooldown_interaction | Explicit reset relation to an exact target ability | Unknown target is not a wildcard; exact target-side excludes_reset vetoes a match |
+| ability_dependency | Explicit ability dependency and same-drafter pick state | A missing fact is not treated as proof the dependency is absent |
+
+Stage 3.24 added explicit resource operations: generates, grants, restores, shares, uses, and consumes. The reviewed data records Rearm charge restoration and the Earth Spirit Stone Remnant grant/use/consume chain. Doom Devour's exact Rearm reset exclusion remains encoded.
+
+Important evidence limitation: the current curated registry has no positive typed Rearm resets relationship. Positive reset matching is covered by a synthetic matcher fixture only. Do not describe that fixture as a verified gameplay fact or legacy-parity result.
+
+The bounded graph composer is mechanic-plan-composer.ts:
+
+- supports draft_to_pool and pool_to_draft orientations;
+- traverses typed matcher edges and can use distinct facts from the same ability in adjacent edges;
+- prevents an ability repeating within one path;
+- aggregates the weakest confidence, evidence URLs, conditions, and fact IDs;
+- defaults to at most three missing abilities and fifty plans;
+- has an internal explored-path safety cap and reports truncation.
+
+This is a graph-composition foundation, not complete coverage of all design plan templates.
+
+### 3.4 Scan-path integration and shadow boundary
+
+The Main process loads MechanicFactsService and passes its lookup into createScanProcessingService. processScanResults builds and returns:
+
+- mechanicSnapshot;
+- mechanicDraftContext and its canonical composition;
+- mechanicShadowComparison;
+- recommendation-shadow and replay diagnostics where enabled.
+
+This means the canonical mechanic lookup is already injected into the accepted scan path. It is inaccurate to say that the scan path has no mechanic-fact integration.
+
+The integration is diagnostic-only:
+
+- it does not change legacy scoring, candidate order, score cutoffs, or recommendation selection;
+- it does not add mechanic context or discrepancy details to OverlayDataPayload;
+- it does not publish mechanic data through IPC, DraftStore, stream/Twitch projections, or renderer UI;
+- Main logs changed shadow-comparison diagnostics locally and deduplicates unchanged snapshots.
+
+recommendation-shadow.ts is a separate profile/statistics-based recommendation evaluator. Do not conflate its report with the canonical mechanic graph or the legacy-vs-canonical mechanic comparator.
+
+### 3.5 Current legacy-comparison coverage
+
+mechanic-shadow-comparison.ts currently compares these families where the old engine has a meaningful counterpart:
+
+| Legacy family | Canonical family | Comparable scope |
+|---|---|---|
+| controlledUnits | unit_recipient | Direct friendly drafted source → remaining friendly pool candidate |
+| statusFollowup | status_follow_up | Direct friendly drafted status source → pool follow-up |
+| statusCounter | dispel_counter | Enemy-drafted status source → friendly pool cleanse/purge |
+| Legacy damage pair | event_reaction | Friendly drafted damage source → friendly pool listener, grouped by damage mechanism |
+
+Other paths are deliberately excluded from false-positive/false-negative counts, including reverse/multi-step plans, unsupported attack-carry hints, unresolved display-name sources, and ownership-incompatible edges.
+
+**Gap:** Stage 3.24's resource_interaction, ability_grant, and cooldown_interaction matches are produced by the canonical matcher/composer but are not yet represented as first-class categories in the legacy shadow-comparison summary. Existing legacy plan engines have only four plan families and have not implemented equivalent resource/cooldown plan behavior. A canonical-only result in one of these families is therefore not a parity error.
+
+## 4. Development history and what it established
+
+| Stage | Implemented capability | What it proves — and does not prove |
+|---|---|---|
+| 3.14–3.15 | Patch-aware game-data builder and unified ability/hero profiles | Better identity, provenance, catalogue and profile contracts; not complete mechanical research |
+| 3.16–3.18 | Transparent recommendation evaluator, team strategy, upstream watch | Separate shadow recommendation signals and read-only update monitoring; not mechanic parity |
+| 3.19–3.20 | Recommendation shadow integration and synthetic replay parity corpus | Contract coverage and repeatable synthetic scenarios; not real-match performance |
+| 3.21 | Opt-in local replay capture | Bounded local-only normalized snapshots; no default capture or upload |
+| 3.22 | Offline recommendation replay audit CLI | Deterministic replay and descriptive aggregate reports; not correctness proof |
+| 3.23 | Replay schema v2 and real-match evidence metadata | Phase/side/pool/model/session context can be recorded without player identifiers; data still has to be collected locally |
+| 3.24 | Resource, ability-grant, cooldown interaction matcher | Generic canonical matcher families and resource-operation annotations; not full legacy parity |
+
+Stages 3.20–3.23 create an evidence pipeline, but no real-match parity claim should be made until actual local captures are collected and audited. Synthetic fixtures remain a separate test population. Repeated scans from one draft session are not independent matches.
+
+## 5. Current gaps and explicit unknowns
+
+1. **Matcher-to-comparator gap:** all matcher kinds need an explicit accounting category in shadow diagnostics, even if they cannot be compared to legacy.
+2. **Resource coverage:** Stage 3.24 contains a small reviewed set of resource operations. It does not cover every charge, stack, soul, mana, health, or transfer mechanic.
+3. **Cooldown coverage:** the exact Doom Devour/Rearm exclusion exists; a positive Rearm reset relation is not yet a reviewed fact.
+4. **Ability-grant coverage:** exact matching exists, but grant/variant coverage and legacy equivalence are limited.
+5. **Fact coverage:** the curated dataset is a subset. Missing facts mean unknown, not no interaction.
+6. **Patch confidence:** the patch provider may remain unknown when the authoritative source cannot be resolved. Unknown patch validity blocks a verified interpretation.
+7. **Team context:** scan-derived picks/model assignments can be incomplete. Missing seats and ambiguous model attribution remain unknown/partial.
+8. **Legacy parity:** the old four plan families are not a complete mechanical ground truth. They are an operational compatibility reference, not an oracle.
+9. **Real-match evaluation:** replay capture and audit infrastructure exists, but actual independent real-draft observations and a reviewed evaluation set are still required.
+10. **Product integration:** canonical mechanics do not yet drive live ranking or player-facing overlay explanations. That is intentional.
+
+## 6. Next implementation stage — Stage 3.25 (proposed)
+
+### Canonical Interaction Shadow Diagnostics
+
+**Objective:** make every canonical matcher family visible and measurable in local diagnostics without falsely classifying unsupported families as legacy false positives or false negatives.
+
+#### Scope
+
+1. Extend the internal mechanic-shadow report with counts for every canonical matcher kind:
+   - raw unique matcher-result count;
+   - deduplicated ability-edge count;
+   - count by direction and owner-role combination;
+   - count by confidence (verified, conditional, possible);
+   - count of results excluded from parity comparison, grouped by explicit reason.
+2. Add explicit result classification:
+   - legacy_comparable — a documented comparator mapping exists and its orientation/ownership contract is satisfied;
+   - canonical_only — the relationship is valid in the canonical model but no equivalent legacy behavior exists;
+   - not_comparable — required context or provenance is incomplete;
+   - excluded — an explicit safety or ownership rule prevents comparison.
+3. Include a bounded local sample of canonical-only findings with fact IDs, ability names, matcher kind, owners, confidence, conditions and evidence URLs. Keep aggregate counts independent of sample truncation.
+4. Keep false-positive/false-negative counters limited to the four genuinely comparable legacy families. Do not turn resource/grant/cooldown absence in legacy into a false negative.
+5. Add deterministic tests for:
+   - exact Stone Remnant producer/consumer and same-player requirement;
+   - exact ability-grant identity and wrong-owner rejection;
+   - explicit cooldown reset target and Doom Devour exclusion;
+   - unknown resource/target/owner remaining unmatchable or not-comparable;
+   - duplicate fact matches collapsing to one semantic edge;
+   - report truncation preserving full aggregate counts.
+6. Keep the report internal and local. No new overlay, IPC, DraftStore, renderer, stream, Twitch, network, or telemetry path.
+
+#### Acceptance criteria
+
+- Every MechanicInteractionKind is represented in the diagnostic inventory or explicitly marked unsupported.
+- The report distinguishes matches from semantic edges; duplicate fact paths do not inflate candidate counts.
+- Uncomparable canonical-only findings have their own counters and never contaminate legacy parity FP/FN.
+- Details are bounded and deterministic; full aggregate counts are computed before truncation.
+- Existing legacy scoring, ordering, plan generation, and UI tests remain unchanged.
+- Quality CI passes on the stacked branch.
+
+#### Non-goals
+
+- No new gameplay fact without evidence.
+- No positive Rearm reset fact inferred from the generic matcher fixture.
+- No new legacy matcher family solely to make the parity table look complete.
+- No mechanic score boost or candidate re-ranking.
+- No runtime cut-over.
+
+**Approval status:** proposed in the design only; implementation has not started.
+
+## 7. Subsequent development sequence
+
+The stage numbers after 3.25 are intentionally not frozen. Split work into reviewable vertical slices and only assign a number when the branch scope is agreed.
+
+### 7.1 Parity contract expansion
+
+After diagnostics enumerate all canonical outputs:
+
+- Maintain a family-by-family matrix of legacy equivalent, canonical support, evidence coverage, orientation, ownership and patch state.
+- Add a legacy comparator only when an actual legacy behavior exists and the semantic mapping is defensible.
+- Where no legacy counterpart exists, classify the family as canonical_only; do not manufacture a fake legacy implementation.
+- Compare candidate identity, conditions, confidence, source facts, exclusions and evidence, not merely a boolean pair match.
+- Keep reverse and multi-step graph paths as separate metrics until a comparable legacy output contract exists.
+
+### 7.2 Research and fact-coverage expansion
+
+Prioritize research using pool relevance, strategic impact, graph connectivity, missing family coverage, unresolved community leads and patch drift.
+
+For every new fact:
+
+1. Record the exact source ability/model/variant and fact identity.
+2. Record trigger, effect, target, target team, attribution, ownership, conditions and numeric behavior where known.
+3. Record Ability Draft applicability separately from ordinary Dota availability.
+4. Record upgrade/talent/companion-ability dependencies explicitly.
+5. Record patch bounds, evidence URLs, source type, retrieval/review date, reviewer and confidence.
+6. Add a positive fixture and negative/exclusion fixtures where applicable.
+7. Keep unreviewed dimensions unknown; do not copy defaults from neighboring abilities.
+
+Keep research leads separate from the shipped runtime dataset. Community and statistics sources can prioritize investigation but cannot promote mechanics to verified automatically.
+
+### 7.3 Plan graph and team-context expansion
+
+Expand reusable plan templates only when the underlying fact families are represented:
+
+- controlled-unit army;
+- attack carry and on-hit engine;
+- exact control → follow-up;
+- damage amplification with matching damage type and target;
+- protection/counter;
+- sustain;
+- resource engine;
+- cooldown engine;
+- area control and positioning;
+- team utility and anti-synergy.
+
+Acceptance requires positive, negative, conditional and unknown-context scenarios, both plan orientations where meaningful, clear owner attribution, bounded graph work, and no duplicate semantic plans.
+
+### 7.4 Independent evaluation and performance
+
+Use three separate validation layers:
+
+1. **Unit/contract tests:** deterministic positive, negative, conditional, stale-patch and unknown-input fixtures.
+2. **Reviewed evaluation corpus:** independent, patch-pinned cases with expected facts/matches and reviewer provenance. Synthetic fixtures must be labelled synthetic.
+3. **Real local replay evidence:** accepted-runtime captures grouped by random draft session. Report snapshots and distinct sessions separately; repeated scans must not inflate sample size.
+
+Measure at minimum:
+
+- precision at the visible candidate/plan cutoff once a visible policy exists;
+- false-positive and false-negative rates by relationship family on the reviewed corpus;
+- profile/fact coverage and unresolved evidence queue;
+- deterministic replay rate and descriptive legacy/shadow agreement;
+- p50/p95 scan-time overhead and candidate-join counts on representative ten-seat pools.
+
+Do not declare promotion thresholds until the corpus and sample size justify them. Shadow agreement is not a correctness oracle.
+
+### 7.5 Player-facing explanations and any runtime promotion
+
+Only after a separate approval stage:
+
+- design a concise plan explanation and expandable evidence/conditions detail;
+- keep confidence separate from strategic value;
+- keep empirical win-rate/sample-size evidence separate from mechanic proof;
+- prevent duplicate paths from stacking score bonuses;
+- define a visible recommendation cutoff and measure precision at that cutoff;
+- add explicit patch/provenance coverage gates and a rollback path;
+- preserve the legacy engine until the approved parity gates pass.
+
+A future cut-over requires a separate proposal and explicit approval. This document does not authorize it.
+
+## 8. Non-negotiable engineering invariants
+
+### Evidence and semantics
+
+- Unknown is not false. Missing data must not become an absence claim, a hard rejection, or a wildcard match.
+- A catalogue row, functional tag, natural-language description or statistical correlation is not proof of an exact mechanic.
+- Ability Draft applicability is independent from ordinary hero-mode behavior.
+- Current-patch validity is independent from the upstream catalogue commit date.
+- Every relationship must retain exact fact identity, source evidence, conditions and exclusions.
+- A positive synthetic fixture tests code shape only; it does not create a gameplay fact.
+
+### Ownership and context
+
+- Self, teammate, opponent, candidate, caster, target and controlled-unit ownership are distinct.
+- Team-side equality does not prove same-player ownership for actor-local resources or ability grants.
+- Model identity comes only from positive OCR/GSI/model assignment or explicit user selection.
+- An unreadable slot or ambiguous model remains unknown/partial.
+- Upgrade-derived behavior requires positively observed local upgrade ownership; never infer teammate/enemy inventory.
+
+### Runtime and product boundaries
+
+- Core domain modules remain pure TypeScript with no Electron, filesystem, network or database imports.
+- The mechanic shadow report remains local and diagnostic-only.
+- No mechanic data enters overlay payloads, IPC, DraftStore, stream/Twitch projections or UI before a separately approved product stage.
+- Legacy scoring and candidate order remain authoritative until independent parity/evaluation gates and explicit approval.
+- Active-draft matching stays offline and deterministic; no live web research or scraping.
+
+### Privacy and replay evidence
+
+- Replay capture stays disabled by default and opt-in for unpackaged development only.
+- Captures contain normalized draft state and seat indexes only; never screenshots, raw OCR, player names, Steam/account IDs or match IDs.
+- Captures remain local, bounded, atomic, deduplicated and never uploaded.
+- Synthetic fixtures and real captures remain separate populations.
+- Group real traces by random local draft-session ID; do not count repeated scans as independent matches.
+
+## 9. Development workflow and quality gates
+
+Follow AGENTS.md for repository conventions. In particular:
+
+1. Inspect the active branch, PR base/head, CI status, worktree-equivalent GitHub changes and latest design docs before each stage.
+2. Present a concrete scope and wait for explicit approval before code changes.
+3. Keep each stage on a separate stacked Draft PR; do not merge to main unless explicitly requested.
+4. Never bump package.json version for a feature PR.
+5. Use conventional commit messages and keep @DEV-GUIDE comments accurate.
+6. Do not run heavy local builds/tests during an active stream without coordinating first.
+
+Required checks (use repo scripts/configuration as currently defined):
+
+- npx tsc --noEmit -p tsconfig.node.json
+- npx tsc --noEmit -p tsconfig.web.json
+- npm run lint
+- npm run format:check
+- mechanic dataset and migration inventory audits
+- npm test
+- npm run build
+- npm run test:e2e
+- Windows packaging in GitHub Actions for the PR
+
+The root npm run typecheck is not a substitute for the two referenced TypeScript project checks while the root tsconfig has an empty files list.
+
+## 10. Definition of done for a mechanic stage
+
+A stage is complete only when all applicable items are satisfied:
+
+- [ ] Scope and non-goals are recorded in the PR and this document.
+- [ ] Data changes are evidence-backed and patch-bounded.
+- [ ] Unknown/partial/stale cases fail closed and have tests.
+- [ ] Positive and negative fixtures cover the new relationship family.
+- [ ] Shadow reports distinguish raw matches, semantic edges, and comparable edges.
+- [ ] No unsupported family is counted as a legacy FP/FN.
+- [ ] No live score, rank, overlay, IPC or UI behavior changes unless that stage explicitly authorizes it.
+- [ ] Inventory and docs match the generated data.
+- [ ] Quality CI and Windows build/E2E/package gates pass.
+- [ ] PR remains stacked and Draft until review/approval; main stays unchanged.
+
+## 11. Source-of-truth map
+
+| Need | Read first |
+|---|---|
+| Overall product intent and full mechanic ontology | ABILITY_INTERACTION_SYSTEM_DESIGN.md |
+| Current stage status, gaps and next implementation order | This document |
+| Canonical schema and compatibility migration | MECHANIC_FACT_SCHEMA_MIGRATION.md |
+| Encoded legacy rule coverage and family gaps | MECHANIC_MIGRATION_INVENTORY_7.42a.md |
+| Legacy/canonical comparison semantics | MECHANIC_SHADOW_COMPARISON_7.42a.md |
+| Rule-by-rule migration plan | CANONICAL_MECHANICS_MIGRATION_STRATEGY_7.42a.md |
+| Evidence and research status | ABILITY_MECHANIC_COVERAGE_7.42a.md, ABILITY_MECHANICS_RESEARCH.md |
+| Replay capture/audit behavior | recommendation-replay.ts, recommendation-replay-audit.ts, and AGENTS.md |
+| Engineering invariants | AGENTS.md |

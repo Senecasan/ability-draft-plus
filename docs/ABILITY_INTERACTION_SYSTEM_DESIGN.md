@@ -1,9 +1,10 @@
 # Ability Interaction System — Development Design
 
-**Status:** Proposed architecture and implementation plan  
-**Target branch:** `feature/innate-hero-synergy`  
+**Status:** Active conceptual architecture specification  
 **Scope:** Ability Draft mechanics, cross-ability composition, hero-model effects, team context, and evidence-backed recommendations  
-**Baseline reviewed:** 2026-12-15
+**Last reviewed:** 2026-12-20  
+**Current implementation guide:** [ABILITY_INTERACTION_IMPLEMENTATION_ROADMAP.md](ABILITY_INTERACTION_IMPLEMENTATION_ROADMAP.md)  
+**Current code baseline:** `work/stage-324-resource-cooldown-matching` at `85a48b70422740ec29c5acab2145c2fa826f1be5`
 
 ## 1. Executive summary
 
@@ -24,36 +25,31 @@ This document extends the existing mechanic model and contextual-plan foundation
 
 ## 2. Current implementation audit
 
-The target branch already contains useful building blocks:
+The original 2026-12-15 audit has been superseded by the implementation work through Stage 3.24. The current component map is:
 
-| Existing component | Current responsibility | Design implication |
+| Component | Implemented responsibility | Current limitation |
 |---|---|---|
-| `ability-effect-model.ts` | Typed status vocabulary, disposition, target scope, dispel, immunity, duration, magnitude, stacking, and conditions | Preserve and extend this model; do not reduce effects to broad tags. |
-| `innate-ability-mechanics.ts` | Ability mechanic kinds, unit classes, effects, triggers, status facts, dependencies, upgrades, and evidence | Evolve into the common atomic-fact contract. |
-| `innate-engine.ts` / `innate-rules.ts` | Hero-model innates and Ability Draft-specific adaptations | Keep model ownership and unlock rules explicit. |
-| `ability-interaction-engine.ts` / `ability-interaction-rules.ts` | Pair interactions driven by source-attributed damage events | Generalize event matching beyond the current `damage_dealt` trigger. |
-| `draft-plan-engine.ts` | Composes controlled-unit, attack-carry, status-follow-up, and status-counter hints | Evolve from a small set of plan branches into a generic graph composer with reusable plan templates. |
-| `ability-tags.ts` / `board-tag-profile.ts` | Broad discovery hints, requirements, damage profiles, and draft-context summaries | Keep tags as candidate-discovery aids, not proof of mechanics. |
-| `ability-mechanic-research.ts` | Research-domain and coverage audits | Extend coverage reporting to distinguish unknown, partially reviewed, and explicitly absent facts. |
-| `scan-processor.ts` | Integrates mechanical matches into the scan pipeline and overlay payload | Keep the matching core pure TypeScript and integrate through the existing pipeline. |
+| `mechanic-fact-model.ts` / `mechanic-fact-validator.ts` | Canonical schema v1 for atomic facts, effects, targets, ownership, conditions, relationships, patch scope and evidence; strict validation | Typed vocabulary exists, but only a subset of mechanics is curated |
+| `ability-interaction-fact-adapter.ts` | Loss-aware adapter from the legacy curated mechanic registry | Missing source fields remain unknown; adapter does not invent semantics |
+| `mechanic-fact-dataset-provider.ts` / `mechanic-facts-service.ts` | Validated lookup by ability/model plus current-patch snapshot | Coverage is selective; current patch may remain unknown |
+| `mechanic-fact-matcher.ts` | Status, dispel, unit-recipient, damage-event, resource, ability-grant, cooldown and dependency matching | Evidence and family coverage remain partial; positive Rearm reset fact is not curated |
+| `mechanic-plan-composer.ts` | Bounded directed graph composition in both draft-to-pool and pool-to-draft orientations | Not all design templates/fact families have reviewed data or legacy parity |
+| `mechanic-draft-context.ts` / `mechanic-draft-context-provider.ts` | Normalized self, teammate, opponent and observed candidate-pool context with explicit completeness | Unknown/partial seats, OCR and model attribution remain blockers |
+| `mechanic-snapshot-contract.ts` / `mechanic-snapshot-builder.ts` | Typed accepted-scan snapshot, model/slot identity provenance and quarantine | Only positively identified evidence can enter a known state |
+| `scan-processor.ts` / Main scan-processing service | Injects the canonical lookup into the accepted scan path and returns internal mechanic diagnostics | Canonical facts do not affect legacy score, order, overlay, IPC or UI |
+| `mechanic-shadow-comparison.ts` | Compares the canonical graph with supported legacy plan/pair families | Resource, grant, cooldown and dependency outputs are not yet first-class comparison categories |
+| `recommendation-shadow.ts` / replay tools | Separate recommendation evaluator, opt-in capture and offline audit | Replay metrics are descriptive; real-match parity is not established by synthetic fixtures |
 
-The branch's 7.42a research snapshot reports 90 of 513 abilities with partial mechanic coverage (17.5%), zero complete ability dossiers, 13 of 127 innate identities with registered interaction rules, zero generated damage profiles, and no full cross-model team interaction graph. These figures are a research-coverage snapshot, not an estimate of how many abilities have useful interactions.
+### Current limitations
 
-### Main limitations to address
+1. **Fact coverage is still the dominant limitation.** The canonical schema and matcher support more concepts than the curated data currently documents. An absent fact is unknown, not a negative fact.
+2. **The matcher is ahead of the shadow comparator.** Stage 3.24 added resource, exact grant and cooldown matching, but the comparator still has only the legacy-comparable families listed in the implementation roadmap.
+3. **The legacy system is not a complete ground truth.** Its four plan families and pair rules are an operational comparison baseline, not an oracle for every canonical relationship.
+4. **Patch and context completeness are conditional.** The authoritative patch provider can remain unknown, and incomplete seats/model attribution reduce confidence or make a comparison provisional.
+5. **Real replay evidence remains a separate requirement.** Synthetic tests establish contracts, not actual match quality or parity.
+6. **Player-facing integration remains intentionally deferred.** The canonical mechanic graph is diagnostic-only until evidence, parity, performance and a separate promotion decision justify otherwise.
 
-1. **Incomplete facts are the dominant limitation.** The current index is deliberately selective. A missing fact is not evidence that an ability has no interaction.
-2. **The pair event engine is narrow.** Its source trigger is currently `damage_dealt`; the general system needs event producers and event listeners for many other event families.
-3. **The effect vocabulary is uneven.** Status facts are richer than the general effect list. The latter currently covers only a small set of combat effects.
-4. **Plan composition is still narrow.** Several useful patterns are represented, but not every interaction can be expressed as a plan.
-5. **Context is incomplete.** The scan is primarily centered on the selected model and the user's own picks. Allied and enemy model/innate interactions need a separate team-context milestone.
-6. **Evidence and runtime behavior must remain separate.** A community report, a broad tag, a statistical correlation, and a reproduced current-patch mechanic are different kinds of information.
-
-Relevant existing specifications should remain the source of truth for their respective areas:
-- [Ability mechanic model](ABILITY_MECHANIC_MODEL.md)
-- [Contextual draft plans](CONTEXTUAL_DRAFT_PLANS.md)
-- [Ability and innate mechanics research](ABILITY_MECHANICS_RESEARCH.md)
-- [7.42a mechanic coverage](ABILITY_MECHANIC_COVERAGE_7.42a.md)
-- [Community research sources](ABILITY_DRAFT_COMMUNITY_SOURCES.md)
+For the authoritative current status, implemented stage sequence, open gaps, Stage 3.25 proposal and quality gates, see [ABILITY_INTERACTION_IMPLEMENTATION_ROADMAP.md](ABILITY_INTERACTION_IMPLEMENTATION_ROADMAP.md).
 
 ## 3. Product goals and non-goals
 
@@ -620,7 +616,7 @@ Phase 3 now includes a pure, bounded graph-composer vertical slice in `mechanic-
 
 The intended end state is a mechanic graph that can discover new plans when either side is newly researched. Adding a newly discovered ability should mean adding its reviewed facts and tests—not writing another bespoke combination rule.
 
-## Implementation status — 2026-12-15
+## Historical implementation status — 2026-12-15 (superseded by the implementation roadmap)
 
 - [x] Phase 0 inventory and field-by-field migration map.
 - [x] Canonical schema version 1 for events, effects, targets, unit ownership, conditions, relationships, patch scope, and evidence.

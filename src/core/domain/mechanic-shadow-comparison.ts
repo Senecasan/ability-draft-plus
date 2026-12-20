@@ -728,10 +728,7 @@ export function buildMechanicShadowComparison(
       if (classification.reason === 'multi_step_plan') {
         skippedCanonicalMultiStepPlanMatchCount += 1
       }
-      if (
-        classification.classification === 'excluded' &&
-        classification.reason?.includes('owner')
-      ) {
+      if (classification.classification === 'excluded' && classification.reason?.includes('owner')) {
         skippedCanonicalOwnershipMatchCount += 1
       }
       continue

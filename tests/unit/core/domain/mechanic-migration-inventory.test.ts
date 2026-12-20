@@ -118,7 +118,7 @@ describe('mechanic migration inventory', () => {
       statusEffects: 19,
       targetStatusInteractions: 2,
       requiredAbilities: 30,
-      resourceName: 6,
+      resourceName: 7,
       cooldownResetExclusions: 1,
     })
   })

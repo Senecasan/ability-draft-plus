@@ -273,7 +273,7 @@ export function adaptLegacyAbilityMechanics(
     } else if (
       mappedKind !== null &&
       mechanic.kind !== 'dispel' &&
-      mechanic.kind !== 'resource_interaction'
+      (mechanic.kind !== 'resource_interaction' || !mechanic.resourceName)
     ) {
       effects.push({
         kind: mappedKind,

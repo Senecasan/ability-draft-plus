@@ -164,10 +164,7 @@ function ownerMetadata(
  * Ability Draft. Team-side equality alone is insufficient: two teammates
  * do not share a player's charge pool or cooldown state.
  */
-function sameDraftActor(
-  source: MechanicFactBinding,
-  candidate: MechanicFactBinding,
-): boolean {
+function sameDraftActor(source: MechanicFactBinding, candidate: MechanicFactBinding): boolean {
   if (
     source.ownerSide === 'unknown' ||
     candidate.ownerSide === 'unknown' ||
@@ -742,10 +739,7 @@ const RESOURCE_PROVIDER_OPERATIONS = new Set<AbilityMechanicResourceOperation>([
   'restores',
   'shares',
 ])
-const RESOURCE_CONSUMER_OPERATIONS = new Set<AbilityMechanicResourceOperation>([
-  'uses',
-  'consumes',
-])
+const RESOURCE_CONSUMER_OPERATIONS = new Set<AbilityMechanicResourceOperation>(['uses', 'consumes'])
 
 function matchResourceInteractions(
   source: MechanicFactBinding,

@@ -30,8 +30,7 @@ export const ABILITY_MECHANIC_RESOURCE_OPERATIONS = [
   'consumes',
 ] as const
 
-export type AbilityMechanicResourceOperation =
-  (typeof ABILITY_MECHANIC_RESOURCE_OPERATIONS)[number]
+export type AbilityMechanicResourceOperation = (typeof ABILITY_MECHANIC_RESOURCE_OPERATIONS)[number]
 
 /** Mechanical families used by innate rules and ability research records. */
 export type AbilityMechanicKind =

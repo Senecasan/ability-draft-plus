@@ -338,7 +338,7 @@ function disabledReport(
  * beside the existing legacy top-tier list. The returned report is diagnostic
  * only and is never part of OverlayDataPayload.
  */
-export function buildRecommendationShadow(args: {
+export interface RecommendationShadowInput {
   profileIndex?: RecommendationProfileIndex
   myPlayerIndex: number | null
   myHeroModelId: string | null
@@ -346,12 +346,19 @@ export function buildRecommendationShadow(args: {
   myOwnedUpgrades?: readonly UpgradeKind[]
   pickedAbilities: readonly RecommendationShadowPickedAbility[]
   poolAbilityIds: readonly string[]
-  identifiedHeroModels: readonly IdentifiedHeroModel[]
+  identifiedHeroModels: readonly Pick<
+    IdentifiedHeroModel,
+    'heroOrder' | 'heroName' | 'dbHeroId'
+  >[]
   modelAssignments?: readonly ModelAssignment[]
   candidates: readonly RecommendationCandidateSignal[]
   rolePositions: readonly DraftPosition[]
   legacyTopPickIds: readonly string[]
-}): RecommendationShadowReport {
+}
+
+export function buildRecommendationShadow(
+  args: RecommendationShadowInput,
+): RecommendationShadowReport {
   const { profileIndex, myPlayerIndex } = args
   if (profileIndex === undefined) return disabledReport('profile_index_unavailable')
   if (

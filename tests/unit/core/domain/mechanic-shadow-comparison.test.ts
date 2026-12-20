@@ -521,6 +521,39 @@ describe('buildMechanicShadowComparison', () => {
     })
   })
 
+  it('classifies teammate-to-pool mechanic edges as canonical-only when legacy only sees self picks', () => {
+    const report = compare({
+      canonicalComposition: composition([
+        canonicalPlan([
+          canonicalMatch({
+            id: 'canonical:teammate-status',
+            kind: 'status_follow_up',
+            sourceAbilityName: 'teammate_status_source',
+            candidateAbilityName: 'self_pool_followup',
+            sourceOwnerRole: 'teammate',
+            candidateOwnerRole: 'candidate',
+          }),
+        ]),
+      ]),
+    })
+
+    expect(report.matcherDiagnostics.byKind.status_follow_up.byClassification).toEqual({
+      legacy_comparable: 0,
+      canonical_only: 1,
+      not_comparable: 0,
+      excluded: 0,
+    })
+    expect(report.matcherDiagnostics.canonicalOnlyExamples).toEqual([
+      expect.objectContaining({
+        matcherKind: 'status_follow_up',
+        sourceAbilityName: 'teammate_status_source',
+        candidateAbilityName: 'self_pool_followup',
+      }),
+    ])
+    expect(report.summary.potentialFalsePositiveDraftPlanCount).toBe(0)
+    expect(report.summary.potentialFalseNegativeDraftPlanCount).toBe(0)
+  })
+
   it('deduplicates raw match IDs and semantic ability edges across repeated plans', () => {
     const first = canonicalMatch({
       id: 'resource:first-fact-pair',

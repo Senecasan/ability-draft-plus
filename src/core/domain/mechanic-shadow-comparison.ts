@@ -223,7 +223,10 @@ function getCoverageBlockers(
   return blockers
 }
 
-const MECHANIC_INTERACTION_KIND_SUPPORT: Record<MechanicInteractionKind, 'supported'> = {
+const MECHANIC_INTERACTION_KIND_SUPPORT: Record<
+  MechanicInteractionKind,
+  'supported' | 'unsupported'
+> = {
   status_follow_up: 'supported',
   dispel_counter: 'supported',
   unit_recipient: 'supported',
@@ -321,6 +324,9 @@ function classifyDiagnosticMatch(
     }
     if (candidateRole !== 'candidate') {
       return { classification: 'excluded', reason: 'candidate_owner_role_mismatch' }
+    }
+    if (legacySourceRole === 'self' && sourceRole === 'teammate') {
+      return { classification: 'canonical_only' }
     }
     if (!roleIsKnown(sourceRole)) {
       return { classification: 'not_comparable', reason: 'source_owner_role_unknown' }

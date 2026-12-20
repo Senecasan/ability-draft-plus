@@ -152,11 +152,7 @@ const ROOT_KEYS_V1 = [
   'baselineReport',
 ] as const
 
-const ROOT_KEYS_V2 = [
-  ...ROOT_KEYS_V1,
-  'draftSessionId',
-  'context',
-] as const
+const ROOT_KEYS_V2 = [...ROOT_KEYS_V1, 'draftSessionId', 'context'] as const
 
 const INPUT_REQUIRED_KEYS = [
   'myPlayerIndex',
@@ -637,11 +633,7 @@ function isReplayContext(value: unknown): value is RecommendationReplayContext {
     Number(value.pool.observedSlotCount) + Number(value.pool.unknownSlotCount) !==
       Number(value.pool.totalSlotCount) ||
     !isRecord(value.modelAttribution) ||
-    !hasExactKeys(value.modelAttribution, [
-      'status',
-      'pickedModelCount',
-      'attributedModelCount',
-    ]) ||
+    !hasExactKeys(value.modelAttribution, ['status', 'pickedModelCount', 'attributedModelCount']) ||
     !['complete', 'partial', 'not_started', 'unknown'].includes(
       String(value.modelAttribution.status),
     ) ||
@@ -663,10 +655,7 @@ function isReplayContext(value: unknown): value is RecommendationReplayContext {
   ) {
     return false
   }
-  if (
-    value.pool.completeness === 'unknown' &&
-    Number(value.pool.totalSlotCount) !== 0
-  ) {
+  if (value.pool.completeness === 'unknown' && Number(value.pool.totalSlotCount) !== 0) {
     return false
   }
   if (
@@ -757,8 +746,7 @@ function validateSnapshot(value: unknown): value is ValidatedRecommendationRepla
     }
 
     const playerIndex = snapshotInput.myPlayerIndex
-    const expectedSide =
-      playerIndex === null ? 'unknown' : playerIndex < 5 ? 'radiant' : 'dire'
+    const expectedSide = playerIndex === null ? 'unknown' : playerIndex < 5 ? 'radiant' : 'dire'
     const expectedMySpot = playerIndex === null ? 'unknown' : 'known'
     if (
       snapshotContext.teamSide !== expectedSide ||
@@ -869,8 +857,9 @@ function buildSegmentMetrics(
         firstPickAgreementRate: sessionWeightedMean(segmentEntries, (report) =>
           report.topPickAgreement === null ? null : report.topPickAgreement ? 1 : 0,
         ),
-        meanTopKJaccard: sessionWeightedMean(segmentEntries, (report) =>
-          report.topKOverlap.jaccard,
+        meanTopKJaccard: sessionWeightedMean(
+          segmentEntries,
+          (report) => report.topKOverlap.jaccard,
         ),
         profileCoverageRate: sessionWeightedMean(segmentEntries, (report) =>
           report.coverage.candidateCount > 0
@@ -886,7 +875,6 @@ function buildSegmentMetrics(
     })
     .sort((left, right) => left.value.localeCompare(right.value))
 }
-
 
 export function auditRecommendationReplayFiles(
   files: readonly RecommendationReplayAuditFile[],
@@ -976,7 +964,9 @@ export function auditRecommendationReplayFiles(
   }
 
   const contextEntries = accepted.filter(
-    (entry): entry is AcceptedReplay & {
+    (
+      entry,
+    ): entry is AcceptedReplay & {
       context: RecommendationReplayContext
       draftSessionId: string
     } => entry.context !== null && entry.draftSessionId !== null,
@@ -1041,10 +1031,7 @@ export function auditRecommendationReplayFiles(
     draftPhase: buildSegmentMetrics(contextEntries, (context) => context.draftPhase),
     teamSide: buildSegmentMetrics(contextEntries, (context) => context.teamSide),
     mySpotState: buildSegmentMetrics(contextEntries, (context) => context.mySpotState),
-    poolCompleteness: buildSegmentMetrics(
-      contextEntries,
-      (context) => context.pool.completeness,
-    ),
+    poolCompleteness: buildSegmentMetrics(contextEntries, (context) => context.pool.completeness),
     modelAttribution: buildSegmentMetrics(
       contextEntries,
       (context) => context.modelAttribution.status,
@@ -1131,9 +1118,7 @@ export function auditRecommendationReplayFiles(
             ),
           ),
           profileCoverageRate:
-            patchCandidateCount > 0
-              ? patchCandidatesWithProfiles / patchCandidateCount
-              : null,
+            patchCandidateCount > 0 ? patchCandidatesWithProfiles / patchCandidateCount : null,
           blockedCandidateRate:
             patchCandidateCount > 0 ? patchBlockedCandidateCount / patchCandidateCount : null,
           sessionFirstPickAgreementRate: sessionWeightedMean(patchEntries, (report) =>
@@ -1251,9 +1236,7 @@ export function formatRecommendationReplayAuditMarkdown(
     '| Session-weighted first-pick agreement | ' +
       percentage(report.summary.sessionFirstPickAgreementRate) +
       ' |',
-    '| Session-weighted mean top-8 Jaccard | ' +
-      mean(report.summary.sessionMeanTopKJaccard) +
-      ' |',
+    '| Session-weighted mean top-8 Jaccard | ' + mean(report.summary.sessionMeanTopKJaccard) + ' |',
     '| Session-weighted profile coverage | ' +
       percentage(report.summary.sessionProfileCoverageRate) +
       ' |',

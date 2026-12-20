@@ -50,11 +50,7 @@ export function resolveRecommendationDraftPhase(input: {
 }): RecommendationReplayDraftPhase {
   const gamePhase = input.gamePhase
   const clockTime = input.clockTime
-  if (
-    gamePhase !== GSI_HERO_SELECTION_PHASE ||
-    clockTime === null ||
-    !Number.isFinite(clockTime)
-  ) {
+  if (gamePhase !== GSI_HERO_SELECTION_PHASE || clockTime === null || !Number.isFinite(clockTime)) {
     return 'unknown'
   }
 

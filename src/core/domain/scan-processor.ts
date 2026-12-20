@@ -1125,96 +1125,85 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   // This report is retained only in ScanProcessorOutput for main-process
   // diagnostics. It never feeds legacy score/top-tier selection or overlay data.
   let recommendationReplaySnapshot: RecommendationReplaySnapshotDraft | null = null
-    const poolSlots = [...ultimates, ...standard]
-    const observedPoolSlotCount = poolSlots.filter((slot) => slot.name !== null).length
-    const unknownPoolSlotCount = poolSlots.length - observedPoolSlotCount
+  const poolSlots = [...ultimates, ...standard]
+  const observedPoolSlotCount = poolSlots.filter((slot) => slot.name !== null).length
+  const unknownPoolSlotCount = poolSlots.length - observedPoolSlotCount
 
-    const pickedModelOrders = new Set(state.pickedModelHeroOrders)
-    const replayMyPlayerIndex = state.mySelectedSpotHeroOrder
-    const assignmentsByPoolOrder = new Map<number, number[]>()
-    const assignmentsByPlayer = new Map<number, number[]>()
-    for (const assignment of input.modelAssignments ?? []) {
-      const byPool = assignmentsByPoolOrder.get(assignment.poolHeroOrder) ?? []
-      byPool.push(assignment.playerIndex)
-      assignmentsByPoolOrder.set(assignment.poolHeroOrder, byPool)
+  const pickedModelOrders = new Set(state.pickedModelHeroOrders)
+  const replayMyPlayerIndex = state.mySelectedSpotHeroOrder
+  const assignmentsByPoolOrder = new Map<number, number[]>()
+  const assignmentsByPlayer = new Map<number, number[]>()
+  for (const assignment of input.modelAssignments ?? []) {
+    const byPool = assignmentsByPoolOrder.get(assignment.poolHeroOrder) ?? []
+    byPool.push(assignment.playerIndex)
+    assignmentsByPoolOrder.set(assignment.poolHeroOrder, byPool)
 
-      const byPlayer = assignmentsByPlayer.get(assignment.playerIndex) ?? []
-      byPlayer.push(assignment.poolHeroOrder)
-      assignmentsByPlayer.set(assignment.playerIndex, byPlayer)
-    }
+    const byPlayer = assignmentsByPlayer.get(assignment.playerIndex) ?? []
+    byPlayer.push(assignment.poolHeroOrder)
+    assignmentsByPlayer.set(assignment.playerIndex, byPlayer)
+  }
 
-    const attributedModelOrders = new Set<number>()
-    for (const [poolHeroOrder, playerIndices] of assignmentsByPoolOrder) {
-      const playerIndex = playerIndices[0]
-      if (
-        pickedModelOrders.has(poolHeroOrder) &&
-        playerIndices.length === 1 &&
-        playerIndex !== undefined &&
-        Number.isInteger(playerIndex) &&
-        playerIndex >= 0 &&
-        playerIndex < 10 &&
-        assignmentsByPlayer.get(playerIndex)?.length === 1
-      ) {
-        attributedModelOrders.add(poolHeroOrder)
-      }
-    }
-
-    const localModelOrder = state.mySelectedModelHeroOrder
-    const localPlayerAssignments =
-      replayMyPlayerIndex === null
-        ? []
-        : (assignmentsByPlayer.get(replayMyPlayerIndex) ?? [])
+  const attributedModelOrders = new Set<number>()
+  for (const [poolHeroOrder, playerIndices] of assignmentsByPoolOrder) {
+    const playerIndex = playerIndices[0]
     if (
-      state.mySelectedModelDbHeroId !== null &&
-      localModelOrder !== null &&
-      pickedModelOrders.has(localModelOrder) &&
-      !assignmentsByPoolOrder.has(localModelOrder) &&
-      localPlayerAssignments.length === 0
+      pickedModelOrders.has(poolHeroOrder) &&
+      playerIndices.length === 1 &&
+      playerIndex !== undefined &&
+      Number.isInteger(playerIndex) &&
+      playerIndex >= 0 &&
+      playerIndex < 10 &&
+      assignmentsByPlayer.get(playerIndex)?.length === 1
     ) {
-      attributedModelOrders.add(localModelOrder)
+      attributedModelOrders.add(poolHeroOrder)
     }
+  }
 
-    const pickedModelCount = pickedModelOrders.size
-    const attributedModelCount = attributedModelOrders.size
-    const modelAttributionStatus =
-      pickedModelCount === 0
-        ? 'not_started'
-        : attributedModelCount === 0
-          ? 'unknown'
-          : attributedModelCount === pickedModelCount
-            ? 'complete'
-            : 'partial'
+  const localModelOrder = state.mySelectedModelHeroOrder
+  const localPlayerAssignments =
+    replayMyPlayerIndex === null ? [] : (assignmentsByPlayer.get(replayMyPlayerIndex) ?? [])
+  if (
+    state.mySelectedModelDbHeroId !== null &&
+    localModelOrder !== null &&
+    pickedModelOrders.has(localModelOrder) &&
+    !assignmentsByPoolOrder.has(localModelOrder) &&
+    localPlayerAssignments.length === 0
+  ) {
+    attributedModelOrders.add(localModelOrder)
+  }
 
-    const replayContext: RecommendationReplayContext = {
-      draftPhase: input.replayDraftPhase ?? 'unknown',
-      phaseSource: input.replayDraftPhase && input.replayDraftPhase !== 'unknown'
-        ? 'gsi_clock'
-        : 'unknown',
-      teamSide:
-        replayMyPlayerIndex === null
-          ? 'unknown'
-          : replayMyPlayerIndex < 5
-            ? 'radiant'
-            : 'dire',
-      mySpotState: replayMyPlayerIndex === null ? 'unknown' : 'known',
-      pool: {
-        completeness:
-          poolSlots.length === 0
-            ? 'unknown'
-            : unknownPoolSlotCount === 0
-              ? 'complete'
-              : 'partial',
-        totalSlotCount: poolSlots.length,
-        observedSlotCount: observedPoolSlotCount,
-        unknownSlotCount: unknownPoolSlotCount,
-        uniqueAbilityCount: poolNamesArray.length,
-      },
-      modelAttribution: {
-        status: modelAttributionStatus,
-        pickedModelCount,
-        attributedModelCount,
-      },
-    }
+  const pickedModelCount = pickedModelOrders.size
+  const attributedModelCount = attributedModelOrders.size
+  const modelAttributionStatus =
+    pickedModelCount === 0
+      ? 'not_started'
+      : attributedModelCount === 0
+        ? 'unknown'
+        : attributedModelCount === pickedModelCount
+          ? 'complete'
+          : 'partial'
+
+  const replayContext: RecommendationReplayContext = {
+    draftPhase: input.replayDraftPhase ?? 'unknown',
+    phaseSource:
+      input.replayDraftPhase && input.replayDraftPhase !== 'unknown' ? 'gsi_clock' : 'unknown',
+    teamSide:
+      replayMyPlayerIndex === null ? 'unknown' : replayMyPlayerIndex < 5 ? 'radiant' : 'dire',
+    mySpotState: replayMyPlayerIndex === null ? 'unknown' : 'known',
+    pool: {
+      completeness:
+        poolSlots.length === 0 ? 'unknown' : unknownPoolSlotCount === 0 ? 'complete' : 'partial',
+      totalSlotCount: poolSlots.length,
+      observedSlotCount: observedPoolSlotCount,
+      unknownSlotCount: unknownPoolSlotCount,
+      uniqueAbilityCount: poolNamesArray.length,
+    },
+    modelAttribution: {
+      status: modelAttributionStatus,
+      pickedModelCount,
+      attributedModelCount,
+    },
+  }
 
   const recommendationShadow: RecommendationShadowReport = (() => {
     const shadowArgs: Omit<RecommendationShadowInput, 'candidates'> = {

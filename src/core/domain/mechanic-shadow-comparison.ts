@@ -382,7 +382,7 @@ function resolvedEdgeClassification(
   const sorted = [...edge.classifications].sort(
     (left, right) =>
       CLASSIFICATION_PRIORITY[left.classification] -
-      CLASSIFICATION_PRIORITY[right.classification] ||
+        CLASSIFICATION_PRIORITY[right.classification] ||
       (left.reason ?? '').localeCompare(right.reason ?? ''),
   )
   return sorted[0] ?? { classification: 'not_comparable', reason: 'classification_missing' }
@@ -490,10 +490,9 @@ function buildMechanicMatcherDiagnostics(
         const reason =
           classification.classification === 'canonical_only'
             ? 'no_legacy_equivalent'
-            : classification.reason ?? classification.classification
+            : (classification.reason ?? classification.classification)
         excludedFromParityByReason[reason] = (excludedFromParityByReason[reason] ?? 0) + 1
-        totalExcludedFromParityByReason[reason] =
-          (totalExcludedFromParityByReason[reason] ?? 0) + 1
+        totalExcludedFromParityByReason[reason] = (totalExcludedFromParityByReason[reason] ?? 0) + 1
       }
     }
 

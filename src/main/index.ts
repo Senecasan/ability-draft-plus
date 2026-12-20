@@ -12,6 +12,7 @@ import { createCachedWindowCaptureService } from './services/cached-window-captu
 import { createScanProcessingService } from './services/scan-processing-service'
 import { loadAbilityTags } from './services/ability-tags-service'
 import { loadRecommendationProfiles } from './services/recommendation-profile-service'
+import { createRecommendationReplayCaptureService } from './services/recommendation-replay-capture-service'
 import { loadMechanicFactsService } from './services/mechanic-facts-service'
 import { createStreamServerService } from './services/stream-server-service'
 import { createIconCacheService } from './services/icon-cache-service'
@@ -190,6 +191,24 @@ app.whenReady().then(async () => {
     void mechanicFactsService.refreshCurrentPatch()
   }
 
+  const recommendationProfiles = loadRecommendationProfiles()
+  const recommendationReplayCapture = createRecommendationReplayCaptureService({
+    directory: join(app.getPath('userData'), 'recommendation-replays'),
+    enabled: !app.isPackaged && process.env.ABILITY_DRAFT_REPLAY_CAPTURE === '1',
+    onError: (error) => {
+      logger.warn('Could not write recommendation replay capture', {
+        error: error instanceof Error ? error.message : String(error),
+      })
+    },
+  })
+  if (recommendationReplayCapture.enabled) {
+    logger.info('Opt-in recommendation replay capture enabled', {
+      directory: join(app.getPath('userData'), 'recommendation-replays'),
+      maxCapturesPerRun: 30,
+      maxStoredCaptures: 100,
+    })
+  }
+
   const scanProcessingService = createScanProcessingService(
     draftStore,
     dbService,
@@ -200,7 +219,8 @@ app.whenReady().then(async () => {
     slotMappingService,
     loadAbilityTags(),
     mechanicFactsService?.lookup,
-    loadRecommendationProfiles(),
+    recommendationProfiles,
+    recommendationReplayCapture,
   )
   const appHandlers = createAppStoreHandlers(appStore)
   const bridge = createZustandBridge(appStore, { handlers: appHandlers })

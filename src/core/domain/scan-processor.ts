@@ -18,8 +18,13 @@ import { calculateConsolidatedScore, calculatePersonalizedScore } from './scorin
 import {
   buildRecommendationCandidateSignals,
   buildRecommendationShadow,
+  type RecommendationShadowInput,
   type RecommendationShadowReport,
 } from './recommendation-shadow'
+import {
+  createRecommendationReplaySnapshotDraft,
+  type RecommendationReplaySnapshotDraft,
+} from './recommendation-replay'
 import { computeShiftAxes, type ShiftAxes } from './shift-axes'
 import {
   resolveRoleContext,
@@ -170,6 +175,8 @@ export interface ScanProcessorOutput {
   mechanicShadowComparison: MechanicShadowComparisonReport
   /** Schema-v2 recommendation shadow/parity report; never included in the overlay payload. */
   recommendationShadow: RecommendationShadowReport
+  /** Opt-in replay input, filtered to referenced profile rows and safe normalized facts. */
+  recommendationReplaySnapshot: RecommendationReplaySnapshotDraft | null
   /**
    * True when a rescan was discarded by the contamination guard (a previously
    * confident pick slot read as unknown — an in-game hover tooltip covered the
@@ -1113,8 +1120,9 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
   // --- Phase 12.1: Schema-v2 recommendation shadow/parity evaluation ---
   // This report is retained only in ScanProcessorOutput for main-process
   // diagnostics. It never feeds legacy score/top-tier selection or overlay data.
+  let recommendationReplaySnapshot: RecommendationReplaySnapshotDraft | null = null
   const recommendationShadow: RecommendationShadowReport = (() => {
-    const shadowArgs = {
+    const shadowArgs: Omit<RecommendationShadowInput, 'candidates'> = {
       profileIndex: deps.recommendationProfiles,
       myPlayerIndex: state.mySelectedSpotHeroOrder,
       myHeroModelId: myModel?.heroName ?? null,
@@ -1161,7 +1169,10 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
       heroModelId: myModel?.heroName,
       heroAbilitySynergies: allHeroAbilitySynergies,
     })
-    return buildRecommendationShadow({ ...shadowArgs, candidates })
+    const shadowInput: RecommendationShadowInput = { ...shadowArgs, candidates }
+    const report = buildRecommendationShadow(shadowInput)
+    recommendationReplaySnapshot = createRecommendationReplaySnapshotDraft(shadowInput, report)
+    return report
   })()
 
   // --- Phase 12.5: Personally-driven picks (linked Windrun profile) ---
@@ -1291,6 +1302,7 @@ export function processScanResults(input: ScanProcessorInput): ScanProcessorOutp
     mechanicSnapshot,
     mechanicShadowComparison,
     recommendationShadow,
+    recommendationReplaySnapshot,
     rescanRejected,
     rescanRebaselined,
     rescanHasty,

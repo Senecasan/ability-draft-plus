@@ -92,3 +92,23 @@ The corpus pins these deterministic contract metrics: **7 ready / 1 disabled fix
 > These fixtures are synthetic test inputs, not recorded match histories. Their agreement rate and overlap are test baselines only; they are not evidence of live recommendation quality or migration parity. A separate collection of real accepted-scan/replay traces is still required before evaluating promotion thresholds or proposing a runtime cut-over.
 
 No production scoring, candidate ordering, profile artifact, overlay payload, IPC, DraftStore or stream projection changes in this stage.
+
+## Stage 3.21 — Opt-in local replay capture
+
+Stage 3.21 can write replayable inputs from accepted scans, but capture is **off by default** and only available in unpackaged development builds.
+
+Enable it in PowerShell before starting the development app:
+
+~~~powershell
+$env:ABILITY_DRAFT_REPLAY_CAPTURE = '1'
+npm run dev
+~~~
+
+Files are written locally to **<userData>/recommendation-replays/**. The recorder only accepts a ready shadow evaluation and writes when its normalized input changes. Each snapshot stores:
+- the current game patch and the referenced schema-v2 ability/hero profile rows;
+- ten-seat ability ownership, the observed remaining pool, model-seat assignments and the local player's confirmed GSI upgrades;
+- independent empirical candidate signals and the legacy/shadow baseline report.
+
+It does **not** store screenshots, raw OCR text, player names, Steam/account IDs, match IDs, filesystem paths or network destinations. It does not upload data. Writes are atomic, consecutive duplicates are ignored, and retention is capped at **30 captures per app launch / 100 local files**.
+
+The capture service is diagnostic-only. It does not feed snapshots back into live scoring, overlay, IPC, DraftStore or streamer projections. Captures are useful as real-match evidence only after a maintainer has inspected the files and confirmed the expected privacy/content boundary; synthetic fixtures must remain a separately labelled test corpus.

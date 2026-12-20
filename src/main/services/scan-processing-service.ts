@@ -9,6 +9,8 @@ import type { InitialScanResults, ModelTileMatch } from '@shared/types/ml'
 import { processScanResults } from '@core/domain/scan-processor'
 import { getLocalOwnedUpgrades } from '@core/gsi/upgrade-state'
 import type { UpgradeKind } from '@core/domain/ability-tags'
+import type { RecommendationReplaySnapshotDraft } from '@core/domain/recommendation-replay'
+import type { RecommendationReplayCaptureService } from './recommendation-replay-capture-service'
 
 // @DEV-GUIDE: Bridges ML scan results to the overlay UI. After the ML worker returns raw
 // ability/hero detections, this service:
@@ -53,6 +55,7 @@ export function createScanProcessingService(
   abilityTags?: import('@core/domain/ability-tags').AbilityTagsLookup,
   mechanicFacts?: import('@core/domain/types').MechanicFactsLookup,
   recommendationProfiles?: import('@core/domain/recommendation-profile-index').RecommendationProfileIndex,
+  recommendationReplayCapture?: RecommendationReplayCaptureService,
 ): ScanProcessingService {
   // Enrichment failures must reach the visible overlay: without this broadcast the
   // renderer's scanState stays pinned at 'scanning' with every button disabled.
@@ -212,6 +215,9 @@ export function createScanProcessingService(
           })
           lastRecommendationShadowFingerprint = fingerprint
         }
+        const replaySnapshot: RecommendationReplaySnapshotDraft | null =
+          output.recommendationReplaySnapshot
+        if (replaySnapshot !== null) recommendationReplayCapture?.capture(replaySnapshot)
       }
 
       // Update store with new state

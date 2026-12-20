@@ -446,14 +446,19 @@ describe('processScanResults', () => {
     })
 
     it('exposes normalized mechanic context separately from the overlay payload', () => {
-      const { mechanicDraftContext, overlayPayload, recommendationShadow } =
-        processScanResults(makeInitialScanInput())
+      const {
+        mechanicDraftContext,
+        overlayPayload,
+        recommendationShadow,
+        recommendationReplaySnapshot,
+      } = processScanResults(makeInitialScanInput())
 
       expect(recommendationShadow).toMatchObject({
         status: 'disabled',
         disabledReason: 'profile_index_unavailable',
       })
       expect(overlayPayload).not.toHaveProperty('recommendationShadow')
+      expect(recommendationReplaySnapshot).toBeNull()
       expect(mechanicDraftContext.context.completeness.self).toBe('unknown')
       expect(mechanicDraftContext.context.completeness.patch).toBe('unknown')
       expect(mechanicDraftContext.coverage).toEqual({
@@ -504,6 +509,15 @@ describe('processScanResults', () => {
       })
 
       expect(output.recommendationShadow.status).toBe('ready')
+      expect(output.recommendationReplaySnapshot).toMatchObject({
+        schemaVersion: 1,
+        profileIndex: { currentPatch: '7.42a' },
+        input: { myPlayerIndex: 0 },
+      })
+      expect(output.recommendationReplaySnapshot?.baselineReport).toEqual(
+        output.recommendationShadow,
+      )
+      expect(output.overlayPayload).not.toHaveProperty('recommendationReplaySnapshot')
       expect(output.recommendationShadow.coverage.candidateCount).toBeGreaterThan(0)
       expect(output.recommendationShadow.coverage.candidatesMissingProfiles).toBe(0)
       expect(output.recommendationShadow.shadowTopPickId).not.toBeNull()

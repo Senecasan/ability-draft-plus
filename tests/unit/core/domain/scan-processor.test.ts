@@ -510,7 +510,25 @@ describe('processScanResults', () => {
 
       expect(output.recommendationShadow.status).toBe('ready')
       expect(output.recommendationReplaySnapshot).toMatchObject({
-        schemaVersion: 1,
+        schemaVersion: 2,
+        context: {
+          draftPhase: 'unknown',
+          phaseSource: 'unknown',
+          teamSide: 'radiant',
+          mySpotState: 'known',
+          pool: {
+            completeness: 'complete',
+            totalSlotCount: 5,
+            observedSlotCount: 5,
+            unknownSlotCount: 0,
+            uniqueAbilityCount: 5,
+          },
+          modelAttribution: {
+            status: 'not_started',
+            pickedModelCount: 0,
+            attributedModelCount: 0,
+          },
+        },
         profileIndex: { currentPatch: '7.42a' },
         input: { myPlayerIndex: 0 },
       })

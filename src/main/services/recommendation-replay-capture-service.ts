@@ -10,7 +10,7 @@ const DEFAULT_MAX_STORED_CAPTURES = 100
 
 export interface RecommendationReplayCaptureService {
   readonly enabled: boolean
-  capture(snapshot: RecommendationReplaySnapshotDraft): void
+  capture(snapshot: RecommendationReplaySnapshotDraft, draftSessionId: string): void
   flush(): Promise<void>
 }
 
@@ -76,12 +76,14 @@ export function createRecommendationReplayCaptureService(
   return {
     enabled: options.enabled,
 
-    capture(snapshot): void {
+    capture(snapshot, draftSessionId): void {
       if (!options.enabled || captureCount >= maxCapturesPerRun) return
 
       const fingerprint = createHash('sha256')
         .update(
           JSON.stringify({
+            draftSessionId,
+            context: snapshot.context,
             profileIndex: snapshot.profileIndex,
             input: snapshot.input,
             baselineReport: snapshot.baselineReport,
@@ -103,6 +105,7 @@ export function createRecommendationReplayCaptureService(
           const temporaryPath = join(options.directory, '.' + fileName + '.tmp')
           const record = {
             ...snapshot,
+            draftSessionId,
             capturedAt,
             captureSource: 'accepted-runtime-scan' as const,
           }

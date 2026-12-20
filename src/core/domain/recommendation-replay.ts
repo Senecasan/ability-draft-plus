@@ -10,8 +10,62 @@ import {
   type RecommendationShadowReport,
 } from './recommendation-shadow'
 import type { RecommendationProfileIndex } from './recommendation-profile-index'
+import { buildTurnSchedule, turnAt } from '../gsi/draft-clock'
+import { GSI_HERO_SELECTION_PHASE } from '../gsi/types'
 
 export type RecommendationReplayInput = Omit<RecommendationShadowInput, 'profileIndex'>
+
+export type RecommendationReplayDraftPhase = 'opening' | 'midgame' | 'late' | 'unknown'
+export type RecommendationReplayTeamSide = 'radiant' | 'dire' | 'unknown'
+export type RecommendationReplayPoolCompleteness = 'complete' | 'partial' | 'unknown'
+export type RecommendationReplayModelAttribution =
+  | 'complete'
+  | 'partial'
+  | 'not_started'
+  | 'unknown'
+
+export interface RecommendationReplayContext {
+  draftPhase: RecommendationReplayDraftPhase
+  phaseSource: 'gsi_clock' | 'unknown'
+  teamSide: RecommendationReplayTeamSide
+  mySpotState: 'known' | 'unknown'
+  pool: {
+    completeness: RecommendationReplayPoolCompleteness
+    totalSlotCount: number
+    observedSlotCount: number
+    unknownSlotCount: number
+    uniqueAbilityCount: number
+  }
+  modelAttribution: {
+    status: RecommendationReplayModelAttribution
+    pickedModelCount: number
+    attributedModelCount: number
+  }
+}
+
+/** Maps only an authoritative GSI hero-selection clock to a broad draft phase. */
+export function resolveRecommendationDraftPhase(input: {
+  gamePhase: string | null
+  clockTime: number | null
+}): RecommendationReplayDraftPhase {
+  const gamePhase = input.gamePhase
+  const clockTime = input.clockTime
+  if (gamePhase !== GSI_HERO_SELECTION_PHASE || clockTime === null || !Number.isFinite(clockTime)) {
+    return 'unknown'
+  }
+
+  if (clockTime < 0) return 'opening'
+
+  const schedule = buildTurnSchedule()
+  const activeTurn = turnAt(clockTime, schedule)
+  const nextTurn = schedule.find((window) => window.startS > clockTime)
+  const round = activeTurn?.round ?? nextTurn?.round ?? schedule.at(-1)?.round
+
+  if (round === undefined) return 'unknown'
+  if (round === 0) return 'opening'
+  if (round <= 2) return 'midgame'
+  return 'late'
+}
 
 export interface RecommendationReplayProfileIndexSnapshot {
   currentPatch: string
@@ -28,7 +82,8 @@ export interface RecommendationReplayProfileIndexSnapshot {
  * destinations. Player seats are represented only by their 0-9 draft indices.
  */
 export interface RecommendationReplaySnapshotDraft {
-  schemaVersion: 1
+  schemaVersion: 2
+  context: RecommendationReplayContext
   profileIndex: RecommendationReplayProfileIndexSnapshot
   input: RecommendationReplayInput
   baselineReport: RecommendationShadowReport
@@ -37,6 +92,8 @@ export interface RecommendationReplaySnapshotDraft {
 export interface RecommendationReplaySnapshot extends RecommendationReplaySnapshotDraft {
   capturedAt: string
   captureSource: 'accepted-runtime-scan'
+  /** Random local draft-session token; never derived from a Dota match/account ID. */
+  draftSessionId: string
 }
 
 function unique(values: readonly string[]): string[] {
@@ -50,9 +107,10 @@ function unique(values: readonly string[]): string[] {
 export function createRecommendationReplaySnapshotDraft(
   args: RecommendationShadowInput,
   baselineReport: RecommendationShadowReport,
+  context: RecommendationReplayContext,
 ): RecommendationReplaySnapshotDraft | null {
   const profileIndex = args.profileIndex
-  if (profileIndex === undefined || baselineReport.status !== 'ready') return null
+  if (profileIndex === undefined) return null
 
   const abilityKeys = unique([
     ...args.poolAbilityIds,
@@ -73,7 +131,12 @@ export function createRecommendationReplaySnapshotDraft(
   })
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
+    context: {
+      ...context,
+      pool: { ...context.pool },
+      modelAttribution: { ...context.modelAttribution },
+    },
     profileIndex: {
       currentPatch: profileIndex.currentPatch,
       diagnostics: { ...profileIndex.diagnostics },
@@ -115,7 +178,7 @@ export function createRecommendationReplaySnapshotDraft(
 
 /** Re-evaluates a captured scan using its exact profile subset and evaluator inputs. */
 export function replayRecommendationSnapshot(
-  snapshot: RecommendationReplaySnapshotDraft,
+  snapshot: Pick<RecommendationReplaySnapshotDraft, 'profileIndex' | 'input'>,
 ): RecommendationShadowReport {
   const profileIndex: RecommendationProfileIndex = {
     currentPatch: snapshot.profileIndex.currentPatch,

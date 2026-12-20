@@ -111,7 +111,7 @@ Files are written locally to **<userData>/recommendation-replays/**. The recorde
 
 It does **not** store screenshots, raw OCR text, player names, Steam/account IDs, match IDs, filesystem paths or network destinations. It does not upload data. Writes are atomic, consecutive duplicates are ignored, and retention is capped at **30 captures per app launch / 100 local files**.
 
-The capture service is diagnostic-only. It does not feed snapshots back into live scoring, overlay, IPC, DraftStore or streamer projections. Captures are useful as real-match evidence only after a maintainer has inspected the files and confirmed the expected privacy/content boundary; synthetic fixtures must remain a separately labelled test corpus.
+The capture service is diagnostic-only. It captures a ready shadow report or the explicit `my_spot_unknown` disabled state when a profile index is available. It does not turn a disabled shadow into an evaluated ranking and does not feed snapshots back into live scoring, overlay, IPC, DraftStore or streamer projections. Captures are useful as real-match evidence only after a maintainer has inspected the files and confirmed the expected privacy/content boundary; synthetic fixtures must remain a separately labelled test corpus.
 
 ## Stage 3.22 — Offline replay audit
 
@@ -128,3 +128,23 @@ The input may be a capture directory or a single JSON file. The command only rea
 The report includes exact replay reproducibility, legacy-versus-shadow first-pick agreement, mean top-8 Jaccard, candidate profile coverage, blocked-candidate rate and per-patch breakdowns. It also reports malformed, unsupported, unverified and non-reproducible captures by filename.
 
 A zero-mismatch report proves deterministic replay only. Recommendation quality, match outcomes, data correctness and runtime promotion remain separate review questions; this audit does not apply promotion thresholds or switch live scoring.
+
+
+## Stage 3.23 — Real-match evidence and capture quality
+
+Stage 3.23 extends the local replay record to schema version 2. Schema-v1 files remain replayable by the offline audit; because they do not have a draft-session token or context metadata, they are counted as legacy unsegmented captures and are excluded from context segmentation.
+
+Each new accepted-runtime snapshot adds only normalized context:
+
+- **Draft phase** is derived from a connected GSI hero-selection clock and the shared serpentine turn schedule. Preview / round 1 is opening, rounds 2–3 are midgame, and rounds 4–5 are late. Outside hero selection, with a missing clock, or without a connected GSI snapshot, phase is unknown.
+- **Team side** is derived from the known My Spot scan row (0–4 Radiant, 5–9 Dire). When My Spot is unknown, both side and spot state remain unknown.
+- **My Spot state** is recorded as known/unknown; the capture does not infer a player's row. When My Spot is unknown but the profile index is available, Stage 3.23 records the accepted scan with the existing `my_spot_unknown` disabled report and an empty candidate list. It does not run extra synergy queries or invent a first pick; first-pick and Jaccard metrics remain n/a for that observation.
+- **Pool completeness** counts accepted remaining pool slots with a recognized ability name versus anonymous/unreadable slots. A zero-slot pool is unknown; any unreadable remaining slot makes it partial. The report does not invent ability IDs for missing OCR.
+- **Model attribution** counts only positively picked model tiles with an unambiguous player assignment, including an explicit local My Model selection when the selected tile is also confirmed picked. Its state is complete, partial, unknown, or not_started.
+- **Game patch** remains the profile index's pinned current patch, as in schema v1.
+
+A random UUID is generated locally when a new scan session begins and copied into that session's captures. It is an opaque *draft-session token*, not a Dota match ID, Steam/account ID, or player identifier. It is used only to group repeated snapshots from one local draft session; it is not shown as a match identity and is never uploaded.
+
+The offline report adds segmentation by draft phase, team side, My Spot state, pool completeness, model attribution, and patch. It distinguishes raw snapshot counts from unique local draft sessions. Session-weighted rates first average observations within each draft session, then give each session one vote, so repeated rescans do not inflate the session denominator. Legacy schema-v1 captures remain visible in overall replay metrics but do not become fabricated sessions.
+
+The Evidence Quality section counts unknown, partial, complete, and not-started states. Missing GSI, unreadable OCR, missing model attribution, or unknown metadata stay explicit. These fields are descriptive data-quality dimensions only; they are not recommendation thresholds or promotion criteria. The audit remains offline/read-only, synthetic fixtures remain excluded, and no scoring, ranking, overlay, IPC, or streamer behavior changes.

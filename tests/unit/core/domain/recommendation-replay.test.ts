@@ -7,6 +7,7 @@ import type { RecommendationProfileIndex } from '@core/domain/recommendation-pro
 import {
   createRecommendationReplaySnapshotDraft,
   replayRecommendationSnapshot,
+  resolveRecommendationDraftPhase,
   type RecommendationReplaySnapshotDraft,
 } from '@core/domain/recommendation-replay'
 import { RECOMMENDATION_REPLAY_FIXTURES } from './recommendation-replay-fixtures'
@@ -57,16 +58,86 @@ function replay(
 }
 
 describe('recommendation replay contract fixtures', () => {
+  it.each([
+    [-59, 'opening'],
+    [-1, 'opening'],
+    [0, 'opening'],
+    [69, 'opening'],
+    [70, 'midgame'],
+    [74, 'midgame'],
+    [75, 'midgame'],
+    [220, 'late'],
+    [225, 'late'],
+  ] as const)('maps authoritative hero-selection clock %i to %s', (clockTime, phase) => {
+    expect(
+      resolveRecommendationDraftPhase({
+        gamePhase: 'DOTA_GAMERULES_STATE_HERO_SELECTION',
+        clockTime,
+      }),
+    ).toBe(phase)
+  })
+
+  it('keeps phase unknown when the GSI phase or clock is unavailable', () => {
+    expect(
+      resolveRecommendationDraftPhase({
+        gamePhase: 'DOTA_GAMERULES_STATE_GAME_IN_PROGRESS',
+        clockTime: 90,
+      }),
+    ).toBe('unknown')
+    expect(
+      resolveRecommendationDraftPhase({
+        gamePhase: 'DOTA_GAMERULES_STATE_HERO_SELECTION',
+        clockTime: null,
+      }),
+    ).toBe('unknown')
+  })
+
   it('round-trips an opt-in replay snapshot without retaining raw or identifying scan data', () => {
     const fixture = RECOMMENDATION_REPLAY_FIXTURES.find(
       (item) => item.id === 'dire-midgame-enemy-combo',
     )!
     const input = replayInput(fixture)
     const baseline = buildRecommendationShadow(input)
-    const snapshot = createRecommendationReplaySnapshotDraft(input, baseline)
+    const knownPoolCount = fixture.poolAbilityIds.length
+    const unknownPoolCount = fixture.unreadableOcrSlotCount
+    const snapshot = createRecommendationReplaySnapshotDraft(input, baseline, {
+      draftPhase: 'unknown',
+      phaseSource: 'unknown',
+      teamSide: fixture.myPlayerIndex === null
+        ? 'unknown'
+        : fixture.myPlayerIndex < 5
+          ? 'radiant'
+          : 'dire',
+      mySpotState: fixture.myPlayerIndex === null ? 'unknown' : 'known',
+      pool: {
+        completeness:
+          unknownPoolCount === 0 && knownPoolCount === 0
+            ? 'unknown'
+            : unknownPoolCount === 0
+              ? 'complete'
+              : 'partial',
+        totalSlotCount: knownPoolCount + unknownPoolCount,
+        observedSlotCount: knownPoolCount,
+        unknownSlotCount: unknownPoolCount,
+        uniqueAbilityCount: knownPoolCount,
+      },
+      modelAttribution: {
+        status: 'complete',
+        pickedModelCount: 2,
+        attributedModelCount: 2,
+      },
+    })
 
     expect(snapshot).not.toBeNull()
-    expect(snapshot?.schemaVersion).toBe(1)
+    expect(snapshot?.schemaVersion).toBe(2)
+    expect(snapshot?.context).toMatchObject({
+      draftPhase: 'unknown',
+      phaseSource: 'unknown',
+      teamSide: 'dire',
+      mySpotState: 'known',
+      pool: { completeness: 'partial', totalSlotCount: 5 },
+      modelAttribution: { status: 'complete', pickedModelCount: 2, attributedModelCount: 2 },
+    })
     expect(snapshot?.input.identifiedHeroModels[0]).toHaveProperty('heroName')
     expect(Object.keys(snapshot?.input.identifiedHeroModels[0] ?? {}).sort()).toEqual([
       'dbHeroId',

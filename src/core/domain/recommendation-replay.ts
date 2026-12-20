@@ -48,19 +48,21 @@ export function resolveRecommendationDraftPhase(input: {
   gamePhase: string | null
   clockTime: number | null
 }): RecommendationReplayDraftPhase {
+  const gamePhase = input.gamePhase
+  const clockTime = input.clockTime
   if (
-    input.gamePhase !== GSI_HERO_SELECTION_PHASE ||
-    input.clockTime === null ||
-    !Number.isFinite(input.clockTime)
+    gamePhase !== GSI_HERO_SELECTION_PHASE ||
+    clockTime === null ||
+    !Number.isFinite(clockTime)
   ) {
     return 'unknown'
   }
 
-  if (input.clockTime < 0) return 'opening'
+  if (clockTime < 0) return 'opening'
 
   const schedule = buildTurnSchedule()
-  const activeTurn = turnAt(input.clockTime, schedule)
-  const nextTurn = schedule.find((window) => window.startS > input.clockTime)
+  const activeTurn = turnAt(clockTime, schedule)
+  const nextTurn = schedule.find((window) => window.startS > clockTime)
   const round = activeTurn?.round ?? nextTurn?.round ?? schedule.at(-1)?.round
 
   if (round === undefined) return 'unknown'

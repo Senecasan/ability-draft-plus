@@ -141,6 +141,12 @@ type ValidatedRecommendationReplaySnapshot =
   | LegacyRecommendationReplaySnapshot
   | RecommendationReplaySnapshot
 
+function isVersion2Snapshot(
+  snapshot: ValidatedRecommendationReplaySnapshot,
+): snapshot is RecommendationReplaySnapshot {
+  return 'draftSessionId' in snapshot && 'context' in snapshot
+}
+
 type UnknownRecord = Record<string, unknown>
 
 const ROOT_KEYS_V1 = [
@@ -715,10 +721,10 @@ function isReplayContext(value: unknown): value is RecommendationReplayContext {
 
 function validateSnapshot(value: unknown): value is ValidatedRecommendationReplaySnapshot {
   if (!isRecord(value)) return false
-  const isV1 = value.schemaVersion === 1
   const isV2 = value.schemaVersion === 2
-  if (!isV1 && !isV2) return false
-  if (!hasExactKeys(value, isV1 ? ROOT_KEYS_V1 : ROOT_KEYS_V2)) return false
+  if (value.schemaVersion !== 1 && !isV2) return false
+  if (!hasExactKeys(value, isV2 ? ROOT_KEYS_V2 : ROOT_KEYS_V1)) return false
+  const snapshotInput = value.input
   if (
     value.captureSource !== 'accepted-runtime-scan' ||
     !isString(value.capturedAt) ||
@@ -738,31 +744,33 @@ function validateSnapshot(value: unknown): value is ValidatedRecommendationRepla
     !value.profileIndex.abilityProfiles.every(isAbilityProfileRow) ||
     !Array.isArray(value.profileIndex.heroProfiles) ||
     !value.profileIndex.heroProfiles.every(isHeroProfileRow) ||
-    !isRecommendationInput(value.input) ||
     !isShadowReport(value.baselineReport)
   ) {
     return false
   }
-  if (isV2) {
+  if (!isRecommendationInput(snapshotInput)) return false
+
+  if (value.schemaVersion === 2) {
+    const snapshotContext = value.context
     if (
       !isString(value.draftSessionId) ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
         value.draftSessionId,
       ) ||
-      !isReplayContext(value.context)
+      !isReplayContext(snapshotContext)
     ) {
       return false
     }
 
-    const playerIndex = value.input.myPlayerIndex
+    const playerIndex = snapshotInput.myPlayerIndex
     const expectedSide =
       playerIndex === null ? 'unknown' : playerIndex < 5 ? 'radiant' : 'dire'
     const expectedMySpot = playerIndex === null ? 'unknown' : 'known'
     if (
-      value.context.teamSide !== expectedSide ||
-      value.context.mySpotState !== expectedMySpot ||
-      value.context.pool.uniqueAbilityCount !== value.input.poolAbilityIds.length ||
-      value.context.pool.totalSlotCount < value.input.poolAbilityIds.length
+      snapshotContext.teamSide !== expectedSide ||
+      snapshotContext.mySpotState !== expectedMySpot ||
+      snapshotContext.pool.uniqueAbilityCount !== snapshotInput.poolAbilityIds.length ||
+      snapshotContext.pool.totalSlotCount < snapshotInput.poolAbilityIds.length
     ) {
       return false
     }
@@ -924,8 +932,8 @@ export function auditRecommendationReplayFiles(
         fileName: file.fileName,
         replayReport,
         exactMatch,
-        draftSessionId: snapshot.schemaVersion === 2 ? snapshot.draftSessionId : null,
-        context: snapshot.schemaVersion === 2 ? snapshot.context : null,
+        draftSessionId: isVersion2Snapshot(snapshot) ? snapshot.draftSessionId : null,
+        context: isVersion2Snapshot(snapshot) ? snapshot.context : null,
       })
       if (!exactMatch) {
         mismatches.push({

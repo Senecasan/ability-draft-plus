@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { buildRecommendationShadow, type RecommendationShadowReport } from '@core/domain/recommendation-shadow'
+import {
+  buildRecommendationShadow,
+  type RecommendationShadowReport,
+} from '@core/domain/recommendation-shadow'
 import type { RecommendationProfileIndex } from '@core/domain/recommendation-profile-index'
 import { RECOMMENDATION_REPLAY_FIXTURES } from './recommendation-replay-fixtures'
 
-function replay(fixture: (typeof RECOMMENDATION_REPLAY_FIXTURES)[number]): RecommendationShadowReport {
+function replay(
+  fixture: (typeof RECOMMENDATION_REPLAY_FIXTURES)[number],
+): RecommendationShadowReport {
   const abilityProfiles = new Map(
     fixture.abilityProfiles.map((profile) => [profile.abilityId, profile]),
   )
@@ -61,17 +66,17 @@ describe('recommendation replay contract fixtures', () => {
         expect(fixture.candidates.map((candidate) => candidate.abilityId)).toEqual(
           fixture.poolAbilityIds,
         )
-        expect(fixture.pickedAbilities.every((pick) => !fixture.poolAbilityIds.includes(pick.abilityId))).toBe(
-          true,
-        )
+        expect(
+          fixture.pickedAbilities.every((pick) => !fixture.poolAbilityIds.includes(pick.abilityId)),
+        ).toBe(true)
         expect(report.coverage.poolAbilityCount).toBe(new Set(fixture.poolAbilityIds).size)
         expect(report.coverage.candidateCount).toBe(fixture.candidates.length)
         expect(report.shadowTopPickIds.every((id) => fixture.poolAbilityIds.includes(id))).toBe(
           true,
         )
-        expect(report.blockedCandidates.every((item) => fixture.poolAbilityIds.includes(item.abilityId))).toBe(
-          true,
-        )
+        expect(
+          report.blockedCandidates.every((item) => fixture.poolAbilityIds.includes(item.abilityId)),
+        ).toBe(true)
       } else {
         expect(report.coverage.candidateCount).toBe(0)
         expect(report.shadowTopPickIds).toEqual([])
@@ -79,9 +84,9 @@ describe('recommendation replay contract fixtures', () => {
 
       if (fixture.unreadableOcrSlotCount > 0) {
         // OCR misses remain anonymous slots; no synthetic ability identity is introduced.
-        expect(fixture.pickedAbilities.every((pick) => !pick.abilityId.startsWith('ocr_unknown_'))).toBe(
-          true,
-        )
+        expect(
+          fixture.pickedAbilities.every((pick) => !pick.abilityId.startsWith('ocr_unknown_')),
+        ).toBe(true)
       }
     },
   )
@@ -115,10 +120,10 @@ describe('recommendation replay contract fixtures', () => {
       candidatesWithProfiles: 1,
       eligibleCandidateCount: 1,
     })
+    expect(lastPick).toBeDefined()
     expect(lastPick.profileConfidence).toBe(0)
     expect(lastPick.warnings).toContain('profile_unreviewed')
     expect(lastPick.reasons).not.toContain('fits_curated_role')
-    expect(lastPick).toBeDefined()
     expect(report.teamNeeds.find((need) => need.key === 'hard_cc')?.state).toBe(
       'no_pool_supply',
     )
@@ -178,8 +183,11 @@ describe('recommendation replay contract fixtures', () => {
       report: replay(fixture),
     }))
     const ready = reports.filter(
-      (entry): entry is typeof entry & { report: RecommendationShadowReport & { status: 'ready' } } =>
-        entry.report.status === 'ready',
+      (
+        entry,
+      ): entry is typeof entry & {
+        report: RecommendationShadowReport & { status: 'ready' }
+      } => entry.report.status === 'ready',
     )
     const meanTopKJaccard =
       ready.reduce((sum, entry) => sum + (entry.report.topKOverlap.jaccard ?? 0), 0) /
@@ -187,9 +195,14 @@ describe('recommendation replay contract fixtures', () => {
     const metrics = {
       readyFixtureCount: ready.length,
       disabledFixtureCount: reports.length - ready.length,
-      firstPickAgreementCount: ready.filter((entry) => entry.report.topPickAgreement === true).length,
+      firstPickAgreementCount: ready.filter(
+        (entry) => entry.report.topPickAgreement === true,
+      ).length,
       meanTopKJaccard,
-      poolCandidateCount: ready.reduce((sum, entry) => sum + entry.report.coverage.candidateCount, 0),
+      poolCandidateCount: ready.reduce(
+        (sum, entry) => sum + entry.report.coverage.candidateCount,
+        0,
+      ),
       candidatesWithProfiles: ready.reduce(
         (sum, entry) => sum + entry.report.coverage.candidatesWithProfiles,
         0,

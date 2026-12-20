@@ -428,7 +428,7 @@ describe('validateMechanicFactDataset', () => {
       result.issues.some((issue) => issue.message.includes('authoritative reference')),
     ).toBe(true)
   })
-  
+
   it('validates resource operations only when an exact resource and resource_change effect are present', () => {
     const dataset = validDataset()
     const invalidOperation = {

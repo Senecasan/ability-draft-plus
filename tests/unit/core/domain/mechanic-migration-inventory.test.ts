@@ -247,9 +247,11 @@ describe('mechanic migration inventory', () => {
       'Unknown dispel strength never produces an automatic counter recommendation.',
     )
   })
-  
+
   it('reports explicit resource-operation annotations separately from resource identity', () => {
-    expect(inventory.abilityMechanics.fieldsPresentByFactCount.resourceName).toBeGreaterThanOrEqual(7)
+    expect(inventory.abilityMechanics.fieldsPresentByFactCount.resourceName).toBeGreaterThanOrEqual(
+      7,
+    )
     expect(inventory.abilityMechanics.fieldsPresentByFactCount.resourceOperation).toBe(5)
     expect(
       inventory.abilityMechanics.facts.filter((fact) =>

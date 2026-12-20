@@ -499,7 +499,7 @@ describe('adaptLegacyAbilityMechanics', () => {
     expect(fact.evidence.confidence).toBe('low')
     expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [fact] }).valid).toBe(true)
   })
-  
+
   it('adapts explicit resource actions without guessing actions for unannotated records', () => {
     const rearm = adaptLegacyAbilityMechanics(
       'tinker_rearm',

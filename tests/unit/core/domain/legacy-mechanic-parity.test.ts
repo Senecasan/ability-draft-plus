@@ -500,7 +500,7 @@ describe('legacy-to-canonical draft-plan parity', () => {
       ),
     ).toBe(true)
   })
-  
+
   it('composes the researched Stone Remnant grant into an explicit consuming ability', () => {
     const magnetize = INNATE_ABILITY_MECHANICS.earth_spirit_magnetize
     const rollingBoulder = INNATE_ABILITY_MECHANICS.earth_spirit_rolling_boulder

@@ -602,7 +602,7 @@ describe('matchMechanicFactInteractions', () => {
       }),
     ).toEqual([])
   })
-  
+
   it('matches exact shared resources only for explicit provider/consumer actions on the same drafter', () => {
     const provider = fact('charge-provider', 'test_rearm', {
       effects: [

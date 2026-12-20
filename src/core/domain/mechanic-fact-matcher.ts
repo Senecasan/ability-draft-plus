@@ -1,7 +1,7 @@
 import { getAbilityStatusFamilies, type AbilityStatusFact } from './ability-effect-model'
 import type { AbilityDamageEventProperty } from './ability-tags'
+import type { AbilityMechanicResourceOperation } from './innate-ability-mechanics'
 import type {
-  AbilityMechanicResourceOperation,
   MechanicCondition,
   MechanicDamageDescriptor,
   MechanicDamageEventFilter,
@@ -736,7 +736,6 @@ function matchesDamageEventFilter(
   return sameDamageDescriptor(damage, undefined, source, listener)
 }
 
-
 const RESOURCE_PROVIDER_OPERATIONS = new Set<AbilityMechanicResourceOperation>([
   'generates',
   'grants',
@@ -755,10 +754,12 @@ function matchResourceInteractions(
 ): MechanicFactMatch[] {
   if (!sameDraftActor(source, candidate)) return []
   const sourceEffects = source.fact.effects.filter(
-    (effect) => effect.kind === 'resource_change' && effect.resourceName && effect.resourceOperation,
+    (effect) =>
+      effect.kind === 'resource_change' && effect.resourceName && effect.resourceOperation,
   )
   const candidateEffects = candidate.fact.effects.filter(
-    (effect) => effect.kind === 'resource_change' && effect.resourceName && effect.resourceOperation,
+    (effect) =>
+      effect.kind === 'resource_change' && effect.resourceName && effect.resourceOperation,
   )
   const matches: MechanicFactMatch[] = []
   for (const sourceEffect of sourceEffects) {

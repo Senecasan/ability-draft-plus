@@ -327,6 +327,8 @@ describe('buildMechanicShadowComparison', () => {
               kind: 'status_follow_up',
               sourceAbilityName: 'pool_enabler',
               candidateAbilityName: 'drafted_followup',
+              sourceOwnerRole: 'candidate',
+              candidateOwnerRole: 'self',
             }),
           ],
           'pool_to_draft',

@@ -263,9 +263,7 @@ export function composeMechanicPlans(
 
   const plans = new Map<string, MechanicPlan>()
   const matcherResults = new Map<string, MechanicFactMatch>()
-  const rememberMatches = (
-    matches: readonly MechanicFactMatch[],
-  ): readonly MechanicFactMatch[] => {
+  const rememberMatches = (matches: readonly MechanicFactMatch[]): readonly MechanicFactMatch[] => {
     for (const match of matches) matcherResults.set(match.id, match)
     return matches
   }

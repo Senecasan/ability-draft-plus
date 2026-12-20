@@ -376,18 +376,10 @@ function classifyDiagnosticMatch(
     if (match.sourceOwnerId !== match.candidateOwnerId) {
       return { classification: 'excluded', reason: 'owner_identity_mismatch' }
     }
-    if (
-      sourceRole !== 'unknown' &&
-      sourceRole !== 'self' &&
-      sourceRole !== 'candidate'
-    ) {
+    if (sourceRole !== 'unknown' && sourceRole !== 'self' && sourceRole !== 'candidate') {
       return { classification: 'excluded', reason: 'owner_identity_mismatch' }
     }
-    if (
-      candidateRole !== 'unknown' &&
-      candidateRole !== 'self' &&
-      candidateRole !== 'candidate'
-    ) {
+    if (candidateRole !== 'unknown' && candidateRole !== 'self' && candidateRole !== 'candidate') {
       return { classification: 'excluded', reason: 'owner_identity_mismatch' }
     }
     return { classification: 'canonical_only' }

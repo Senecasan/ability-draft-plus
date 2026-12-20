@@ -141,12 +141,6 @@ type ValidatedRecommendationReplaySnapshot =
   | LegacyRecommendationReplaySnapshot
   | RecommendationReplaySnapshot
 
-function isVersion2Snapshot(
-  snapshot: ValidatedRecommendationReplaySnapshot,
-): snapshot is RecommendationReplaySnapshot {
-  return 'draftSessionId' in snapshot && 'context' in snapshot
-}
-
 type UnknownRecord = Record<string, unknown>
 
 const ROOT_KEYS_V1 = [
@@ -358,7 +352,7 @@ function isHeroProfileRow(value: unknown): boolean {
   )
 }
 
-function isRecommendationInput(value: unknown): boolean {
+function isRecommendationInput(value: unknown): value is RecommendationReplayInput {
   if (
     !isRecord(value) ||
     !hasExactKeys(value, INPUT_REQUIRED_KEYS, ['myOwnedUpgrades']) ||
@@ -928,12 +922,17 @@ export function auditRecommendationReplayFiles(
       const replayReport = replayRecommendationSnapshot(snapshot)
       const fields = mismatchFields(snapshot.baselineReport, replayReport)
       const exactMatch = fields.length === 0
+      const snapshotRecord = snapshot as unknown as UnknownRecord
+      const draftSessionId = isString(snapshotRecord.draftSessionId)
+        ? snapshotRecord.draftSessionId
+        : null
+      const context = isReplayContext(snapshotRecord.context) ? snapshotRecord.context : null
       accepted.push({
         fileName: file.fileName,
         replayReport,
         exactMatch,
-        draftSessionId: isVersion2Snapshot(snapshot) ? snapshot.draftSessionId : null,
-        context: isVersion2Snapshot(snapshot) ? snapshot.context : null,
+        draftSessionId,
+        context,
       })
       if (!exactMatch) {
         mismatches.push({

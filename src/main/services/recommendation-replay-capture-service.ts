@@ -98,11 +98,14 @@ export function createRecommendationReplayCaptureService(
           await trimStoredCaptures()
 
           const capturedAt = now().toISOString()
-          const fileName =
-            'replay-' + capturedAt.replace(/[:.]/g, '-') + '-' + ++sequence + '.json'
+          const fileName = 'replay-' + capturedAt.replace(/[:.]/g, '-') + '-' + ++sequence + '.json'
           const targetPath = join(options.directory, fileName)
           const temporaryPath = join(options.directory, '.' + fileName + '.tmp')
-          const record = { ...snapshot, capturedAt }
+          const record = {
+            ...snapshot,
+            capturedAt,
+            captureSource: 'accepted-runtime-scan' as const,
+          }
 
           try {
             await writeFile(temporaryPath, JSON.stringify(record, null, 2) + '\n', {

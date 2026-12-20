@@ -36,6 +36,7 @@ export interface RecommendationReplaySnapshotDraft {
 
 export interface RecommendationReplaySnapshot extends RecommendationReplaySnapshotDraft {
   capturedAt: string
+  captureSource: 'accepted-runtime-scan'
 }
 
 function unique(values: readonly string[]): string[] {
@@ -82,9 +83,7 @@ export function createRecommendationReplaySnapshotDraft(
     input: {
       myPlayerIndex: args.myPlayerIndex,
       myHeroModelId: args.myHeroModelId,
-      ...(args.myOwnedUpgrades === undefined
-        ? {}
-        : { myOwnedUpgrades: [...args.myOwnedUpgrades] }),
+      ...(args.myOwnedUpgrades === undefined ? {} : { myOwnedUpgrades: [...args.myOwnedUpgrades] }),
       pickedAbilities: args.pickedAbilities.map((pick) => ({ ...pick })),
       poolAbilityIds: [...args.poolAbilityIds],
       identifiedHeroModels: args.identifiedHeroModels.map((model) => ({

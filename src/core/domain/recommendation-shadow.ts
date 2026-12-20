@@ -233,10 +233,7 @@ function resolvePlayerModels(args: {
   myPlayerIndex: number
   myHeroModelId: string | null
   modelAssignments: readonly ModelAssignment[]
-  identifiedHeroModels: readonly Pick<
-    IdentifiedHeroModel,
-    'heroOrder' | 'heroName' | 'dbHeroId'
-  >[]
+  identifiedHeroModels: readonly Pick<IdentifiedHeroModel, 'heroOrder' | 'heroName' | 'dbHeroId'>[]
 }): Map<number, string> {
   const { myPlayerIndex, myHeroModelId, modelAssignments, identifiedHeroModels } = args
   const byPlayer = new Map<number, ModelAssignment[]>()
@@ -346,10 +343,7 @@ export interface RecommendationShadowInput {
   myOwnedUpgrades?: readonly UpgradeKind[]
   pickedAbilities: readonly RecommendationShadowPickedAbility[]
   poolAbilityIds: readonly string[]
-  identifiedHeroModels: readonly Pick<
-    IdentifiedHeroModel,
-    'heroOrder' | 'heroName' | 'dbHeroId'
-  >[]
+  identifiedHeroModels: readonly Pick<IdentifiedHeroModel, 'heroOrder' | 'heroName' | 'dbHeroId'>[]
   modelAssignments?: readonly ModelAssignment[]
   candidates: readonly RecommendationCandidateSignal[]
   rolePositions: readonly DraftPosition[]

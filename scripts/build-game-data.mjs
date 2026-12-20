@@ -32,6 +32,22 @@ async function readJson(path) {
   return JSON.parse(await readFile(path, 'utf8'))
 }
 
+function readVocabulary(source, exportName) {
+  const match = source.match(new RegExp('export const ' + exportName + '\\s*=\\s*\\[([\\s\\S]*?)\\]\\s*as const'))
+  if (!match) throw new Error('Cannot read ' + exportName + ' from src/core/domain/ability-tags.ts')
+  const values = [...match[1].matchAll(/'([a-z0-9_]+)'/g)].map((item) => item[1])
+  if (new Set(values).size !== values.length) throw new Error(exportName + ' contains duplicate tags')
+  return values
+}
+
+async function readProfileVocabularies() {
+  const source = await readFile(resolve(ROOT, 'src/core/domain/ability-tags.ts'), 'utf8')
+  return {
+    abilityTags: readVocabulary(source, 'TAG_VOCABULARY'),
+    heroTags: readVocabulary(source, 'HERO_TAG_VOCABULARY'),
+  }
+}
+
 async function writeJson(path, value) {
   await mkdir(dirname(path), { recursive: true })
   const temporary = path + '.tmp'
@@ -69,8 +85,19 @@ async function checkCurrent(lock) {
   }
   const manifest = values.manifest
   const changes = values.patchChanges
-  const validation = validateGameData(artifacts)
+  const [modelClassNames, vocabularies] = await Promise.all([
+    readJson(resolve(ROOT, 'resources/model/class_names.json')),
+    readProfileVocabularies(),
+  ])
+  const validation = validateGameData(artifacts, {
+    modelClassNames,
+    abilityTags: vocabularies.abilityTags,
+    heroTags: vocabularies.heroTags,
+  })
   if (!validation.valid) throw new Error('Invalid game-data artifacts:\n' + validation.issues.join('\n'))
+  if (sha256(manifest.compatibility?.ml) !== sha256(validation.mlCompatibility)) {
+    throw new Error('Manifest ML compatibility audit does not match the current ONNX class list.')
+  }
   if (manifest?.schemaVersion !== 1 || manifest.gamePatch !== lock.gamePatch ||
       manifest.source?.dotaconstants?.revision !== lock.sources.dotaconstants.ref) {
     throw new Error('Manifest does not match the pinned game-data lock')
@@ -93,12 +120,14 @@ async function checkCurrent(lock) {
 async function build(options, lock) {
   const nextLock = structuredClone(lock)
   if (options.refresh) nextLock.sources.dotaconstants.ref = await fetchLatestDotaconstantsRevision()
-  const [upstream, abilitySeed, heroSeed, aliases, interactionSeed] = await Promise.all([
+  const [upstream, abilitySeed, heroSeed, aliases, interactionSeed, modelClassNames, vocabularies] = await Promise.all([
     fetchDotaconstants(nextLock.sources.dotaconstants.ref),
     readJson(resolve(SOURCE, 'ability_tags.seed.json')),
     readJson(resolve(SOURCE, 'hero_meta.seed.json')),
     readJson(resolve(SOURCE, 'game-data.aliases.json')),
     readJson(resolve(SOURCE, 'special_interactions.seed.json')),
+    readJson(resolve(ROOT, 'resources/model/class_names.json')),
+    readProfileVocabularies(),
   ])
   const artifacts = normalizeDotaconstants({
     abilities: upstream.abilities,
@@ -106,9 +135,14 @@ async function build(options, lock) {
     heroAbilities: upstream.heroAbilities,
     abilityProfiles: abilitySeed,
     heroProfiles: heroSeed,
+    modelClassNames,
   })
   artifacts.specialInteractions = interactionSeed
-  const validation = validateGameData(artifacts)
+  const validation = validateGameData(artifacts, {
+    modelClassNames,
+    abilityTags: vocabularies.abilityTags,
+    heroTags: vocabularies.heroTags,
+  })
   if (!validation.valid) throw new Error('Generated data failed validation:\n' + validation.issues.join('\n'))
 
   let previousCatalog = null
@@ -143,6 +177,7 @@ async function build(options, lock) {
     sourceHashes,
     artifacts,
     changes: patchChanges,
+    modelClassNames,
   })
   const output = {
     catalog: artifacts.catalog,

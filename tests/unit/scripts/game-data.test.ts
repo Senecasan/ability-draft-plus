@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  auditMlCompatibility,
   diffCatalogs,
   normalizeDotaconstants,
   sha256,
@@ -136,4 +137,62 @@ describe('patch-aware game-data builder', () => {
     expect(stableStringify({ b: 2, a: 1 })).toBe(stableStringify({ a: 1, b: 2 }))
     expect(sha256({ b: 2, a: 1 })).toBe(sha256({ a: 1, b: 2 }))
   })
+
+  it('adds every ONNX class to the catalogue and derives owners from Valve hero tokens', () => {
+    const expanded = structuredClone(source)
+    expanded.abilities.faceless_void_time_zone = { dname: 'Time Zone', img: '/time_zone.png' }
+    expanded.heroes['86'] = {
+      name: 'npc_dota_hero_faceless_void',
+      localized_name: 'Faceless Void',
+      primary_attr: 'agi',
+      attack_type: 'Melee',
+      roles: ['Carry'],
+      base_health: 200,
+    }
+    expanded.heroAbilities.npc_dota_hero_faceless_void = { abilities: [] }
+    const modelClassNames = ['faceless_void_time_zone']
+    const data = normalizeDotaconstants({ ...expanded, modelClassNames })
+    expect(data.catalog.abilities.find((item) => item.id === 'faceless_void_time_zone')).toMatchObject({
+      ownerHeroes: ['faceless_void'],
+      profileStatus: 'unreviewed',
+      sourceStatus: 'present',
+    })
+    const validation = validateGameData(data, {
+      modelClassNames,
+      abilityTags: ['mobility', 'steroid'],
+      heroTags: ['rc_talents'],
+    })
+    expect(validation.valid).toBe(true)
+    expect(validation.mlCompatibility).toMatchObject({
+      modelClasses: 1,
+      matchedClasses: 1,
+      classesMissingCatalog: [],
+      classesMissingSource: [],
+      classesMissingProfiles: ['faceless_void_time_zone'],
+    })
+  })
+
+  it('keeps unknown classifier labels unresolved and blocks a missing upstream mapping', () => {
+    const modelClassNames = ['bex_cosmic_horrors', 'not_a_real_ability']
+    const data = normalizeDotaconstants({ ...structuredClone(source), modelClassNames })
+    const audit = auditMlCompatibility(modelClassNames, data)
+    expect(audit.valid).toBe(false)
+    expect(audit.report.classesMissingCatalog).toEqual([])
+    expect(audit.report.classesMissingSource).toEqual(['not_a_real_ability'])
+    expect(audit.report.classesMissingProfiles).toEqual(modelClassNames)
+  })
+
+  it('rejects profile tags outside the closed vocabulary and unknown model references', () => {
+    const data = normalizeDotaconstants(source)
+    data.abilityProfiles.profiles[0].profile.tags.push('invented_tag')
+    data.abilityProfiles.profiles[0].profile.requires = ['model:missing_hero']
+    const validation = validateGameData(data, {
+      abilityTags: ['mobility', 'steroid'],
+      heroTags: ['rc_talents'],
+    })
+    expect(validation.valid).toBe(false)
+    expect(validation.issues.some((issue) => issue.includes('unknown or invalid ability tag invented_tag'))).toBe(true)
+    expect(validation.issues.some((issue) => issue.includes('references unknown model model:missing_hero'))).toBe(true)
+  })
+
 })

@@ -30,7 +30,7 @@
     }
   },
   "counts": {
-    "abilities": 812,
+    "abilities": 817,
     "heroes": 128,
     "abilityProfiles": 513,
     "matchedAbilityProfiles": 513,
@@ -41,10 +41,35 @@
   },
   "compatibility": {
     "runtimeActivated": false,
-    "note": "Shadow snapshot only. Current runtime still loads ability_tags.json and hero_meta.json."
+    "note": "Shadow snapshot only. Current runtime still loads ability_tags.json and hero_meta.json.",
+    "ml": {
+      "modelClasses": 528,
+      "classNamesHash": "a359781ffddae1c9311486ef46e8e5c3891633bedc7ac6a7f500751f2426e3a1",
+      "matchedClasses": 528,
+      "classesMissingCatalog": [],
+      "classesMissingSource": [],
+      "classesMissingProfiles": [
+        "beastmaster_inner_beast",
+        "clinkz_tar_bomb",
+        "crystal_maiden_brilliance_aura",
+        "faceless_void_time_zone",
+        "life_stealer_ghoul_frenzy",
+        "lone_druid_spirit_bear",
+        "naga_siren_deluge",
+        "night_stalker_hunter_in_the_night",
+        "obsidian_destroyer_equilibrium",
+        "skeleton_king_spectral_blade",
+        "slark_essence_shift",
+        "spectre_desolate",
+        "tinker_defense_matrix",
+        "tusk_drinking_buddies",
+        "venomancer_poison_sting"
+      ],
+      "profileIdsOutsideModel": []
+    }
   },
   "artifacts": {
-    "catalog": "5b937fd994fcb52222c419e44acfcb25ee5f8b26600e1cf2895e9a41987d4ba9",
+    "catalog": "9b003f90cfc73f448b4f84a6c0db6393ac02e3c6af26147fa6fd68d48d1b571c",
     "abilityProfiles": "6120dc34c797a4282a4756b86e3b4e02bf48d775330f27ece761b040cc966459",
     "heroProfiles": "ab3cfed4714f0745b112c9100dfd213bcb27b856181c9f771c4a8631ef255cc9",
     "specialInteractions": "d4622dc16331348ac7b240a4c56523b6710c45f8a5ce7848c4ef3684ca9b1d17",

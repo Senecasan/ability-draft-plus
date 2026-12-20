@@ -5803,6 +5803,17 @@
       "sourceFingerprint": "55c90914c3f79db172960ffe626ccde6bb77d449208fb1238de8b5c391116d75"
     },
     {
+      "id": "clinkz_tar_bomb",
+      "displayName": "Tar Bomb",
+      "imagePath": "/apps/dota2/images/dota_react/abilities/clinkz_tar_bomb.png",
+      "ownerHeroes": [
+        "clinkz"
+      ],
+      "profileStatus": "unreviewed",
+      "sourceStatus": "present",
+      "sourceFingerprint": "16935dd724c80fb208b9ba4958fe2a865d6648035055da31b0fde5f05b4493a6"
+    },
+    {
       "id": "clinkz_wind_walk",
       "displayName": "Skeleton Walk",
       "imagePath": "/apps/dota2/images/dota_react/abilities/clinkz_wind_walk.png",
@@ -6967,6 +6978,17 @@
       "profileStatus": "unreviewed",
       "sourceStatus": "present",
       "sourceFingerprint": "5543b690ff4def5411f9483e7c886593475ad4b4313b2a4039d2fd6b1824e7ff"
+    },
+    {
+      "id": "faceless_void_time_zone",
+      "displayName": "Time Zone",
+      "imagePath": "/apps/dota2/images/dota_react/abilities/faceless_void_time_zone.png",
+      "ownerHeroes": [
+        "facelessvoid"
+      ],
+      "profileStatus": "unreviewed",
+      "sourceStatus": "present",
+      "sourceFingerprint": "4cbe6045f12e93e7598f227147dd25ee4e4fa3eadb673250ce76b7b13c59d3cb"
     },
     {
       "id": "furion_curse_of_the_forest",
@@ -9290,6 +9312,17 @@
       "sourceFingerprint": "4aebc689ae69be6a4c5f494645a0c18c97b9f6d2dd382b335d7ac82133ef1742"
     },
     {
+      "id": "naga_siren_deluge",
+      "displayName": "Deluge",
+      "imagePath": "/apps/dota2/images/dota_react/abilities/naga_siren_deluge.png",
+      "ownerHeroes": [
+        "nagasiren"
+      ],
+      "profileStatus": "unreviewed",
+      "sourceStatus": "present",
+      "sourceFingerprint": "497d18e88b959a706af0bb3da0102ed6f46fbd77e2400c30bfc13225990a143a"
+    },
+    {
       "id": "naga_siren_eelskin",
       "displayName": "Eelskin",
       "imagePath": "/apps/dota2/images/dota_react/abilities/naga_siren_eelskin.png",
@@ -11292,6 +11325,17 @@
       "sourceFingerprint": "cd8e83f89632725caa3b0a76a9ba04a66641c2effa674f89e86e0265c47f9ada"
     },
     {
+      "id": "skeleton_king_spectral_blade",
+      "displayName": "Spectral Blade",
+      "imagePath": "/apps/dota2/images/dota_react/abilities/skeleton_king_spectral_blade.png",
+      "ownerHeroes": [
+        "skeletonking"
+      ],
+      "profileStatus": "unreviewed",
+      "sourceStatus": "present",
+      "sourceFingerprint": "5974cb04e95cb3a83952b0fe9599d8b3cdeac9e9664e0deb7a629aa9e418db5a"
+    },
+    {
       "id": "skeleton_king_vampiric_spirit",
       "displayName": "Vampiric Spirit",
       "imagePath": "/apps/dota2/images/dota_react/abilities/skeleton_king_vampiric_spirit.png",
@@ -12170,6 +12214,17 @@
       "profileStatus": "seeded_profile",
       "sourceStatus": "present",
       "sourceFingerprint": "42401ea4ea53c88708f4c2f0e9144ba006866f8e02fab01455b0f2ea3dda7e12"
+    },
+    {
+      "id": "tinker_defense_matrix",
+      "displayName": "Defense Matrix",
+      "imagePath": "/apps/dota2/images/dota_react/abilities/tinker_defense_matrix.png",
+      "ownerHeroes": [
+        "tinker"
+      ],
+      "profileStatus": "unreviewed",
+      "sourceStatus": "present",
+      "sourceFingerprint": "9a26e55711f300bdf46e264d8b3a6d3c1ed78fcca8283f1fecf363382b318da6"
     },
     {
       "id": "tinker_deploy_turrets",

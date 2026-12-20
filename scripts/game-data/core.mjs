@@ -51,9 +51,14 @@ export function normalizeDotaconstants(input) {
   const { abilities: rawAbilities, heroes: rawHeroes, heroAbilities: rawHeroAbilities } = input
   const abilitySeed = input.abilityProfiles
   const heroSeed = input.heroProfiles
+  const modelClassNames = input.modelClassNames ?? []
   if (!isRecord(rawAbilities) || !isRecord(rawHeroes) || !isRecord(rawHeroAbilities) ||
-      !isRecord(abilitySeed?.abilities) || !isRecord(heroSeed)) {
-    throw new Error('Dotaconstants payload or migrated profile seed is invalid')
+      !isRecord(abilitySeed?.abilities) || !isRecord(heroSeed) ||
+      !Array.isArray(modelClassNames) || modelClassNames.some((id) => typeof id !== 'string' || !slug.test(id))) {
+    throw new Error('Dotaconstants payload, classifier class list, or migrated profile seed is invalid')
+  }
+  if (new Set(modelClassNames).size !== modelClassNames.length) {
+    throw new Error('Classifier class list contains duplicate ability IDs')
   }
 
   const profileHeroIds = Object.keys(heroSeed)
@@ -90,16 +95,21 @@ export function normalizeDotaconstants(input) {
     }
   }
 
-  const abilityNames = new Set([...ownersByAbility.keys(), ...Object.keys(abilitySeed.abilities)])
+  const abilityNames = new Set([...ownersByAbility.keys(), ...Object.keys(abilitySeed.abilities), ...modelClassNames])
   abilityNames.delete('generic_hidden')
-  const heroPrefixes = heroes.map((hero) => hero.id).sort((a, b) => b.length - a.length)
+  // Use Valve's source hero token as well as the stable application ID. Several
+  // model IDs retain underscores that the stable profile ID omits.
+  const heroPrefixes = heroes.flatMap((hero) => [
+    { id: hero.id, prefix: ownerIdPrefix(hero.internalName) },
+    { id: hero.id, prefix: ownerIdPrefix(hero.id) },
+  ]).sort((a, b) => b.prefix.length - a.prefix.length)
   const catalogAbilities = [...abilityNames].sort().map((id) => {
     const source = rawAbilities[id]
     const owners = [...(ownersByAbility.get(id) ?? [])]
     // Preserve AD-only Invoker/Kez variants whose exact hero prefix is absent from hero_abilities.
     if (owners.length === 0) {
-      const owner = heroPrefixes.find((heroId) => id.startsWith(ownerIdPrefix(heroId)))
-      if (owner) owners.push(owner)
+      const owner = heroPrefixes.find(({ prefix }) => id.startsWith(prefix))
+      if (owner) owners.push(owner.id)
     }
     owners.sort()
     const sourceRecord = isRecord(source) ? source : {}
@@ -149,16 +159,111 @@ function ownerIdPrefix(heroId) {
   return heroId + '_'
 }
 
-export function validateGameData(artifacts) {
+function validateRolePositions(value, label, issues) {
+  if (!Array.isArray(value)) {
+    issues.push(label + ' must be an array')
+    return
+  }
+  const seen = new Set()
+  for (const position of value) {
+    if (!Number.isInteger(position) || position < 1 || position > 5 || seen.has(position)) {
+      issues.push(label + ' contains an invalid or duplicate position')
+    }
+    seen.add(position)
+  }
+}
+
+function validateAbilityReferences(abilityId, field, references, { abilityIds, heroIds, abilityTags }, issues) {
+  if (!Array.isArray(references)) {
+    issues.push(abilityId + '.' + field + ' must be an array')
+    return
+  }
+  for (const reference of references) {
+    if (typeof reference !== 'string' || !reference) {
+      issues.push(abilityId + '.' + field + ' contains an invalid reference')
+    } else if (reference.startsWith('model:')) {
+      if (!heroIds.has(reference.slice('model:'.length))) issues.push(abilityId + '.' + field + ' references unknown model ' + reference)
+    } else if (reference.startsWith('tag:')) {
+      if (abilityTags && !abilityTags.has(reference.slice('tag:'.length))) {
+        issues.push(abilityId + '.' + field + ' references unknown tag ' + reference)
+      }
+    } else if (!abilityIds.has(reference)) {
+      issues.push(abilityId + '.' + field + ' references unknown ability ' + reference)
+    }
+  }
+}
+
+export function auditMlCompatibility(modelClassNames, artifacts) {
+  const issues = []
+  if (!Array.isArray(modelClassNames)) {
+    return {
+      valid: false,
+      issues: ['ML class_names must be an array'],
+      report: { modelClasses: 0, classNamesHash: sha256([]), matchedClasses: 0,
+        classesMissingCatalog: [], classesMissingSource: [], classesMissingProfiles: [], profileIdsOutsideModel: [] },
+    }
+  }
+
+  const catalogAbilities = new Map((artifacts?.catalog?.abilities ?? []).map((ability) => [ability.id, ability]))
+  const profileIds = new Set((artifacts?.abilityProfiles?.profiles ?? []).map((profile) => profile.abilityId))
+  const seen = new Set()
+  const classesMissingCatalog = []
+  const classesMissingSource = []
+  const classesMissingProfiles = []
+
+  for (const className of modelClassNames) {
+    if (typeof className !== 'string' || !slug.test(className)) {
+      issues.push('ML class_names contains an invalid ability ID')
+      continue
+    }
+    if (seen.has(className)) issues.push('ML class_names contains duplicate class ' + className)
+    seen.add(className)
+    const ability = catalogAbilities.get(className)
+    if (!ability) {
+      classesMissingCatalog.push(className)
+      continue
+    }
+    if (ability.sourceStatus !== 'present') classesMissingSource.push(className)
+    if (!profileIds.has(className)) classesMissingProfiles.push(className)
+  }
+
+  const profileIdsOutsideModel = [...profileIds].filter((id) => !seen.has(id)).sort()
+  if (classesMissingCatalog.length) {
+    issues.push('ML classes missing from the normalized catalogue: ' + classesMissingCatalog.join(', '))
+  }
+  if (classesMissingSource.length) {
+    issues.push('ML classes without an upstream Dotaconstants record: ' + classesMissingSource.join(', '))
+  }
+
+  const report = {
+    modelClasses: modelClassNames.length,
+    classNamesHash: sha256(modelClassNames),
+    matchedClasses: modelClassNames.length - classesMissingCatalog.length - classesMissingSource.length,
+    classesMissingCatalog: classesMissingCatalog.sort(),
+    classesMissingSource: classesMissingSource.sort(),
+    // These are review debt, not invented empty functional profiles.
+    classesMissingProfiles: classesMissingProfiles.sort(),
+    profileIdsOutsideModel,
+  }
+  return { valid: issues.length === 0, issues, report }
+}
+
+export function validateGameData(artifacts, {
+  modelClassNames = [],
+  abilityTags = null,
+  heroTags = null,
+} = {}) {
   const issues = []
   const catalog = artifacts?.catalog
   const abilityProfiles = artifacts?.abilityProfiles
   const heroProfiles = artifacts?.heroProfiles
   const interactions = artifacts?.specialInteractions
+  const allowedAbilityTags = Array.isArray(abilityTags) ? new Set(abilityTags) : null
+  const allowedHeroTags = Array.isArray(heroTags) ? new Set(heroTags) : null
 
   if (!isRecord(catalog) || catalog.schemaVersion !== 1 ||
       !Array.isArray(catalog.heroes) || !Array.isArray(catalog.abilities)) {
-    return { valid: false, issues: ['catalog: invalid schema'] }
+    return { valid: false, issues: ['catalog: invalid schema'], mlCompatibility: null }
   }
   if (!isRecord(abilityProfiles) || abilityProfiles.schemaVersion !== 1 || !Array.isArray(abilityProfiles.profiles)) {
     issues.push('abilityProfiles: invalid schema')
@@ -169,7 +274,7 @@ export function validateGameData(artifacts) {
   if (!isRecord(interactions) || interactions.schemaVersion !== 1 || !Array.isArray(interactions.interactions)) {
     issues.push('specialInteractions: invalid schema')
   }
-  if (issues.length) return { valid: false, issues }
+  if (issues.length) return { valid: false, issues, mlCompatibility: null }
 
   const heroIds = new Set()
   const valveIds = new Set()
@@ -192,7 +297,6 @@ export function validateGameData(artifacts) {
   }
 
   const abilityIds = new Set()
-  const catalogAbilityMap = new Map()
   for (const [index, ability] of catalog.abilities.entries()) {
     if (!isRecord(ability) || typeof ability.id !== 'string' || !slug.test(ability.id)) {
       issues.push('catalog.abilities[' + index + ']: invalid id')
@@ -200,7 +304,6 @@ export function validateGameData(artifacts) {
     }
     if (abilityIds.has(ability.id)) issues.push('catalog.abilities[' + index + ']: duplicate id ' + ability.id)
     abilityIds.add(ability.id)
-    catalogAbilityMap.set(ability.id, ability)
     if (typeof ability.displayName !== 'string' || !ability.displayName.trim()) issues.push('catalog.abilities[' + index + ']: missing displayName')
     if (!Array.isArray(ability.ownerHeroes) || ability.ownerHeroes.some((heroId) => !heroIds.has(heroId))) {
       issues.push('catalog.abilities[' + index + ']: references unknown hero')
@@ -213,15 +316,51 @@ export function validateGameData(artifacts) {
   }
 
   const abilityProfileIds = new Set()
-  for (const [index, profile] of abilityProfiles.profiles.entries()) {
-    if (!isRecord(profile) || typeof profile.abilityId !== 'string') {
+  for (const [index, entry] of abilityProfiles.profiles.entries()) {
+    if (!isRecord(entry) || typeof entry.abilityId !== 'string') {
       issues.push('abilityProfiles.profiles[' + index + ']: invalid abilityId')
       continue
     }
-    if (abilityProfileIds.has(profile.abilityId)) issues.push('abilityProfiles.profiles[' + index + ']: duplicate profile ' + profile.abilityId)
-    abilityProfileIds.add(profile.abilityId)
-    if (!abilityIds.has(profile.abilityId)) issues.push('abilityProfiles.profiles[' + index + ']: missing catalog ability ' + profile.abilityId)
-    if (!isRecord(profile.profile) || !Array.isArray(profile.profile.tags)) issues.push('abilityProfiles.profiles[' + index + ']: profile tags are required')
+    if (abilityProfileIds.has(entry.abilityId)) issues.push('abilityProfiles.profiles[' + index + ']: duplicate profile ' + entry.abilityId)
+    abilityProfileIds.add(entry.abilityId)
+    if (!abilityIds.has(entry.abilityId)) issues.push('abilityProfiles.profiles[' + index + ']: missing catalog ability ' + entry.abilityId)
+    if (!isRecord(entry.profile) || !Array.isArray(entry.profile.tags)) {
+      issues.push('abilityProfiles.profiles[' + index + ']: profile tags are required')
+      continue
+    }
+    for (const tag of entry.profile.tags) {
+      if (typeof tag !== 'string' || (allowedAbilityTags && !allowedAbilityTags.has(tag))) {
+        issues.push('abilityProfiles.profiles[' + index + ']: unknown or invalid ability tag ' + String(tag))
+      }
+    }
+    for (const field of ['requires', 'combos']) {
+      if (entry.profile[field] !== undefined) {
+        validateAbilityReferences(entry.abilityId, field, entry.profile[field], { abilityIds, heroIds, abilityTags: allowedAbilityTags }, issues)
+      }
+    }
+    if (entry.profile.viaUpgrade !== undefined) {
+      if (!isRecord(entry.profile.viaUpgrade)) issues.push('abilityProfiles.profiles[' + index + ']: viaUpgrade must be an object')
+      else for (const [tag, kind] of Object.entries(entry.profile.viaUpgrade)) {
+        if (allowedAbilityTags && !allowedAbilityTags.has(tag)) issues.push(entry.abilityId + ': viaUpgrade has unknown tag ' + tag)
+        if (!['shard', 'scepter'].includes(kind)) issues.push(entry.abilityId + ': viaUpgrade has invalid upgrade kind for ' + tag)
+        if (!entry.profile.tags.includes(tag)) issues.push(entry.abilityId + ': viaUpgrade tag is absent from tags: ' + tag)
+      }
+    }
+    if (entry.profile.with !== undefined) {
+      if (!isRecord(entry.profile.with)) issues.push('abilityProfiles.profiles[' + index + ']: with must be an object')
+      else for (const [tag, names] of Object.entries(entry.profile.with)) {
+        if (allowedAbilityTags && !allowedAbilityTags.has(tag)) issues.push(entry.abilityId + ': with has unknown tag ' + tag)
+        if (!Array.isArray(names) || names.length === 0 || names.some((name) => typeof name !== 'string' || !abilityIds.has(name))) {
+          issues.push(entry.abilityId + ': with.' + tag + ' contains an invalid ability reference')
+        }
+      }
+    }
+    for (const field of ['roleMust', 'roleAvoid']) {
+      if (entry.profile[field] !== undefined) validateRolePositions(entry.profile[field], entry.abilityId + '.' + field, issues)
+    }
+    if (!['migrated_seed', 'verified'].includes(entry.reviewStatus)) {
+      issues.push('abilityProfiles.profiles[' + index + ']: invalid reviewStatus')
+    }
   }
   for (const ability of catalog.abilities) {
     if (ability.profileStatus === 'seeded_profile' && !abilityProfileIds.has(ability.id)) {
@@ -230,16 +369,29 @@ export function validateGameData(artifacts) {
   }
 
   const heroProfileIds = new Set()
-  for (const [index, profile] of heroProfiles.profiles.entries()) {
-    if (!isRecord(profile) || typeof profile.heroId !== 'string') {
+  for (const [index, entry] of heroProfiles.profiles.entries()) {
+    if (!isRecord(entry) || typeof entry.heroId !== 'string') {
       issues.push('heroProfiles.profiles[' + index + ']: invalid heroId')
       continue
     }
-    if (heroProfileIds.has(profile.heroId)) issues.push('heroProfiles.profiles[' + index + ']: duplicate profile ' + profile.heroId)
-    heroProfileIds.add(profile.heroId)
-    if (!heroIds.has(profile.heroId)) issues.push('heroProfiles.profiles[' + index + ']: missing catalog hero ' + profile.heroId)
-    if (!isRecord(profile.metadata) || !Array.isArray(profile.metadata.tags)) issues.push('heroProfiles.profiles[' + index + ']: metadata.tags are required')
-    if (!['migrated_seed', 'needs_review'].includes(profile.reviewStatus)) issues.push('heroProfiles.profiles[' + index + ']: invalid reviewStatus')
+    if (heroProfileIds.has(entry.heroId)) issues.push('heroProfiles.profiles[' + index + ']: duplicate profile ' + entry.heroId)
+    heroProfileIds.add(entry.heroId)
+    if (!heroIds.has(entry.heroId)) issues.push('heroProfiles.profiles[' + index + ']: missing catalog hero ' + entry.heroId)
+    if (!isRecord(entry.metadata) || !Array.isArray(entry.metadata.tags)) {
+      issues.push('heroProfiles.profiles[' + index + ']: metadata.tags are required')
+    } else {
+      for (const tag of entry.metadata.tags) {
+        if (typeof tag !== 'string' || (allowedHeroTags && !allowedHeroTags.has(tag))) {
+          issues.push('heroProfiles.profiles[' + index + ']: unknown or invalid hero tag ' + String(tag))
+        }
+      }
+      for (const field of ['roleMust', 'roleAvoid']) {
+        if (entry.metadata[field] !== undefined) validateRolePositions(entry.metadata[field], entry.heroId + '.' + field, issues)
+      }
+    }
+    if (!['migrated_seed', 'needs_review', 'verified'].includes(entry.reviewStatus)) {
+      issues.push('heroProfiles.profiles[' + index + ']: invalid reviewStatus')
+    }
   }
   for (const heroId of heroIds) {
     if (!heroProfileIds.has(heroId)) issues.push('heroProfiles: missing profile for ' + heroId)
@@ -254,7 +406,10 @@ export function validateGameData(artifacts) {
     if (interactionIds.has(interaction.id)) issues.push('specialInteractions.interactions[' + index + ']: duplicate id ' + interaction.id)
     interactionIds.add(interaction.id)
   }
-  return { valid: issues.length === 0, issues }
+
+  const ml = auditMlCompatibility(modelClassNames, artifacts)
+  issues.push(...ml.issues)
+  return { valid: issues.length === 0, issues, mlCompatibility: ml.report }
 }
 
 export function diffCatalogs(previousCatalog, currentCatalog, aliases = { abilities: {}, heroes: {} }) {
@@ -345,7 +500,7 @@ export function diffCatalogs(previousCatalog, currentCatalog, aliases = { abilit
   }
 }
 
-export function createManifest({ lock, sourceHashes, artifacts, changes, generatedAt = new Date().toISOString() }) {
+export function createManifest({ lock, sourceHashes, artifacts, changes, modelClassNames = [], generatedAt = new Date().toISOString() }) {
   const profileAbilityCount = artifacts.abilityProfiles.profiles.length
   const profileHeroCount = artifacts.heroProfiles.profiles.length
   return {
@@ -377,12 +532,14 @@ export function createManifest({ lock, sourceHashes, artifacts, changes, generat
     compatibility: {
       runtimeActivated: false,
       note: 'Shadow snapshot only. Current runtime still loads ability_tags.json and hero_meta.json.',
+      ml: auditMlCompatibility(modelClassNames, artifacts).report,
     },
     artifacts: Object.fromEntries(Object.entries(artifacts).map(([key, value]) => [key, sha256(value)]).concat([['patchChanges', sha256(changes)]])),
     previousSnapshot: changes.baseline ? null : changes.previousSnapshot ?? undefined,
     notes: [
       'Catalogue membership does not prove Ability Draft eligibility.',
       'Missing profile or interaction data means unknown, not absent or incompatible.',
+      'Every ONNX class is checked against the exact normalized catalogue ID; unprofiled model classes remain explicitly pending review.',
       'Special interactions require independent evidence and regression fixtures.',
     ],
   }

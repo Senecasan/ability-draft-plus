@@ -37,7 +37,7 @@ The builder writes the following artifacts to resources/data/current:
 - hero_profiles.json — current Dotaconstants chassis data combined with the existing curated model metadata.
 - special_interactions.json — explicit special-interaction registry.
 - patch_changes.json — additions, removals, explicit renames, changed ability source fingerprints, and field-level numeric/semantic hero changes against the previous snapshot.
-- manifest.json — gameplay patch/source identity, raw upstream hashes, profile coverage, runtime activation state, and hashes for every artifact.
+- manifest.json — gameplay patch/source identity, raw upstream hashes, profile coverage, ONNX class-to-catalogue compatibility audit, runtime activation state, and hashes for every artifact.
 
 Never hand-edit generated files under resources/data/current.
 
@@ -51,6 +51,7 @@ Never hand-edit generated files under resources/data/current.
 6. Renames are recognized only through explicit aliases. No fuzzy rename guesses are made.
 7. New hero profiles contain source-derived chassis fields only. Innate tags, role verdicts and model adaptations remain empty until reviewed.
 8. The 14 migrated Invoker/Kez Ability Draft variants that are absent from ordinary hero_abilities arrays are retained via the union with migrated profile IDs. They must not be pruned as stale abilities.
+9. Every ONNX class name is included in the catalogue candidate set and checked by exact ID. An absent functional profile is review debt; a missing catalogue/source mapping is a build error. Owner fallback uses Valve's source hero token and the stable application ID, without guessing an ability alias.
 
 ## Baseline and limitations
 

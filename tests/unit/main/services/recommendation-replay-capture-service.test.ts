@@ -15,7 +15,25 @@ async function makeDirectory(): Promise<string> {
 
 function snapshot(abilityId = 'spell_a'): RecommendationReplaySnapshotDraft {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
+    context: {
+      draftPhase: 'opening',
+      phaseSource: 'gsi_clock',
+      teamSide: 'radiant',
+      mySpotState: 'known',
+      pool: {
+        completeness: 'complete',
+        totalSlotCount: 1,
+        observedSlotCount: 1,
+        unknownSlotCount: 0,
+        uniqueAbilityCount: 1,
+      },
+      modelAttribution: {
+        status: 'not_started',
+        pickedModelCount: 0,
+        attributedModelCount: 0,
+      },
+    },
     profileIndex: {
       currentPatch: '7.42a',
       diagnostics: {
@@ -101,7 +119,7 @@ describe('recommendation replay capture service', () => {
     const directory = join(root, 'captures')
     const service = createRecommendationReplayCaptureService({ directory, enabled: false })
 
-    service.capture(snapshot())
+    service.capture(snapshot(), '11111111-1111-4111-8111-111111111111')
     await service.flush()
 
     await expect(readdir(directory)).rejects.toMatchObject({ code: 'ENOENT' })
@@ -117,10 +135,10 @@ describe('recommendation replay capture service', () => {
       now: () => new Date('2026-12-20T05:30:00.000Z'),
     })
 
-    service.capture(snapshot('spell_a'))
-    service.capture(snapshot('spell_a'))
-    service.capture(snapshot('spell_b'))
-    service.capture(snapshot('spell_c'))
+    service.capture(snapshot('spell_a'), '11111111-1111-4111-8111-111111111111')
+    service.capture(snapshot('spell_a'), '11111111-1111-4111-8111-111111111111')
+    service.capture(snapshot('spell_b'), '11111111-1111-4111-8111-111111111111')
+    service.capture(snapshot('spell_c'), '11111111-1111-4111-8111-111111111111')
     await service.flush()
 
     const files = (await readdir(directory)).filter((file) => file.endsWith('.json'))
@@ -135,12 +153,41 @@ describe('recommendation replay capture service', () => {
     expect(records.every((record) => record.captureSource === 'accepted-runtime-scan')).toBe(
       true,
     )
+    expect(
+      records.every(
+        (record) => record.draftSessionId === '11111111-1111-4111-8111-111111111111',
+      ),
+    ).toBe(true)
     const serialized = JSON.stringify(records)
     expect(serialized).toContain('spell_a')
     expect(serialized).toContain('spell_b')
     expect(serialized).not.toMatch(
       /steam.?id|account.?id|player.?name|match.?id|screenshot|imageBase64/i,
     )
+  })
+
+  it('records an otherwise identical snapshot again for a new local draft session', async () => {
+    const root = await makeDirectory()
+    const directory = join(root, 'captures')
+    const service = createRecommendationReplayCaptureService({
+      directory,
+      enabled: true,
+      now: () => new Date('2026-12-20T05:30:00.000Z'),
+    })
+
+    service.capture(snapshot(), '11111111-1111-4111-8111-111111111111')
+    service.capture(snapshot(), '22222222-2222-4222-8222-222222222222')
+    await service.flush()
+
+    const files = (await readdir(directory)).filter((file) => file.endsWith('.json'))
+    expect(files).toHaveLength(2)
+    const records = await Promise.all(
+      files.map(async (file) => JSON.parse(await readFile(join(directory, file), 'utf8'))),
+    )
+    expect(records.map((record) => record.draftSessionId).sort()).toEqual([
+      '11111111-1111-4111-8111-111111111111',
+      '22222222-2222-4222-8222-222222222222',
+    ])
   })
 
   it('removes the oldest stored replay before exceeding the retention limit', async () => {
@@ -165,7 +212,7 @@ describe('recommendation replay capture service', () => {
       maxStoredCaptures: 3,
       now: () => new Date('2026-12-20T05:30:00.000Z'),
     })
-    service.capture(snapshot('spell_new'))
+    service.capture(snapshot('spell_new'), '11111111-1111-4111-8111-111111111111')
     await service.flush()
 
     const files = (await readdir(directory)).filter((file) => file.endsWith('.json'))
@@ -187,7 +234,7 @@ describe('recommendation replay capture service', () => {
       onError: (error) => errors.push(error),
     })
 
-    service.capture(snapshot())
+    service.capture(snapshot(), '11111111-1111-4111-8111-111111111111')
     await service.flush()
 
     expect(errors).toHaveLength(1)

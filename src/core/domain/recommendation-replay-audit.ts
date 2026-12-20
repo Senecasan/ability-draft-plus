@@ -2,7 +2,10 @@
 // It accepts only recorder-marked runtime snapshots, re-runs the pure evaluator, and never uploads data.
 import {
   replayRecommendationSnapshot,
+  type RecommendationReplayContext,
+  type RecommendationReplayInput,
   type RecommendationReplaySnapshot,
+  type RecommendationReplaySnapshotDraft,
 } from './recommendation-replay'
 import type { RecommendationShadowReport } from './recommendation-shadow'
 
@@ -37,13 +40,46 @@ export interface RecommendationReplayAuditMismatch {
 export interface RecommendationReplayAuditPatchMetrics {
   patch: string
   snapshotCount: number
+  draftSessionCount: number
   firstPickAgreementCount: number
   firstPickEvaluatedCount: number
   meanTopKJaccard: number | null
+  profileCoverageRate: number | null
+  blockedCandidateRate: number | null
+  sessionFirstPickAgreementRate: number | null
+  sessionMeanTopKJaccard: number | null
+  sessionProfileCoverageRate: number | null
+  sessionBlockedCandidateRate: number | null
+}
+
+export interface RecommendationReplayAuditSegmentMetrics {
+  value: string
+  snapshotCount: number
+  draftSessionCount: number
+  firstPickAgreementRate: number | null
+  meanTopKJaccard: number | null
+  profileCoverageRate: number | null
+  blockedCandidateRate: number | null
+}
+
+export interface RecommendationReplayAuditEvidenceQuality {
+  draftSessionCount: number
+  contextCaptureCount: number
+  unsegmentedLegacyCaptureCount: number
+  unknownPhaseCaptureCount: number
+  unknownTeamSideCaptureCount: number
+  unknownMySpotCaptureCount: number
+  completePoolCaptureCount: number
+  partialPoolCaptureCount: number
+  unknownPoolCaptureCount: number
+  completeModelAttributionCaptureCount: number
+  partialModelAttributionCaptureCount: number
+  unknownModelAttributionCaptureCount: number
+  notStartedModelAttributionCaptureCount: number
 }
 
 export interface RecommendationReplayAuditReport {
-  schemaVersion: 1
+  schemaVersion: 2
   generatedAt: string
   status: 'replayable' | 'issues' | 'empty'
   source: 'accepted-runtime-scan'
@@ -63,6 +99,20 @@ export interface RecommendationReplayAuditReport {
     profileCoverageRate: number | null
     blockedCandidateCount: number
     blockedCandidateRate: number | null
+    draftSessionCount: number
+    unsegmentedLegacyCaptureCount: number
+    sessionFirstPickAgreementRate: number | null
+    sessionMeanTopKJaccard: number | null
+    sessionProfileCoverageRate: number | null
+    sessionBlockedCandidateRate: number | null
+  }
+  evidenceQuality: RecommendationReplayAuditEvidenceQuality
+  segmentations: {
+    draftPhase: RecommendationReplayAuditSegmentMetrics[]
+    teamSide: RecommendationReplayAuditSegmentMetrics[]
+    mySpotState: RecommendationReplayAuditSegmentMetrics[]
+    poolCompleteness: RecommendationReplayAuditSegmentMetrics[]
+    modelAttribution: RecommendationReplayAuditSegmentMetrics[]
   }
   patches: RecommendationReplayAuditPatchMetrics[]
   issues: RecommendationReplayAuditIssue[]
@@ -72,20 +122,40 @@ export interface RecommendationReplayAuditReport {
 
 interface AcceptedReplay {
   fileName: string
-  snapshot: RecommendationReplaySnapshot
   replayReport: RecommendationShadowReport
   exactMatch: boolean
+  draftSessionId: string | null
+  context: RecommendationReplayContext | null
 }
+
+type LegacyRecommendationReplaySnapshot = {
+  schemaVersion: 1
+  capturedAt: string
+  captureSource: 'accepted-runtime-scan'
+  profileIndex: RecommendationReplaySnapshotDraft['profileIndex']
+  input: RecommendationReplayInput
+  baselineReport: RecommendationShadowReport
+}
+
+type ValidatedRecommendationReplaySnapshot =
+  | LegacyRecommendationReplaySnapshot
+  | RecommendationReplaySnapshot
 
 type UnknownRecord = Record<string, unknown>
 
-const ROOT_KEYS = [
+const ROOT_KEYS_V1 = [
   'schemaVersion',
   'captureSource',
   'capturedAt',
   'profileIndex',
   'input',
   'baselineReport',
+] as const
+
+const ROOT_KEYS_V2 = [
+  ...ROOT_KEYS_V1,
+  'draftSessionId',
+  'context',
 ] as const
 
 const INPUT_REQUIRED_KEYS = [
@@ -465,8 +535,11 @@ function isTeamNeed(value: unknown): boolean {
 function isShadowReport(value: unknown): value is RecommendationShadowReport {
   if (
     !isRecord(value) ||
-    !hasExactKeys(value, REPORT_KEYS) ||
-    value.status !== 'ready' ||
+    !hasExactKeys(value, REPORT_KEYS, ['disabledReason']) ||
+    (value.status !== 'ready' && value.status !== 'disabled') ||
+    (value.status === 'ready' && Object.hasOwn(value, 'disabledReason')) ||
+    (value.status === 'disabled' &&
+      !['profile_index_unavailable', 'my_spot_unknown'].includes(String(value.disabledReason))) ||
     !isRecord(value.coverage) ||
     !hasExactKeys(value.coverage, COVERAGE_KEYS) ||
     !isRecord(value.topKOverlap) ||
@@ -507,13 +580,146 @@ function isShadowReport(value: unknown): value is RecommendationShadowReport {
   ) {
     return false
   }
+  if (
+    value.status === 'disabled' &&
+    (value.legacyTopPickId !== null ||
+      value.shadowTopPickId !== null ||
+      value.topPickAgreement !== null ||
+      value.legacyTopPickRank !== null ||
+      value.legacyTopPickIds.length !== 0 ||
+      value.shadowTopPickIds.length !== 0 ||
+      value.shadowTopCandidates.length !== 0 ||
+      value.blockedCandidateCount !== 0 ||
+      value.blockedCandidates.length !== 0 ||
+      value.topKOverlap.jaccard !== null ||
+      value.topKOverlap.legacyCount !== 0 ||
+      value.topKOverlap.shadowCount !== 0 ||
+      value.topKOverlap.intersectionCount !== 0 ||
+      value.teamNeeds.length !== 0)
+  ) {
+    return false
+  }
   return true
 }
 
-function validateSnapshot(value: unknown): value is RecommendationReplaySnapshot {
-  if (!isRecord(value) || !hasExactKeys(value, ROOT_KEYS)) return false
+function isReplayContext(value: unknown): value is RecommendationReplayContext {
   if (
-    value.schemaVersion !== 1 ||
+    !isRecord(value) ||
+    !hasExactKeys(value, [
+      'draftPhase',
+      'phaseSource',
+      'teamSide',
+      'mySpotState',
+      'pool',
+      'modelAttribution',
+    ]) ||
+    !['opening', 'midgame', 'late', 'unknown'].includes(String(value.draftPhase)) ||
+    !['gsi_clock', 'unknown'].includes(String(value.phaseSource)) ||
+    !['radiant', 'dire', 'unknown'].includes(String(value.teamSide)) ||
+    !['known', 'unknown'].includes(String(value.mySpotState)) ||
+    !isRecord(value.pool) ||
+    !hasExactKeys(value.pool, [
+      'completeness',
+      'totalSlotCount',
+      'observedSlotCount',
+      'unknownSlotCount',
+      'uniqueAbilityCount',
+    ]) ||
+    !['complete', 'partial', 'unknown'].includes(String(value.pool.completeness)) ||
+    !isInteger(value.pool.totalSlotCount) ||
+    !isInteger(value.pool.observedSlotCount) ||
+    !isInteger(value.pool.unknownSlotCount) ||
+    !isInteger(value.pool.uniqueAbilityCount) ||
+    Number(value.pool.totalSlotCount) < 0 ||
+    Number(value.pool.observedSlotCount) < 0 ||
+    Number(value.pool.unknownSlotCount) < 0 ||
+    Number(value.pool.uniqueAbilityCount) < 0 ||
+    Number(value.pool.observedSlotCount) + Number(value.pool.unknownSlotCount) !==
+      Number(value.pool.totalSlotCount) ||
+    !isRecord(value.modelAttribution) ||
+    !hasExactKeys(value.modelAttribution, [
+      'status',
+      'pickedModelCount',
+      'attributedModelCount',
+    ]) ||
+    !['complete', 'partial', 'not_started', 'unknown'].includes(
+      String(value.modelAttribution.status),
+    ) ||
+    !isInteger(value.modelAttribution.pickedModelCount) ||
+    !isInteger(value.modelAttribution.attributedModelCount) ||
+    Number(value.modelAttribution.pickedModelCount) < 0 ||
+    Number(value.modelAttribution.attributedModelCount) < 0 ||
+    Number(value.modelAttribution.attributedModelCount) >
+      Number(value.modelAttribution.pickedModelCount)
+  ) {
+    return false
+  }
+  if (
+    (value.phaseSource === 'unknown' && value.draftPhase !== 'unknown') ||
+    (value.phaseSource === 'gsi_clock' && value.draftPhase === 'unknown') ||
+    (value.mySpotState === 'unknown' && value.teamSide !== 'unknown') ||
+    (value.mySpotState === 'known' && value.teamSide === 'unknown') ||
+    Number(value.pool.uniqueAbilityCount) > Number(value.pool.observedSlotCount)
+  ) {
+    return false
+  }
+  if (
+    value.pool.completeness === 'unknown' &&
+    Number(value.pool.totalSlotCount) !== 0
+  ) {
+    return false
+  }
+  if (
+    value.pool.completeness === 'complete' &&
+    (Number(value.pool.totalSlotCount) === 0 || Number(value.pool.unknownSlotCount) !== 0)
+  ) {
+    return false
+  }
+  if (
+    value.pool.completeness === 'partial' &&
+    (Number(value.pool.totalSlotCount) === 0 || Number(value.pool.unknownSlotCount) === 0)
+  ) {
+    return false
+  }
+  if (
+    value.modelAttribution.status === 'not_started' &&
+    Number(value.modelAttribution.pickedModelCount) !== 0
+  ) {
+    return false
+  }
+  if (
+    value.modelAttribution.status === 'complete' &&
+    (Number(value.modelAttribution.pickedModelCount) === 0 ||
+      Number(value.modelAttribution.attributedModelCount) !==
+        Number(value.modelAttribution.pickedModelCount))
+  ) {
+    return false
+  }
+  if (
+    value.modelAttribution.status === 'unknown' &&
+    (Number(value.modelAttribution.pickedModelCount) === 0 ||
+      Number(value.modelAttribution.attributedModelCount) !== 0)
+  ) {
+    return false
+  }
+  if (
+    value.modelAttribution.status === 'partial' &&
+    (Number(value.modelAttribution.attributedModelCount) === 0 ||
+      Number(value.modelAttribution.attributedModelCount) >=
+        Number(value.modelAttribution.pickedModelCount))
+  ) {
+    return false
+  }
+  return true
+}
+
+function validateSnapshot(value: unknown): value is ValidatedRecommendationReplaySnapshot {
+  if (!isRecord(value)) return false
+  const isV1 = value.schemaVersion === 1
+  const isV2 = value.schemaVersion === 2
+  if (!isV1 && !isV2) return false
+  if (!hasExactKeys(value, isV1 ? ROOT_KEYS_V1 : ROOT_KEYS_V2)) return false
+  if (
     value.captureSource !== 'accepted-runtime-scan' ||
     !isString(value.capturedAt) ||
     Number.isNaN(Date.parse(value.capturedAt)) ||
@@ -536,6 +742,30 @@ function validateSnapshot(value: unknown): value is RecommendationReplaySnapshot
     !isShadowReport(value.baselineReport)
   ) {
     return false
+  }
+  if (isV2) {
+    if (
+      !isString(value.draftSessionId) ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        value.draftSessionId,
+      ) ||
+      !isReplayContext(value.context)
+    ) {
+      return false
+    }
+
+    const playerIndex = value.input.myPlayerIndex
+    const expectedSide =
+      playerIndex === null ? 'unknown' : playerIndex < 5 ? 'radiant' : 'dire'
+    const expectedMySpot = playerIndex === null ? 'unknown' : 'known'
+    if (
+      value.context.teamSide !== expectedSide ||
+      value.context.mySpotState !== expectedMySpot ||
+      value.context.pool.uniqueAbilityCount !== value.input.poolAbilityIds.length ||
+      value.context.pool.totalSlotCount < value.input.poolAbilityIds.length
+    ) {
+      return false
+    }
   }
   return true
 }
@@ -592,6 +822,69 @@ function mean(values: readonly number[]): number | null {
     ? null
     : values.reduce((total, value) => total + value, 0) / values.length
 }
+function sessionWeightedMean(
+  entries: readonly AcceptedReplay[],
+  select: (report: RecommendationShadowReport) => number | null,
+): number | null {
+  const valuesBySession = new Map<string, number[]>()
+  for (const entry of entries) {
+    if (entry.draftSessionId === null) continue
+    const value = select(entry.replayReport)
+    if (value === null) continue
+    const values = valuesBySession.get(entry.draftSessionId) ?? []
+    values.push(value)
+    valuesBySession.set(entry.draftSessionId, values)
+  }
+  const sessionMeans = [...valuesBySession.values()]
+    .map((values) => mean(values))
+    .filter((value): value is number => value !== null)
+  return mean(sessionMeans)
+}
+
+function buildSegmentMetrics(
+  entries: readonly AcceptedReplay[],
+  select: (context: RecommendationReplayContext) => string,
+): RecommendationReplayAuditSegmentMetrics[] {
+  const byValue = new Map<string, Map<string, AcceptedReplay[]>>()
+  for (const entry of entries) {
+    if (entry.context === null || entry.draftSessionId === null) continue
+    const value = select(entry.context)
+    const bySession = byValue.get(value) ?? new Map<string, AcceptedReplay[]>()
+    const sessionEntries = bySession.get(entry.draftSessionId) ?? []
+    sessionEntries.push(entry)
+    bySession.set(entry.draftSessionId, sessionEntries)
+    byValue.set(value, bySession)
+  }
+
+  return [...byValue.entries()]
+    .map(([value, bySession]) => {
+      const sessionEntries = [...bySession.values()]
+      const segmentEntries = sessionEntries.flat()
+      return {
+        value,
+        snapshotCount: segmentEntries.length,
+        draftSessionCount: bySession.size,
+        firstPickAgreementRate: sessionWeightedMean(segmentEntries, (report) =>
+          report.topPickAgreement === null ? null : report.topPickAgreement ? 1 : 0,
+        ),
+        meanTopKJaccard: sessionWeightedMean(segmentEntries, (report) =>
+          report.topKOverlap.jaccard,
+        ),
+        profileCoverageRate: sessionWeightedMean(segmentEntries, (report) =>
+          report.coverage.candidateCount > 0
+            ? report.coverage.candidatesWithProfiles / report.coverage.candidateCount
+            : null,
+        ),
+        blockedCandidateRate: sessionWeightedMean(segmentEntries, (report) =>
+          report.coverage.candidateCount > 0
+            ? report.blockedCandidateCount / report.coverage.candidateCount
+            : null,
+        ),
+      }
+    })
+    .sort((left, right) => left.value.localeCompare(right.value))
+}
+
 
 export function auditRecommendationReplayFiles(
   files: readonly RecommendationReplayAuditFile[],
@@ -606,7 +899,10 @@ export function auditRecommendationReplayFiles(
       issues.push({ fileName: file.fileName, code: file.readError })
       continue
     }
-    if (!isRecord(file.value) || file.value.schemaVersion !== 1) {
+    if (
+      !isRecord(file.value) ||
+      (file.value.schemaVersion !== 1 && file.value.schemaVersion !== 2)
+    ) {
       issues.push({ fileName: file.fileName, code: 'unsupported_schema_version' })
       continue
     }
@@ -624,7 +920,13 @@ export function auditRecommendationReplayFiles(
       const replayReport = replayRecommendationSnapshot(snapshot)
       const fields = mismatchFields(snapshot.baselineReport, replayReport)
       const exactMatch = fields.length === 0
-      accepted.push({ fileName: file.fileName, snapshot, replayReport, exactMatch })
+      accepted.push({
+        fileName: file.fileName,
+        replayReport,
+        exactMatch,
+        draftSessionId: snapshot.schemaVersion === 2 ? snapshot.draftSessionId : null,
+        context: snapshot.schemaVersion === 2 ? snapshot.context : null,
+      })
       if (!exactMatch) {
         mismatches.push({
           fileName: file.fileName,
@@ -658,12 +960,88 @@ export function auditRecommendationReplayFiles(
     0,
   )
 
-  const patchGroups = new Map<string, RecommendationShadowReport[]>()
-  for (const report of reports) {
-    const patch = report.coverage.currentPatch ?? 'unknown'
-    const patchReports = patchGroups.get(patch) ?? []
-    patchReports.push(report)
-    patchGroups.set(patch, patchReports)
+  const patchGroups = new Map<string, AcceptedReplay[]>()
+  for (const entry of accepted) {
+    const patch = entry.replayReport.coverage.currentPatch ?? 'unknown'
+    const patchEntries = patchGroups.get(patch) ?? []
+    patchEntries.push(entry)
+    patchGroups.set(patch, patchEntries)
+  }
+
+  const contextEntries = accepted.filter(
+    (entry): entry is AcceptedReplay & {
+      context: RecommendationReplayContext
+      draftSessionId: string
+    } => entry.context !== null && entry.draftSessionId !== null,
+  )
+  const draftSessionCount = new Set(contextEntries.map((entry) => entry.draftSessionId)).size
+  const sessionFirstPickAgreementRate = sessionWeightedMean(contextEntries, (report) =>
+    report.topPickAgreement === null ? null : report.topPickAgreement ? 1 : 0,
+  )
+  const sessionMeanTopKJaccard = sessionWeightedMean(
+    contextEntries,
+    (report) => report.topKOverlap.jaccard,
+  )
+  const sessionProfileCoverageRate = sessionWeightedMean(contextEntries, (report) =>
+    report.coverage.candidateCount > 0
+      ? report.coverage.candidatesWithProfiles / report.coverage.candidateCount
+      : null,
+  )
+  const sessionBlockedCandidateRate = sessionWeightedMean(contextEntries, (report) =>
+    report.coverage.candidateCount > 0
+      ? report.blockedCandidateCount / report.coverage.candidateCount
+      : null,
+  )
+
+  const contextCaptureCount = contextEntries.length
+  const evidenceQuality: RecommendationReplayAuditEvidenceQuality = {
+    draftSessionCount,
+    contextCaptureCount,
+    unsegmentedLegacyCaptureCount: accepted.length - contextCaptureCount,
+    unknownPhaseCaptureCount: contextEntries.filter(
+      (entry) => entry.context.draftPhase === 'unknown',
+    ).length,
+    unknownTeamSideCaptureCount: contextEntries.filter(
+      (entry) => entry.context.teamSide === 'unknown',
+    ).length,
+    unknownMySpotCaptureCount: contextEntries.filter(
+      (entry) => entry.context.mySpotState === 'unknown',
+    ).length,
+    completePoolCaptureCount: contextEntries.filter(
+      (entry) => entry.context.pool.completeness === 'complete',
+    ).length,
+    partialPoolCaptureCount: contextEntries.filter(
+      (entry) => entry.context.pool.completeness === 'partial',
+    ).length,
+    unknownPoolCaptureCount: contextEntries.filter(
+      (entry) => entry.context.pool.completeness === 'unknown',
+    ).length,
+    completeModelAttributionCaptureCount: contextEntries.filter(
+      (entry) => entry.context.modelAttribution.status === 'complete',
+    ).length,
+    partialModelAttributionCaptureCount: contextEntries.filter(
+      (entry) => entry.context.modelAttribution.status === 'partial',
+    ).length,
+    unknownModelAttributionCaptureCount: contextEntries.filter(
+      (entry) => entry.context.modelAttribution.status === 'unknown',
+    ).length,
+    notStartedModelAttributionCaptureCount: contextEntries.filter(
+      (entry) => entry.context.modelAttribution.status === 'not_started',
+    ).length,
+  }
+
+  const segmentations = {
+    draftPhase: buildSegmentMetrics(contextEntries, (context) => context.draftPhase),
+    teamSide: buildSegmentMetrics(contextEntries, (context) => context.teamSide),
+    mySpotState: buildSegmentMetrics(contextEntries, (context) => context.mySpotState),
+    poolCompleteness: buildSegmentMetrics(
+      contextEntries,
+      (context) => context.pool.completeness,
+    ),
+    modelAttribution: buildSegmentMetrics(
+      contextEntries,
+      (context) => context.modelAttribution.status,
+    ),
   }
 
   const acceptedCount = accepted.length
@@ -677,7 +1055,7 @@ export function auditRecommendationReplayFiles(
   const blockedCandidateRate = candidateCount > 0 ? blockedCandidateCount / candidateCount : null
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     generatedAt,
     status:
       acceptedCount === 0
@@ -703,13 +1081,40 @@ export function auditRecommendationReplayFiles(
       profileCoverageRate,
       blockedCandidateCount,
       blockedCandidateRate,
+      draftSessionCount,
+      unsegmentedLegacyCaptureCount: accepted.length - contextCaptureCount,
+      sessionFirstPickAgreementRate,
+      sessionMeanTopKJaccard,
+      sessionProfileCoverageRate,
+      sessionBlockedCandidateRate,
     },
+    evidenceQuality,
+    segmentations,
     patches: [...patchGroups.entries()]
-      .map(([patch, patchReports]) => {
+      .map(([patch, patchEntries]) => {
+        const patchReports = patchEntries.map((entry) => entry.replayReport)
         const agreements = patchReports.filter((report) => report.topPickAgreement !== null)
+        const patchSessions = new Set(
+          patchEntries.flatMap((entry) =>
+            entry.draftSessionId === null ? [] : [entry.draftSessionId],
+          ),
+        )
+        const patchCandidateCount = patchReports.reduce(
+          (total, report) => total + report.coverage.candidateCount,
+          0,
+        )
+        const patchCandidatesWithProfiles = patchReports.reduce(
+          (total, report) => total + report.coverage.candidatesWithProfiles,
+          0,
+        )
+        const patchBlockedCandidateCount = patchReports.reduce(
+          (total, report) => total + report.blockedCandidateCount,
+          0,
+        )
         return {
           patch,
           snapshotCount: patchReports.length,
+          draftSessionCount: patchSessions.size,
           firstPickAgreementCount: agreements.filter((report) => report.topPickAgreement === true)
             .length,
           firstPickEvaluatedCount: agreements.length,
@@ -717,6 +1122,29 @@ export function auditRecommendationReplayFiles(
             patchReports.flatMap((report) =>
               report.topKOverlap.jaccard === null ? [] : [report.topKOverlap.jaccard],
             ),
+          ),
+          profileCoverageRate:
+            patchCandidateCount > 0
+              ? patchCandidatesWithProfiles / patchCandidateCount
+              : null,
+          blockedCandidateRate:
+            patchCandidateCount > 0 ? patchBlockedCandidateCount / patchCandidateCount : null,
+          sessionFirstPickAgreementRate: sessionWeightedMean(patchEntries, (report) =>
+            report.topPickAgreement === null ? null : report.topPickAgreement ? 1 : 0,
+          ),
+          sessionMeanTopKJaccard: sessionWeightedMean(
+            patchEntries,
+            (report) => report.topKOverlap.jaccard,
+          ),
+          sessionProfileCoverageRate: sessionWeightedMean(patchEntries, (report) =>
+            report.coverage.candidateCount > 0
+              ? report.coverage.candidatesWithProfiles / report.coverage.candidateCount
+              : null,
+          ),
+          sessionBlockedCandidateRate: sessionWeightedMean(patchEntries, (report) =>
+            report.coverage.candidateCount > 0
+              ? report.blockedCandidateCount / report.coverage.candidateCount
+              : null,
           ),
         }
       })
@@ -727,9 +1155,42 @@ export function auditRecommendationReplayFiles(
       'Exact replay measures evaluator reproducibility, not recommendation quality.',
       'First-pick agreement and top-8 overlap compare shadow against the captured legacy baseline; they are descriptive metrics, not promotion thresholds.',
       'Synthetic contract fixtures are not accepted-runtime captures and are excluded from this audit.',
+      'Capture counts are observations, not independent matches; session-weighted metrics give each local draft-session token one vote.',
+      'Schema-v1 captures remain replayable but are unsegmented and are not counted as known draft sessions.',
+      'Unknown phase, team side, pool completeness or model attribution is reported as unknown rather than inferred.',
       'No runtime cut-over or scoring promotion decision is made by this report.',
     ],
   }
+}
+
+function formatSegments(
+  segments: readonly RecommendationReplayAuditSegmentMetrics[],
+  percentage: (value: number | null) => string,
+  mean: (value: number | null) => string,
+): string[] {
+  if (segments.length === 0) return ['No segmented captures.']
+  return [
+    '| Segment | Captures | Draft sessions | Session first-pick agreement | Session mean top-8 Jaccard | Session profile coverage | Session blocked-candidate rate |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
+    ...segments.map(
+      (segment) =>
+        '| ' +
+        segment.value +
+        ' | ' +
+        segment.snapshotCount +
+        ' | ' +
+        segment.draftSessionCount +
+        ' | ' +
+        percentage(segment.firstPickAgreementRate) +
+        ' | ' +
+        mean(segment.meanTopKJaccard) +
+        ' | ' +
+        percentage(segment.profileCoverageRate) +
+        ' | ' +
+        percentage(segment.blockedCandidateRate) +
+        ' |',
+    ),
+  ]
 }
 
 export function formatRecommendationReplayAuditMarkdown(
@@ -778,11 +1239,69 @@ export function formatRecommendationReplayAuditMarkdown(
       ' (' +
       percentage(report.summary.blockedCandidateRate) +
       ') |',
+    '| Unique local draft sessions | ' + report.summary.draftSessionCount + ' |',
+    '| Legacy unsegmented captures | ' + report.summary.unsegmentedLegacyCaptureCount + ' |',
+    '| Session-weighted first-pick agreement | ' +
+      percentage(report.summary.sessionFirstPickAgreementRate) +
+      ' |',
+    '| Session-weighted mean top-8 Jaccard | ' +
+      mean(report.summary.sessionMeanTopKJaccard) +
+      ' |',
+    '| Session-weighted profile coverage | ' +
+      percentage(report.summary.sessionProfileCoverageRate) +
+      ' |',
+    '| Session-weighted blocked-candidate rate | ' +
+      percentage(report.summary.sessionBlockedCandidateRate) +
+      ' |',
+    '',
+    '## Evidence quality',
+    '',
+    '| Evidence field | Captures |',
+    '| --- | ---: |',
+    '| Context-bearing captures | ' + report.evidenceQuality.contextCaptureCount + ' |',
+    '| Unknown draft phase | ' + report.evidenceQuality.unknownPhaseCaptureCount + ' |',
+    '| Unknown team side | ' + report.evidenceQuality.unknownTeamSideCaptureCount + ' |',
+    '| Unknown My Spot | ' + report.evidenceQuality.unknownMySpotCaptureCount + ' |',
+    '| Complete pool | ' + report.evidenceQuality.completePoolCaptureCount + ' |',
+    '| Partial pool | ' + report.evidenceQuality.partialPoolCaptureCount + ' |',
+    '| Unknown pool | ' + report.evidenceQuality.unknownPoolCaptureCount + ' |',
+    '| Complete model attribution | ' +
+      report.evidenceQuality.completeModelAttributionCaptureCount +
+      ' |',
+    '| Partial model attribution | ' +
+      report.evidenceQuality.partialModelAttributionCaptureCount +
+      ' |',
+    '| Unknown model attribution | ' +
+      report.evidenceQuality.unknownModelAttributionCaptureCount +
+      ' |',
+    '| Model attribution not started | ' +
+      report.evidenceQuality.notStartedModelAttributionCaptureCount +
+      ' |',
+    '',
+    '## By draft phase',
+    '',
+    ...formatSegments(report.segmentations.draftPhase, percentage, mean),
+    '',
+    '## By team side',
+    '',
+    ...formatSegments(report.segmentations.teamSide, percentage, mean),
+    '',
+    '## By My Spot',
+    '',
+    ...formatSegments(report.segmentations.mySpotState, percentage, mean),
+    '',
+    '## By pool completeness',
+    '',
+    ...formatSegments(report.segmentations.poolCompleteness, percentage, mean),
+    '',
+    '## By model attribution',
+    '',
+    ...formatSegments(report.segmentations.modelAttribution, percentage, mean),
     '',
     '## By patch',
     '',
-    '| Patch | Captures | First-pick agreement | Mean top-8 Jaccard |',
-    '| --- | ---: | ---: | ---: |',
+    '| Patch | Captures | Draft sessions | Snapshot first-pick | Session first-pick | Snapshot top-8 Jaccard | Session top-8 Jaccard | Session profile coverage | Session blocked-candidate rate |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
     ...report.patches.map(
       (patch) =>
         '| ' +
@@ -790,11 +1309,21 @@ export function formatRecommendationReplayAuditMarkdown(
         ' | ' +
         patch.snapshotCount +
         ' | ' +
+        patch.draftSessionCount +
+        ' | ' +
         patch.firstPickAgreementCount +
         '/' +
         patch.firstPickEvaluatedCount +
         ' | ' +
+        percentage(patch.sessionFirstPickAgreementRate) +
+        ' | ' +
         mean(patch.meanTopKJaccard) +
+        ' | ' +
+        mean(patch.sessionMeanTopKJaccard) +
+        ' | ' +
+        percentage(patch.sessionProfileCoverageRate) +
+        ' | ' +
+        percentage(patch.sessionBlockedCandidateRate) +
         ' |',
     ),
     '',

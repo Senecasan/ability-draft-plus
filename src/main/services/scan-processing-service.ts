@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import log from 'electron-log/main'
 import type { StoreApi } from 'zustand/vanilla'
 import type { DraftStore } from '../store/draft-store'
@@ -9,7 +10,10 @@ import type { InitialScanResults, ModelTileMatch } from '@shared/types/ml'
 import { processScanResults } from '@core/domain/scan-processor'
 import { getLocalOwnedUpgrades } from '@core/gsi/upgrade-state'
 import type { UpgradeKind } from '@core/domain/ability-tags'
-import type { RecommendationReplaySnapshotDraft } from '@core/domain/recommendation-replay'
+import {
+  resolveRecommendationDraftPhase,
+  type RecommendationReplaySnapshotDraft,
+} from '@core/domain/recommendation-replay'
 import type { RecommendationReplayCaptureService } from './recommendation-replay-capture-service'
 
 // @DEV-GUIDE: Bridges ML scan results to the overlay UI. After the ML worker returns raw
@@ -76,6 +80,7 @@ export function createScanProcessingService(
   let lastModelTileMatches: readonly ModelTileMatch[] | undefined
   let lastShadowComparisonFingerprint: string | null = null
   let lastRecommendationShadowFingerprint: string | null = null
+  let currentDraftSessionId: string | null = null
 
   function upgradeStateKey(upgrades: readonly UpgradeKind[] | undefined): string {
     return upgrades === undefined ? 'unknown' : `known:${[...upgrades].sort().join(',')}`
@@ -107,6 +112,16 @@ export function createScanProcessingService(
     try {
       const state = store.getState()
       const gsiState = streamService?.getGsiState()
+      if (isInitialScan || currentDraftSessionId === null) {
+        currentDraftSessionId = randomUUID()
+      }
+      const replayDraftPhase =
+        gsiState?.connected === true
+          ? resolveRecommendationDraftPhase({
+              gamePhase: gsiState.snapshot?.gamePhase ?? null,
+              clockTime: gsiState.snapshot?.clockTime ?? null,
+            })
+          : 'unknown'
       const ownedUpgrades = getLocalOwnedUpgrades(
         gsiState?.snapshot ?? null,
         gsiState?.connected ?? false,
@@ -127,6 +142,7 @@ export function createScanProcessingService(
         isInitialScan,
         ownedUpgrades,
         modelAssignments: isInitialScan ? [] : state.modelAssignments,
+        replayDraftPhase,
         modelTileMatches,
         state: {
           initialPoolAbilitiesCache: state.initialPoolAbilitiesCache,
@@ -217,7 +233,9 @@ export function createScanProcessingService(
         }
         const replaySnapshot: RecommendationReplaySnapshotDraft | null =
           output.recommendationReplaySnapshot
-        if (replaySnapshot !== null) recommendationReplayCapture?.capture(replaySnapshot)
+        if (replaySnapshot !== null && currentDraftSessionId !== null) {
+          recommendationReplayCapture?.capture(replaySnapshot, currentDraftSessionId)
+        }
       }
 
       // Update store with new state

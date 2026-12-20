@@ -243,8 +243,14 @@ describe('recommendation replay offline audit', () => {
 
   it('continues to replay schema-v1 captures without treating them as segmented match evidence', () => {
     const current = makeSnapshot()
-    const { context: _context, draftSessionId: _session, ...legacyFields } = current
-    const legacy = { ...legacyFields, schemaVersion: 1 as const }
+    const legacy = {
+      schemaVersion: 1 as const,
+      capturedAt: current.capturedAt,
+      captureSource: current.captureSource,
+      profileIndex: current.profileIndex,
+      input: current.input,
+      baselineReport: current.baselineReport,
+    }
     const report = auditRecommendationReplayFiles([
       { fileName: 'legacy-v1.json', value: legacy },
     ])

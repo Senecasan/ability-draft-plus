@@ -75,7 +75,7 @@ Until those checks pass, the legacy score and overlay remain the sole user-visib
 
 ## Stage 3.20 — Synthetic replay parity corpus
 
-Stage 3.20 adds a deterministic contract corpus under \`tests/unit/core/domain/recommendation-replay-fixtures.ts\` and replays each case through the same pure \`buildRecommendationShadow\` boundary used by the live adapter.
+Stage 3.20 adds a deterministic contract corpus under `tests/unit/core/domain/recommendation-replay-fixtures.ts` and replays each case through the same pure `buildRecommendationShadow` boundary used by the live adapter.
 
 The eight synthetic scenarios cover:
 - Radiant opening with a known local model;

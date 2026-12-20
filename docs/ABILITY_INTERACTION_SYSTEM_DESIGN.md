@@ -604,12 +604,15 @@ Do not use raw count of registered tags or rules as the primary quality metric.
 
 **Phase 0 and Phase 1 are implemented** in the branch. See [the mechanic schema migration map](MECHANIC_FACT_SCHEMA_MIGRATION.md) for the field-by-field inventory, compatibility decisions, validator coverage, and intentionally deferred runtime migration.
 
-Phase 2 now has a pure TypeScript vertical-slice matcher in `mechanic-fact-matcher.ts`. It matches four reusable relationship families from typed facts rather than pair-name rules:
+Phase 2 now has a pure TypeScript vertical-slice matcher in `mechanic-fact-matcher.ts`. It matches reusable relationship families from typed facts rather than pair-name rules:
 
 1. exact status/type/reviewed-family -> status follow-up;
 2. dispellable status -> side- and strength-compatible cleanse/purge;
 3. created unit class -> explicitly compatible recipient effect;
-4. typed damage event -> listener with matching source attribution and delivery.
+4. typed damage event -> listener with matching source attribution and delivery;
+5. exact shared resource identity with an explicit provider/consumer operation;
+6. exact ability-grant target;
+7. explicit cooldown reset target with target-side reset exclusions.
 
 The matcher requires caller-supplied owner-side context, filters unavailable/stale/rejected facts and out-of-range patches, and returns deterministic explanations, evidence URLs, conditions, and confidence. Its tests are independent of specific hero pair names.
 
@@ -625,7 +628,7 @@ The intended end state is a mechanic graph that can discover new plans when eith
 - [x] Loss-aware adapter from the current curated ability mechanic index.
 - [x] Regression tests for status identity, recipient classes, typed status links, dispel strength, conditions, unknown values, and evidence handling.
 - [x] Existing scan engines remain unchanged pending Phase 2 parity.
-- [x] Generic relationship matcher vertical slice for status, dispel, unit recipients, and damage events.
+- [x] Generic relationship matcher vertical slice for status, dispel, unit recipients, damage events, explicit resource operations, ability grants, and cooldown reset/exclusion edges.
 - [x] Bounded generic plan-graph composer vertical slice with multi-edge paths, cycle prevention, friendly-candidate filtering, confidence/evidence aggregation, and deterministic limits.
 - [x] Normalized draft context, bidirectional composition, and an internal runtime snapshot exposed by the scan processor (Phase 3.2–3.3; no ranking/overlay effects).
 - [x] Shared one-to-one model-pick attribution for playing OCR and spectate/replay GSI when a pool tile and player row are identified (Phase 3.4).
@@ -737,3 +740,16 @@ Parity fixtures compare legacy and canonical candidate identity for both the Axe
 The existing status-counter family now has a source-backed example rather than only synthetic fixtures: enemy `lion_impale` applies a stun that requires a strong dispel; friendly `abaddon_aphotic_shield` and `legion_commander_press_the_attack` each apply a strong dispel to an ally. The legacy `statusCounter` path and canonical `dispel_counter` matcher must identify both abilities as compatible answers.
 
 The fixture uses the real registry facts and proves two fail-closed cases: Oracle Fortune's End has only a basic dispel and must not be suggested for this stun, while an Aphotic Shield dispel incorrectly marked as targeting enemies must not cleanse an ally. This extends parity coverage without broadening matching to untyped hard-disable tags.
+
+
+## Phase 2 vertical slice D — resource, grant, and cooldown relationships
+
+Stage 3.24 adds three reusable matcher families without connecting them to live scoring or overlay output:
+
+- **Shared resources:** an exact resource ID is matched only when one fact explicitly generates, grants, restores, or shares it and the other explicitly uses or consumes it. Matching is actor-local; matching team sides alone is insufficient. Facts without an operation remain unknown and do not create an edge.
+- **Ability grants:** a grant effect links only to a candidate whose ability name exactly equals the declared granted ability. The link is restricted to the same identified drafter.
+- **Cooldown resets:** a positive edge requires an explicit `resets` relationship from a typed cooldown-interaction fact to the exact target ability. An exact target-side `excludes_reset` relationship vetoes that edge. Unknown targets are not wildcarded.
+
+The curated resource actions now distinguish Rearm restoring charges, Magnetize granting Stone Remnant, Boulder Smash and Geomagnetic Grip using Stone Remnant, and Rolling Boulder consuming it. The adapter does not infer a resource operation for older records that only name a resource.
+
+The existing Doom Devour fact keeps its explicit exclusion against Rearm. The current legacy registry does not yet contain a positive typed `resets` edge for Rearm, so the positive cooldown matcher contract is covered with an isolated synthetic fact fixture; this is not presented as a completed legacy cooldown-parity result. Existing legacy engines remain the live source of truth, and the canonical graph remains shadow-only.

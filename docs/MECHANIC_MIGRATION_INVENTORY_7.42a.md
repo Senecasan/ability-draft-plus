@@ -89,7 +89,8 @@ Counter Helix's output remains pure area damage; its shared event counter requir
 | Required ability dependencies | 30 | Substantial but still partial |
 | Upgrade gates | 12 | Some Shard/Scepter variants are represented |
 | Required hero model | 7 | Model gates appear in a small set of facts |
-| Shared resource identity | 6 | Limited resource-interaction coverage |
+| Shared resource identity | 7 | Limited resource-interaction coverage, including the Stone Remnant grant |
+| Explicit resource operations | 5 | Rearm restores charges; Magnetize grants Stone Remnant; Boulder Smash and Geomagnetic Grip use it; Rolling Boulder consumes it |
 | Cooldown reset exclusions | 1 | One explicit reset exception |
 
 The field counts are non-exclusive: one record may contribute to several rows. Optional field absence remains unknown; do not fill it with assumed defaults. The Stage 3.8 inventory also adds `transformationId` and `transformationState` to the enumerated fact-field list so directional transformation facts are counted explicitly.
@@ -175,3 +176,10 @@ This is a repository-coverage statement, not a ranking of gameplay impact. Count
 - Do not remove or bypass legacy behavior for a family until its parity gate passes.
 - Do not enable canonical facts in ranking or overlay during inventory/shadow stages.
 - Re-run the inventory regression test whenever any source registry changes; update this document deliberately when counts or gaps change.
+
+
+### Resource-operation coverage (Stage 3.24)
+
+The canonical inventory now records five explicit resource actions. Resource IDs without an explicit action remain visible as incomplete facts but do not participate in producer/consumer matching. The generic matcher compares the exact resource ID, requires a producer operation (`generates`, `grants`, `restores`, `shares`) against a consumer operation (`uses`, `consumes`), and requires confirmed ownership by the same drafter.
+
+Cooldown coverage remains deliberately asymmetric: Doom Devour's explicit Rearm reset exclusion is encoded and tested, but the current legacy registry has no positive typed reset edge. A synthetic positive fixture tests the generic reset contract without adding unresearched gameplay data.

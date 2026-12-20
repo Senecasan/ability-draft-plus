@@ -120,3 +120,20 @@ The legacy and canonical parity tests use the real curated facts from `INNATE_AB
 The parity fixture also verifies the negative cases: Oracle Fortune's End is only a basic dispel and cannot clear this stun; changing Aphotic Shield's recipient side to enemy must not produce a friendly cleanse. All three abilities are confirmed in the shipped Ability Draft ability dataset. No new status fact was invented for this relationship—the test uses the already-curated stun and dispel records.
 
 **Scope boundary:** this validates one specific strong-dispel counter path with two concrete friendly answers. It does not imply every stun is equivalent, nor does it cover all dispel exceptions, debuff immunity interactions, or ability timing.
+
+
+## Implemented vertical slice D — resource, grant, and cooldown edges (Stage 3.24)
+
+The canonical fact matcher now supports exact resource producer/consumer actions, exact ability grants, and explicit cooldown resets with target-side exclusions.
+
+The curated source facts annotate:
+- Tinker Rearm as restoring the exact `charge` resource when its channel completes.
+- Earth Spirit Magnetize as granting the drafter the shared `stone_remnant` resource.
+- Boulder Smash and Geomagnetic Grip as using `stone_remnant`.
+- Rolling Boulder as consuming `stone_remnant`.
+
+Resource edges require both an exact resource ID and opposite, explicit operations. They also require the same player identity; a shared friendly team side is not enough. Missing action data does not become a wildcard. Ability-grant edges require exact equality between the granted ability name and the candidate ability identity, and the same-player gate applies. The existing `excludes_reset` adapter remains explicit for Doom Devour against Tinker Rearm.
+
+A cooldown reset edge is emitted only from a typed cooldown-interaction fact with an explicit `resets` relationship to the exact candidate ability. An exact target-side `excludes_reset` relation vetoes the edge. The current curated legacy registry contains Doom Devour's exclusion but no positive typed Rearm reset relationship; therefore, the positive reset path is covered by an isolated synthetic matcher fixture, not claimed as a legacy parity result. The Stage 3.24 Stone Remnant fixture demonstrates a canonical graph edge using the reviewed legacy facts, but the four legacy `DraftPlanKind` families do not include a resource/cooldown plan and their engines are unchanged.
+
+**Scope boundary:** this is a canonical matcher/adapter vertical slice, not full parity for resource or cooldown behavior. It does not replace legacy plan generation and does not change score, candidate ranking, overlay payloads, IPC, or UI. Broader resource consumers, ability-grant variants, and positive reset facts still require reviewed source data.

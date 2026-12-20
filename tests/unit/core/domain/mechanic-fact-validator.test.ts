@@ -428,4 +428,55 @@ describe('validateMechanicFactDataset', () => {
       result.issues.some((issue) => issue.message.includes('authoritative reference')),
     ).toBe(true)
   })
+  
+  it('validates resource operations only when an exact resource and resource_change effect are present', () => {
+    const dataset = validDataset()
+    const invalidOperation = {
+      ...dataset,
+      facts: [
+        {
+          ...dataset.facts[0],
+          effects: [
+            {
+              kind: 'resource_change',
+              resourceName: 'charge',
+              resourceOperation: 'teleports',
+            },
+          ],
+        },
+      ],
+    }
+    const detachedOperation = {
+      ...dataset,
+      facts: [
+        {
+          ...dataset.facts[0],
+          effects: [{ kind: 'movement_speed', resourceOperation: 'restores' }],
+        },
+      ],
+    }
+    const missingIdentity = {
+      ...dataset,
+      facts: [
+        {
+          ...dataset.facts[0],
+          effects: [{ kind: 'resource_change', resourceOperation: 'restores' }],
+        },
+      ],
+    }
+    expect(validateMechanicFactDataset(invalidOperation).valid).toBe(false)
+    expect(validateMechanicFactDataset(detachedOperation).valid).toBe(false)
+    expect(validateMechanicFactDataset(missingIdentity).valid).toBe(false)
+    const unknownOperation = {
+      ...dataset,
+      facts: [
+        {
+          ...dataset.facts[0],
+          effects: [{ kind: 'resource_change', resourceName: 'charge' }],
+        },
+      ],
+    }
+    expect(validateMechanicFactDataset(unknownOperation).valid).toBe(true)
+  })
+
 })

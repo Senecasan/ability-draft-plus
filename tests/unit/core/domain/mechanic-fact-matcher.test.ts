@@ -602,4 +602,137 @@ describe('matchMechanicFactInteractions', () => {
       }),
     ).toEqual([])
   })
+  
+  it('matches exact shared resources only for explicit provider/consumer actions on the same drafter', () => {
+    const provider = fact('charge-provider', 'test_rearm', {
+      effects: [
+        { kind: 'resource_change', resourceName: 'charge', resourceOperation: 'restores' },
+      ],
+    })
+    const consumer = fact('charge-consumer', 'test_charge_spell', {
+      effects: [
+        { kind: 'resource_change', resourceName: 'charge', resourceOperation: 'consumes' },
+      ],
+    })
+    const exactOwner = (mechanicalFact: MechanicalFact, ownerId: string) => ({
+      fact: mechanicalFact,
+      ownerSide: 'friendly' as const,
+      ownerId,
+      ownerRole: 'self' as const,
+    })
+    const [match] = matchMechanicFactInteractions({
+      sourceFacts: [exactOwner(provider, 'player-1')],
+      candidateFacts: [exactOwner(consumer, 'player-1')],
+      patch: '7.42a',
+    })
+    expect(match).toMatchObject({
+      kind: 'resource_interaction',
+      resourceName: 'charge',
+      resourceProviderAbilityName: 'test_rearm',
+      resourceConsumerAbilityName: 'test_charge_spell',
+      resourceProviderOperation: 'restores',
+      resourceConsumerOperation: 'consumes',
+      confidence: 'verified',
+    })
+    expect(
+      matchMechanicFactInteractions({
+        sourceFacts: [exactOwner(provider, 'player-1')],
+        candidateFacts: [exactOwner(consumer, 'player-2')],
+      }),
+    ).toEqual([])
+    expect(
+      matchMechanicFactInteractions({
+        sourceFacts: [binding(provider)],
+        candidateFacts: [binding(consumer)],
+      }),
+    ).toEqual([])
+    const wrongResource = fact('other-resource', 'test_essence_spell', {
+      effects: [
+        { kind: 'resource_change', resourceName: 'essence', resourceOperation: 'consumes' },
+      ],
+    })
+    expect(
+      matchMechanicFactInteractions({
+        sourceFacts: [exactOwner(provider, 'player-1')],
+        candidateFacts: [exactOwner(wrongResource, 'player-1')],
+      }),
+    ).toEqual([])
+    const unknownAction = fact('unknown-action', 'test_unknown_spell', {
+      effects: [{ kind: 'resource_change', resourceName: 'charge' }],
+    })
+    expect(
+      matchMechanicFactInteractions({
+        sourceFacts: [exactOwner(provider, 'player-1')],
+        candidateFacts: [exactOwner(unknownAction, 'player-1')],
+      }),
+    ).toEqual([])
+  })
+
+  it('matches an exact granted ability only for the same player', () => {
+    const grantor = fact('grantor', 'test_grantor', {
+      effects: [{ kind: 'ability_grant', abilityName: 'test_sub_ability' }],
+    })
+    const granted = fact('granted', 'test_sub_ability')
+    const unrelated = fact('unrelated', 'test_other_ability')
+    const own = (mechanicalFact: MechanicalFact, ownerId: string) => ({
+      fact: mechanicalFact,
+      ownerSide: 'friendly' as const,
+      ownerId,
+      ownerRole: 'self' as const,
+    })
+    const matches = matchMechanicFactInteractions({
+      sourceFacts: [own(grantor, 'player-1')],
+      candidateFacts: [own(granted, 'player-1'), own(unrelated, 'player-1')],
+    })
+    expect(matches).toHaveLength(1)
+    expect(matches[0]).toMatchObject({
+      kind: 'ability_grant',
+      grantedAbilityName: 'test_sub_ability',
+    })
+    expect(
+      matchMechanicFactInteractions({
+        sourceFacts: [own(grantor, 'player-1')],
+        candidateFacts: [own(granted, 'player-2')],
+      }),
+    ).toEqual([])
+  })
+
+  it('matches explicit cooldown resets and lets exact reset exclusions veto the edge', () => {
+    const resetter = fact('resetter', 'test_rearm', {
+      effects: [{ kind: 'cooldown_interaction' }],
+      relationships: [{ kind: 'resets', targetAbilityName: 'test_target' }],
+    })
+    const target = fact('target', 'test_target', {
+      effects: [{ kind: 'cooldown_interaction' }],
+    })
+    const excludedTarget = fact('excluded-target', 'test_target', {
+      effects: [{ kind: 'cooldown_interaction' }],
+      relationships: [{ kind: 'excludes_reset', targetAbilityName: 'test_rearm' }],
+    })
+    const own = (mechanicalFact: MechanicalFact) => ({
+      fact: mechanicalFact,
+      ownerSide: 'friendly' as const,
+      ownerId: 'player-1',
+      ownerRole: 'self' as const,
+    })
+    expect(
+      matchMechanicFactInteractions({
+        sourceFacts: [own(resetter)],
+        candidateFacts: [own(target)],
+      }),
+    ).toMatchObject([
+      {
+        kind: 'cooldown_interaction',
+        cooldownResetterAbilityName: 'test_rearm',
+        cooldownTargetAbilityName: 'test_target',
+      },
+    ])
+    expect(
+      matchMechanicFactInteractions({
+        sourceFacts: [own(resetter)],
+        candidateFacts: [own(excludedTarget)],
+      }),
+    ).toEqual([])
+  })
+
 })

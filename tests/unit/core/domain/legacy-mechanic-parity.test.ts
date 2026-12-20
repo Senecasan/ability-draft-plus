@@ -12,10 +12,13 @@ function bindings(
   abilityName: string,
   mechanics: readonly InnateAbilityMechanic[],
   ownerSide: MechanicFactBinding['ownerSide'] = 'friendly',
+  ownerId = ownerSide === 'enemy' ? 'enemy-player' : 'drafting-player',
 ): MechanicFactBinding[] {
   return adaptLegacyAbilityMechanics(abilityName, mechanics).map((fact) => ({
     fact,
     ownerSide,
+    ownerId,
+    ownerRole: ownerSide === 'enemy' ? 'opponent' : 'self',
   }))
 }
 
@@ -497,4 +500,37 @@ describe('legacy-to-canonical draft-plan parity', () => {
       ),
     ).toBe(true)
   })
+  
+  it('composes the researched Stone Remnant grant into an explicit consuming ability', () => {
+    const magnetize = INNATE_ABILITY_MECHANICS.earth_spirit_magnetize
+    const rollingBoulder = INNATE_ABILITY_MECHANICS.earth_spirit_rolling_boulder
+    const canonical = composeMechanicPlans({
+      draftedFacts: bindings('earth_spirit_magnetize', magnetize),
+      candidateFacts: bindings('earth_spirit_rolling_boulder', rollingBoulder),
+      patch: '7.42a',
+    })
+    expect(
+      canonical.plans.some((plan) =>
+        plan.matches.some(
+          (match) =>
+            match.kind === 'resource_interaction' &&
+            match.resourceName === 'stone_remnant' &&
+            match.resourceProviderAbilityName === 'earth_spirit_magnetize' &&
+            match.resourceConsumerAbilityName === 'earth_spirit_rolling_boulder',
+        ),
+      ),
+    ).toBe(true)
+  })
+
+  it('keeps the explicit Doom Devour cooldown-reset exclusion in canonical facts', () => {
+    const [devourFact] = adaptLegacyAbilityMechanics(
+      'doom_bringer_devour',
+      INNATE_ABILITY_MECHANICS.doom_bringer_devour,
+    )
+    expect(devourFact.relationships).toContainEqual({
+      kind: 'excludes_reset',
+      targetAbilityName: 'tinker_rearm',
+    })
+  })
+
 })

@@ -34,10 +34,10 @@ As of 2026-12-20:
 | Latest mechanic stage | Stage 3.25 (implementation PR in progress) |
 | Branch | work/stage-325-canonical-shadow-diagnostics |
 | Stage 3.24 baseline | bace757716e4241f887d768e0efd6bb7cc0938a9 |
-| Stage 3.25 code commit | eb1e35498750838944413f2bbafdaaabe4366c5e |
+| Stage 3.25 latest code commit | c682e046258f9aa709312f4bf86266787af71e6e |
 | PR | [#13](https://github.com/Senecasan/ability-draft-plus/pull/13), open, Draft, mergeable; stacked on Stage 3.24 / PR #12 |
 | Stage 3.24 CI | Run #50622406479 and documentation follow-up #50632099553: quality and build jobs passed |
-| Stage 3.25 CI | Run #50648524149 / run number 1165: in progress at last check |
+| Stage 3.25 CI | Run #50651621325 / run number 1173: quality checks in progress at last check; earlier Stage 3.25 code head run #1171 passed both jobs |
 | main | Unchanged; no merge or runtime promotion |
 
 Stages 3.14–3.24 have been developed as a stacked PR sequence. The active sequence includes PRs #1–#3 and #5–#12; PR #4 is a superseded/closed Stage 3.17 attempt. These PRs have not been merged into main. Always inspect the live GitHub state before making a merge or restack decision.
@@ -173,11 +173,11 @@ Stages 3.20–3.23 create an evidence pipeline, but no real-match parity claim s
 ### Scope implemented on the branch
 
 1. The internal shadow report inventories all eight MechanicInteractionKind values, including zero-count kinds, and marks matcher support.
-2. It reports raw unique matcher-result counts separately from deduplicated semantic ability-edge counts. Multiple fact pairs or repeated plan paths do not inflate semantic-edge totals.
-3. Per-kind diagnostics report plan direction, source/candidate owner-role combinations, confidence, and classification:
+2. The composer retains unique matcher results observed during graph traversal independently of the capped plan list. Diagnostics report raw unique matcher-result counts separately from deduplicated semantic ability-edge counts. Multiple fact pairs or repeated plan paths do not inflate semantic-edge totals. The report indicates when the graph-search safety cap prevented a complete matcher inventory; plan-list truncation alone does not imply matcher-result truncation.
+3. Per-kind diagnostics derive direction from typed source/candidate owner roles (including draft-to-pool, pool-to-draft, pool-to-pool and unknown), and report owner-role combinations, confidence, and classification:
    - legacy_comparable — one-hop edge with a documented legacy mapping and the expected owner/orientation contract;
    - canonical_only — valid canonical relationship without a legacy equivalent;
-   - not_comparable — incomplete owner metadata, reverse orientation, or multi-step legacy-incomparable path;
+   - not_comparable — incomplete owner or current-patch provenance, unknown direction, reverse orientation, or pool-to-pool/multi-step legacy-incomparable path;
    - excluded — explicit explanatory-only or ownership mismatch.
 4. Every result outside legacy parity is grouped by an explicit reason. Resource, ability-grant, and cooldown matches without legacy counterparts are canonical-only. Ability dependencies marked explanatory-only remain excluded.
 5. The report includes bounded canonical-only examples with fact IDs, ability names, matcher kind, direction, owners, confidence, conditions and evidence URLs. Aggregate counts are computed before truncating examples.
@@ -186,7 +186,7 @@ Stages 3.20–3.23 create an evidence pipeline, but no real-match parity claim s
 
 ### Tests and acceptance
 
-Deterministic tests cover the eight-kind inventory, canonical-only isolation from parity counts, raw-result and semantic-edge deduplication, direction accounting, owner mismatch and unknown ownership classification, example truncation, reverse orientation, and multi-step exclusion.
+Deterministic tests cover the eight-kind inventory, canonical-only isolation from parity counts, raw-result and semantic-edge deduplication, complete matcher inventory when the returned plan list is capped, direction accounting, owner mismatch and unknown ownership classification, unknown-patch classification, example truncation, reverse orientation, and multi-step exclusion. The search-safety truncation flag is distinct from plan-list and example truncation.
 
 The existing legacy comparator counters remain restricted to the four families with actual counterparts and direct one-hop paths. No gameplay facts are added or inferred. No score, candidate order, plan generation policy, overlay, IPC, DraftStore, renderer, stream/Twitch or telemetry behavior is changed.
 

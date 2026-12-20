@@ -334,6 +334,27 @@ describe('composeMechanicPlans', () => {
     expect(result.plans[0].steps[0].abilityName).toBe('cleanse_ability')
   })
 
+  it('retains every observed matcher result when the returned plan list is capped', () => {
+    const result = composeMechanicPlans({
+      draftedFacts: [binding(producer('root-fact', 'draft_root', 'status_a'))],
+      candidateFacts: [
+        binding(followUp('candidate-a', 'candidate_a', 'status_a')),
+        binding(followUp('candidate-b', 'candidate_b', 'status_a')),
+        binding(followUp('candidate-c', 'candidate_c', 'status_a')),
+      ],
+      maxPlans: 1,
+    })
+
+    expect(result.plans).toHaveLength(1)
+    expect(result.truncated).toBe(true)
+    expect(result.matcherResultsTruncated).toBe(false)
+    expect(result.matches.map((match) => match.candidateAbilityName).sort()).toEqual([
+      'candidate_a',
+      'candidate_b',
+      'candidate_c',
+    ])
+  })
+
   it('rejects unsafe depth and result limits', () => {
     const input = {
       draftedFacts: [binding(producer('root-fact', 'draft_root', 'status_a'))],

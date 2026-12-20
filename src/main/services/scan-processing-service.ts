@@ -201,7 +201,10 @@ export function createScanProcessingService(
             summary: shadow.summary,
             matcherDiagnostics: shadow.matcherDiagnostics,
             discrepancies: shadow.discrepancies.slice(0, 20),
-            truncated: shadow.summary.discrepancyCount > shadow.discrepancies.length,
+            truncated:
+              shadow.summary.discrepancyCount > shadow.discrepancies.length ||
+              shadow.matcherDiagnostics.summary.canonicalOnlyExamplesTruncated ||
+              shadow.matcherDiagnostics.summary.matcherResultsTruncated,
           })
         }
         lastShadowComparisonFingerprint = fingerprint

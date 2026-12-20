@@ -69,9 +69,16 @@ function canonicalPlan(
 function composition(
   plans: readonly MechanicPlan[],
   contextCompleteness: DraftContextCompleteness = knownCompleteness,
+  matches?: readonly MechanicFactMatch[],
+  matcherResultsTruncated = false,
 ): MechanicDraftContextPlanResult {
+  const observedMatches = matches ?? [
+    ...new Map(plans.flatMap((plan) => plan.matches).map((match) => [match.id, match])).values(),
+  ]
   return {
     plans,
+    matches: observedMatches,
+    matcherResultsTruncated,
     truncated: false,
     exploredPaths: plans.reduce((total, plan) => total + plan.matches.length, 0),
     contextCompleteness,
@@ -612,7 +619,7 @@ describe('buildMechanicShadowComparison', () => {
     const report = compare({
       canonicalComposition: composition([
         canonicalPlan([first]),
-        canonicalPlan([first], 'pool_to_draft'),
+        canonicalPlan([first]),
         canonicalPlan([duplicatePath]),
       ]),
     })
@@ -622,7 +629,9 @@ describe('buildMechanicShadowComparison', () => {
     expect(diagnostic.semanticEdgeCount).toBe(1)
     expect(diagnostic.byDirection).toEqual({
       draft_to_pool: 1,
-      pool_to_draft: 1,
+      pool_to_draft: 0,
+      pool_to_pool: 0,
+      unknown: 0,
     })
     expect(report.matcherDiagnostics.canonicalOnlyExamples).toHaveLength(1)
     expect(report.matcherDiagnostics.canonicalOnlyExamples[0].factIds).toEqual(
@@ -696,6 +705,61 @@ describe('buildMechanicShadowComparison', () => {
     expect(report.matcherDiagnostics.canonicalOnlyExamples).toHaveLength(1)
   })
 
+  it('uses the full matcher inventory when the returned plan list is capped', () => {
+    const planned = canonicalMatch({
+      id: 'resource:planned',
+      kind: 'resource_interaction',
+      sourceAbilityName: 'drafted_resource_engine',
+      candidateAbilityName: 'pool_resource_user',
+    })
+    const omittedByPlanCap = canonicalMatch({
+      id: 'resource:omitted-from-plans',
+      kind: 'resource_interaction',
+      sourceAbilityName: 'drafted_other_resource_engine',
+      candidateAbilityName: 'pool_other_resource_user',
+    })
+    const report = compare({
+      canonicalComposition: composition(
+        [canonicalPlan([planned])],
+        knownCompleteness,
+        [planned, omittedByPlanCap],
+      ),
+    })
+
+    expect(report.matcherDiagnostics.summary).toMatchObject({
+      rawUniqueMatchCount: 2,
+      semanticEdgeCount: 2,
+      matcherResultsTruncated: false,
+      canonicalOnlyExampleCount: 2,
+    })
+    expect(report.matcherDiagnostics.byKind.resource_interaction.rawUniqueMatchCount).toBe(2)
+  })
+
+  it('marks unknown patch context as not-comparable rather than asserting a current-patch edge', () => {
+    const match = canonicalMatch({
+      id: 'resource:unknown-patch',
+      kind: 'resource_interaction',
+      sourceAbilityName: 'drafted_resource_source',
+      candidateAbilityName: 'pool_resource_target',
+    })
+    const report = compare({
+      canonicalComposition: composition(
+        [canonicalPlan([match])],
+        { ...knownCompleteness, patch: 'unknown' },
+      ),
+    })
+
+    expect(report.matcherDiagnostics.byKind.resource_interaction.byClassification).toEqual({
+      legacy_comparable: 0,
+      canonical_only: 0,
+      not_comparable: 1,
+      excluded: 0,
+    })
+    expect(report.matcherDiagnostics.byKind.resource_interaction.excludedFromParityByReason).toEqual({
+      current_patch_unknown: 1,
+    })
+  })
+
   it('marks reverse legacy-comparable edges as not-comparable instead of parity errors', () => {
     const report = compare({
       canonicalComposition: composition([
@@ -743,17 +807,22 @@ describe('buildMechanicShadowComparison', () => {
             kind: 'unit_recipient',
             sourceAbilityName: 'pool_intermediate',
             candidateAbilityName: 'pool_final_followup',
+            sourceOwnerRole: 'candidate',
+            candidateOwnerRole: 'candidate',
           }),
         ]),
       ]),
     })
 
     expect(report.summary).toMatchObject({
-      canonicalDraftPlanEdgeCount: 0,
-      skippedCanonicalMultiStepPlanMatchCount: 2,
-      potentialFalsePositiveDraftPlanCount: 0,
+      canonicalDraftPlanEdgeCount: 1,
+      skippedCanonicalMultiStepPlanMatchCount: 1,
+      potentialFalsePositiveDraftPlanCount: 1,
       potentialFalseNegativeDraftPlanCount: 0,
     })
-    expect(report.matcherDiagnostics.summary.byClassification.not_comparable).toBe(2)
+    expect(report.matcherDiagnostics.summary.byClassification).toMatchObject({
+      legacy_comparable: 1,
+      not_comparable: 1,
+    })
   })
 })

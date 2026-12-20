@@ -47,6 +47,10 @@ export interface MechanicPlan {
 
 export interface MechanicPlanCompositionResult {
   plans: readonly MechanicPlan[]
+  /** Unique matcher outputs observed before the returned plan list is capped. */
+  matches: readonly MechanicFactMatch[]
+  /** True when bounded search stopped before every reachable matcher call could be evaluated. */
+  matcherResultsTruncated: boolean
   /** True when a result cap or the internal search-safety cap was reached. */
   truncated: boolean
   exploredPaths: number
@@ -258,12 +262,21 @@ export function composeMechanicPlans(
   }
 
   const plans = new Map<string, MechanicPlan>()
+  const matcherResults = new Map<string, MechanicFactMatch>()
+  const rememberMatches = (
+    matches: readonly MechanicFactMatch[],
+  ): readonly MechanicFactMatch[] => {
+    for (const match of matches) matcherResults.set(match.id, match)
+    return matches
+  }
   let exploredPaths = 0
   let truncated = false
+  let matcherResultsTruncated = false
 
   const addPlan = (plan: MechanicPlan) => {
     if (exploredPaths >= MAX_EXPLORED_PATHS) {
       truncated = true
+      matcherResultsTruncated = true
       return false
     }
     exploredPaths += 1
@@ -288,12 +301,14 @@ export function composeMechanicPlans(
     )
     if (nextCandidateFacts.length === 0) return
 
-    const nextMatches = matchMechanicFactInteractions({
-      sourceFacts,
-      candidateFacts: nextCandidateFacts,
-      patch: input.patch,
-      draftedAbilityNames: friendlyDraftedAbilityNames,
-    })
+    const nextMatches = rememberMatches(
+      matchMechanicFactInteractions({
+        sourceFacts,
+        candidateFacts: nextCandidateFacts,
+        patch: input.patch,
+        draftedAbilityNames: friendlyDraftedAbilityNames,
+      }),
+    )
 
     for (const match of nextMatches) {
       if (pathNames.has(match.candidateAbilityName)) continue
@@ -303,12 +318,14 @@ export function composeMechanicPlans(
   }
 
   for (const source of input.draftedFacts) {
-    const firstMatches = matchMechanicFactInteractions({
-      sourceFacts: [source],
-      candidateFacts,
-      patch: input.patch,
-      draftedAbilityNames: friendlyDraftedAbilityNames,
-    })
+    const firstMatches = rememberMatches(
+      matchMechanicFactInteractions({
+        sourceFacts: [source],
+        candidateFacts,
+        patch: input.patch,
+        draftedAbilityNames: friendlyDraftedAbilityNames,
+      }),
+    )
     for (const match of firstMatches) {
       if (source.ownerSide === 'enemy' && match.kind !== 'dispel_counter') continue
       visitForward([match], [match.sourceAbilityName, match.candidateAbilityName])
@@ -318,12 +335,14 @@ export function composeMechanicPlans(
   }
 
   if (!truncated) {
-    const reverseMatches = matchMechanicFactInteractions({
-      sourceFacts: candidateFacts,
-      candidateFacts: friendlyDraftedFacts,
-      patch: input.patch,
-      draftedAbilityNames: friendlyDraftedAbilityNames,
-    }).filter((match) => match.kind !== 'dispel_counter')
+    const reverseMatches = rememberMatches(
+      matchMechanicFactInteractions({
+        sourceFacts: candidateFacts,
+        candidateFacts: friendlyDraftedFacts,
+        patch: input.patch,
+        draftedAbilityNames: friendlyDraftedAbilityNames,
+      }),
+    ).filter((match) => match.kind !== 'dispel_counter')
     const reverseGroups = new Map<string, MechanicFactMatch[]>()
     for (const match of reverseMatches) {
       const key = `${match.sourceAbilityName}::${match.candidateAbilityName}`
@@ -387,6 +406,8 @@ export function composeMechanicPlans(
 
   return {
     plans: rankedPlans.slice(0, maxPlans),
+    matches: [...matcherResults.values()].sort((left, right) => left.id.localeCompare(right.id)),
+    matcherResultsTruncated,
     truncated,
     exploredPaths,
   }

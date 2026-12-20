@@ -14,7 +14,7 @@ import type {
 } from './mechanic-fact-matcher'
 import type { MechanicPlanDirection } from './mechanic-plan-composer'
 
-export const MECHANIC_SHADOW_COMPARISON_SCHEMA_VERSION = 3 as const
+export const MECHANIC_SHADOW_COMPARISON_SCHEMA_VERSION = 4 as const
 
 export type MechanicShadowComparisonState = 'comparable' | 'partial' | 'not_comparable'
 export type MechanicShadowDiscrepancyDirection = 'canonical_only' | 'legacy_only'
@@ -87,12 +87,17 @@ export interface MechanicShadowOwnerRoleCount {
   count: number
 }
 
+export type MechanicShadowDiagnosticDirection =
+  | MechanicPlanDirection
+  | 'pool_to_pool'
+  | 'unknown'
+
 export interface MechanicShadowMatcherKindDiagnostics {
   kind: MechanicInteractionKind
   support: 'supported' | 'unsupported'
   rawUniqueMatchCount: number
   semanticEdgeCount: number
-  byDirection: Record<MechanicPlanDirection, number>
+  byDirection: Record<MechanicShadowDiagnosticDirection, number>
   byOwnerRole: readonly MechanicShadowOwnerRoleCount[]
   byConfidence: Record<MechanicMatchConfidence, number>
   byClassification: Record<MechanicShadowDiagnosticClassification, number>
@@ -102,7 +107,7 @@ export interface MechanicShadowMatcherKindDiagnostics {
 
 export interface MechanicShadowCanonicalOnlyExample {
   matcherKind: MechanicInteractionKind
-  directions: readonly MechanicPlanDirection[]
+  directions: readonly MechanicShadowDiagnosticDirection[]
   sourceAbilityName: string
   candidateAbilityName: string
   factIds: readonly string[]
@@ -119,6 +124,8 @@ export interface MechanicShadowCanonicalOnlyExample {
 export interface MechanicShadowMatcherDiagnosticsSummary {
   rawUniqueMatchCount: number
   semanticEdgeCount: number
+  /** True only when the graph-search safety cap prevented further matcher calls. */
+  matcherResultsTruncated: boolean
   byClassification: Record<MechanicShadowDiagnosticClassification, number>
   excludedFromParityByReason: Readonly<Record<string, number>>
   canonicalOnlyExampleCount: number
@@ -252,7 +259,7 @@ interface MutableMatcherDiagnosticEdge {
   sourceOwnerRole: MechanicShadowDiagnosticOwnerRole
   candidateOwnerRole: MechanicShadowDiagnosticOwnerRole
   matches: Map<string, MechanicFactMatch>
-  directions: Set<MechanicPlanDirection>
+  directions: Set<MechanicShadowDiagnosticDirection>
   classifications: DiagnosticClassificationResult[]
 }
 
@@ -296,16 +303,33 @@ function diagnosticEdgeKey(match: MechanicFactMatch): string {
   ].join('::')
 }
 
+function getDiagnosticDirection(
+  match: MechanicFactMatch,
+): MechanicShadowDiagnosticDirection {
+  const sourceRole = match.sourceOwnerRole ?? 'unknown'
+  const candidateRole = match.candidateOwnerRole ?? 'unknown'
+  if (sourceRole === 'candidate') {
+    if (candidateRole === 'candidate') return 'pool_to_pool'
+    return candidateRole === 'unknown' ? 'unknown' : 'pool_to_draft'
+  }
+  if (candidateRole === 'candidate' && sourceRole !== 'unknown') return 'draft_to_pool'
+  return 'unknown'
+}
+
 function classifyDiagnosticMatch(
   match: MechanicFactMatch,
-  plan: MechanicDraftContextPlanResult['plans'][number],
+  composition: MechanicDraftContextPlanResult,
 ): DiagnosticClassificationResult {
   if (match.numericBonusEligibility === 'explanatory_only') {
     return { classification: 'excluded', reason: 'explanatory_only' }
   }
+  if (composition.contextCompleteness.patch !== 'known') {
+    return { classification: 'not_comparable', reason: 'current_patch_unknown' }
+  }
 
   const sourceRole = match.sourceOwnerRole ?? 'unknown'
   const candidateRole = match.candidateOwnerRole ?? 'unknown'
+  const direction = getDiagnosticDirection(match)
   const legacySourceRole =
     match.kind === 'dispel_counter'
       ? 'opponent'
@@ -316,8 +340,14 @@ function classifyDiagnosticMatch(
         : null
 
   if (legacySourceRole !== null) {
-    if (plan.direction !== 'draft_to_pool') {
+    if (direction === 'pool_to_draft') {
       return { classification: 'not_comparable', reason: 'reverse_plan_orientation' }
+    }
+    if (direction === 'pool_to_pool') {
+      return { classification: 'not_comparable', reason: 'multi_step_plan' }
+    }
+    if (direction === 'unknown') {
+      return { classification: 'not_comparable', reason: 'owner_role_unknown' }
     }
     if (!roleIsKnown(candidateRole)) {
       return { classification: 'not_comparable', reason: 'candidate_owner_role_unknown' }
@@ -334,17 +364,35 @@ function classifyDiagnosticMatch(
     if (sourceRole !== legacySourceRole) {
       return { classification: 'excluded', reason: 'source_owner_role_mismatch' }
     }
-    if (plan.matches.length !== 1) {
-      return { classification: 'not_comparable', reason: 'multi_step_plan' }
-    }
     if (match.kind === 'event_reaction' && !match.damageMechanism) {
       return { classification: 'not_comparable', reason: 'damage_mechanism_unknown' }
     }
     return { classification: 'legacy_comparable' }
   }
 
-  // The matcher only permits these actor-local relationships for one drafter.
-  // Preserve that ownership contract in diagnostics instead of trusting a team-side match.
+  // Resource, ability-grant, cooldown and non-explanatory dependency matches
+  // are actor-local. Team-side equality alone is never sufficient.
+  if (match.sourceOwnerId && match.candidateOwnerId) {
+    if (match.sourceOwnerId !== match.candidateOwnerId) {
+      return { classification: 'excluded', reason: 'owner_identity_mismatch' }
+    }
+    if (
+      sourceRole !== 'unknown' &&
+      sourceRole !== 'self' &&
+      sourceRole !== 'candidate'
+    ) {
+      return { classification: 'excluded', reason: 'owner_identity_mismatch' }
+    }
+    if (
+      candidateRole !== 'unknown' &&
+      candidateRole !== 'self' &&
+      candidateRole !== 'candidate'
+    ) {
+      return { classification: 'excluded', reason: 'owner_identity_mismatch' }
+    }
+    return { classification: 'canonical_only' }
+  }
+
   const allowedActorRoles = new Set<MechanicShadowDiagnosticOwnerRole>(['self', 'candidate'])
   if (
     (roleIsKnown(sourceRole) && !allowedActorRoles.has(sourceRole)) ||
@@ -352,14 +400,6 @@ function classifyDiagnosticMatch(
   ) {
     return { classification: 'excluded', reason: 'owner_identity_mismatch' }
   }
-
-  if (match.sourceOwnerId && match.candidateOwnerId) {
-    if (match.sourceOwnerId !== match.candidateOwnerId) {
-      return { classification: 'excluded', reason: 'owner_identity_mismatch' }
-    }
-    return { classification: 'canonical_only' }
-  }
-
   if (!roleIsKnown(sourceRole) || !roleIsKnown(candidateRole)) {
     return { classification: 'not_comparable', reason: 'owner_identity_unknown' }
   }
@@ -414,35 +454,35 @@ function buildMechanicMatcherDiagnostics(
     edgesByKind.set(kind, new Map())
   }
 
-  for (const plan of composition.plans) {
-    for (const match of plan.matches) {
-      const rawMatches = rawMatchesByKind.get(match.kind)
-      const edges = edgesByKind.get(match.kind)
-      if (!rawMatches || !edges) continue
+  // This inventory is sourced from the matcher's full observed result set,
+  // not from composition.plans, whose returned list is intentionally capped.
+  for (const match of composition.matches) {
+    const rawMatches = rawMatchesByKind.get(match.kind)
+    const edges = edgesByKind.get(match.kind)
+    if (!rawMatches || !edges) continue
 
-      rawMatches.set(match.id, match)
-      const key = diagnosticEdgeKey(match)
-      let edge = edges.get(key)
-      if (!edge) {
-        edge = {
-          key,
-          kind: match.kind,
-          sourceAbilityName: match.sourceAbilityName,
-          candidateAbilityName: match.candidateAbilityName,
-          sourceOwnerId: match.sourceOwnerId,
-          candidateOwnerId: match.candidateOwnerId,
-          sourceOwnerRole: match.sourceOwnerRole ?? 'unknown',
-          candidateOwnerRole: match.candidateOwnerRole ?? 'unknown',
-          matches: new Map(),
-          directions: new Set(),
-          classifications: [],
-        }
-        edges.set(key, edge)
+    rawMatches.set(match.id, match)
+    const key = diagnosticEdgeKey(match)
+    let edge = edges.get(key)
+    if (!edge) {
+      edge = {
+        key,
+        kind: match.kind,
+        sourceAbilityName: match.sourceAbilityName,
+        candidateAbilityName: match.candidateAbilityName,
+        sourceOwnerId: match.sourceOwnerId,
+        candidateOwnerId: match.candidateOwnerId,
+        sourceOwnerRole: match.sourceOwnerRole ?? 'unknown',
+        candidateOwnerRole: match.candidateOwnerRole ?? 'unknown',
+        matches: new Map(),
+        directions: new Set(),
+        classifications: [],
       }
-      edge.matches.set(match.id, match)
-      edge.directions.add(plan.direction)
-      edge.classifications.push(classifyDiagnosticMatch(match, plan))
+      edges.set(key, edge)
     }
+    edge.matches.set(match.id, match)
+    edge.directions.add(getDiagnosticDirection(match))
+    edge.classifications.push(classifyDiagnosticMatch(match, composition))
   }
 
   const byKind = {} as Record<MechanicInteractionKind, MechanicShadowMatcherKindDiagnostics>
@@ -455,9 +495,11 @@ function buildMechanicMatcherDiagnostics(
     const rawMatches = rawMatchesByKind.get(kind) ?? new Map<string, MechanicFactMatch>()
     const edges = [...(edgesByKind.get(kind)?.values() ?? [])]
     allEdges.push(...edges)
-    const byDirection: Record<MechanicPlanDirection, number> = {
+    const byDirection: Record<MechanicShadowDiagnosticDirection, number> = {
       draft_to_pool: 0,
       pool_to_draft: 0,
+      pool_to_pool: 0,
+      unknown: 0,
     }
     const byConfidence = emptyConfidenceCounts()
     const byClassification = emptyClassificationCounts()
@@ -492,7 +534,8 @@ function buildMechanicMatcherDiagnostics(
             ? 'no_legacy_equivalent'
             : (classification.reason ?? classification.classification)
         excludedFromParityByReason[reason] = (excludedFromParityByReason[reason] ?? 0) + 1
-        totalExcludedFromParityByReason[reason] = (totalExcludedFromParityByReason[reason] ?? 0) + 1
+        totalExcludedFromParityByReason[reason] =
+          (totalExcludedFromParityByReason[reason] ?? 0) + 1
       }
     }
 
@@ -564,6 +607,7 @@ function buildMechanicMatcherDiagnostics(
     summary: {
       rawUniqueMatchCount: totalRawUniqueMatchCount,
       semanticEdgeCount: allEdges.length,
+      matcherResultsTruncated: composition.matcherResultsTruncated,
       byClassification: totalClassificationCounts,
       excludedFromParityByReason: totalExcludedFromParityByReason,
       canonicalOnlyExampleCount: canonicalOnlyEdges.length,
@@ -679,70 +723,62 @@ export function buildMechanicShadowComparison(
     }
   }
 
-  for (const plan of input.canonicalComposition.plans) {
-    if (plan.direction !== 'draft_to_pool') {
-      skippedCanonicalReversePlanMatchCount += plan.matches.length
-      continue
+  for (const match of input.canonicalComposition.matches) {
+    const classification = classifyDiagnosticMatch(match, input.canonicalComposition)
+
+    if (match.numericBonusEligibility === 'explanatory_only') {
+      skippedCanonicalExplanatoryMatchCount += 1
     }
-    if (plan.matches.length !== 1) {
-      skippedCanonicalMultiStepPlanMatchCount += plan.matches.length
-      continue
-    }
-
-    for (const match of plan.matches) {
-      if (match.numericBonusEligibility === 'explanatory_only') {
-        skippedCanonicalExplanatoryMatchCount += 1
-        continue
+    if (classification.classification !== 'legacy_comparable') {
+      if (classification.reason === 'reverse_plan_orientation') {
+        skippedCanonicalReversePlanMatchCount += 1
       }
-
-      if (match.candidateOwnerRole !== 'candidate') {
-        skippedCanonicalOwnershipMatchCount += 1
-        continue
+      if (classification.reason === 'multi_step_plan') {
+        skippedCanonicalMultiStepPlanMatchCount += 1
       }
-
-      if (match.kind === 'event_reaction') {
-        if (match.sourceOwnerRole !== 'self' || !match.damageMechanism) {
-          skippedCanonicalOwnershipMatchCount += 1
-          continue
-        }
-        const key = edgeKey(
-          'ability_interaction',
-          match.sourceAbilityName,
-          match.candidateAbilityName,
-          match.damageMechanism,
-        )
-        addEdge(canonicalPairEdges, key, {
-          family: 'ability_interaction',
-          sourceAbilityName: match.sourceAbilityName,
-          candidateAbilityName: match.candidateAbilityName,
-          matchIds: [match.id],
-          confidence: match.confidence,
-        })
-        continue
-      }
-
       if (
-        match.kind !== 'unit_recipient' &&
-        match.kind !== 'status_follow_up' &&
-        match.kind !== 'dispel_counter'
+        classification.classification === 'excluded' &&
+        classification.reason?.includes('owner')
       ) {
-        continue
-      }
-      const family = CANONICAL_MATCH_TO_LEGACY[match.kind]
-      const expectedSourceRole = family === 'statusCounter' ? 'opponent' : 'self'
-      if (match.sourceOwnerRole !== expectedSourceRole) {
         skippedCanonicalOwnershipMatchCount += 1
-        continue
       }
-      const key = edgeKey(family, match.sourceAbilityName, match.candidateAbilityName)
-      addEdge(canonicalPlanEdges, key, {
-        family,
+      continue
+    }
+
+    if (match.kind === 'event_reaction') {
+      const key = edgeKey(
+        'ability_interaction',
+        match.sourceAbilityName,
+        match.candidateAbilityName,
+        match.damageMechanism!,
+      )
+      addEdge(canonicalPairEdges, key, {
+        family: 'ability_interaction',
         sourceAbilityName: match.sourceAbilityName,
         candidateAbilityName: match.candidateAbilityName,
         matchIds: [match.id],
         confidence: match.confidence,
       })
+      continue
     }
+
+    if (
+      match.kind !== 'unit_recipient' &&
+      match.kind !== 'status_follow_up' &&
+      match.kind !== 'dispel_counter'
+    ) {
+      continue
+    }
+
+    const family = CANONICAL_MATCH_TO_LEGACY[match.kind]
+    const key = edgeKey(family, match.sourceAbilityName, match.candidateAbilityName)
+    addEdge(canonicalPlanEdges, key, {
+      family,
+      sourceAbilityName: match.sourceAbilityName,
+      candidateAbilityName: match.candidateAbilityName,
+      matchIds: [match.id],
+      confidence: match.confidence,
+    })
   }
 
   const discrepancies: MechanicShadowDiscrepancy[] = []

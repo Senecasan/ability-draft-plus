@@ -313,6 +313,9 @@ function classifyDiagnosticMatch(
         : null
 
   if (legacySourceRole !== null) {
+    if (plan.direction !== 'draft_to_pool') {
+      return { classification: 'not_comparable', reason: 'reverse_plan_orientation' }
+    }
     if (!roleIsKnown(candidateRole)) {
       return { classification: 'not_comparable', reason: 'candidate_owner_role_unknown' }
     }
@@ -324,9 +327,6 @@ function classifyDiagnosticMatch(
     }
     if (sourceRole !== legacySourceRole) {
       return { classification: 'excluded', reason: 'source_owner_role_mismatch' }
-    }
-    if (plan.direction !== 'draft_to_pool') {
-      return { classification: 'not_comparable', reason: 'reverse_plan_orientation' }
     }
     if (plan.matches.length !== 1) {
       return { classification: 'not_comparable', reason: 'multi_step_plan' }

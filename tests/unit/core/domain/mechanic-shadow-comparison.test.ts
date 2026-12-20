@@ -618,6 +618,8 @@ describe('buildMechanicShadowComparison', () => {
               kind: 'status_follow_up',
               sourceAbilityName: 'pool_status_source',
               candidateAbilityName: 'drafted_status_target',
+              sourceOwnerRole: 'candidate',
+              candidateOwnerRole: 'self',
             }),
           ],
           'pool_to_draft',

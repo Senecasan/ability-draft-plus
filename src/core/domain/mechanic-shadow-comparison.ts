@@ -87,10 +87,7 @@ export interface MechanicShadowOwnerRoleCount {
   count: number
 }
 
-export type MechanicShadowDiagnosticDirection =
-  | MechanicPlanDirection
-  | 'pool_to_pool'
-  | 'unknown'
+export type MechanicShadowDiagnosticDirection = MechanicPlanDirection | 'pool_to_pool' | 'unknown'
 
 export interface MechanicShadowMatcherKindDiagnostics {
   kind: MechanicInteractionKind
@@ -303,9 +300,7 @@ function diagnosticEdgeKey(match: MechanicFactMatch): string {
   ].join('::')
 }
 
-function getDiagnosticDirection(
-  match: MechanicFactMatch,
-): MechanicShadowDiagnosticDirection {
+function getDiagnosticDirection(match: MechanicFactMatch): MechanicShadowDiagnosticDirection {
   const sourceRole = match.sourceOwnerRole ?? 'unknown'
   const candidateRole = match.candidateOwnerRole ?? 'unknown'
   if (sourceRole === 'candidate') {
@@ -526,8 +521,7 @@ function buildMechanicMatcherDiagnostics(
             ? 'no_legacy_equivalent'
             : (classification.reason ?? classification.classification)
         excludedFromParityByReason[reason] = (excludedFromParityByReason[reason] ?? 0) + 1
-        totalExcludedFromParityByReason[reason] =
-          (totalExcludedFromParityByReason[reason] ?? 0) + 1
+        totalExcludedFromParityByReason[reason] = (totalExcludedFromParityByReason[reason] ?? 0) + 1
       }
     }
 
@@ -728,7 +722,10 @@ export function buildMechanicShadowComparison(
       if (classification.reason === 'multi_step_plan') {
         skippedCanonicalMultiStepPlanMatchCount += 1
       }
-      if (classification.classification === 'excluded' && classification.reason?.includes('owner')) {
+      if (
+        classification.classification === 'excluded' &&
+        classification.reason?.includes('owner')
+      ) {
         skippedCanonicalOwnershipMatchCount += 1
       }
       continue

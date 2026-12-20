@@ -421,6 +421,7 @@ describe('buildMechanicShadowComparison', () => {
         kind: 'status_follow_up',
         sourceAbilityName: 'drafted_status_source',
         candidateAbilityName: 'pool_status_followup',
+        confidence: 'conditional',
       }),
       canonicalMatch({
         id: 'inventory:dispel',
@@ -441,6 +442,7 @@ describe('buildMechanicShadowComparison', () => {
         kind: 'resource_interaction',
         sourceAbilityName: 'drafted_resource_source',
         candidateAbilityName: 'pool_resource_user',
+        confidence: 'possible',
       }),
       canonicalMatch({
         id: 'inventory:grant',
@@ -501,6 +503,19 @@ describe('buildMechanicShadowComparison', () => {
       potentialFalsePositivePairCount: 0,
       potentialFalseNegativePairCount: 0,
     })
+    expect(diagnostics.byKind.status_follow_up.byConfidence).toEqual({
+      verified: 0,
+      conditional: 1,
+      possible: 0,
+    })
+    expect(diagnostics.byKind.resource_interaction.byConfidence).toEqual({
+      verified: 0,
+      conditional: 0,
+      possible: 1,
+    })
+    expect(diagnostics.byKind.resource_interaction.byOwnerRole).toEqual([
+      { sourceOwnerRole: 'self', candidateOwnerRole: 'candidate', count: 1 },
+    ])
     expect(diagnostics.byKind.resource_interaction.excludedFromParityByReason).toEqual({
       no_legacy_equivalent: 1,
     })

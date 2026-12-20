@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "gamePatch": "7.42a",
+  "generatedAt": "2026-12-19T17:18:25.297Z",
+  "source": {
+    "dotaconstants": {
+      "repository": "odota/dotaconstants",
+      "revision": "f39638469a9ef3fef03222ba9dda32153924ca05",
+      "files": {
+        "build/abilities.json": "8800ca313d86f0de4d6dc5d3246a71bc18f238c9c69438db385109c1d4de47b5",
+        "build/heroes.json": "451402e4546b87f25e29f9262a3022435392add7b34e219c01facc7771865ce6",
+        "build/hero_abilities.json": "5aa0526effe0e1308af029fa30b793dacee719020448275d6a481c5f7d69b9e7"
+      }
+    },
+    "patchNotes": {
+      "provider": "Valve Dota 2 official gameplay patch notes",
+      "url": "https://www.dota2.com/newsentry/689774670193362169",
+      "title": "7.42a Gameplay Patch",
+      "publishedAt": "2026-11-24"
+    },
+    "migratedProfiles": {
+      "abilitySeed": "resources/data/source/ability_tags.seed.json",
+      "heroSeed": "resources/data/source/hero_meta.seed.json",
+      "semantics": "migrated curation; not reverified for current patch"
+    },
+    "windrun": {
+      "role": "statistics only; not catalogue or mechanics authority",
+      "api": "https://api.windrun.io/api/v2/",
+      "included": false
+    }
+  },
+  "counts": {
+    "abilities": 817,
+    "heroes": 128,
+    "abilityProfiles": 513,
+    "matchedAbilityProfiles": 513,
+    "heroProfiles": 128,
+    "migratedHeroProfiles": 127,
+    "heroesNeedingReview": 1,
+    "specialInteractions": 0
+  },
+  "compatibility": {
+    "runtimeActivated": false,
+    "note": "Shadow snapshot only. Current runtime still loads ability_tags.json and hero_meta.json.",
+    "ml": {
+      "modelClasses": 528,
+      "classNamesHash": "a359781ffddae1c9311486ef46e8e5c3891633bedc7ac6a7f500751f2426e3a1",
+      "matchedClasses": 528,
+      "classesMissingCatalog": [],
+      "classesMissingSource": [],
+      "classesMissingProfiles": [
+        "beastmaster_inner_beast",
+        "clinkz_tar_bomb",
+        "crystal_maiden_brilliance_aura",
+        "faceless_void_time_zone",
+        "life_stealer_ghoul_frenzy",
+        "lone_druid_spirit_bear",
+        "naga_siren_deluge",
+        "night_stalker_hunter_in_the_night",
+        "obsidian_destroyer_equilibrium",
+        "skeleton_king_spectral_blade",
+        "slark_essence_shift",
+        "spectre_desolate",
+        "tinker_defense_matrix",
+        "tusk_drinking_buddies",
+        "venomancer_poison_sting"
+      ],
+      "profileIdsOutsideModel": []
+    }
+  },
+  "artifacts": {
+    "catalog": "9b003f90cfc73f448b4f84a6c0db6393ac02e3c6af26147fa6fd68d48d1b571c",
+    "abilityProfiles": "6120dc34c797a4282a4756b86e3b4e02bf48d775330f27ece761b040cc966459",
+    "heroProfiles": "ab3cfed4714f0745b112c9100dfd213bcb27b856181c9f771c4a8631ef255cc9",
+    "specialInteractions": "d4622dc16331348ac7b240a4c56523b6710c45f8a5ce7848c4ef3684ca9b1d17",
+    "patchChanges": "f7f7c2e63ff2a5f47c6ce42dc299e6dff8708b798c157a43e30b175893b30122"
+  },
+  "previousSnapshot": null,
+  "notes": [
+    "Catalogue membership does not prove Ability Draft eligibility.",
+    "Missing profile or interaction data means unknown, not absent or incompatible.",
+    "Special interactions require independent evidence and regression fixtures."
+  ]
+}

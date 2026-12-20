@@ -1,0 +1,6438 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "abilityId": "abaddon_aphotic_shield",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "dispel_ally",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "abaddon_borrowed_time",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "dispel_self",
+          "good_aghanims",
+          "passive_value",
+          "sustain_self",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "abaddon_death_coil",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "save_ally"
+        ]
+      }
+    },
+    {
+      "abilityId": "abaddon_frostmourne",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "passive_value",
+          "soft_cc",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "abyssal_underlord_atrophy_aura",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "abyssal_underlord_dark_portal",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "initiation",
+          "mobility"
+        ]
+      }
+    },
+    {
+      "abilityId": "abyssal_underlord_firestorm",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "mana_hungry",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "abyssal_underlord_pit_of_malice",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "good_with_rearm",
+          "setup_cc",
+          "soft_cc"
+        ],
+        "roleMust": [
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "alchemist_acid_spray",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "aoe",
+          "farm_tool"
+        ]
+      }
+    },
+    {
+      "abilityId": "alchemist_chemical_rage",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "dispel_self",
+          "pick_asap",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "alchemist_corrosive_weaponry",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "alchemist_unstable_concoction",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "channeled",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "nuke",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "ancient_apparition_chilling_touch",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "soft_cc",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "ancient_apparition_cold_feet",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "hard_cc",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "ancient_apparition_ice_blast",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "mana_hungry",
+          "nuke",
+          "setup_cc",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "ancient_apparition_ice_vortex",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "antimage_blink",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "initiation",
+          "mobility",
+          "pick_asap"
+        ],
+        "roleMust": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "antimage_counterspell",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "antimage_mana_break",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "antimage_mana_void",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry"
+        ]
+      }
+    },
+    {
+      "abilityId": "arc_warden_flux",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "arc_warden_magnetic_field",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "save_ally",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "arc_warden_spark_wraith",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "setup_cc",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "axe_battle_hunger",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "axe_berserkers_call",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "good_deny",
+          "good_shard",
+          "hard_cc",
+          "initiation"
+        ],
+        "combos": [
+          "axe_counter_helix",
+          "centaur_return",
+          "spectre_dispersion"
+        ]
+      }
+    },
+    {
+      "abilityId": "axe_counter_helix",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "farm_tool",
+          "good_deny",
+          "passive_value"
+        ],
+        "combos": [
+          "axe_berserkers_call"
+        ]
+      }
+    },
+    {
+      "abilityId": "axe_culling_blade",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "debuff_dispellable",
+          "mana_hungry"
+        ]
+      }
+    },
+    {
+      "abilityId": "bane_brain_sap",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "mana_hungry",
+          "nuke",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "bane_enfeeble",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "bane_fiends_grip",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "channeled",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mana_hungry"
+        ],
+        "roleMust": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "bane_nightmare",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "hard_cc",
+          "mana_hungry",
+          "reposition_ally",
+          "reposition_enemy",
+          "save_ally",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "batrider_firefly",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "mobility",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "batrider_flamebreak",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "reposition_enemy",
+          "setup_cc",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "batrider_flaming_lasso",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "reposition_enemy"
+        ]
+      }
+    },
+    {
+      "abilityId": "batrider_sticky_napalm",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "beastmaster_primal_roar",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "reposition_enemy",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "beastmaster_summon_raptor",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "soft_cc",
+          "summon"
+        ]
+      }
+    },
+    {
+      "abilityId": "beastmaster_summon_razorback",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "farm_tool",
+          "skill_point_sink",
+          "soft_cc",
+          "summon"
+        ]
+      }
+    },
+    {
+      "abilityId": "beastmaster_wild_axes",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "farm_tool",
+          "nuke",
+          "spell_steroid",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "bloodseeker_blood_bath",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "setup_cc",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "bloodseeker_bloodrage",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "spell_steroid",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "bloodseeker_rupture",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "initiation",
+          "mana_hungry",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "bloodseeker_thirst",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "mobility",
+          "passive_value"
+        ]
+      }
+    },
+    {
+      "abilityId": "bounty_hunter_jinada",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "passive_value",
+          "skill_point_sink",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "bounty_hunter_shuriken_toss",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "skill_point_sink",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "bounty_hunter_track",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_all",
+          "bkb_piercing",
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "bounty_hunter_wind_walk",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "hard_cc",
+          "initiation",
+          "mobility"
+        ]
+      }
+    },
+    {
+      "abilityId": "brewmaster_cinder_brew",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "brewmaster_drunken_brawler",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "brewmaster_primal_split",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "hard_cc",
+          "mana_hungry",
+          "setup_cc",
+          "soft_cc",
+          "summon",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "brewmaster_thunder_clap",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "bristleback_bristleback",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "bristleback_quill_spray",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "farm_tool",
+          "good_deny"
+        ],
+        "combos": [
+          "earthshaker_aftershock"
+        ]
+      }
+    },
+    {
+      "abilityId": "bristleback_viscous_nasal_goo",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "bristleback_warpath",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "broodmother_incapacitating_bite",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "passive_value",
+          "soft_cc",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "broodmother_insatiable_hunger",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "good_shard",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "broodmother_spawn_spiderlings",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "farm_tool",
+          "nuke",
+          "soft_cc",
+          "summon"
+        ]
+      }
+    },
+    {
+      "abilityId": "broodmother_spin_web",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mobility",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "centaur_double_edge",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "centaur_hoof_stomp",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation"
+        ]
+      }
+    },
+    {
+      "abilityId": "centaur_return",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "farm_tool",
+          "passive_value"
+        ]
+      }
+    },
+    {
+      "abilityId": "centaur_stampede",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "initiation",
+          "mana_hungry",
+          "mobility",
+          "save_ally",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "chaos_knight_chaos_bolt",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_strong_only",
+          "hard_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "chaos_knight_chaos_strike",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "passive_value",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "chaos_knight_phantasm",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "dispel_self",
+          "farm_tool",
+          "good_aghanims",
+          "mana_hungry"
+        ]
+      }
+    },
+    {
+      "abilityId": "chaos_knight_reality_rift",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "debuff_dispellable",
+          "initiation",
+          "mobility"
+        ]
+      }
+    },
+    {
+      "abilityId": "chen_divine_favor",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "passive_value",
+          "team_aura"
+        ]
+      }
+    },
+    {
+      "abilityId": "chen_hand_of_god",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "mana_hungry",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "chen_holy_persuasion",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "mana_hungry",
+          "skill_point_sink",
+          "summon"
+        ]
+      }
+    },
+    {
+      "abilityId": "chen_penitence",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "soft_cc",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "clinkz_death_pact",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "farm_tool",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "clinkz_searing_arrows",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "clinkz_strafe",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "debuff_dispellable",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "clinkz_wind_walk",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "initiation",
+          "mobility",
+          "summon"
+        ]
+      }
+    },
+    {
+      "abilityId": "crystal_maiden_crystal_nova",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mana_hungry",
+          "nuke",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "crystal_maiden_freezing_field",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "channeled",
+          "mana_hungry",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "crystal_maiden_frostbite",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "farm_tool",
+          "mana_hungry",
+          "nuke",
+          "soft_cc"
+        ],
+        "roleMust": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "dark_seer_ion_shell",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "farm_tool",
+          "skill_point_sink"
+        ]
+      }
+    },
+    {
+      "abilityId": "dark_seer_surge",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "initiation",
+          "mobility",
+          "save_ally"
+        ]
+      }
+    },
+    {
+      "abilityId": "dark_seer_vacuum",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "reposition_enemy",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "dark_seer_wall_of_replica",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "initiation",
+          "mana_hungry",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "dark_willow_bramble_maze",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mana_hungry",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "dark_willow_cursed_crown",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "hard_cc",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "dark_willow_shadow_realm",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "nuke",
+          "pick_asap",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "dark_willow_terrorize",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mana_hungry",
+          "setup_cc",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "dawnbreaker_celestial_hammer",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "initiation",
+          "mobility",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "dawnbreaker_fire_wreath",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "farm_tool",
+          "hard_cc",
+          "initiation"
+        ]
+      }
+    },
+    {
+      "abilityId": "dawnbreaker_luminosity",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "passive_value",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "dawnbreaker_solar_guardian",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "channeled",
+          "good_aghanims",
+          "hard_cc",
+          "mana_hungry",
+          "mobility",
+          "save_ally",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "dazzle_nothl_projection",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mana_hungry"
+        ]
+      }
+    },
+    {
+      "abilityId": "dazzle_poison_touch",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "dazzle_shadow_wave",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "nuke",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "dazzle_shallow_grave",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "save_ally"
+        ]
+      }
+    },
+    {
+      "abilityId": "death_prophet_carrion_swarm",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "skill_point_sink",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "death_prophet_exorcism",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "mana_hungry",
+          "sustain_self",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "death_prophet_silence",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "death_prophet_spirit_siphon",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "disruptor_glimpse",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "initiation",
+          "reposition_enemy",
+          "setup_cc"
+        ],
+        "roleMust": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "disruptor_kinetic_field",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "good_with_rearm",
+          "setup_cc",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "disruptor_static_storm",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry",
+          "setup_cc",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "disruptor_thunder_strike",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "doom_bringer_devour",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "farm_tool",
+          "passive_value",
+          "steroid",
+          "team_aura"
+        ]
+      }
+    },
+    {
+      "abilityId": "doom_bringer_doom",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "purge_enemy",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "doom_bringer_infernal_blade",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "hard_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "doom_bringer_scorched_earth",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "mobility",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "dragon_knight_breathe_fire",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "dragon_knight_dragon_tail",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation"
+        ]
+      }
+    },
+    {
+      "abilityId": "dragon_knight_elder_dragon_form",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "farm_tool",
+          "good_aghanims",
+          "grants_ranged",
+          "soft_cc",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "dragon_knight_wyrms_wrath",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "drow_ranger_frost_arrows",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "soft_cc",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "drow_ranger_marksmanship",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "passive_value",
+          "ranged_only",
+          "steroid"
+        ],
+        "roleAvoid": [
+          3
+        ]
+      }
+    },
+    {
+      "abilityId": "drow_ranger_multishot",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "channeled",
+          "farm_tool",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "drow_ranger_wave_of_silence",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "knockback",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "earth_spirit_boulder_smash",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "reposition_ally",
+          "reposition_enemy",
+          "save_ally",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "earth_spirit_geomagnetic_grip",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "reposition_ally",
+          "save_ally",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "earth_spirit_magnetize",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "nuke",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "earth_spirit_rolling_boulder",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mobility"
+        ]
+      }
+    },
+    {
+      "abilityId": "earthshaker_aftershock",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "passive_value",
+          "pick_asap"
+        ]
+      }
+    },
+    {
+      "abilityId": "earthshaker_echo_slam",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "earthshaker_enchant_totem",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "earthshaker_fissure",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "elder_titan_ancestral_spirit",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "elder_titan_earth_splitter",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "debuff_dispellable",
+          "mana_hungry",
+          "nuke",
+          "setup_cc",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "elder_titan_echo_stomp",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "channeled",
+          "debuff_strong_only",
+          "hard_cc",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "elder_titan_natural_order",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_magical",
+          "amp_physical",
+          "aoe",
+          "good_shard",
+          "passive_value"
+        ]
+      }
+    },
+    {
+      "abilityId": "ember_spirit_fire_remnant",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "initiation",
+          "mobility"
+        ]
+      }
+    },
+    {
+      "abilityId": "ember_spirit_flame_guard",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "ember_spirit_searing_chains",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "ember_spirit_sleight_of_fist",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "farm_tool",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "enchantress_enchant",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "purge_enemy",
+          "soft_cc",
+          "summon"
+        ]
+      }
+    },
+    {
+      "abilityId": "enchantress_impetus",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "ranged_only",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "enchantress_natures_attendants",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "enchantress_untouchable",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "debuff_dispellable",
+          "passive_value",
+          "soft_cc",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "enigma_black_hole",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "channeled",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "enigma_demonic_conversion",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "farm_tool",
+          "good_with_rearm",
+          "skill_point_sink",
+          "summon"
+        ]
+      }
+    },
+    {
+      "abilityId": "enigma_malefice",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "hard_cc",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "enigma_midnight_pulse",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing"
+        ]
+      }
+    },
+    {
+      "abilityId": "faceless_void_chronosphere",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "faceless_void_time_dilation",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "faceless_void_time_lock",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "debuff_strong_only",
+          "hard_cc",
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "faceless_void_time_walk",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "initiation",
+          "mobility",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "furion_force_of_nature",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "farm_tool",
+          "skill_point_sink",
+          "summon"
+        ]
+      }
+    },
+    {
+      "abilityId": "furion_sprout",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "setup_cc",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "furion_teleportation",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mobility"
+        ]
+      }
+    },
+    {
+      "abilityId": "furion_wrath_of_nature",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "farm_tool",
+          "mana_hungry",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "grimstroke_dark_artistry",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "grimstroke_ink_creature",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "grimstroke_soul_chain",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "mana_hungry",
+          "setup_cc",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "grimstroke_spirit_walk",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "hard_cc",
+          "mana_hungry",
+          "save_ally",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "gyrocopter_call_down",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mana_hungry",
+          "nuke",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "gyrocopter_flak_cannon",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "farm_tool",
+          "pick_asap",
+          "steroid"
+        ],
+        "roleMust": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "abilityId": "gyrocopter_homing_missile",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_strong_only",
+          "good_deny",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "setup_cc"
+        ],
+        "combos": [
+          "gyrocopter_rocket_barrage"
+        ]
+      }
+    },
+    {
+      "abilityId": "gyrocopter_rocket_barrage",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "good_deny",
+          "skill_point_sink"
+        ],
+        "combos": [
+          "batrider_sticky_napalm",
+          "earthshaker_aftershock",
+          "gyrocopter_homing_missile"
+        ]
+      }
+    },
+    {
+      "abilityId": "hoodwink_acorn_shot",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "farm_tool",
+          "soft_cc",
+          "steroid",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "hoodwink_bushwhack",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "hoodwink_scurry",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mobility"
+        ]
+      }
+    },
+    {
+      "abilityId": "hoodwink_sharpshooter",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "mana_hungry",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "huskar_berserkers_blood",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "good_shard",
+          "passive_value",
+          "pick_asap",
+          "steroid",
+          "sustain_self"
+        ],
+        "roleMust": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "abilityId": "huskar_burning_spear",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "good_deny",
+          "steroid"
+        ],
+        "combos": [
+          "alchemist_chemical_rage",
+          "batrider_sticky_napalm",
+          "huskar_berserkers_blood",
+          "jakiro_liquid_ice"
+        ]
+      }
+    },
+    {
+      "abilityId": "huskar_inner_fire",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "knockback",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "huskar_life_break",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "debuff_dispellable",
+          "dispel_self",
+          "initiation",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "invoker_alacrity_ad",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "invoker_chaos_meteor_ad",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "good_with_rearm",
+          "mana_hungry",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "invoker_cold_snap_ad",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "hard_cc",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "invoker_deafening_blast_ad",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry",
+          "nuke",
+          "reposition_enemy",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "invoker_emp_ad",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "setup_cc",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "invoker_forge_spirit_ad",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "farm_tool",
+          "pick_asap",
+          "skill_point_sink",
+          "summon"
+        ]
+      }
+    },
+    {
+      "abilityId": "invoker_ghost_walk_ad",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry",
+          "mobility",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "invoker_ice_wall_ad",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "setup_cc",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "invoker_sun_strike_ad",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "good_with_rearm",
+          "mana_hungry",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "invoker_tornado_ad",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "good_with_rearm",
+          "hard_cc",
+          "initiation",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "jakiro_dual_breath",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mana_hungry",
+          "nuke",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "jakiro_ice_path",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "jakiro_liquid_fire",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "jakiro_liquid_ice",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "jakiro_macropyre",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry",
+          "teamfight_ult",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "juggernaut_blade_dance",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "juggernaut_blade_fury",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "dispel_self",
+          "farm_tool",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "juggernaut_healing_ward",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "save_ally",
+          "sustain_self",
+          "team_aura"
+        ]
+      }
+    },
+    {
+      "abilityId": "juggernaut_omni_slash",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "dispel_self",
+          "initiation",
+          "mana_hungry",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "keeper_of_the_light_blinding_light",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mana_hungry",
+          "nuke",
+          "reposition_enemy",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "keeper_of_the_light_chakra_magic",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "keeper_of_the_light_illuminate",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "channeled",
+          "mana_hungry",
+          "nuke",
+          "skill_point_sink",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "keeper_of_the_light_spirit_form",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mana_hungry",
+          "spell_steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "kez_echo_slash",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "kez_falcon_rush_ad",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mobility",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "kez_grappling_claw",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "initiation",
+          "mobility",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "kez_kazurai_katana",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "debuff_dispellable",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "kez_raptor_dance",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "dispel_self",
+          "mana_hungry",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "kez_ravens_veil_ad",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mobility",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "kez_shodo_sai_ad",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "kez_talon_toss_ad",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "kunkka_ghostship",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "hard_cc",
+          "mana_hungry",
+          "save_ally",
+          "setup_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "kunkka_tidebringer",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "kunkka_torrent",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "good_with_rearm",
+          "hard_cc",
+          "setup_cc",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "kunkka_x_marks_the_spot",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "initiation",
+          "reposition_ally",
+          "reposition_enemy",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "largo_amphibian_rhapsody",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "save_ally",
+          "sustain_self",
+          "team_aura",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "largo_catchy_lick",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "dispel_ally",
+          "nuke",
+          "purge_enemy",
+          "reposition_ally",
+          "reposition_enemy",
+          "save_ally"
+        ]
+      }
+    },
+    {
+      "abilityId": "largo_croak_of_genius",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "spell_steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "largo_frogstomp",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "setup_cc",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "legion_commander_duel",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "good_aghanims",
+          "hard_cc",
+          "initiation",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "legion_commander_moment_of_courage",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "legion_commander_overwhelming_odds",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "legion_commander_press_the_attack",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "dispel_ally",
+          "good_aghanims",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "leshrac_diabolic_edict",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "mana_hungry",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "leshrac_lightning_storm",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "leshrac_pulse_nova",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "leshrac_split_earth",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "good_with_rearm",
+          "hard_cc",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "lich_chain_frost",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mana_hungry",
+          "nuke",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "lich_frost_nova",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "skill_point_sink",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "lich_frost_shield",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "save_ally",
+          "soft_cc",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "lich_sinister_gaze",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "channeled",
+          "debuff_dispellable",
+          "hard_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "life_stealer_feast",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "passive_value",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "life_stealer_infest",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "dispel_self",
+          "mana_hungry",
+          "nuke",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "life_stealer_open_wounds",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "soft_cc",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "life_stealer_rage",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "dispel_self",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "lina_dragon_slave",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "lina_fiery_soul",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "lina_laguna_blade",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mana_hungry",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "lina_light_strike_array",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "nuke",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "lion_finger_of_death",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry",
+          "nuke",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "lion_impale",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "nuke"
+        ],
+        "roleMust": [
+          2,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "lion_mana_drain",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "channeled",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "lion_voodoo",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_strong_only",
+          "good_with_rearm",
+          "hard_cc",
+          "initiation",
+          "mana_hungry"
+        ],
+        "roleMust": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "lone_druid_entangle",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "setup_cc",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "lone_druid_savage_roar",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "lone_druid_spirit_link",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value"
+        ]
+      }
+    },
+    {
+      "abilityId": "lone_druid_true_form",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "luna_eclipse",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry",
+          "soft_cc",
+          "teamfight_ult"
+        ],
+        "requires": [
+          "luna_lucent_beam"
+        ]
+      }
+    },
+    {
+      "abilityId": "luna_lucent_beam",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_strong_only",
+          "good_deny",
+          "nuke",
+          "skill_point_sink",
+          "soft_cc"
+        ],
+        "combos": [
+          "luna_eclipse"
+        ]
+      }
+    },
+    {
+      "abilityId": "luna_lunar_orbit",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "farm_tool",
+          "good_shard",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "luna_moon_glaive",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "farm_tool",
+          "passive_value",
+          "pick_asap",
+          "steroid"
+        ],
+        "roleMust": [
+          1
+        ],
+        "roleAvoid": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "lycan_feral_impulse",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "lycan_howl",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "aoe",
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "lycan_shapeshift",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mobility",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "lycan_summon_wolves",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "skill_point_sink",
+          "summon"
+        ]
+      }
+    },
+    {
+      "abilityId": "magnataur_empower",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "farm_tool",
+          "steroid"
+        ],
+        "roleMust": [
+          1
+        ]
+      }
+    },
+    {
+      "abilityId": "magnataur_reverse_polarity",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "reposition_enemy",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "magnataur_shockwave",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "knockback",
+          "nuke",
+          "skill_point_sink",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "magnataur_skewer",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "hard_cc",
+          "initiation",
+          "mobility",
+          "reposition_enemy",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "marci_bodyguard",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "passive_value",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "marci_companion_run",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "hard_cc",
+          "initiation",
+          "mobility",
+          "reposition_ally",
+          "save_ally"
+        ],
+        "viaUpgrade": {
+          "reposition_ally": "shard"
+        }
+      }
+    },
+    {
+      "abilityId": "marci_grapple",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "reposition_ally",
+          "reposition_enemy",
+          "save_ally",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "marci_unleash",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry",
+          "pick_asap",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "mars_arena_of_blood",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "good_aghanims",
+          "initiation",
+          "mana_hungry",
+          "setup_cc",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "mars_bulwark",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "mars_gods_rebuke",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "knockback",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "mars_spear",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "nuke",
+          "reposition_enemy",
+          "setup_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "medusa_gorgon_grasp",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "medusa_mystic_snake",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "medusa_split_shot",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "farm_tool",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "medusa_stone_gaze",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "aoe",
+          "bkb_piercing",
+          "hard_cc",
+          "mana_hungry",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "meepo_earthbind",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "meepo_poof",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mobility"
+        ]
+      }
+    },
+    {
+      "abilityId": "meepo_ransack",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing"
+        ],
+        "roleAvoid": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "mirana_arrow",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_strong_only",
+          "good_with_rearm",
+          "hard_cc",
+          "initiation",
+          "nuke",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "mirana_invis",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "initiation",
+          "mobility",
+          "save_ally"
+        ]
+      }
+    },
+    {
+      "abilityId": "mirana_leap",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "good_shard",
+          "mobility",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "mirana_starfall",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "monkey_king_boundless_strike",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mobility",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "monkey_king_jingu_mastery",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "passive_value",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "monkey_king_tree_dance",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "initiation",
+          "mobility",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "monkey_king_wukongs_command",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "ranged_only",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "morphling_adaptive_strike_agi",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "hard_cc",
+          "knockback",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "morphling_waveform",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "initiation",
+          "mobility",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "muerta_dead_shot",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mana_hungry",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "muerta_gunslinger",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "muerta_pierce_the_veil",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "good_shard",
+          "mana_hungry",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "muerta_the_calling",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "good_with_rearm",
+          "mana_hungry",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "naga_siren_ensnare",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "naga_siren_mirror_image",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "dispel_self",
+          "farm_tool",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "naga_siren_rip_tide",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "aoe",
+          "debuff_dispellable",
+          "farm_tool",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "naga_siren_song_of_the_siren",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "save_ally",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "necrolyte_death_pulse",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry",
+          "nuke",
+          "save_ally",
+          "sustain_self",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "necrolyte_ghost_shroud",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "soft_cc",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "necrolyte_heartstopper_aura",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "good_aghanims",
+          "passive_value"
+        ],
+        "roleAvoid": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "necrolyte_reapers_scythe",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "hard_cc",
+          "mana_hungry",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "nevermore_dark_lord",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "aoe",
+          "bkb_piercing",
+          "passive_value"
+        ]
+      }
+    },
+    {
+      "abilityId": "nevermore_frenzy",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "nevermore_requiem",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mana_hungry",
+          "nuke",
+          "soft_cc",
+          "teamfight_ult"
+        ],
+        "requires": [
+          "model:nevermore"
+        ]
+      }
+    },
+    {
+      "abilityId": "nevermore_shadowraze2",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "nuke",
+          "skill_point_sink",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "night_stalker_crippling_fear",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "good_deny",
+          "soft_cc"
+        ],
+        "combos": [
+          "batrider_sticky_napalm",
+          "jakiro_liquid_ice"
+        ]
+      }
+    },
+    {
+      "abilityId": "night_stalker_darkness",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mana_hungry",
+          "mobility",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "night_stalker_midnight_feast",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "night_stalker_void",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "nyx_assassin_impale",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "nuke"
+        ],
+        "roleMust": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "nyx_assassin_jolt",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "nyx_assassin_spiked_carapace",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "hard_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "nyx_assassin_vendetta",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "initiation",
+          "mana_hungry",
+          "mobility"
+        ]
+      }
+    },
+    {
+      "abilityId": "obsidian_destroyer_arcane_orb",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "obsidian_destroyer_astral_imprisonment",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "good_with_rearm",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "nuke",
+          "save_ally"
+        ]
+      }
+    },
+    {
+      "abilityId": "obsidian_destroyer_objurgation",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mana_hungry",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "obsidian_destroyer_sanity_eclipse",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry",
+          "nuke",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "ogre_magi_bloodlust",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "ogre_magi_fireblast",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_strong_only",
+          "hard_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "ogre_magi_ignite",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "omniknight_guardian_angel",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "mana_hungry",
+          "save_ally",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "omniknight_hammer_of_purity",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "debuff_dispellable",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "omniknight_martyr",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "dispel_ally",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "omniknight_purification",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "nuke",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "oracle_false_promise",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "dispel_ally",
+          "mana_hungry",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "oracle_fates_edict",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "save_ally",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "oracle_fortunes_end",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "channeled",
+          "debuff_dispellable",
+          "dispel_ally",
+          "nuke",
+          "purge_enemy",
+          "save_ally",
+          "setup_cc",
+          "soft_cc"
+        ],
+        "roleMust": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "oracle_purifying_flames",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "nuke",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "pangolier_gyroshell",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "dispel_self",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "mobility",
+          "reposition_enemy",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "pangolier_lucky_shot",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "debuff_dispellable",
+          "passive_value",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "pangolier_shield_crash",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "sustain_self",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "pangolier_swashbuckle",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "initiation",
+          "mobility",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "phantom_assassin_coup_de_grace",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "phantom_assassin_immaterial",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "phantom_assassin_phantom_strike",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "initiation",
+          "mobility",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "phantom_assassin_stifling_dagger",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "phantom_lancer_doppelwalk",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "dispel_self",
+          "good_deny",
+          "mobility",
+          "sustain_self"
+        ],
+        "combos": [
+          "luna_moon_glaive",
+          "phantom_lancer_juxtapose"
+        ]
+      }
+    },
+    {
+      "abilityId": "phantom_lancer_juxtapose",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "farm_tool",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "phantom_lancer_phantom_edge",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mobility"
+        ]
+      }
+    },
+    {
+      "abilityId": "phantom_lancer_spirit_lance",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "phoenix_fire_spirits",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "farm_tool",
+          "skill_point_sink",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "phoenix_icarus_dive",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "initiation",
+          "mobility",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "phoenix_sun_ray",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "save_ally"
+        ]
+      }
+    },
+    {
+      "abilityId": "phoenix_supernova",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "dispel_self",
+          "hard_cc",
+          "mana_hungry",
+          "setup_cc",
+          "sustain_self",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "primal_beast_onslaught",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "hard_cc",
+          "initiation",
+          "mobility",
+          "reposition_enemy"
+        ]
+      }
+    },
+    {
+      "abilityId": "primal_beast_pulverize",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "channeled",
+          "hard_cc",
+          "teamfight_ult",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "primal_beast_trample",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "primal_beast_uproar",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "soft_cc",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "puck_dream_coil",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "hard_cc",
+          "mana_hungry",
+          "nuke",
+          "setup_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "puck_illusory_orb",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "initiation",
+          "mobility",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "puck_phase_shift",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "puck_waning_rift",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mobility",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "pudge_dismember",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "channeled",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "pudge_flesh_heap",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "pudge_meat_hook",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "hard_cc",
+          "initiation",
+          "nuke",
+          "reposition_ally",
+          "reposition_enemy"
+        ]
+      }
+    },
+    {
+      "abilityId": "pudge_rot",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool"
+        ]
+      }
+    },
+    {
+      "abilityId": "pugna_decrepify",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_magical",
+          "debuff_dispellable",
+          "save_ally",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "pugna_life_drain",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "channeled",
+          "mana_hungry",
+          "nuke",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "pugna_nether_blast",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "pugna_nether_ward",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "good_with_rearm",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "queenofpain_blink",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "initiation",
+          "mobility",
+          "pick_asap"
+        ],
+        "roleMust": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "queenofpain_scream_of_pain",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "good_deny",
+          "nuke",
+          "waveclear"
+        ],
+        "combos": [
+          "earthshaker_aftershock",
+          "queenofpain_shadow_strike"
+        ]
+      }
+    },
+    {
+      "abilityId": "queenofpain_shadow_strike",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "good_deny",
+          "soft_cc"
+        ],
+        "combos": [
+          "earthshaker_aftershock",
+          "queenofpain_scream_of_pain"
+        ]
+      }
+    },
+    {
+      "abilityId": "queenofpain_sonic_wave",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "mana_hungry",
+          "nuke",
+          "reposition_enemy",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "rattletrap_battery_assault",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "rattletrap_hookshot",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "mobility"
+        ]
+      }
+    },
+    {
+      "abilityId": "rattletrap_power_cogs",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "initiation",
+          "nuke",
+          "reposition_enemy",
+          "setup_cc",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "rattletrap_rocket_flare",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "razor_eye_of_the_storm",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "aoe",
+          "bkb_piercing",
+          "farm_tool",
+          "mana_hungry",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "razor_plasma_field",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "razor_static_link",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "razor_storm_surge",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "passive_value",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "riki_backstab",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "initiation",
+          "passive_value"
+        ]
+      }
+    },
+    {
+      "abilityId": "riki_blink_strike",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "initiation",
+          "mobility",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "riki_smoke_screen",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "good_shard",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "riki_tricks_of_the_trade",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "channeled"
+        ]
+      }
+    },
+    {
+      "abilityId": "ringmaster_impalement",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "ringmaster_tame_the_beasts",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "channeled",
+          "debuff_dispellable",
+          "hard_cc",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "ringmaster_the_box",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "save_ally"
+        ]
+      }
+    },
+    {
+      "abilityId": "ringmaster_wheel",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry",
+          "setup_cc",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "rubick_arcane_supremacy",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "spell_steroid"
+        ],
+        "roleMust": [
+          2
+        ]
+      }
+    },
+    {
+      "abilityId": "rubick_fade_bolt",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mana_hungry",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "rubick_telekinesis",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "reposition_ally",
+          "reposition_enemy",
+          "setup_cc"
+        ],
+        "viaUpgrade": {
+          "reposition_ally": "shard"
+        }
+      }
+    },
+    {
+      "abilityId": "sandking_burrowstrike",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mobility",
+          "nuke"
+        ],
+        "roleMust": [
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "sandking_epicenter",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "initiation",
+          "mana_hungry",
+          "nuke",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "sandking_sand_storm",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "sandking_scorpion_strike",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "shadow_demon_demonic_purge",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "dispel_ally",
+          "mana_hungry",
+          "nuke",
+          "purge_enemy",
+          "soft_cc"
+        ],
+        "viaUpgrade": {
+          "dispel_ally": "shard"
+        }
+      }
+    },
+    {
+      "abilityId": "shadow_demon_disruption",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "hard_cc",
+          "initiation",
+          "save_ally",
+          "setup_cc"
+        ],
+        "roleMust": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "shadow_demon_disseminate",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_all",
+          "aoe"
+        ]
+      }
+    },
+    {
+      "abilityId": "shadow_demon_shadow_poison",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "skill_point_sink",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "shadow_shaman_ether_shock",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "shadow_shaman_mass_serpent_ward",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "mana_hungry",
+          "summon"
+        ]
+      }
+    },
+    {
+      "abilityId": "shadow_shaman_shackles",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "channeled",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "sustain_self"
+        ],
+        "roleMust": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "shadow_shaman_voodoo",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_strong_only",
+          "good_with_rearm",
+          "hard_cc",
+          "initiation",
+          "mana_hungry"
+        ],
+        "roleMust": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "shredder_chakram",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "mana_hungry",
+          "nuke",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "shredder_reactive_armor",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "shredder_timber_chain",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mobility",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "shredder_whirling_death",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "silencer_curse_of_the_silent",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mana_hungry",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "silencer_glaives_of_wisdom",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "good_shard",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "silencer_global_silence",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "debuff_dispellable",
+          "mana_hungry",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "silencer_last_word",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "skeleton_king_bone_guard",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "farm_tool",
+          "summon"
+        ]
+      }
+    },
+    {
+      "abilityId": "skeleton_king_hellfire_blast",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_strong_only",
+          "hard_cc",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "skeleton_king_mortal_strike",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "skeleton_king_reincarnation",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry",
+          "passive_value",
+          "soft_cc"
+        ],
+        "roleMust": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "abilityId": "skywrath_mage_ancient_seal",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_magical",
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "skywrath_mage_arcane_bolt",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "skywrath_mage_concussive_shot",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "skywrath_mage_mystic_flare",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "slardar_amplify_damage",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "bkb_piercing",
+          "debuff_dispellable",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "slardar_bash",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "debuff_strong_only",
+          "hard_cc",
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "slardar_slithereen_crush",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "slardar_sprint",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mobility"
+        ]
+      }
+    },
+    {
+      "abilityId": "slark_dark_pact",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "dispel_self",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "slark_pounce",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "initiation",
+          "mobility",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "slark_saltwater_shiv",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "soft_cc",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "slark_shadow_dance",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mobility",
+          "passive_value",
+          "pick_asap",
+          "sustain_self"
+        ],
+        "roleMust": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "snapfire_firesnap_cookie",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "hard_cc",
+          "initiation",
+          "mobility",
+          "reposition_ally",
+          "reposition_enemy",
+          "save_ally",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "snapfire_lil_shredder",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "good_deny"
+        ],
+        "combos": [
+          "antimage_mana_break",
+          "drow_ranger_frost_arrows",
+          "enchantress_impetus",
+          "huskar_burning_spear",
+          "silencer_glaives_of_wisdom",
+          "spectre_haunt",
+          "ursa_fury_swipes",
+          "viper_poison_attack"
+        ]
+      }
+    },
+    {
+      "abilityId": "snapfire_mortimer_kisses",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mana_hungry",
+          "nuke",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "snapfire_scatterblast",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "sniper_assassinate",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mana_hungry",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "sniper_headshot",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "soft_cc",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "sniper_shrapnel",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "sniper_take_aim",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "grants_ranged",
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "spectre_dispersion",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "good_shard",
+          "passive_value",
+          "sustain_self"
+        ],
+        "roleMust": [
+          3
+        ]
+      }
+    },
+    {
+      "abilityId": "spectre_haunt",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "good_aghanims",
+          "initiation",
+          "mana_hungry"
+        ]
+      }
+    },
+    {
+      "abilityId": "spectre_shadow_step",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "initiation"
+        ]
+      }
+    },
+    {
+      "abilityId": "spectre_spectral_dagger",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mobility",
+          "nuke",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "spirit_breaker_bulldoze",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "spirit_breaker_charge_of_darkness",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "hard_cc",
+          "initiation",
+          "mobility"
+        ],
+        "roleMust": [
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "spirit_breaker_greater_bash",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "debuff_strong_only",
+          "hard_cc",
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "spirit_breaker_nether_strike",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "mobility",
+          "nuke",
+          "reposition_enemy"
+        ],
+        "with": {
+          "reposition_enemy": [
+            "spirit_breaker_greater_bash"
+          ]
+        }
+      }
+    },
+    {
+      "abilityId": "storm_spirit_ball_lightning",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "good_deny",
+          "initiation",
+          "mana_hungry",
+          "mobility",
+          "nuke"
+        ],
+        "combos": [
+          "earthshaker_aftershock",
+          "model:obsidiandestroyer"
+        ]
+      }
+    },
+    {
+      "abilityId": "storm_spirit_electric_vortex",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_strong_only",
+          "hard_cc",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "storm_spirit_overload",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "passive_value",
+          "soft_cc",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "storm_spirit_static_remnant",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "nuke",
+          "skill_point_sink",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "sven_gods_strength",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mana_hungry",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "sven_great_cleave",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "farm_tool",
+          "steroid"
+        ],
+        "roleMust": [
+          1
+        ]
+      }
+    },
+    {
+      "abilityId": "sven_storm_bolt",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "good_aghanims",
+          "hard_cc",
+          "initiation",
+          "nuke"
+        ],
+        "roleMust": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "sven_warcry",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "save_ally",
+          "team_aura"
+        ]
+      }
+    },
+    {
+      "abilityId": "techies_land_mines",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_magical",
+          "aoe",
+          "debuff_dispellable",
+          "mana_hungry",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "techies_reactive_tazer",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "purge_enemy",
+          "save_ally",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "techies_sticky_bomb",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "setup_cc",
+          "skill_point_sink",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "techies_suicide",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "templar_assassin_meld",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "bkb_piercing",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "templar_assassin_psi_blades",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "farm_tool",
+          "grants_ranged",
+          "steroid"
+        ],
+        "roleMust": [
+          1
+        ]
+      }
+    },
+    {
+      "abilityId": "templar_assassin_psionic_trap",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "setup_cc",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "templar_assassin_refraction",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "good_shard",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "terrorblade_conjure_image",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "farm_tool",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "terrorblade_metamorphosis",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "grants_ranged",
+          "steroid"
+        ],
+        "roleMust": [
+          1
+        ]
+      }
+    },
+    {
+      "abilityId": "terrorblade_reflection",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "soft_cc"
+        ],
+        "roleMust": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "terrorblade_sunder",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "tidehunter_anchor_smash",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "pick_asap",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "tidehunter_gush",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "debuff_dispellable",
+          "good_with_rearm",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "tidehunter_kraken_shell",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "dispel_self",
+          "farm_tool",
+          "passive_value",
+          "sustain_self"
+        ],
+        "roleMust": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "abilityId": "tidehunter_ravage",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "nuke",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "tinker_deploy_turrets",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mana_hungry",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "tinker_laser",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "tinker_march_of_the_machines",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "mana_hungry",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "tinker_rearm",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "channeled",
+          "mana_hungry"
+        ],
+        "requires": [
+          "tag:good_with_rearm"
+        ]
+      }
+    },
+    {
+      "abilityId": "tiny_avalanche",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "nuke",
+          "waveclear"
+        ],
+        "roleMust": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "tiny_grow",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "tiny_toss",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "hard_cc",
+          "initiation",
+          "nuke",
+          "reposition_ally",
+          "reposition_enemy",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "tiny_tree_grab",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "farm_tool",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "treant_leech_seed",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "soft_cc",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "treant_living_armor",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "treant_natures_grasp",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "setup_cc",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "treant_overgrowth",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "debuff_dispellable",
+          "good_aghanims",
+          "mana_hungry",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "troll_warlord_battle_trance",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "dispel_self",
+          "mana_hungry",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "troll_warlord_berserkers_rage",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "soft_cc",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "troll_warlord_fervor",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "troll_warlord_whirling_axes_melee",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "dispel_self",
+          "soft_cc"
+        ],
+        "viaUpgrade": {
+          "dispel_self": "scepter"
+        }
+      }
+    },
+    {
+      "abilityId": "troll_warlord_whirling_axes_ranged",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "purge_enemy",
+          "soft_cc"
+        ],
+        "viaUpgrade": {
+          "purge_enemy": "scepter"
+        }
+      }
+    },
+    {
+      "abilityId": "tusk_ice_shards",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "tusk_snowball",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "hard_cc",
+          "initiation",
+          "mobility",
+          "nuke",
+          "reposition_ally",
+          "save_ally"
+        ],
+        "roleMust": [
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "tusk_tag_team",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "soft_cc",
+          "steroid",
+          "team_aura"
+        ]
+      }
+    },
+    {
+      "abilityId": "tusk_walrus_punch",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "debuff_dispellable",
+          "hard_cc",
+          "initiation",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "undying_decay",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "undying_flesh_golem",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mana_hungry",
+          "steroid",
+          "sustain_self",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "undying_soul_rip",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "nuke",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "undying_tombstone",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "good_deny",
+          "good_with_rearm",
+          "summon",
+          "teamfight_ult"
+        ],
+        "roleMust": [
+          4,
+          5
+        ],
+        "combos": [
+          "undying_flesh_golem"
+        ]
+      }
+    },
+    {
+      "abilityId": "ursa_earthshock",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "mobility",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "ursa_enrage",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "dispel_self",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "ursa_fury_swipes",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "passive_value",
+          "pick_asap",
+          "steroid"
+        ],
+        "roleAvoid": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "ursa_overpower",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "good_deny",
+          "steroid"
+        ],
+        "combos": [
+          "antimage_mana_break",
+          "drow_ranger_frost_arrows",
+          "enchantress_impetus",
+          "huskar_burning_spear",
+          "silencer_glaives_of_wisdom",
+          "spectre_haunt",
+          "ursa_fury_swipes",
+          "viper_poison_attack"
+        ]
+      }
+    },
+    {
+      "abilityId": "vengefulspirit_command_aura",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "passive_value",
+          "steroid",
+          "team_aura"
+        ]
+      }
+    },
+    {
+      "abilityId": "vengefulspirit_magic_missile",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_strong_only",
+          "hard_cc",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "vengefulspirit_nether_swap",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "initiation",
+          "mana_hungry",
+          "mobility",
+          "reposition_ally",
+          "reposition_enemy",
+          "save_ally",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "vengefulspirit_wave_of_terror",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "aoe",
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "venomancer_noxious_plague",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry",
+          "soft_cc",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "venomancer_plague_ward",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "farm_tool",
+          "summon"
+        ]
+      }
+    },
+    {
+      "abilityId": "venomancer_snakebite",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "venomancer_venomous_gale",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "viper_corrosive_skin",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "good_aghanims",
+          "passive_value",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "viper_nethertoxin",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "viper_poison_attack",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_magical",
+          "debuff_dispellable",
+          "good_shard",
+          "soft_cc",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "viper_viper_strike",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "mana_hungry",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "visage_grave_chill",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "visage_gravekeepers_cloak",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "passive_value"
+        ]
+      }
+    },
+    {
+      "abilityId": "visage_soul_assumption",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "visage_summon_familiars",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "hard_cc",
+          "mana_hungry",
+          "summon"
+        ]
+      }
+    },
+    {
+      "abilityId": "void_spirit_aether_remnant",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "good_with_rearm",
+          "nuke",
+          "reposition_enemy",
+          "setup_cc",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "void_spirit_astral_step",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "initiation",
+          "mobility",
+          "nuke",
+          "pick_asap",
+          "soft_cc"
+        ],
+        "roleMust": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "abilityId": "void_spirit_dissimilate",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mobility",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "void_spirit_resonant_pulse",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "nuke",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "warlock_fatal_bonds",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_all",
+          "aoe",
+          "debuff_dispellable",
+          "good_with_rearm",
+          "mana_hungry"
+        ]
+      }
+    },
+    {
+      "abilityId": "warlock_rain_of_chaos",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "debuff_strong_only",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "summon",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "warlock_shadow_word",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "warlock_upheaval",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "channeled",
+          "debuff_dispellable",
+          "setup_cc",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "weaver_geminate_attack",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "passive_value",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "weaver_shukuchi",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "good_shard",
+          "mobility",
+          "pick_asap",
+          "waveclear"
+        ],
+        "roleMust": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "weaver_the_swarm",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_physical",
+          "aoe",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "weaver_time_lapse",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "dispel_self",
+          "mana_hungry",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "windrunner_focusfire",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "steroid"
+        ]
+      }
+    },
+    {
+      "abilityId": "windrunner_powershot",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "channeled",
+          "nuke",
+          "skill_point_sink",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "windrunner_shackleshot",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_strong_only",
+          "hard_cc",
+          "setup_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "windrunner_windrun",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "mobility"
+        ]
+      }
+    },
+    {
+      "abilityId": "winter_wyvern_arctic_burn",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "good_aghanims",
+          "grants_ranged",
+          "mobility",
+          "pick_asap",
+          "soft_cc",
+          "steroid"
+        ],
+        "roleMust": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "abilityId": "winter_wyvern_cold_embrace",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "save_ally",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "winter_wyvern_splinter_blast",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_dispellable",
+          "nuke",
+          "soft_cc",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "winter_wyvern_winters_curse",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "hard_cc",
+          "initiation",
+          "mana_hungry",
+          "purge_enemy",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "wisp_overcharge",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "spell_steroid",
+          "steroid",
+          "sustain_self"
+        ]
+      }
+    },
+    {
+      "abilityId": "wisp_relocate",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "initiation",
+          "mana_hungry",
+          "mobility",
+          "reposition_ally"
+        ]
+      }
+    },
+    {
+      "abilityId": "wisp_spirits",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "wisp_tether",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "good_shard",
+          "mobility",
+          "save_ally"
+        ]
+      }
+    },
+    {
+      "abilityId": "witch_doctor_death_ward",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "bkb_piercing",
+          "channeled",
+          "mana_hungry",
+          "teamfight_ult"
+        ]
+      }
+    },
+    {
+      "abilityId": "witch_doctor_maledict",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "amp_all",
+          "aoe",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "witch_doctor_paralyzing_cask",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "debuff_strong_only",
+          "hard_cc",
+          "nuke"
+        ]
+      }
+    },
+    {
+      "abilityId": "witch_doctor_voodoo_restoration",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "bkb_piercing",
+          "save_ally",
+          "sustain_self",
+          "team_aura"
+        ]
+      }
+    },
+    {
+      "abilityId": "zuus_arc_lightning",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "farm_tool",
+          "nuke",
+          "waveclear"
+        ]
+      }
+    },
+    {
+      "abilityId": "zuus_heavenly_jump",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "debuff_dispellable",
+          "mobility",
+          "nuke",
+          "soft_cc"
+        ]
+      }
+    },
+    {
+      "abilityId": "zuus_lightning_bolt",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "good_deny",
+          "nuke",
+          "soft_cc"
+        ],
+        "roleMust": [
+          4,
+          5
+        ],
+        "combos": [
+          "zuus_thundergods_wrath"
+        ]
+      }
+    },
+    {
+      "abilityId": "zuus_thundergods_wrath",
+      "reviewStatus": "migrated_seed",
+      "profile": {
+        "tags": [
+          "aoe",
+          "mana_hungry",
+          "nuke",
+          "teamfight_ult"
+        ]
+      }
+    }
+  ]
+}

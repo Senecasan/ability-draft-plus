@@ -1,6 +1,7 @@
 import { getAbilityStatusFamilies, type AbilityStatusFact } from './ability-effect-model'
 import type { AbilityDamageEventProperty } from './ability-tags'
 import type {
+  AbilityMechanicResourceOperation,
   MechanicCondition,
   MechanicDamageDescriptor,
   MechanicDamageEventFilter,
@@ -34,6 +35,9 @@ export type MechanicInteractionKind =
   | 'unit_recipient'
   | 'ability_dependency'
   | 'event_reaction'
+  | 'resource_interaction'
+  | 'ability_grant'
+  | 'cooldown_interaction'
 
 export type MechanicMatchConfidence = 'verified' | 'conditional' | 'possible'
 
@@ -64,6 +68,14 @@ export interface MechanicFactMatch {
   damageMechanism?: string
   requiredTargetStatusIds?: readonly string[]
   requiredAbilityName?: string
+  resourceName?: string
+  resourceProviderAbilityName?: string
+  resourceConsumerAbilityName?: string
+  resourceProviderOperation?: AbilityMechanicResourceOperation
+  resourceConsumerOperation?: AbilityMechanicResourceOperation
+  grantedAbilityName?: string
+  cooldownResetterAbilityName?: string
+  cooldownTargetAbilityName?: string
   /**
    * Explanatory-only matches must never be converted into numeric draft bonuses.
    * Absence means numeric eligibility has not been assessed, not that it is eligible.
@@ -145,6 +157,32 @@ function ownerMetadata(
     sourceOwnerRole: source.ownerRole,
     candidateOwnerRole: candidate.ownerRole,
   }
+}
+
+/**
+ * Resource economy, ability grants, and cooldown resets are actor-local in
+ * Ability Draft. Team-side equality alone is insufficient: two teammates
+ * do not share a player's charge pool or cooldown state.
+ */
+function sameDraftActor(
+  source: MechanicFactBinding,
+  candidate: MechanicFactBinding,
+): boolean {
+  if (
+    source.ownerSide === 'unknown' ||
+    candidate.ownerSide === 'unknown' ||
+    source.ownerSide !== candidate.ownerSide
+  ) {
+    return false
+  }
+  if (source.ownerId && candidate.ownerId) {
+    return source.ownerId === candidate.ownerId
+  }
+  const actorRole = (role: MechanicFactOwnerRole | undefined): 'self' | null =>
+    role === 'self' || role === 'candidate' ? 'self' : null
+  const sourceRole = actorRole(source.ownerRole)
+  const candidateRole = actorRole(candidate.ownerRole)
+  return sourceRole !== null && sourceRole === candidateRole
 }
 
 function getEffectTarget(
@@ -698,6 +736,143 @@ function matchesDamageEventFilter(
   return sameDamageDescriptor(damage, undefined, source, listener)
 }
 
+
+const RESOURCE_PROVIDER_OPERATIONS = new Set<AbilityMechanicResourceOperation>([
+  'generates',
+  'grants',
+  'restores',
+  'shares',
+])
+const RESOURCE_CONSUMER_OPERATIONS = new Set<AbilityMechanicResourceOperation>([
+  'uses',
+  'consumes',
+])
+
+function matchResourceInteractions(
+  source: MechanicFactBinding,
+  candidate: MechanicFactBinding,
+  patchUnknown: boolean,
+): MechanicFactMatch[] {
+  if (!sameDraftActor(source, candidate)) return []
+  const sourceEffects = source.fact.effects.filter(
+    (effect) => effect.kind === 'resource_change' && effect.resourceName && effect.resourceOperation,
+  )
+  const candidateEffects = candidate.fact.effects.filter(
+    (effect) => effect.kind === 'resource_change' && effect.resourceName && effect.resourceOperation,
+  )
+  const matches: MechanicFactMatch[] = []
+  for (const sourceEffect of sourceEffects) {
+    if (!sourceEffect.resourceName || !sourceEffect.resourceOperation) continue
+    for (const candidateEffect of candidateEffects) {
+      if (!candidateEffect.resourceName || !candidateEffect.resourceOperation) continue
+      if (sourceEffect.resourceName !== candidateEffect.resourceName) continue
+      const sourceProvides = RESOURCE_PROVIDER_OPERATIONS.has(sourceEffect.resourceOperation)
+      const candidateProvides = RESOURCE_PROVIDER_OPERATIONS.has(candidateEffect.resourceOperation)
+      const sourceConsumes = RESOURCE_CONSUMER_OPERATIONS.has(sourceEffect.resourceOperation)
+      const candidateConsumes = RESOURCE_CONSUMER_OPERATIONS.has(candidateEffect.resourceOperation)
+      if (!((sourceProvides && candidateConsumes) || (sourceConsumes && candidateProvides))) {
+        continue
+      }
+      const provider = sourceProvides ? source : candidate
+      const consumer = sourceConsumes ? source : candidate
+      const providerOperation = (
+        sourceProvides ? sourceEffect.resourceOperation : candidateEffect.resourceOperation
+      ) as AbilityMechanicResourceOperation
+      const consumerOperation = (
+        sourceConsumes ? sourceEffect.resourceOperation : candidateEffect.resourceOperation
+      ) as AbilityMechanicResourceOperation
+      const conditions = collectConditions([source, candidate])
+      matches.push({
+        id: `resource_interaction:${source.fact.id}:${candidate.fact.id}:${sourceEffect.resourceName}:${sourceEffect.resourceOperation}:${candidateEffect.resourceOperation}`,
+        kind: 'resource_interaction',
+        sourceFactId: source.fact.id,
+        candidateFactId: candidate.fact.id,
+        sourceAbilityName: source.fact.source.name,
+        candidateAbilityName: candidate.fact.source.name,
+        ...ownerMetadata(source, candidate),
+        confidence: confidenceFor([source, candidate], conditions, patchUnknown),
+        reason: `${provider.fact.source.name} ${providerOperation} the shared ${sourceEffect.resourceName} resource used by ${consumer.fact.source.name}.`,
+        evidenceUrls: evidenceUrls([source, candidate]),
+        conditions,
+        resourceName: sourceEffect.resourceName,
+        resourceProviderAbilityName: provider.fact.source.name,
+        resourceConsumerAbilityName: consumer.fact.source.name,
+        resourceProviderOperation: providerOperation,
+        resourceConsumerOperation: consumerOperation,
+      })
+    }
+  }
+  return matches
+}
+
+function matchAbilityGrants(
+  source: MechanicFactBinding,
+  candidate: MechanicFactBinding,
+  patchUnknown: boolean,
+): MechanicFactMatch[] {
+  if (!sameDraftActor(source, candidate)) return []
+  const grants = source.fact.effects.filter(
+    (effect) =>
+      effect.kind === 'ability_grant' && effect.abilityName === candidate.fact.source.name,
+  )
+  return grants.map((effect, index) => {
+    const conditions = collectConditions([source, candidate])
+    return {
+      id: `ability_grant:${source.fact.id}:${candidate.fact.id}:${effect.abilityName}:${index}`,
+      kind: 'ability_grant',
+      sourceFactId: source.fact.id,
+      candidateFactId: candidate.fact.id,
+      sourceAbilityName: source.fact.source.name,
+      candidateAbilityName: candidate.fact.source.name,
+      ...ownerMetadata(source, candidate),
+      confidence: confidenceFor([source, candidate], conditions, patchUnknown),
+      reason: `${source.fact.source.name} explicitly grants ${candidate.fact.source.name} to the same drafter.`,
+      evidenceUrls: evidenceUrls([source, candidate]),
+      conditions,
+      grantedAbilityName: candidate.fact.source.name,
+    }
+  })
+}
+
+function matchCooldownInteractions(
+  source: MechanicFactBinding,
+  candidate: MechanicFactBinding,
+  patchUnknown: boolean,
+): MechanicFactMatch[] {
+  if (!sameDraftActor(source, candidate)) return []
+  if (!source.fact.effects.some((effect) => effect.kind === 'cooldown_interaction')) return []
+  const resetRelationships = (source.fact.relationships ?? []).filter(
+    (relationship) =>
+      relationship.kind === 'resets' &&
+      relationship.targetAbilityName === candidate.fact.source.name,
+  )
+  if (resetRelationships.length === 0) return []
+  const explicitlyExcluded = (candidate.fact.relationships ?? []).some(
+    (relationship) =>
+      relationship.kind === 'excludes_reset' &&
+      relationship.targetAbilityName === source.fact.source.name,
+  )
+  if (explicitlyExcluded) return []
+  return resetRelationships.map((relationship, index) => {
+    const conditions = collectConditions([source, candidate], relationship.conditions ?? [])
+    return {
+      id: `cooldown_interaction:${source.fact.id}:${candidate.fact.id}:${index}`,
+      kind: 'cooldown_interaction',
+      sourceFactId: source.fact.id,
+      candidateFactId: candidate.fact.id,
+      sourceAbilityName: source.fact.source.name,
+      candidateAbilityName: candidate.fact.source.name,
+      ...ownerMetadata(source, candidate),
+      confidence: confidenceFor([source, candidate], conditions, patchUnknown),
+      reason: `${source.fact.source.name} explicitly resets the cooldown of ${candidate.fact.source.name}.`,
+      evidenceUrls: evidenceUrls([source, candidate]),
+      conditions,
+      cooldownResetterAbilityName: source.fact.source.name,
+      cooldownTargetAbilityName: candidate.fact.source.name,
+    }
+  })
+}
+
 function matchEventReactions(
   source: MechanicFactBinding,
   candidate: MechanicFactBinding,
@@ -809,6 +984,9 @@ export function matchMechanicFactInteractions(
         hasUnknownPatchBound(source, input.patch) || hasUnknownPatchBound(candidate, input.patch)
       output.push(
         ...matchAbilityDependencies(source, candidate, patchUnknown),
+        ...matchResourceInteractions(source, candidate, patchUnknown),
+        ...matchAbilityGrants(source, candidate, patchUnknown),
+        ...matchCooldownInteractions(source, candidate, patchUnknown),
         ...matchStatusFollowUps(source, candidate, patchUnknown),
         ...matchDispelCounters(source, candidate, patchUnknown),
         ...matchUnitRecipients(source, candidate, patchUnknown),

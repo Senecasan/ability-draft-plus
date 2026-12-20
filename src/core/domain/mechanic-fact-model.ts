@@ -14,6 +14,7 @@ import type {
 } from './ability-tags'
 import type {
   AbilityMechanicKind,
+  AbilityMechanicResourceOperation,
   AbilityMechanicTrigger,
   AbilityMechanicUnitType,
   IllusionCopySource,
@@ -426,6 +427,8 @@ export interface MechanicEffect {
   }
   abilityName?: string
   resourceName?: string
+  /** Explicit resource action; missing action remains unknown. */
+  resourceOperation?: AbilityMechanicResourceOperation
   cooldownTargetAbilityNames?: readonly string[]
   notes?: string
 }
@@ -510,6 +513,7 @@ export interface MechanicalFact {
   legacyCopySource?: IllusionCopySource
   legacyTargetTeam?: AbilityDamageTargetTeam
   legacyResourceName?: NonNullable<InnateAbilityMechanic['resourceName']>
+  legacyResourceOperation?: NonNullable<InnateAbilityMechanic['resourceOperation']>
   legacyTriggersOnCastEffect?: boolean
   legacyDamageType?: AbilityDamageType
   legacyDamageMechanism?: AbilityDamageMechanism

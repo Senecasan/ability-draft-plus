@@ -21,6 +21,18 @@ export type IllusionCopySource =
 
 export type IllusionTargetTeam = AbilityDamageTargetTeam
 
+export const ABILITY_MECHANIC_RESOURCE_OPERATIONS = [
+  'generates',
+  'grants',
+  'restores',
+  'shares',
+  'uses',
+  'consumes',
+] as const
+
+export type AbilityMechanicResourceOperation =
+  (typeof ABILITY_MECHANIC_RESOURCE_OPERATIONS)[number]
+
 /** Mechanical families used by innate rules and ability research records. */
 export type AbilityMechanicKind =
   | 'illusion'
@@ -170,6 +182,8 @@ export interface InnateAbilityMechanic {
   targetStatusInteractions?: readonly AbilityTargetStatusInteraction[]
   /** Shared resource consumed, moved, or otherwise used by the ability. */
   resourceName?: 'stone_remnant' | 'essence' | 'soul' | 'charge' | 'mana' | 'health' | 'other'
+  /** Explicit resource action; omission means the action is unknown, not inferred. */
+  resourceOperation?: AbilityMechanicResourceOperation
   /** Abilities whose cooldown this ability explicitly cannot reset in Ability Draft. */
   cooldownResetExclusions?: readonly string[]
   /** Whether this ability source triggers effects that listen for on-cast events. */
@@ -1129,6 +1143,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
       {
         kind: 'resource_interaction',
         resourceName: 'charge',
+        resourceOperation: 'restores',
         trigger: 'channel_complete',
         verifiedPatch: '7.42a',
         evidence:
@@ -1139,6 +1154,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
       {
         kind: 'resource_interaction',
         resourceName: 'stone_remnant',
+        resourceOperation: 'uses',
         trigger: 'cast',
         verifiedPatch: '7.42a',
         evidence:
@@ -1149,6 +1165,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
       {
         kind: 'resource_interaction',
         resourceName: 'stone_remnant',
+        resourceOperation: 'uses',
         trigger: 'cast',
         verifiedPatch: '7.42a',
         evidence:
@@ -1159,6 +1176,7 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
       {
         kind: 'resource_interaction',
         resourceName: 'stone_remnant',
+        resourceOperation: 'consumes',
         trigger: 'cast',
         verifiedPatch: '7.42a',
         evidence:
@@ -1169,6 +1187,8 @@ export const INNATE_ABILITY_MECHANICS: Readonly<Record<string, readonly InnateAb
       {
         kind: 'ability_grant',
         trigger: 'cast',
+        resourceName: 'stone_remnant',
+        resourceOperation: 'grants',
         variantAbilityName: 'earth_spirit_stone_caller',
         variantDisplayName: 'Stone Remnant',
         verifiedPatch: '7.42a',

@@ -270,7 +270,11 @@ export function adaptLegacyAbilityMechanics(
           : { notes: `Legacy ${mechanic.kind} fact has no more specific typed output.` }),
         ...(hasLegacyTarget ? { target: legacyTarget } : {}),
       })
-    } else if (mappedKind !== null && mechanic.kind !== 'dispel') {
+    } else if (
+      mappedKind !== null &&
+      mechanic.kind !== 'dispel' &&
+      mechanic.kind !== 'resource_interaction'
+    ) {
       effects.push({
         kind: mappedKind,
         ...(mechanic.kind === 'transformation' &&
@@ -323,7 +327,11 @@ export function adaptLegacyAbilityMechanics(
     }
 
     if (mechanic.resourceName) {
-      effects.push({ kind: 'resource_change', resourceName: mechanic.resourceName })
+      effects.push({
+        kind: 'resource_change',
+        resourceName: mechanic.resourceName,
+        ...(mechanic.resourceOperation ? { resourceOperation: mechanic.resourceOperation } : {}),
+      })
     }
     if (mechanic.kind === 'dispel') {
       effects.push({
@@ -374,6 +382,9 @@ export function adaptLegacyAbilityMechanics(
       ...(mechanic.copySource ? { legacyCopySource: mechanic.copySource } : {}),
       ...(mechanic.targetTeam ? { legacyTargetTeam: mechanic.targetTeam } : {}),
       ...(mechanic.resourceName ? { legacyResourceName: mechanic.resourceName } : {}),
+      ...(mechanic.resourceOperation
+        ? { legacyResourceOperation: mechanic.resourceOperation }
+        : {}),
       ...(mechanic.triggersOnCastEffect !== undefined
         ? { legacyTriggersOnCastEffect: mechanic.triggersOnCastEffect }
         : {}),

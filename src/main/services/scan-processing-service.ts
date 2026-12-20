@@ -178,7 +178,8 @@ export function createScanProcessingService(
         scaleFactor,
       })
 
-      // Local shadow diagnostics inventory all canonical matcher kinds; never sent to renderer, streamer, score or rank.
+      // Local shadow diagnostics inventory all canonical matcher kinds.
+      // Never sent to renderer, streamer, score or rank.
       const shadow = output.mechanicShadowComparison
       if (
         shadow &&

@@ -666,5 +666,4 @@ describe('buildMechanicShadowComparison', () => {
     })
     expect(report.matcherDiagnostics.summary.byClassification.not_comparable).toBe(2)
   })
-  })
 })

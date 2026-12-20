@@ -367,9 +367,9 @@ describe('buildMechanicShadowComparison', () => {
       canonicalDraftPlanEdgeCount: 0,
       canonicalPairEdgeCount: 0,
       skippedCanonicalExplanatoryMatchCount: 1,
-      potentialFalsePositiveDraftPlanCount: 0,
+      potentialFalsePositiveDraftPlanCount: 3,
       potentialFalseNegativeDraftPlanCount: 0,
-      potentialFalsePositivePairCount: 0,
+      potentialFalsePositivePairCount: 1,
       potentialFalseNegativePairCount: 0,
       discrepancyCount: 0,
     })
@@ -518,6 +518,46 @@ describe('buildMechanicShadowComparison', () => {
     ])
     expect(diagnostics.byKind.resource_interaction.excludedFromParityByReason).toEqual({
       no_legacy_equivalent: 1,
+    })
+  })
+
+  it('keeps canonical-only resource, grant, and cooldown edges out of legacy parity counts', () => {
+    const matches = [
+      canonicalMatch({
+        id: 'canonical-only:resource',
+        kind: 'resource_interaction',
+        sourceAbilityName: 'drafted_resource_source',
+        candidateAbilityName: 'pool_resource_user',
+      }),
+      canonicalMatch({
+        id: 'canonical-only:grant',
+        kind: 'ability_grant',
+        sourceAbilityName: 'drafted_grant_source',
+        candidateAbilityName: 'pool_granted_ability',
+      }),
+      canonicalMatch({
+        id: 'canonical-only:cooldown',
+        kind: 'cooldown_interaction',
+        sourceAbilityName: 'drafted_cooldown_resetter',
+        candidateAbilityName: 'pool_cooldown_target',
+      }),
+    ]
+    const report = compare({
+      canonicalComposition: composition(matches.map((match) => canonicalPlan([match]))),
+    })
+
+    expect(report.matcherDiagnostics.summary.byClassification).toEqual({
+      legacy_comparable: 0,
+      canonical_only: 3,
+      not_comparable: 0,
+      excluded: 0,
+    })
+    expect(report.summary).toMatchObject({
+      canonicalOnlySemanticEdgeCount: 3,
+      potentialFalsePositiveDraftPlanCount: 0,
+      potentialFalseNegativeDraftPlanCount: 0,
+      potentialFalsePositivePairCount: 0,
+      potentialFalseNegativePairCount: 0,
     })
   })
 

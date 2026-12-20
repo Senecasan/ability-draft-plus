@@ -12,9 +12,6 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: write
-
 jobs:
   quality:
     runs-on: windows-latest
@@ -47,38 +44,12 @@ jobs:
           retention-days: 7
       - run: npm run typecheck
       - run: npm run lint
-      - name: Temporary formatter diagnostic
-        shell: pwsh
-        run: |
-          npx prettier --write src/core/domain/innate-ability-mechanics.ts src/core/domain/mechanic-fact-matcher.ts
-          git diff --unified=3 -- src/core/domain/innate-ability-mechanics.ts src/core/domain/mechanic-fact-matcher.ts
       - run: npm run format:check
       - run: node .agents/skills/i18n-sync/scripts/check-i18n.mjs
       - run: node .agents/skills/quality-and-release/scripts/audit-seed-data.mjs
       - run: npm run data:ability-tags:check
       - run: npm run data:game:check
       - run: npm run data:damage-profiles:check
-      - name: Temporary generate mechanic-fact dataset
-        run: npm run data:mechanic-facts
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: stage-324-generated-mechanic-facts
-          path: resources/data/mechanic_facts.json
-          retention-days: 7
-      - name: Temporary commit generated mechanic-fact dataset
-        shell: pwsh
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add resources/data/mechanic_facts.json resources/data/mechanic_facts.manifest.json
-          git diff --cached --quiet
-          if ($LASTEXITCODE -eq 1) {
-            git commit -m "data: regenerate mechanic-fact snapshot for stage 3.24"
-            git push origin HEAD:refs/heads/work/stage-324-resource-cooldown-matching
-          } elseif ($LASTEXITCODE -ne 0) {
-            exit $LASTEXITCODE
-          }
       - run: npm run data:mechanic-facts:check
       - run: npm test
 

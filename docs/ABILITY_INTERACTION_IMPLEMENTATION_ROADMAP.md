@@ -4,7 +4,8 @@
 **Last updated:** 2026-12-20  
 **Code baseline:** 85a48b70422740ec29c5acab2145c2fa826f1be5  
 **Baseline branch:** work/stage-324-resource-cooldown-matching  
-**Current implementation PR:** [#12 — Resource & Cooldown Interaction Matching](https://github.com/Senecasan/ability-draft-plus/pull/12)  
+**Current implementation PR:** [#13 — Canonical Interaction Shadow Diagnostics](https://github.com/Senecasan/ability-draft-plus/pull/13)  
+**Previous stage PR:** [#12 — Resource & Cooldown Interaction Matching](https://github.com/Senecasan/ability-draft-plus/pull/12)  
 **Conceptual specification:** [ABILITY_INTERACTION_SYSTEM_DESIGN.md](ABILITY_INTERACTION_SYSTEM_DESIGN.md)
 
 > This document records what is implemented, what is only partially covered by data, and the order in which the remaining system should be built. It supplements the conceptual design; it does not authorize runtime cut-over.
@@ -32,9 +33,11 @@ As of 2026-12-20:
 |---|---|
 | Latest mechanic stage | Stage 3.25 (implementation PR in progress) |
 | Branch | work/stage-325-canonical-shadow-diagnostics |
-| Stage 3.24 baseline | bace757716e4241f887d768e0efd6bb7cc0938a9 |
-| PR | [#12](https://github.com/Senecasan/ability-draft-plus/pull/12), open, Draft, mergeable |
-| Stage 3.24 CI | Run #50622406479 and documentation follow-up #50632099553: quality and build jobs passed |
+| Stage 3.24 baseline | bace757716e4241f887d768e0efd6bb7cc0938a9  
+| Stage 3.25 head | 86f0faf5ccf9243b8e25359598a9c561a3f57de4 |
+| PR | [#13](https://github.com/Senecasan/ability-draft-plus/pull/13), open, Draft, mergeable; stacked on Stage 3.24 / PR #12 |
+| Stage 3.24 CI | Run #50622406479 and documentation follow-up #50632099553: quality and build jobs passed  
+| Stage 3.25 CI | Run #50648312506 / run number 1162: in progress at last check |
 | main | Unchanged; no merge or runtime promotion |
 
 Stages 3.14–3.24 have been developed as a stacked PR sequence. The active sequence includes PRs #1–#3 and #5–#12; PR #4 is a superseded/closed Stage 3.17 attempt. These PRs have not been merged into main. Always inspect the live GitHub state before making a merge or restack decision.
@@ -165,7 +168,7 @@ Stages 3.20–3.23 create an evidence pipeline, but no real-match parity claim s
 
 ## 6. Stage 3.25 — Canonical Interaction Shadow Diagnostics
 
-**Status:** implementation is on work/stage-325-canonical-shadow-diagnostics. PR review and CI validation are pending.
+**Status:** implemented in [PR #13](https://github.com/Senecasan/ability-draft-plus/pull/13), open as Draft and mergeable. CI run #50648312506 was in progress at the last verification.
 
 ### Scope implemented on the branch
 

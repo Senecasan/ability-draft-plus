@@ -72,3 +72,23 @@ Before any UI/runtime scoring migration:
 4. document tolerated differences and thresholds, and obtain explicit approval for a separate shadow-to-runtime promotion stage.
 
 Until those checks pass, the legacy score and overlay remain the sole user-visible behavior.
+
+## Stage 3.20 — Synthetic replay parity corpus
+
+Stage 3.20 adds a deterministic contract corpus under `tests/unit/core/domain/recommendation-replay-fixtures.ts` and replays each case through the same pure `buildRecommendationShadow` boundary used by the live adapter.
+
+The eight synthetic scenarios cover:
+- Radiant opening with a known local model;
+- Dire mid-draft with both teams represented, explicit model-seat assignments and an enemy deny-partner whose profile is missing;
+- a late draft with a depleted one-ability pool, unreadable OCR slots and an unreviewed role restriction;
+- unknown My Spot, where comparison must disable;
+- conflicting claims on one model tile, where model-inert restrictions must remain inactive;
+- an observed candidate with no functional profile;
+- an upgrade-derived requirement without a confirmed local Shard;
+- the same requirement with positively observed local Shard ownership.
+
+The corpus pins these deterministic contract metrics: **7 ready / 1 disabled fixtures**, **4/7 first-pick agreements**, **5/7 mean top-8 Jaccard**, **13 observed candidate rows**, **12 candidates with profiles**, **11 eligible candidates**, and **2 blocked candidates**. It also checks enemy-side reason provenance, missing-profile diagnostics, profile confidence, and GSI upgrade gating.
+
+> These fixtures are synthetic test inputs, not recorded match histories. Their agreement rate and overlap are test baselines only; they are not evidence of live recommendation quality or migration parity. A separate collection of real accepted-scan/replay traces is still required before evaluating promotion thresholds or proposing a runtime cut-over.
+
+No production scoring, candidate ordering, profile artifact, overlay payload, IPC, DraftStore or stream projection changes in this stage.

@@ -112,6 +112,9 @@ Four Electron / Vite targets + one Node worker + standalone Twitch extension sub
 - Map drafted ability rows to players with `hero_order` and preserve the two five-seat teams. Resolve picked hero models only from a positive model assignment or an explicit local model selection. Never infer ownership from an unassigned pool tile or by elimination.
 - Only a single unambiguous active role may activate role-specific evaluator constraints. Multi-position selections must not be collapsed into a guessed role.
 - Shadow disagreement is diagnostic, not a bug verdict. Do not change or remove legacy score paths until replay-fixture parity, candidate coverage, reason provenance, and explicit promotion approval are completed in a separate stage.
+- Stage 3.20 synthetic replay fixtures are contract tests only; never describe their aggregate agreement/overlap as real-match parity. Record actual accepted scan/replay traces separately before setting promotion thresholds.
+- Keep unreadable OCR slots anonymous. Replay fixtures must not synthesize ability IDs for unknown rows or add candidates that are absent from the accepted, observed unpicked pool.
+- Replay coverage should include both five-seat teams, draft phases, known/unknown My Spot, positive and ambiguous model attribution, observed pool depletion, unreviewed profile semantics and positively observed local GSI upgrades.
 
 ### Team strategy aggregation
 

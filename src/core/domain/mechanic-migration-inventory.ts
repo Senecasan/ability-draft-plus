@@ -55,6 +55,7 @@ const FACT_FIELDS = [
   'statusEffects',
   'targetStatusInteractions',
   'resourceName',
+  'resourceOperation',
   'cooldownResetExclusions',
   'triggersOnCastEffect',
   'damageType',

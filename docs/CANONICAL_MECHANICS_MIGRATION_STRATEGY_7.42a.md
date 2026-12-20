@@ -74,3 +74,8 @@ Only after parity and coverage criteria pass for a defined release scope may a c
 ## Immediate next work
 
 The next implementation step is a broad inventory of all ABILITY_INTERACTION_RULES and active INNATE_RULES, classified by the dimensions above. Then close shared semantic gaps and migrate the highest-impact mechanic families. Sticky Napalm and Liquid Frost should be included as fixtures within that inventory, not treated as the entire target.
+
+
+### Stage 3.24 — resource, grant, and cooldown matcher slice
+
+The Phase 2 matcher now has typed resource provider/consumer, ability-grant, and cooldown-reset edges. Resource actions are explicit rather than inferred from the resource name, and all three relationship families require confirmed same-player ownership. Cooldown reset targets are exact and are vetoed by explicit target-side reset exclusions. The current Doom Devour exclusion is preserved; no positive Rearm reset fact is claimed where the legacy registry has not encoded one. These changes remain shadow-only pending broader source coverage and parity.

@@ -18,6 +18,7 @@ import {
   type MechanicFactValidationResult,
 } from './mechanic-fact-model'
 import { ABILITY_STATUS_TYPES } from './ability-effect-model'
+import { ABILITY_MECHANIC_RESOURCE_OPERATIONS } from './innate-ability-mechanics'
 
 type UnknownRecord = Record<string, unknown>
 
@@ -35,6 +36,7 @@ const enumSets = {
   confidence: new Set<string>(MECHANIC_EVIDENCE_CONFIDENCE),
   evidenceSources: new Set<string>(MECHANIC_EVIDENCE_SOURCE_TYPES),
   availability: new Set<string>(MECHANIC_ABILITY_DRAFT_AVAILABILITY),
+  resourceOperations: new Set<string>(ABILITY_MECHANIC_RESOURCE_OPERATIONS),
   statusTypes: new Set<string>(ABILITY_STATUS_TYPES),
   dispelClasses: new Set<string>(['basic', 'strong', 'death_only', 'undispellable', 'unknown']),
   debuffImmunity: new Set<string>([
@@ -896,6 +898,25 @@ function validateFact(value: unknown, index: number, issues: MechanicFactValidat
       for (const key of ['abilityName', 'resourceName', 'notes'] as const) {
         if (effect[key] !== undefined && !isNonEmptyString(effect[key])) {
           addError(issues, `${effectPath}.${key}`, `${key} must be a non-empty string.`)
+        }
+      }
+      if (effect.resourceOperation !== undefined) {
+        if (!includes(enumSets.resourceOperations, effect.resourceOperation)) {
+          addError(issues, `${effectPath}.resourceOperation`, 'Unknown resource operation.')
+        }
+        if (effect.kind !== 'resource_change') {
+          addError(
+            issues,
+            `${effectPath}.resourceOperation`,
+            'Resource operations are only valid on resource_change effects.',
+          )
+        }
+        if (!isNonEmptyString(effect.resourceName)) {
+          addError(
+            issues,
+            `${effectPath}.resourceName`,
+            'A typed resource operation requires an exact resource name.',
+          )
         }
       }
       if (effect.cooldownTargetAbilityNames !== undefined) {

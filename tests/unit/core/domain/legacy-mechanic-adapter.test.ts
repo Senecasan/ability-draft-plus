@@ -499,4 +499,58 @@ describe('adaptLegacyAbilityMechanics', () => {
     expect(fact.evidence.confidence).toBe('low')
     expect(validateMechanicFactDataset({ schemaVersion: 1, facts: [fact] }).valid).toBe(true)
   })
+
+  it('adapts explicit resource actions without guessing actions for unannotated records', () => {
+    const rearm = adaptLegacyAbilityMechanics(
+      'tinker_rearm',
+      INNATE_ABILITY_MECHANICS.tinker_rearm,
+    )
+    const magnetize = adaptLegacyAbilityMechanics(
+      'earth_spirit_magnetize',
+      INNATE_ABILITY_MECHANICS.earth_spirit_magnetize,
+    )
+    const boulderSmash = adaptLegacyAbilityMechanics(
+      'earth_spirit_boulder_smash',
+      INNATE_ABILITY_MECHANICS.earth_spirit_boulder_smash,
+    )
+    const grip = adaptLegacyAbilityMechanics(
+      'earth_spirit_geomagnetic_grip',
+      INNATE_ABILITY_MECHANICS.earth_spirit_geomagnetic_grip,
+    )
+    const rollingBoulder = adaptLegacyAbilityMechanics(
+      'earth_spirit_rolling_boulder',
+      INNATE_ABILITY_MECHANICS.earth_spirit_rolling_boulder,
+    )
+    const resourceEffect = (facts: typeof rearm) =>
+      facts.flatMap((fact) => fact.effects).find((effect) => effect.kind === 'resource_change')
+    expect(resourceEffect(rearm)).toMatchObject({
+      kind: 'resource_change',
+      resourceName: 'charge',
+      resourceOperation: 'restores',
+    })
+    expect(resourceEffect(magnetize)).toMatchObject({
+      resourceName: 'stone_remnant',
+      resourceOperation: 'grants',
+    })
+    expect(resourceEffect(boulderSmash)).toMatchObject({
+      resourceName: 'stone_remnant',
+      resourceOperation: 'uses',
+    })
+    expect(resourceEffect(grip)).toMatchObject({
+      resourceName: 'stone_remnant',
+      resourceOperation: 'uses',
+    })
+    expect(resourceEffect(rollingBoulder)).toMatchObject({
+      resourceName: 'stone_remnant',
+      resourceOperation: 'consumes',
+    })
+    const adapted = [...rearm, ...magnetize, ...boulderSmash, ...grip, ...rollingBoulder]
+    expect(validateMechanicFactDataset({ schemaVersion: 1, facts: adapted }).valid).toBe(true)
+    const legacyMana = adaptLegacyAbilityMechanics(
+      'lion_mana_drain',
+      INNATE_ABILITY_MECHANICS.lion_mana_drain,
+    ).flatMap((fact) => fact.effects).find((effect) => effect.kind === 'resource_change')
+    expect(legacyMana?.resourceOperation).toBeUndefined()
+  })
+
 })

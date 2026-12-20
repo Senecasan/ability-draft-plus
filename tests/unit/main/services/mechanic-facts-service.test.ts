@@ -144,8 +144,11 @@ describe('createMechanicFactsService', () => {
       source: { kind: 'ability', name: 'tinker_rearm' },
       trigger: { event: 'channel_completed' },
       effects: [
-        { kind: 'resource_change' },
-        { kind: 'resource_change', resourceName: 'charge' },
+        {
+          kind: 'resource_change',
+          resourceName: 'charge',
+          resourceOperation: 'restores',
+        },
       ],
     })
     expect(service.lookup.getAbilityFacts?.('not_in_dataset')).toBeUndefined()

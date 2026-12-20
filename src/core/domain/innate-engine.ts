@@ -147,6 +147,7 @@ export function getInnateAbilityMechanicMatchKey(mechanic: InnateAbilityMechanic
     mechanic.damageType ?? '',
     mechanic.damageMechanism ?? '',
     mechanic.resourceName ?? '',
+    mechanic.resourceOperation ?? '',
     mechanic.targetTeam ?? '',
     mechanic.triggersOnCastEffect ?? '',
     mechanic.upgrade ?? 'base',

@@ -118,7 +118,7 @@ describe('mechanic migration inventory', () => {
       statusEffects: 19,
       targetStatusInteractions: 2,
       requiredAbilities: 30,
-      resourceName: 6,
+      resourceName: 7,
       cooldownResetExclusions: 1,
     })
   })
@@ -247,4 +247,17 @@ describe('mechanic migration inventory', () => {
       'Unknown dispel strength never produces an automatic counter recommendation.',
     )
   })
+
+  it('reports explicit resource-operation annotations separately from resource identity', () => {
+    expect(inventory.abilityMechanics.fieldsPresentByFactCount.resourceName).toBeGreaterThanOrEqual(
+      7,
+    )
+    expect(inventory.abilityMechanics.fieldsPresentByFactCount.resourceOperation).toBe(5)
+    expect(
+      inventory.abilityMechanics.facts.filter((fact) =>
+        fact.populatedFields.includes('resourceOperation'),
+      ),
+    ).toHaveLength(5)
+  })
+
 })

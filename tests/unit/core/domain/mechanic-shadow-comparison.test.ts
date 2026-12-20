@@ -367,9 +367,9 @@ describe('buildMechanicShadowComparison', () => {
       canonicalDraftPlanEdgeCount: 0,
       canonicalPairEdgeCount: 0,
       skippedCanonicalExplanatoryMatchCount: 1,
-      potentialFalsePositiveDraftPlanCount: 3,
+      potentialFalsePositiveDraftPlanCount: 0,
       potentialFalseNegativeDraftPlanCount: 0,
-      potentialFalsePositivePairCount: 1,
+      potentialFalsePositivePairCount: 0,
       potentialFalseNegativePairCount: 0,
       discrepancyCount: 0,
     })
@@ -498,9 +498,9 @@ describe('buildMechanicShadowComparison', () => {
       matcherRawUniqueMatchCount: 8,
       matcherSemanticEdgeCount: 8,
       canonicalOnlySemanticEdgeCount: 3,
-      potentialFalsePositiveDraftPlanCount: 0,
+      potentialFalsePositiveDraftPlanCount: 3,
       potentialFalseNegativeDraftPlanCount: 0,
-      potentialFalsePositivePairCount: 0,
+      potentialFalsePositivePairCount: 1,
       potentialFalseNegativePairCount: 0,
     })
     expect(diagnostics.byKind.status_follow_up.byConfidence).toEqual({

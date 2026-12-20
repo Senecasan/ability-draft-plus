@@ -48,6 +48,7 @@ export interface MechanicShadowComparisonSummary {
   unsupportedAttackCarryMatchCount: number
   unresolvedLegacySourceMatchCount: number
   skippedCanonicalReversePlanMatchCount: number
+  skippedCanonicalMultiStepPlanMatchCount: number
   skippedCanonicalOwnershipMatchCount: number
   /** Explanatory-only mechanic matches are tracked but excluded from parity counts. */
   skippedCanonicalExplanatoryMatchCount: number
@@ -595,6 +596,7 @@ export function buildMechanicShadowComparison(
   let unsupportedAttackCarryMatchCount = 0
   let unresolvedLegacySourceMatchCount = 0
   let skippedCanonicalReversePlanMatchCount = 0
+  let skippedCanonicalMultiStepPlanMatchCount = 0
   let skippedCanonicalOwnershipMatchCount = 0
   let skippedCanonicalExplanatoryMatchCount = 0
   let unresolvedLegacyPairMatchCount = 0
@@ -675,6 +677,10 @@ export function buildMechanicShadowComparison(
   for (const plan of input.canonicalComposition.plans) {
     if (plan.direction !== 'draft_to_pool') {
       skippedCanonicalReversePlanMatchCount += plan.matches.length
+      continue
+    }
+    if (plan.matches.length !== 1) {
+      skippedCanonicalMultiStepPlanMatchCount += plan.matches.length
       continue
     }
 
@@ -818,6 +824,7 @@ export function buildMechanicShadowComparison(
     unsupportedAttackCarryMatchCount,
     unresolvedLegacySourceMatchCount,
     skippedCanonicalReversePlanMatchCount,
+    skippedCanonicalMultiStepPlanMatchCount,
     skippedCanonicalOwnershipMatchCount,
     skippedCanonicalExplanatoryMatchCount,
     unresolvedLegacyPairMatchCount,

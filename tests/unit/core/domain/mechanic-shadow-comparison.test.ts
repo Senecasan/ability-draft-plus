@@ -406,6 +406,7 @@ describe('buildMechanicShadowComparison', () => {
 
     expect(report.summary.discrepancyCount).toBe(3)
     expect(report.discrepancies).toHaveLength(1)
+  })
 
   it('inventories every matcher kind and keeps canonical-only families out of legacy parity', () => {
     const matches = [
@@ -635,6 +636,35 @@ describe('buildMechanicShadowComparison', () => {
     })
     expect(report.summary.potentialFalsePositiveDraftPlanCount).toBe(0)
     expect(report.summary.potentialFalseNegativeDraftPlanCount).toBe(0)
+  })
+
+  it('keeps multi-step canonical paths outside one-hop legacy parity counters', () => {
+    const report = compare({
+      canonicalComposition: composition([
+        canonicalPlan([
+          canonicalMatch({
+            id: 'canonical:multi-step:first',
+            kind: 'status_follow_up',
+            sourceAbilityName: 'drafted_status_source',
+            candidateAbilityName: 'pool_intermediate',
+          }),
+          canonicalMatch({
+            id: 'canonical:multi-step:second',
+            kind: 'unit_recipient',
+            sourceAbilityName: 'pool_intermediate',
+            candidateAbilityName: 'pool_final_followup',
+          }),
+        ]),
+      ]),
+    })
+
+    expect(report.summary).toMatchObject({
+      canonicalDraftPlanEdgeCount: 0,
+      skippedCanonicalMultiStepPlanMatchCount: 2,
+      potentialFalsePositiveDraftPlanCount: 0,
+      potentialFalseNegativeDraftPlanCount: 0,
+    })
+    expect(report.matcherDiagnostics.summary.byClassification.not_comparable).toBe(2)
   })
   })
 })

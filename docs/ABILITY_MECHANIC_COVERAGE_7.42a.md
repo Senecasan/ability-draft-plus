@@ -1,6 +1,6 @@
 # Ability and Innate Mechanics Coverage — 7.42a
 
-Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-hero-synergy` on 2026-12-15. This is a coverage ledger, not proof that the listed abilities have been mechanically validated.
+Updated on 2026-12-21 for the stacked Stage 7.4a branch. This is a coverage ledger, not proof that the listed abilities have been mechanically validated.
 
 ## Summary
 
@@ -11,11 +11,11 @@ Snapshot generated from `Senecasan/ability-draft-plus` branch `feature/innate-he
 - **Abilities without a curated mechanic fact:** 421/513. They are pending research, not verified non-synergies.
 - **Complete ability dossiers:** 0.
 - **Generated per-ability damage profiles:** 0. Four manually reviewed Zeus spell facts plus Kunkka Torrent and Sand King Sand Storm cadence records are maintained separately in the curated mechanic index.
-- **Bex & Bogg:** draftable in Ability Draft since the December 10, 2026 mode update. The four core Q/W/E/R abilities are recorded in the compatibility inventory, but Bex remains a pending model profile: generated `hero_meta.json`, the hero/ability database, `ability_tags.json`, the classifier and model-template assets still omit the new hero. The existing Mouth of Madness rule therefore cannot activate end-to-end.
+- **Bex & Bogg:** the runtime hero roster now contains 128 models and the database has Bex plus four Q/W/E/R rows (Stages 3.27a/3.27b, PRs #15/#16). Ability Draft eligibility remains community-reported rather than client-verified. Functional tags, classifier labels and hero-model templates still require authentic captures and review. Stage 7.4a adds a separate canonical model-owned Mouth of Madness fact, graded `needs_reproduction` / medium: the user-reported Bex + non-native Kunkka Torrent observation is the direct lead, while Sand Storm remains community-reported. Canonical matcher output is `possible`, not verified; no stack gain or cap is asserted.
 
 ## Innate-by-innate registry
 
-> Bex & Bogg's model-bound Mouth of Madness rule is prepared in `INNATE_RULES`, with its profile held in `PENDING_INNATE_HERO_PROFILES`. The four draftable core spells are `bex_cosmic_horrors`, `bex_eldritch_grasp`, `bex_shriek` and `bex_howling_mass`; the innate Mouth of Madness, Engorge sub-ability and Scepter-only Tendril are not represented as independent draft-pool additions. The compatibility records are based on a December 10 community patch report and remain `needs_retest`; they do not activate runtime recognition. Bex is not included in the 13/127 active-catalog count until the generated hero roster and model-identification data ship.
+> Bex & Bogg's legacy model-bound Mouth of Madness rule is registered in `INNATE_RULES`, with the innate profile held in `PENDING_INNATE_HERO_PROFILES`; Stage 7.4a now also records a canonical `hero_innate` fact in `HERO_MODEL_MECHANIC_FACTS`. The canonical fact remains provisional (`needs_reproduction` / medium) and can produce only possible diagnostic matches. The four core Q/W/E/R database rows are `bex_cosmic_horrors`, `bex_eldritch_grasp`, `bex_shriek` and `bex_howling_mass`; the innate, Engorge sub-ability and Scepter-only Tendril are not independent draft-pool rows. Bex is still not counted among the 127 reviewed innate-catalogue models or the 13 fully curated innate identities.
 
 > Separate from the 13 catalogued innate identities, Faceless Void has a model adaptation for Chronosphere immunity. It is registered as `hero_model_adaptation` and is not counted as coverage for the catalogued `Distortion Field` innate.
 >

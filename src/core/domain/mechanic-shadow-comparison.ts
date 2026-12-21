@@ -214,7 +214,10 @@ export interface MechanicInteractionParityContractRow {
 }
 
 /** Exhaustive compatibility contract for every canonical matcher kind. */
-export const MECHANIC_INTERACTION_PARITY_CONTRACT = {
+export const MECHANIC_INTERACTION_PARITY_CONTRACT: Record<
+  MechanicInteractionKind,
+  MechanicInteractionParityContractRow
+> = {
   status_follow_up: {
     matcherSupport: 'supported',
     legacyFamily: 'statusFollowup',
@@ -303,7 +306,7 @@ export const MECHANIC_INTERACTION_PARITY_CONTRACT = {
     nonLegacyTreatment: 'canonical_only',
     explanatoryOnlyTreatment: 'exclude',
   },
-} satisfies Record<MechanicInteractionKind, MechanicInteractionParityContractRow>
+}
 
 interface EdgeRecord {
   family: MechanicShadowDiscrepancyFamily

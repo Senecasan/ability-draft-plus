@@ -824,8 +824,8 @@ function buildComparableEdgeAudit(
         sourceAbilityName: edge.sourceAbilityName,
         candidateAbilityName: edge.candidateAbilityName,
         ...(edge.comparisonDetail ? { comparisonDetail: edge.comparisonDetail } : {}),
-        legacyMatchIds: legacyEdge ? [...legacyEdge.matchIds] : [],
-        canonicalMatchIds: canonicalEdge ? [...canonicalEdge.matchIds] : [],
+        legacyMatchIds: legacyEdge ? sortedUniqueStrings(legacyEdge.matchIds) : [],
+        canonicalMatchIds: canonicalEdge ? sortedUniqueStrings(canonicalEdge.matchIds) : [],
         canonicalEvidence: {
           matcherKinds: sortedUniqueStrings(
             canonicalMatches.map((match) => match.kind),

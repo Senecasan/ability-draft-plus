@@ -20,8 +20,9 @@ import { loadRuntimeDatabaseAdditions } from './runtime-database-additions'
 //
 // Windrun scrape: Uses the JSON API at api.windrun.io/api/v2/ (not HTML scraping).
 // The pure scraping logic lives in src/core/scraper/ -- this service is the Electron adapter
-// that wires it to the DB repositories, AppStore progress/status, and class_names.json for
-// ML model staleness detection (finds abilities in DB that the model can't recognize).
+// that wires it to the DB repositories, AppStore progress/status, the source-controlled
+// runtime roster additions manifest, and class_names.json for ML model staleness detection
+// (finds abilities in DB that the model can't recognize).
 //
 // Liquipedia enrichment: Dev-mode only (gated by app.isPackaged). Scrapes hero pages from
 // liquipedia.net to fill in ability_order and is_ultimate fields that Windrun doesn't provide.

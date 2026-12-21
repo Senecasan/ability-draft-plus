@@ -1,3 +1,7 @@
+// @DEV-GUIDE: Strict source-manifest contract for runtime-only SQLite roster additions.
+// Keep community-reported Ability Draft eligibility distinct from Valve catalogue identity.
+// Only the four explicitly listed Bex Q/W/E/R abilities are accepted; no innate, child,
+// Scepter-linked or helper abilities are synthesized as normal draft slots.
 export type RuntimeAbilityDraftSlot = 'Q' | 'W' | 'E' | 'R'
 
 export interface RuntimeHeroAddition {

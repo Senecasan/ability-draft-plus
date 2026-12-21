@@ -12,8 +12,9 @@ import log from 'electron-log/main'
 //
 // Lifecycle: initialize() loads the .db file from %APPDATA% into memory (or copies bundled seed
 // on first run), creates Drizzle instance, runs CREATE TABLE IF NOT EXISTS for all tables,
-// then creates six repositories (hero, ability, synergy, triplet, metadata, playerStats).
-//
+// creates repositories, then idempotently applies the source-controlled runtime roster additions
+// to both existing and new databases before persisting any new rows.
+////
 // Key gotcha: sql.js's run() returns the Database instance, NOT { changes: N }.
 // Drizzle propagates this, so result.changes is always undefined. Use SELECT-before-UPDATE.
 //

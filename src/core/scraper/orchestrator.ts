@@ -18,9 +18,10 @@ import type { TripletRepository } from '@core/database/repositories/triplet-repo
 import type { MetadataRepository } from '@core/database/repositories/metadata-repository'
 
 // @DEV-GUIDE: 3-phase scrape flow controller.
-// Phase 1: Fetch static data + ability/hero stats from Windrun, transform, upsert into DB,
-// then prune ability rows absent from the fresh scrape (removed/renamed in a patch),
-// then apply hand-curated slot metadata overrides (slot-metadata-overrides.ts) — those
+// Phase 1: Fetch static data + ability/hero stats from Windrun, transform, and upsert into DB.
+// Reapply validated runtime roster additions before pruning, and include those IDs in the
+// prune keep-set so roster rows without Windrun statistics survive ordinary refreshes.
+// Then apply hand-curated slot metadata overrides (slot-metadata-overrides.ts) — those
 // win over both Windrun and Liquipedia, and are re-applied after Liquipedia enrichment.
 // Phase 1 also applies /ability-shifts (role fingerprint columns) — NON-FATAL: the
 // endpoint is undocumented, so on failure the scrape continues with previous values.

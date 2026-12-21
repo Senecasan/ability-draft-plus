@@ -7,8 +7,9 @@ import type { RuntimeHeroAddition } from '@core/database/runtime-additions'
 
 // @DEV-GUIDE: Hero CRUD repository. Provides getAll, getById, getByName, getByAbilityName (joins
 // Abilities table to find which hero owns a given ability), upsertHeroes (batch insert
-// from scraper with conflict handling), and deduplicateByDisplayName (cleans up seed vs
-// Windrun naming collisions like "ancient_apparition" vs "ancientapparition").
+// from scraper with conflict handling), ensureRuntimeHeroes (idempotently adds source-controlled
+// roster rows without inventing stats), and deduplicateByDisplayName (cleans up seed vs Windrun
+// naming collisions like "ancient_apparition" vs "ancientapparition").
 // Used by: scan-processor (hero identification), scraper orchestrator (data ingestion).
 
 export interface HeroUpsertData {

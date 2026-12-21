@@ -8,6 +8,8 @@ import type { RuntimeAbilityAddition } from '@core/database/runtime-additions'
 // - getDetails(names[]): Batch lookup by internal name, returns Map<name, AbilityDetail>.
 //   This is the hot path during scan processing (Phase 3).
 // - upsertAbilities: Batch insert from scraper with ON CONFLICT UPDATE.
+// - ensureRuntimeAbilities: Idempotently keeps source-controlled Ability Draft owner/slot
+//   metadata while preserving statistics already collected by Windrun.
 // - deleteAbilitiesNotIn: Post-scrape prune of abilities that dropped out of Windrun data
 //   (removed/renamed in a patch). Without it, stale rows accumulate and pollute ML
 //   staleness detection. FK cascades clean up dependent synergy/triplet rows.

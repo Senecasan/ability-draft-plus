@@ -108,6 +108,27 @@ All eight Bex ability profiles remain `abilityDraftAvailability: "unknown"`, `re
 
 Stage 3.27a deliberately does not add Bex abilities to `resources/data/ability_tags.json` or `resources/model/class_names.json`. The runtime ability-tag catalogue therefore stays at 513 entries and the image classifier remains at 528 labels. This roster metadata change does not make Bex abilities recognizable by the ML model; image capture, Ability Draft eligibility review, and model training are deferred to a separate Stage 3.27b.
 
+## Bex Ability Draft database and capture readiness (Stage 3.27b)
+
+The source-controlled `resources/data/source/hero_database.runtime_additions.json` adds Bex and only the four reported Q/W/E/R abilities to the runtime SQLite database:
+
+| Slot | Ability ID | DB order | Ultimate |
+|---|---|---:|---|
+| Q | `bex_cosmic_horrors` | 1 | no |
+| W | `bex_eldritch_grasp` | 2 | no |
+| E | `bex_shriek` | 3 | no |
+| R | `bex_howling_mass` | 0 | yes |
+
+The Valve catalogue establishes the hero and ability identities/slot labels. A December 10, 2026 community Ability Draft update reports that Bex & Bogg and its abilities can be drafted. The DB manifest records this as `community_reported`, not client-verified availability. It deliberately omits Mouth of Madness (innate), Engorge (R child), Tendril from Beyond (Scepter ability), and Stop Shriek (helper/channel ability) as ordinary draftable DB slots. The four DB rows start with null empirical statistics and null Windrun IDs; neither gameplay statistics nor synergies are fabricated.
+
+The database service applies the manifest idempotently to both newly bundled and existing `userData` databases. The Windrun scrape reapplies the same owner/slot metadata and includes the four names in its keep-set before pruning, while preserving any real Windrun statistics already present. The ordinary scraper therefore cannot silently delete the Bex records when its current statistics feed does not include them.
+
+Once the user runs the normal scraper, the four abilities appear in the existing model-gap export with their Bex owner and Q/W/E/R slot metadata. Capture through `training/gather_missing_data.py` in ability mode requires operator-confirmed 12-hero pool order and captures the actual game board; `training/prepare_dataset.py` requires at least three distinct game sessions for each new class and prevents screenshot/crop leakage across splits.
+
+The FP16 training gate additionally requires every newly introduced class to have at least five held-out test crops and at least 90% per-class recall, as well as a fine-tuned MobileNetV2 top block. The current `class_names.json` and ONNX model are not changed by the DB onboarding: they remain at 528 labels until authentic Bex ability captures are collected, the dataset is prepared, fine-tuning runs, and the full model gate passes.
+
+Hero-model tiles are a separate NCC template corpus under `userData/model-tiles/<hero>/`, not classifier classes. Capture Bex tiles with the existing models mode from actual draft-board frames (target 24 unique tiles, across real sessions/positions). No synthetic tiles are generated or shipped; the matcher will consume Bex templates when they are placed in its existing user-data directory.
+
 ## Baseline and limitations
 
 The first successful build creates a baseline and cannot claim a before/after patch comparison. Subsequent builds compare against the previous catalog. Preserve patch_changes.json as the review checklist for every update. A source-record change is not automatically a semantic gameplay change, and a semantic change is not automatically a new interaction rule.

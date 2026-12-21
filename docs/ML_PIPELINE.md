@@ -262,3 +262,14 @@ automated diagnostic harness require a separate scoped implementation.
 - Exports the shipped FP16 ONNX artifact, not INT8. The regression gate checks
   the actual converted FP16 model on the test split and compares conversion
   accuracy against the Keras result.
+
+
+## Bex & Bogg — Stage 3.27b capture and recognition gate
+
+Bex's four reported Ability Draft pool abilities are added to the runtime SQLite DB as metadata-only rows. After a successful Windrun scrape, export `model-gaps.json` from the app's ML status panel. The export should include `bex_cosmic_horrors`, `bex_eldritch_grasp`, `bex_shriek`, and `bex_howling_mass` with hero `bex` and slot orders Q=1, W=2, E=3, R=0.
+
+Capture only from a real Ability Draft board using the guided collector in ability mode. Confirm the full 12-hero board order for every capture session and repeat in at least three distinct games. Keep all frames from one game in the same capture session; do not duplicate or relabel crops to inflate coverage. Prepare the combined dataset with the existing `training/prepare_dataset.py` flow so the new class is represented in train, validation and test without session leakage.
+
+The FP16 ONNX regression gate now applies an additional gate to every class added relative to the shipped model: at least five held-out test crops and at least 90% per-class recall. The top MobileNetV2 block must also be fine-tuned. The existing overall accuracy and FP16 conversion-drop gates still apply. New labels are not committed to `resources/model/class_names.json` and no ONNX model is replaced until all gates pass. The current shipped model remains unchanged until then.
+
+Bex model-portrait templates are collected separately with models mode, not added to the ability classifier dataset. The collector writes authentic board tiles to the existing model-tile export directory; install the Bex directory beneath `userData/model-tiles/bex` after reviewing the capture manifest. The live matcher requires multiple genuine templates per hero to calculate a best-hero vs. best-other-hero margin; do not generate or reuse another hero's portrait crops.

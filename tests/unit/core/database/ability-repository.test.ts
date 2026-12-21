@@ -433,8 +433,11 @@ describe('AbilityRepository.ensureRuntimeAbilities', () => {
       hsPickRate: 9,
       abilityOrder: 1,
       isUltimate: false,
-      windrunId: 1970,
     })
+    const storedWindrunId = testDb.sqlite.exec(
+      "SELECT windrun_id FROM Abilities WHERE name = 'bex_cosmic_horrors'",
+    )[0].values[0][0]
+    expect(storedWindrunId).toBe(1970)
   })
 
   it('rejects an ability when its runtime hero has not been ensured', () => {

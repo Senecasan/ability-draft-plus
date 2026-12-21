@@ -247,7 +247,7 @@ Stage 3.26 formalizes the current parity boundary; later stage numbers remain su
 3. Generate runtime `resources/data/hero_meta.json` with 128 hero models. Bex values come from the already-pinned 7.42a catalogue; no upstream refresh or gameplay-patch lock change is made.
 4. Preserve all eight Bex-owned catalogue ability profiles as `abilityDraftAvailability: unknown`, `review.status: unreviewed`, and empty functional tags.
 5. Inventory Q/W/E/R, the innate, Engorge, Tendril from Beyond, and the Stop Shriek helper separately. Engorge remains an R-associated sub-ability; Stop Shriek is not a normal Q/W/E/R pick; Tendril's Scepter association does not establish Ability Draft availability.
-6. Keep `resources/data/ability_tags.json` at 513 ability records and `resources/model/class_names.json` at 513 classifier labels. No Bex ML recognition claim is made.
+6. Keep `resources/data/ability_tags.json` at 513 ability records and `resources/model/class_names.json` at its existing 528 classifier labels. No Bex ML recognition claim is made.
 
 **Tests and acceptance:**
 

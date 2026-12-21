@@ -582,4 +582,64 @@ export const HERO_MODEL_MECHANIC_FACTS = [
       "Silent as the Grave affects Visage and his Familiars. On attacking or casting, the movement-speed and flying-movement buff is lost and Visage and his Familiars gain 10% bonus attack damage for 2 seconds; talent-modified values differ. Patch 7.42a cooldown is 45.5 - 0.5 per Visage hero level. Aghanim's Scepter adds invisibility. The post-flight attack-damage transition is documented here but is not modeled as an independently matched trigger because the current fact schema does not identify this specific status-removal event. Ability Draft availability is unknown.",
     evidence: reviewedVisageSilentAsTheGraveEvidence(),
   },
+
+  {
+    id: 'bex:mouth-of-madness:enemy-spell-damage',
+    source: {
+      kind: 'hero_innate',
+      name: 'bex_madness',
+      heroName: 'bex',
+    },
+    patch: { verifiedFrom: '7.42a' },
+    abilityDraftAvailability: 'available',
+    trigger: {
+      event: 'damage_dealt',
+      sourceAttribution: 'ability_owner',
+      damageEventFilter: {
+        sourceAttribution: 'ability_owner',
+        damageMechanisms: ['direct', 'periodic'],
+        targetTeams: ['enemy'],
+      },
+    },
+    target: { team: 'self', scope: 'self', unitTypes: ['hero'] },
+    effects: [
+      {
+        kind: 'resource_change',
+        target: { team: 'self', scope: 'self', unitTypes: ['hero'] },
+        resourceName: 'madness',
+        resourceOperation: 'generates',
+        notes:
+          'Qualifying enemy spell-damage events generate Madness for the Bex model. The numeric gain per event and any stack cap are intentionally omitted because the available reports conflict and the direct reproduction lacks a retained match/build trace.',
+      },
+    ],
+    conditions: [{ kind: 'hero_model', heroName: 'bex', state: 'required' }],
+    notes:
+      'Model-owned Mouth of Madness behavior. The fact records the observed owner-attributed direct/periodic enemy spell-damage event family only; it does not claim that every spell, damage-over-time source, aura, channel, item proc, or controlled-unit event qualifies. Sand Storm remains a community lead pending independent reproduction.',
+    evidence: {
+      state: 'needs_reproduction',
+      confidence: 'medium',
+      sources: [
+        {
+          sourceType: 'official_game_data',
+          url: 'https://www.dota2.com/bex',
+          reviewedAt: '2026-12-21',
+          notes:
+            "Valve identifies Mouth of Madness as Bex & Bogg's innate. This source establishes innate identity, not the detailed Ability Draft damage-event trigger.",
+        },
+        {
+          sourceType: 'secondary_reference',
+          url: 'https://dotafury.gg/en/heroes/bex-bogg',
+          reviewedAt: '2026-12-21',
+          notes:
+            'The reference exposes an Ability Draft SPELL DAMAGE MADNESS parameter. Its numeric value is deliberately not copied into this fact because community reports and the reference do not agree on the live stack gain.',
+        },
+        {
+          sourceType: 'internal_note',
+          reviewedAt: '2026-12-21',
+          notes:
+            'User-supplied first-hand Ability Draft observation: selecting the Bex model and using non-native Kunkka Torrent applied Madness. The exact client build and match ID were not retained, so this is not promoted to a verified reproduced_test evidence state.',
+        },
+      ],
+    },
+  },
 ] satisfies readonly MechanicalFact[]

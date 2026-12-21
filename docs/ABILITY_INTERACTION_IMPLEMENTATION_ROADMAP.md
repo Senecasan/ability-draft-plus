@@ -6,6 +6,8 @@
 **Stage 3.25 base:** 3e4bca9018e5633e63725c9eed208ead34518637  
 **Current implementation PR:** [#14 — Typed Parity Contracts & Evidence Trace](https://github.com/Senecasan/ability-draft-plus/pull/14)  
 **Current roster onboarding PR:** [#15 — Bex Runtime Roster Metadata](https://github.com/Senecasan/ability-draft-plus/pull/15)  
+**Bex Ability Draft database/recognition readiness:** [#16 — Bex Ability Draft DB & recognition gates](https://github.com/Senecasan/ability-draft-plus/pull/16)  
+**Bex canonical mechanic fact:** [#17 — Bex Mouth of Madness fact](https://github.com/Senecasan/ability-draft-plus/pull/17)  
 **Previous stage PR:** [#13 — Canonical Interaction Shadow Diagnostics](https://github.com/Senecasan/ability-draft-plus/pull/13)  
 **Conceptual specification:** [ABILITY_INTERACTION_SYSTEM_DESIGN.md](ABILITY_INTERACTION_SYSTEM_DESIGN.md)
 
@@ -292,6 +294,24 @@ For every new fact:
 7. Keep unreviewed dimensions unknown; do not copy defaults from neighboring abilities.
 
 Keep research leads separate from the shipped runtime dataset. Community and statistics sources can prioritize investigation but cannot promote mechanics to verified automatically.
+
+#### Stage 7.4a — Bex canonical Mouth of Madness fact
+
+**Status:** implementation is on [PR #17](https://github.com/Senecasan/ability-draft-plus/pull/17), stacked on Stage 3.27b / PR #16 and still Draft.
+
+**Included:**
+
+1. Add the Bex hero-innate fact **bex:mouth-of-madness:enemy-spell-damage** to the canonical hero-model facts and generated mechanic-fact dataset.
+2. Model the listener as a damage-dealt event, attributed to the ability owner, with direct/periodic enemy damage filters. Record the effect as resource change for Madness with operation generates.
+3. Keep the interaction's Ability Draft availability available for the observed Bex model use, but retain evidence as needs-reproduction / medium because the user-supplied Kunkka Torrent reproduction has no retained match ID or client build.
+4. Keep numeric Madness gained per event and any maximum stack count unknown. DotaFury's parameter and conflicting community reports are not normalized into a guessed magnitude.
+5. Exercise the canonical matcher with generated Kunkka Torrent and Sand King Sand Storm damage facts plus a synthetic direct-damage contract fixture. Sand Storm is not promoted beyond a community reproduction lead by this test.
+6. Cover negative cases (non-damage spell, friendly target, wrong source attribution and unsupported damage mechanism), hero-model lookup, evidence validation and generated manifest counts.
+
+**Evidence boundary:** Valve's [Bex page](https://www.dota2.com/bex) establishes the innate identity; [DotaFury's Bex reference](https://dotafury.gg/en/heroes/bex-bogg) exposes an Ability Draft Madness parameter but does not settle its current numeric behavior. The canonical matcher downgrades this fact to possible; this remains diagnostic-only data, not a score, ranking, UI, overlay or legacy-engine behavior change.
+
+**Out of scope:** ability tags, classifier data/weights, model templates, QWER database metadata, score/rank/candidate selection, player-facing presentation, legacy INNATE_RULES behavior and runtime promotion.
+
 
 ### 7.5 Plan graph and team-context expansion
 

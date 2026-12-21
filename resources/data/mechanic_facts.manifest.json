@@ -4,7 +4,7 @@
   "generatedFrom": "src/core/domain/innate-ability-mechanics.ts + src/core/domain/hero-model-mechanic-facts.ts",
   "abilityCount": 99,
   "abilityDraftAbilityCount": 96,
-  "factCount": 123,
+  "factCount": 124,
   "verifiedPatches": [
     "7.42a"
   ],
@@ -16,7 +16,7 @@
     "publishedAt": "2026-11-24"
   },
   "heroModelFactsIncluded": true,
-  "heroModelFactCount": 10,
-  "heroModelCount": 8,
-  "notes": "This dataset combines adapted ability mechanics with separately reviewed hero-model innate/adaptation facts. A nonzero hero-model count is partial coverage, not a complete hero roster."
+  "heroModelFactCount": 11,
+  "heroModelCount": 9,
+  "notes": "This dataset combines adapted ability mechanics with curated hero-model innate/adaptation facts; each fact carries its own evidence state. A nonzero hero-model count is partial coverage, not a complete hero roster."
 }

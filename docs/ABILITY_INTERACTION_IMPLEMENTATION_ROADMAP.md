@@ -1,7 +1,7 @@
 # Ability Interaction System — Implementation Roadmap
 
 **Document type:** Living implementation guide and development decision record  
-**Last updated:** 2026-12-20  
+**Last updated:** 2026-12-21  
 **Code baseline:** 85a48b70422740ec29c5acab2145c2fa826f1be5  
 **Baseline branch:** work/stage-324-resource-cooldown-matching  
 **Current implementation PR:** [#13 — Canonical Interaction Shadow Diagnostics](https://github.com/Senecasan/ability-draft-plus/pull/13)  
@@ -37,7 +37,7 @@ As of 2026-12-20:
 | Stage 3.25 latest code commit | f7f007bb1e79328cdec9d7cadd735efa930d58ef |
 | PR | [#13](https://github.com/Senecasan/ability-draft-plus/pull/13), open, Draft, mergeable; stacked on Stage 3.24 / PR #12 |
 | Stage 3.24 CI | Run #50622406479 and documentation follow-up #50632099553: quality and build jobs passed |
-| Stage 3.25 CI | Run #50652910644 / run number 1178: quality, data audits, unit tests, app build and E2E passed; Windows installer packaging was in progress at last check |
+| Stage 3.25 CI | Run [#50652910644](https://github.com/Senecasan/ability-draft-plus/actions/runs/50652910644) / run 1178: quality and build jobs passed, including typecheck, lint, format, all data audits, unit tests, app build, E2E and Windows installer packaging |
 | main | Unchanged; no merge or runtime promotion |
 
 Stages 3.14–3.24 have been developed as a stacked PR sequence. The active sequence includes PRs #1–#3 and #5–#12; PR #4 is a superseded/closed Stage 3.17 attempt. These PRs have not been merged into main. Always inspect the live GitHub state before making a merge or restack decision.
@@ -168,7 +168,7 @@ Stages 3.20–3.23 create an evidence pipeline, but no real-match parity claim s
 
 ## 6. Stage 3.25 — Canonical Interaction Shadow Diagnostics
 
-**Status:** implementation is complete on [PR #13](https://github.com/Senecasan/ability-draft-plus/pull/13), open as Draft and mergeable. On code commit `f7f007bb1e79328cdec9d7cadd735efa930d58ef`, CI run [#50652910644](https://github.com/Senecasan/ability-draft-plus/actions/runs/50652910644) / run 1178 passed the quality job, data audits, unit tests, app build and E2E. Windows installer packaging was still running at the last verification.
+**Status:** implementation is complete on [PR #13](https://github.com/Senecasan/ability-draft-plus/pull/13), open as Draft and mergeable. On code commit `f7f007bb1e79328cdec9d7cadd735efa930d58ef`, CI run [#50652910644](https://github.com/Senecasan/ability-draft-plus/actions/runs/50652910644) / run 1178 passed both quality and build jobs, including typecheck, lint, format, data audits, unit tests, app build, E2E and Windows installer packaging.
 
 ### Scope implemented on the branch
 

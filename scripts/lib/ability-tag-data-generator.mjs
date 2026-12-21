@@ -272,6 +272,18 @@ function validateHeroSeed(heroMeta, vocabularies) {
     }
   }
 }
+function applyHeroRuntimeAdditions(heroMeta, additions) {
+  assertRecord(additions, 'hero_meta.runtime_additions.json')
+  assertOnlyKeys(additions, new Set(['schemaVersion', 'entries']), 'hero_meta.runtime_additions.json')
+  if (additions.schemaVersion !== 1) fail('hero_meta.runtime_additions.json.schemaVersion must equal 1')
+  assertRecord(additions.entries, 'hero_meta.runtime_additions.json.entries')
+  for (const [name, entry] of Object.entries(additions.entries)) {
+    if (!/^[a-z0-9_]+$/.test(name)) fail('Invalid runtime hero identifier: ' + name)
+    if (Object.hasOwn(heroMeta, name)) fail('Runtime hero addition already exists in migrated seed: ' + name)
+    assertRecord(entry, 'hero_meta.runtime_additions.json.entries.' + name)
+    heroMeta[name] = cloneJson(entry)
+  }
+}
 function applyAbilityOverrides(dataset, manifest, vocabularies, heroNames) {
   validateOverrideManifest(manifest, 'tag_overrides.json')
   const allowedTags = new Set(vocabularies.abilityTags)
@@ -314,6 +326,7 @@ function applyHeroOverrides(heroMeta, manifest, vocabularies) {
 export function generateAbilityTagData({
   abilitySeed,
   heroMetaSeed,
+  heroMetaRuntimeAdditions = { schemaVersion: 1, entries: {} },
   abilityOverrides,
   heroTagOverrides,
   vocabularies,
@@ -321,6 +334,7 @@ export function generateAbilityTagData({
   assertRecord(vocabularies, 'vocabularies')
   const abilityData = cloneJson(abilitySeed)
   const heroMeta = cloneJson(heroMetaSeed)
+  applyHeroRuntimeAdditions(heroMeta, heroMetaRuntimeAdditions)
   validateAbilitySeed(abilityData, vocabularies)
   validateHeroSeed(heroMeta, vocabularies)
   applyHeroOverrides(heroMeta, heroTagOverrides, vocabularies)

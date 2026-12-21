@@ -1,6 +1,8 @@
 // @DEV-GUIDE: Deterministic, baseline-preserving replacement for the missing
-// sibling build_ability_tags.py. The migrated seed snapshots retain the
-// existing reviewed output; explicit deltas are applied only after validation.
+// sibling build_ability_tags.py. Migrated seeds retain historical curation;
+// explicit deltas and separately sourced runtime-only hero additions are
+// validated before they affect generated runtime data. Keep new runtime models
+// out of migrated seeds so shadow-profile provenance remains unreviewed.
 // Raw dotaconstants, Liquipedia source lists, and the original LLM pass are not
 // reconstructed here and must not be implied by this transitional generator.
 

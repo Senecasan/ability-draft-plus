@@ -453,6 +453,22 @@ function getDiagnosticDirection(match: MechanicFactMatch): MechanicShadowDiagnos
   return 'unknown'
 }
 
+function getRequiredProvenanceFailure(
+  match: MechanicFactMatch,
+  contract: MechanicInteractionParityContractRow,
+): 'fact_provenance_missing' | 'damage_mechanism_unknown' | undefined {
+  if (
+    contract.requiredProvenance.includes('fact_ids') &&
+    (!match.sourceFactId.trim() || !match.candidateFactId.trim())
+  ) {
+    return 'fact_provenance_missing'
+  }
+  if (contract.requiredProvenance.includes('damage_mechanism') && !match.damageMechanism) {
+    return 'damage_mechanism_unknown'
+  }
+  return undefined
+}
+
 function classifyDiagnosticMatch(
   match: MechanicFactMatch,
   composition: MechanicDraftContextPlanResult,
@@ -467,16 +483,6 @@ function classifyDiagnosticMatch(
   if (contract.patchRequirement === 'known' && composition.contextCompleteness.patch !== 'known') {
     return { classification: 'not_comparable', reason: 'current_patch_unknown' }
   }
-  if (
-    contract.requiredProvenance.includes('fact_ids') &&
-    (!match.sourceFactId.trim() || !match.candidateFactId.trim())
-  ) {
-    return { classification: 'not_comparable', reason: 'fact_provenance_missing' }
-  }
-  if (contract.requiredProvenance.includes('damage_mechanism') && !match.damageMechanism) {
-    return { classification: 'not_comparable', reason: 'damage_mechanism_unknown' }
-  }
-
   const sourceRole = match.sourceOwnerRole ?? 'unknown'
   const candidateRole = match.candidateOwnerRole ?? 'unknown'
   const direction = getDiagnosticDirection(match)
@@ -500,6 +506,10 @@ function classifyDiagnosticMatch(
       return { classification: 'excluded', reason: 'candidate_owner_role_mismatch' }
     }
     if (contract.requiredSourceOwnerRoles.includes('self') && sourceRole === 'teammate') {
+      const provenanceFailure = getRequiredProvenanceFailure(match, contract)
+      if (provenanceFailure) {
+        return { classification: 'not_comparable', reason: provenanceFailure }
+      }
       return { classification: 'canonical_only' }
     }
     if (!roleIsKnown(sourceRole)) {
@@ -507,6 +517,10 @@ function classifyDiagnosticMatch(
     }
     if (!contract.requiredSourceOwnerRoles.includes(sourceRole)) {
       return { classification: 'excluded', reason: 'source_owner_role_mismatch' }
+    }
+    const provenanceFailure = getRequiredProvenanceFailure(match, contract)
+    if (provenanceFailure) {
+      return { classification: 'not_comparable', reason: provenanceFailure }
     }
     return { classification: 'legacy_comparable' }
   }
@@ -523,6 +537,10 @@ function classifyDiagnosticMatch(
     ) {
       return { classification: 'excluded', reason: 'owner_identity_mismatch' }
     }
+    const provenanceFailure = getRequiredProvenanceFailure(match, contract)
+    if (provenanceFailure) {
+      return { classification: 'not_comparable', reason: provenanceFailure }
+    }
     return { classification: 'canonical_only' }
   }
 
@@ -537,6 +555,10 @@ function classifyDiagnosticMatch(
   }
   if (actorRoleKey(sourceRole) !== actorRoleKey(candidateRole)) {
     return { classification: 'excluded', reason: 'owner_identity_mismatch' }
+  }
+  const provenanceFailure = getRequiredProvenanceFailure(match, contract)
+  if (provenanceFailure) {
+    return { classification: 'not_comparable', reason: provenanceFailure }
   }
   return { classification: 'canonical_only' }
 }

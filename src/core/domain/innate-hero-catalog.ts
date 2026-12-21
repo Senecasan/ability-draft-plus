@@ -812,11 +812,7 @@ export const PENDING_INNATE_HERO_PROFILES: readonly InnateHeroProfile[] = [
       'bex_shriek',
       'bex_howling_mass',
     ],
-    blockingArtifacts: [
-      'ability_classifier',
-      'ability_tags',
-      'hero_model_templates',
-    ],
+    blockingArtifacts: ['ability_classifier', 'ability_tags', 'hero_model_templates'],
     evidence:
       'https://www.dota2.com/bex — Valve identifies Mouth of Madness as Bex & Bogg’s innate. ' +
       'https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability_draft_updates_in_last_patch/ — December 10 community report says Bex & Bogg and its draftable abilities entered Ability Draft. ' +

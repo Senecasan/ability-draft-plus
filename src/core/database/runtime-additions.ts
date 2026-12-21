@@ -62,11 +62,7 @@ function nonEmptyString(value: unknown, label: string): string {
 /** Parse the source-controlled runtime-only hero/ability DB additions manifest. */
 export function parseRuntimeDatabaseAdditions(value: unknown): RuntimeDatabaseAdditions {
   const root = record(value, 'runtime database additions')
-  onlyKeys(
-    root,
-    ['schemaVersion', 'heroes', 'abilities', 'evidence'],
-    'runtime database additions',
-  )
+  onlyKeys(root, ['schemaVersion', 'heroes', 'abilities', 'evidence'], 'runtime database additions')
   if (root.schemaVersion !== 1) {
     throw new Error('runtime database additions.schemaVersion must equal 1')
   }
@@ -158,9 +154,7 @@ export function parseRuntimeDatabaseAdditions(value: unknown): RuntimeDatabaseAd
     throw new Error('evidence.officialCatalogueUrl must reference Valve’s Bex catalogue')
   }
   if (
-    !abilityDraftReportUrl.startsWith(
-      'https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/',
-    )
+    !abilityDraftReportUrl.startsWith('https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/')
   ) {
     throw new Error('evidence.abilityDraftReportUrl must reference the dated Ability Draft report')
   }
@@ -178,8 +172,7 @@ export function parseRuntimeDatabaseAdditions(value: unknown): RuntimeDatabaseAd
   if (
     bexSlots.length !== 4 ||
     (Object.entries(expectedBexSlots) as [RuntimeAbilityDraftSlot, string][]).some(
-      ([slot, name]) =>
-        !bexSlots.some((ability) => ability.slot === slot && ability.name === name),
+      ([slot, name]) => !bexSlots.some((ability) => ability.slot === slot && ability.name === name),
     )
   ) {
     throw new Error(

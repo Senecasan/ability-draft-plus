@@ -464,10 +464,7 @@ function classifyDiagnosticMatch(
   ) {
     return { classification: 'excluded', reason: 'explanatory_only' }
   }
-  if (
-    contract.patchRequirement === 'known' &&
-    composition.contextCompleteness.patch !== 'known'
-  ) {
+  if (contract.patchRequirement === 'known' && composition.contextCompleteness.patch !== 'known') {
     return { classification: 'not_comparable', reason: 'current_patch_unknown' }
   }
   if (
@@ -476,10 +473,7 @@ function classifyDiagnosticMatch(
   ) {
     return { classification: 'not_comparable', reason: 'fact_provenance_missing' }
   }
-  if (
-    contract.requiredProvenance.includes('damage_mechanism') &&
-    !match.damageMechanism
-  ) {
+  if (contract.requiredProvenance.includes('damage_mechanism') && !match.damageMechanism) {
     return { classification: 'not_comparable', reason: 'damage_mechanism_unknown' }
   }
 
@@ -505,10 +499,7 @@ function classifyDiagnosticMatch(
     if (!contract.requiredCandidateOwnerRoles.includes(candidateRole)) {
       return { classification: 'excluded', reason: 'candidate_owner_role_mismatch' }
     }
-    if (
-      contract.requiredSourceOwnerRoles.includes('self') &&
-      sourceRole === 'teammate'
-    ) {
+    if (contract.requiredSourceOwnerRoles.includes('self') && sourceRole === 'teammate') {
       return { classification: 'canonical_only' }
     }
     if (!roleIsKnown(sourceRole)) {
@@ -528,8 +519,7 @@ function classifyDiagnosticMatch(
     }
     if (
       (roleIsKnown(sourceRole) && !contract.requiredSourceOwnerRoles.includes(sourceRole)) ||
-      (roleIsKnown(candidateRole) &&
-        !contract.requiredCandidateOwnerRoles.includes(candidateRole))
+      (roleIsKnown(candidateRole) && !contract.requiredCandidateOwnerRoles.includes(candidateRole))
     ) {
       return { classification: 'excluded', reason: 'owner_identity_mismatch' }
     }
@@ -759,7 +749,6 @@ function buildMechanicMatcherDiagnostics(
   }
 }
 
-
 function getComparableLegacyFamilies(): MechanicShadowDiscrepancyFamily[] {
   const families = new Set<MechanicShadowDiscrepancyFamily>()
   for (const contract of Object.values(MECHANIC_INTERACTION_PARITY_CONTRACT)) {
@@ -798,11 +787,7 @@ function buildComparableEdgeAudit(
       const edge = canonicalEdge ?? legacyEdge
       if (!edge) continue
       const state: MechanicShadowComparableEdgeAuditState =
-        legacyEdge && canonicalEdge
-          ? 'agreed'
-          : canonicalEdge
-            ? 'canonical_only'
-            : 'legacy_only'
+        legacyEdge && canonicalEdge ? 'agreed' : canonicalEdge ? 'canonical_only' : 'legacy_only'
       const canonicalMatches = [...(canonicalEdge?.canonicalMatches ?? [])].sort((left, right) =>
         left.id.localeCompare(right.id),
       )
@@ -815,8 +800,9 @@ function buildComparableEdgeAudit(
       const roleValues = (
         values: readonly (MechanicFactOwnerRole | undefined)[],
       ): MechanicShadowDiagnosticOwnerRole[] =>
-        sortedUniqueStrings(values.map((role) => role ?? 'unknown')) as
-          MechanicShadowDiagnosticOwnerRole[]
+        sortedUniqueStrings(
+          values.map((role) => role ?? 'unknown'),
+        ) as MechanicShadowDiagnosticOwnerRole[]
 
       entries.push({
         family,
@@ -1037,12 +1023,7 @@ export function buildMechanicShadowComparison(
     if (family === 'ability_interaction') {
       const detail = match.damageMechanism
       if (!detail) continue
-      const key = edgeKey(
-        family,
-        match.sourceAbilityName,
-        match.candidateAbilityName,
-        detail,
-      )
+      const key = edgeKey(family, match.sourceAbilityName, match.candidateAbilityName, detail)
       addEdge(canonicalPairEdges, key, {
         family,
         sourceAbilityName: match.sourceAbilityName,

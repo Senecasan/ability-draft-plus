@@ -181,7 +181,7 @@ describe('createMechanicFactsService', () => {
     expect(service.dataset).toMatchObject({
       heroModelFactsAvailable: true,
       heroModelFactCount: HERO_MODEL_MECHANIC_FACTS.length,
-      heroModelCount: 8,
+      heroModelCount: 9,
     })
     expect(service.lookup.getCurrentPatch?.()).toBeNull()
 

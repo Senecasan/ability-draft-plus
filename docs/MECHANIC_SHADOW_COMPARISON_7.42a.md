@@ -1,9 +1,9 @@
 # Mechanic shadow comparison — 7.42a
 
-**Status:** Stage 3.26 implementation in progress; diagnostic-only; GitHub Actions validation pending.  
+**Status:** Stage 3.26 implementation complete; diagnostic-only; GitHub Actions quality and build jobs passed.  
 **Last reviewed:** 2026-12-21  
 **Current implementation:** [PR #14 — Typed Parity Contracts & Evidence Trace](https://github.com/Senecasan/ability-draft-plus/pull/14), stacked on [PR #13 — Canonical Interaction Shadow Diagnostics](https://github.com/Senecasan/ability-draft-plus/pull/13)  
-**Stage 3.26 code commit:** `2ea599e065743926faed23e0a84a60b00349c931`  
+**Stage 3.26 validated code commit:** `bff1fd13508fcceff3c44bb0c30aa1b2ae8b0f2f`  
 **Canonical schema:** `MECHANIC_FACT_SCHEMA_VERSION = 1`  
 **Shadow report schema:** `MECHANIC_SHADOW_COMPARISON_SCHEMA_VERSION = 5`
 
@@ -124,7 +124,7 @@ Stage 3.26 now formalizes the existing comparator contract and exposes a bounded
 
 The added tests cover exhaustive contract keys and the four existing counterpart mappings, agreed legacy/canonical evidence, canonical-only and legacy-only audit states, provenance aggregation across multiple fact pairs, weakest confidence, missing canonical provenance, and aggregate-before-truncation behavior. Existing FP/FN fixture counts remain the compatibility baseline.
 
-Stage 3.26 remains diagnostic-only. It does not add a legacy comparator without a real counterpart, player-facing output, score/rank changes, or runtime cut-over. PR #14 is open as Draft; GitHub Actions validation is pending for its current head.
+Stage 3.26 remains diagnostic-only. It does not add a legacy comparator without a real counterpart, player-facing output, score/rank changes, or runtime cut-over. PR #14 is open as Draft. GitHub Actions run [#50725016265](https://github.com/Senecasan/ability-draft-plus/actions/runs/50725016265) / run 1190 passed both quality and build jobs, including typecheck, lint, formatting, all data audits, unit tests, app build, E2E, Windows installer packaging, and artifact upload. The run uploaded `windows-installer` (artifact ID `17406647052`, 479,396,685 bytes) and `npm-security-audit`.
 
 ## Independent evaluation
 

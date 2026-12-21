@@ -14,7 +14,7 @@ import type {
 } from './mechanic-fact-matcher'
 import type { MechanicPlanDirection } from './mechanic-plan-composer'
 
-export const MECHANIC_SHADOW_COMPARISON_SCHEMA_VERSION = 4 as const
+export const MECHANIC_SHADOW_COMPARISON_SCHEMA_VERSION = 5 as const
 
 export type MechanicShadowComparisonState = 'comparable' | 'partial' | 'not_comparable'
 export type MechanicShadowDiscrepancyDirection = 'canonical_only' | 'legacy_only'
@@ -62,6 +62,49 @@ export interface MechanicShadowComparisonSummary {
   excludedSemanticEdgeCount: number
 }
 
+export type MechanicShadowComparableEdgeAuditState = 'agreed' | 'canonical_only' | 'legacy_only'
+
+export interface MechanicShadowComparableEdgeAuditSummary {
+  edgeCount: number
+  agreedEdgeCount: number
+  canonicalOnlyEdgeCount: number
+  legacyOnlyEdgeCount: number
+  edgesTruncated: boolean
+}
+
+export interface MechanicShadowComparableEdgeAuditEntry {
+  family: MechanicShadowDiscrepancyFamily
+  state: MechanicShadowComparableEdgeAuditState
+  sourceAbilityName: string
+  candidateAbilityName: string
+  comparisonDetail?: string
+  legacyMatchIds: readonly string[]
+  canonicalMatchIds: readonly string[]
+  canonicalEvidence: {
+    matcherKinds: readonly MechanicInteractionKind[]
+    sourceFactIds: readonly string[]
+    candidateFactIds: readonly string[]
+    sourceAbilityIds: readonly string[]
+    candidateAbilityIds: readonly string[]
+    sourceOwnerIds: readonly string[]
+    candidateOwnerIds: readonly string[]
+    sourceOwnerRoles: readonly MechanicShadowDiagnosticOwnerRole[]
+    candidateOwnerRoles: readonly MechanicShadowDiagnosticOwnerRole[]
+    conditions: readonly MechanicCondition[]
+    evidenceUrls: readonly string[]
+    weakestConfidence?: MechanicMatchConfidence
+  }
+  /** Legacy comparison records do not carry typed fact/condition/evidence metadata. */
+  legacyFieldAvailability: {
+    sourceFactIds: 'unavailable'
+    candidateFactIds: 'unavailable'
+    conditions: 'unavailable'
+    evidenceUrls: 'unavailable'
+    ownerIds: 'unavailable'
+    ownerRoles: 'membership_only' | 'not_emitted'
+  }
+}
+
 export interface MechanicShadowComparisonReport {
   schemaVersion: typeof MECHANIC_SHADOW_COMPARISON_SCHEMA_VERSION
   state: MechanicShadowComparisonState
@@ -70,6 +113,8 @@ export interface MechanicShadowComparisonReport {
   contextCompleteness: DraftContextCompleteness
   summary: MechanicShadowComparisonSummary
   matcherDiagnostics: MechanicShadowMatcherDiagnostics
+  comparableEdgeAuditSummary: MechanicShadowComparableEdgeAuditSummary
+  comparableEdgeAudit: readonly MechanicShadowComparableEdgeAuditEntry[]
   discrepancies: readonly MechanicShadowDiscrepancy[]
 }
 
@@ -147,7 +192,118 @@ export interface BuildMechanicShadowComparisonInput {
   maxDiscrepancies?: number
   /** Maximum local canonical-only examples retained in the diagnostic report. */
   maxCanonicalOnlyExamples?: number
+  /** Maximum comparable legacy/canonical edges retained in the local audit. */
+  maxComparableEdgeAudit?: number
 }
+
+export type MechanicShadowParityProvenanceRequirement =
+  | 'fact_ids'
+  | 'same_owner_identity'
+  | 'damage_mechanism'
+
+export interface MechanicInteractionParityContractRow {
+  matcherSupport: 'supported' | 'unsupported'
+  legacyFamily: MechanicShadowDiscrepancyFamily | null
+  acceptedDirection: 'draft_to_pool' | 'actor_local'
+  requiredSourceOwnerRoles: readonly MechanicShadowDiagnosticOwnerRole[]
+  requiredCandidateOwnerRoles: readonly MechanicShadowDiagnosticOwnerRole[]
+  patchRequirement: 'known'
+  requiredProvenance: readonly MechanicShadowParityProvenanceRequirement[]
+  nonLegacyTreatment: 'not_applicable' | 'canonical_only' | 'canonical_only_or_explanatory'
+  explanatoryOnlyTreatment: 'exclude'
+}
+
+/** Exhaustive compatibility contract for every canonical matcher kind. */
+export const MECHANIC_INTERACTION_PARITY_CONTRACT = {
+  status_follow_up: {
+    matcherSupport: 'supported',
+    legacyFamily: 'statusFollowup',
+    acceptedDirection: 'draft_to_pool',
+    requiredSourceOwnerRoles: ['self'],
+    requiredCandidateOwnerRoles: ['candidate'],
+    patchRequirement: 'known',
+    requiredProvenance: ['fact_ids'],
+    nonLegacyTreatment: 'not_applicable',
+    explanatoryOnlyTreatment: 'exclude',
+  },
+  dispel_counter: {
+    matcherSupport: 'supported',
+    legacyFamily: 'statusCounter',
+    acceptedDirection: 'draft_to_pool',
+    requiredSourceOwnerRoles: ['opponent'],
+    requiredCandidateOwnerRoles: ['candidate'],
+    patchRequirement: 'known',
+    requiredProvenance: ['fact_ids'],
+    nonLegacyTreatment: 'not_applicable',
+    explanatoryOnlyTreatment: 'exclude',
+  },
+  unit_recipient: {
+    matcherSupport: 'supported',
+    legacyFamily: 'controlledUnits',
+    acceptedDirection: 'draft_to_pool',
+    requiredSourceOwnerRoles: ['self'],
+    requiredCandidateOwnerRoles: ['candidate'],
+    patchRequirement: 'known',
+    requiredProvenance: ['fact_ids'],
+    nonLegacyTreatment: 'not_applicable',
+    explanatoryOnlyTreatment: 'exclude',
+  },
+  ability_dependency: {
+    matcherSupport: 'supported',
+    legacyFamily: null,
+    acceptedDirection: 'actor_local',
+    requiredSourceOwnerRoles: ['self', 'candidate'],
+    requiredCandidateOwnerRoles: ['self', 'candidate'],
+    patchRequirement: 'known',
+    requiredProvenance: ['fact_ids', 'same_owner_identity'],
+    nonLegacyTreatment: 'canonical_only_or_explanatory',
+    explanatoryOnlyTreatment: 'exclude',
+  },
+  event_reaction: {
+    matcherSupport: 'supported',
+    legacyFamily: 'ability_interaction',
+    acceptedDirection: 'draft_to_pool',
+    requiredSourceOwnerRoles: ['self'],
+    requiredCandidateOwnerRoles: ['candidate'],
+    patchRequirement: 'known',
+    requiredProvenance: ['fact_ids', 'damage_mechanism'],
+    nonLegacyTreatment: 'not_applicable',
+    explanatoryOnlyTreatment: 'exclude',
+  },
+  resource_interaction: {
+    matcherSupport: 'supported',
+    legacyFamily: null,
+    acceptedDirection: 'actor_local',
+    requiredSourceOwnerRoles: ['self', 'candidate'],
+    requiredCandidateOwnerRoles: ['self', 'candidate'],
+    patchRequirement: 'known',
+    requiredProvenance: ['fact_ids', 'same_owner_identity'],
+    nonLegacyTreatment: 'canonical_only',
+    explanatoryOnlyTreatment: 'exclude',
+  },
+  ability_grant: {
+    matcherSupport: 'supported',
+    legacyFamily: null,
+    acceptedDirection: 'actor_local',
+    requiredSourceOwnerRoles: ['self', 'candidate'],
+    requiredCandidateOwnerRoles: ['self', 'candidate'],
+    patchRequirement: 'known',
+    requiredProvenance: ['fact_ids', 'same_owner_identity'],
+    nonLegacyTreatment: 'canonical_only',
+    explanatoryOnlyTreatment: 'exclude',
+  },
+  cooldown_interaction: {
+    matcherSupport: 'supported',
+    legacyFamily: null,
+    acceptedDirection: 'actor_local',
+    requiredSourceOwnerRoles: ['self', 'candidate'],
+    requiredCandidateOwnerRoles: ['self', 'candidate'],
+    patchRequirement: 'known',
+    requiredProvenance: ['fact_ids', 'same_owner_identity'],
+    nonLegacyTreatment: 'canonical_only',
+    explanatoryOnlyTreatment: 'exclude',
+  },
+} satisfies Record<MechanicInteractionKind, MechanicInteractionParityContractRow>
 
 interface EdgeRecord {
   family: MechanicShadowDiscrepancyFamily
@@ -155,25 +311,8 @@ interface EdgeRecord {
   candidateAbilityName: string
   matchIds: string[]
   confidence?: string
-}
-
-const LEGACY_PLAN_TO_CANONICAL: Partial<
-  Record<DraftPlanKind, Exclude<DraftPlanKind, 'attackCarry'>>
-> = {
-  controlledUnits: 'controlledUnits',
-  statusFollowup: 'statusFollowup',
-  statusCounter: 'statusCounter',
-}
-
-const CANONICAL_MATCH_TO_LEGACY: Readonly<
-  Record<
-    'unit_recipient' | 'status_follow_up' | 'dispel_counter',
-    Exclude<DraftPlanKind, 'attackCarry'>
-  >
-> = {
-  unit_recipient: 'controlledUnits',
-  status_follow_up: 'statusFollowup',
-  dispel_counter: 'statusCounter',
+  comparisonDetail?: string
+  canonicalMatches?: MechanicFactMatch[]
 }
 
 function edgeKey(
@@ -188,7 +327,17 @@ function edgeKey(
 function addEdge(edges: Map<string, EdgeRecord>, key: string, edge: EdgeRecord): void {
   const existing = edges.get(key)
   if (existing) {
-    existing.matchIds.push(...edge.matchIds)
+    for (const matchId of edge.matchIds) {
+      if (!existing.matchIds.includes(matchId)) existing.matchIds.push(matchId)
+    }
+    for (const match of edge.canonicalMatches ?? []) {
+      if (!(existing.canonicalMatches ?? []).some((current) => current.id === match.id)) {
+        existing.canonicalMatches = [...(existing.canonicalMatches ?? []), match]
+      }
+    }
+    if (!existing.comparisonDetail && edge.comparisonDetail) {
+      existing.comparisonDetail = edge.comparisonDetail
+    }
     if (
       edge.confidence === 'possible' ||
       (edge.confidence === 'conditional' && existing.confidence === 'verified')
@@ -197,7 +346,11 @@ function addEdge(edges: Map<string, EdgeRecord>, key: string, edge: EdgeRecord):
     }
     return
   }
-  edges.set(key, { ...edge, matchIds: [...edge.matchIds] })
+  edges.set(key, {
+    ...edge,
+    matchIds: [...edge.matchIds],
+    ...(edge.canonicalMatches ? { canonicalMatches: [...edge.canonicalMatches] } : {}),
+  })
 }
 
 function resolveLegacySourceAbilityNames(
@@ -225,20 +378,6 @@ function getCoverageBlockers(
     if (state !== 'known') blockers.push(`context_${section}_${state}`)
   }
   return blockers
-}
-
-const MECHANIC_INTERACTION_KIND_SUPPORT: Record<
-  MechanicInteractionKind,
-  'supported' | 'unsupported'
-> = {
-  status_follow_up: 'supported',
-  dispel_counter: 'supported',
-  unit_recipient: 'supported',
-  ability_dependency: 'supported',
-  event_reaction: 'supported',
-  resource_interaction: 'supported',
-  ability_grant: 'supported',
-  cooldown_interaction: 'supported',
 }
 
 interface DiagnosticClassificationResult {
@@ -315,75 +454,88 @@ function classifyDiagnosticMatch(
   match: MechanicFactMatch,
   composition: MechanicDraftContextPlanResult,
 ): DiagnosticClassificationResult {
-  if (match.numericBonusEligibility === 'explanatory_only') {
+  const contract = MECHANIC_INTERACTION_PARITY_CONTRACT[match.kind]
+  if (
+    contract.explanatoryOnlyTreatment === 'exclude' &&
+    match.numericBonusEligibility === 'explanatory_only'
+  ) {
     return { classification: 'excluded', reason: 'explanatory_only' }
   }
-  if (composition.contextCompleteness.patch !== 'known') {
+  if (
+    contract.patchRequirement === 'known' &&
+    composition.contextCompleteness.patch !== 'known'
+  ) {
     return { classification: 'not_comparable', reason: 'current_patch_unknown' }
+  }
+  if (
+    contract.requiredProvenance.includes('fact_ids') &&
+    (!match.sourceFactId.trim() || !match.candidateFactId.trim())
+  ) {
+    return { classification: 'not_comparable', reason: 'fact_provenance_missing' }
+  }
+  if (
+    contract.requiredProvenance.includes('damage_mechanism') &&
+    !match.damageMechanism
+  ) {
+    return { classification: 'not_comparable', reason: 'damage_mechanism_unknown' }
   }
 
   const sourceRole = match.sourceOwnerRole ?? 'unknown'
   const candidateRole = match.candidateOwnerRole ?? 'unknown'
   const direction = getDiagnosticDirection(match)
-  const legacySourceRole =
-    match.kind === 'dispel_counter'
-      ? 'opponent'
-      : match.kind === 'unit_recipient' ||
-          match.kind === 'status_follow_up' ||
-          match.kind === 'event_reaction'
-        ? 'self'
-        : null
 
-  if (legacySourceRole !== null) {
-    if (direction === 'pool_to_draft') {
-      return { classification: 'not_comparable', reason: 'reverse_plan_orientation' }
-    }
-    if (direction === 'pool_to_pool') {
-      return { classification: 'not_comparable', reason: 'multi_step_plan' }
-    }
-    if (direction === 'unknown') {
-      return { classification: 'not_comparable', reason: 'owner_role_unknown' }
+  if (contract.legacyFamily !== null) {
+    if (contract.acceptedDirection === 'draft_to_pool') {
+      if (direction === 'pool_to_draft') {
+        return { classification: 'not_comparable', reason: 'reverse_plan_orientation' }
+      }
+      if (direction === 'pool_to_pool') {
+        return { classification: 'not_comparable', reason: 'multi_step_plan' }
+      }
+      if (direction === 'unknown') {
+        return { classification: 'not_comparable', reason: 'owner_role_unknown' }
+      }
     }
     if (!roleIsKnown(candidateRole)) {
       return { classification: 'not_comparable', reason: 'candidate_owner_role_unknown' }
     }
-    if (candidateRole !== 'candidate') {
+    if (!contract.requiredCandidateOwnerRoles.includes(candidateRole)) {
       return { classification: 'excluded', reason: 'candidate_owner_role_mismatch' }
     }
-    if (legacySourceRole === 'self' && sourceRole === 'teammate') {
+    if (
+      contract.requiredSourceOwnerRoles.includes('self') &&
+      sourceRole === 'teammate'
+    ) {
       return { classification: 'canonical_only' }
     }
     if (!roleIsKnown(sourceRole)) {
       return { classification: 'not_comparable', reason: 'source_owner_role_unknown' }
     }
-    if (sourceRole !== legacySourceRole) {
+    if (!contract.requiredSourceOwnerRoles.includes(sourceRole)) {
       return { classification: 'excluded', reason: 'source_owner_role_mismatch' }
-    }
-    if (match.kind === 'event_reaction' && !match.damageMechanism) {
-      return { classification: 'not_comparable', reason: 'damage_mechanism_unknown' }
     }
     return { classification: 'legacy_comparable' }
   }
 
-  // Resource, ability-grant, cooldown and non-explanatory dependency matches
-  // are actor-local. Team-side equality alone is never sufficient.
+  // Non-legacy contracts are actor-local; matching owners are required even
+  // when their team-side labels happen to be equal.
   if (match.sourceOwnerId && match.candidateOwnerId) {
     if (match.sourceOwnerId !== match.candidateOwnerId) {
       return { classification: 'excluded', reason: 'owner_identity_mismatch' }
     }
-    if (sourceRole !== 'unknown' && sourceRole !== 'self' && sourceRole !== 'candidate') {
-      return { classification: 'excluded', reason: 'owner_identity_mismatch' }
-    }
-    if (candidateRole !== 'unknown' && candidateRole !== 'self' && candidateRole !== 'candidate') {
+    if (
+      (roleIsKnown(sourceRole) && !contract.requiredSourceOwnerRoles.includes(sourceRole)) ||
+      (roleIsKnown(candidateRole) &&
+        !contract.requiredCandidateOwnerRoles.includes(candidateRole))
+    ) {
       return { classification: 'excluded', reason: 'owner_identity_mismatch' }
     }
     return { classification: 'canonical_only' }
   }
 
-  const allowedActorRoles = new Set<MechanicShadowDiagnosticOwnerRole>(['self', 'candidate'])
   if (
-    (roleIsKnown(sourceRole) && !allowedActorRoles.has(sourceRole)) ||
-    (roleIsKnown(candidateRole) && !allowedActorRoles.has(candidateRole))
+    (roleIsKnown(sourceRole) && !contract.requiredSourceOwnerRoles.includes(sourceRole)) ||
+    (roleIsKnown(candidateRole) && !contract.requiredCandidateOwnerRoles.includes(candidateRole))
   ) {
     return { classification: 'excluded', reason: 'owner_identity_mismatch' }
   }
@@ -433,7 +585,7 @@ function buildMechanicMatcherDiagnostics(
   composition: MechanicDraftContextPlanResult,
   maxExamplesInput?: number,
 ): MechanicShadowMatcherDiagnostics {
-  const kinds = Object.keys(MECHANIC_INTERACTION_KIND_SUPPORT) as MechanicInteractionKind[]
+  const kinds = Object.keys(MECHANIC_INTERACTION_PARITY_CONTRACT) as MechanicInteractionKind[]
   const rawMatchesByKind = new Map<MechanicInteractionKind, Map<string, MechanicFactMatch>>()
   const edgesByKind = new Map<MechanicInteractionKind, Map<string, MutableMatcherDiagnosticEdge>>()
   for (const kind of kinds) {
@@ -528,7 +680,7 @@ function buildMechanicMatcherDiagnostics(
     totalRawUniqueMatchCount += rawMatches.size
     byKind[kind] = {
       kind,
-      support: MECHANIC_INTERACTION_KIND_SUPPORT[kind],
+      support: MECHANIC_INTERACTION_PARITY_CONTRACT[kind].matcherSupport,
       rawUniqueMatchCount: rawMatches.size,
       semanticEdgeCount: edges.length,
       byDirection,
@@ -604,6 +756,143 @@ function buildMechanicMatcherDiagnostics(
   }
 }
 
+
+function getComparableLegacyFamilies(): MechanicShadowDiscrepancyFamily[] {
+  const families = new Set<MechanicShadowDiscrepancyFamily>()
+  for (const contract of Object.values(MECHANIC_INTERACTION_PARITY_CONTRACT)) {
+    if (contract.legacyFamily !== null) families.add(contract.legacyFamily)
+  }
+  return [...families].sort((left, right) => left.localeCompare(right))
+}
+
+function sortedUniqueStrings(values: readonly string[]): string[] {
+  return [...new Set(values)].sort((left, right) => left.localeCompare(right))
+}
+
+function buildComparableEdgeAudit(
+  legacyPlanEdges: ReadonlyMap<string, EdgeRecord>,
+  canonicalPlanEdges: ReadonlyMap<string, EdgeRecord>,
+  legacyPairEdges: ReadonlyMap<string, EdgeRecord>,
+  canonicalPairEdges: ReadonlyMap<string, EdgeRecord>,
+  maxEntriesInput?: number,
+): {
+  summary: MechanicShadowComparableEdgeAuditSummary
+  entries: MechanicShadowComparableEdgeAuditEntry[]
+} {
+  const entries: MechanicShadowComparableEdgeAuditEntry[] = []
+
+  for (const family of getComparableLegacyFamilies()) {
+    const isPairFamily = family === 'ability_interaction'
+    const legacy = isPairFamily ? legacyPairEdges : legacyPlanEdges
+    const canonical = isPairFamily ? canonicalPairEdges : canonicalPlanEdges
+    const legacyForFamily = new Map([...legacy].filter(([, edge]) => edge.family === family))
+    const canonicalForFamily = new Map([...canonical].filter(([, edge]) => edge.family === family))
+    const keys = new Set([...legacyForFamily.keys(), ...canonicalForFamily.keys()])
+
+    for (const key of keys) {
+      const legacyEdge = legacyForFamily.get(key)
+      const canonicalEdge = canonicalForFamily.get(key)
+      const edge = canonicalEdge ?? legacyEdge
+      if (!edge) continue
+      const state: MechanicShadowComparableEdgeAuditState =
+        legacyEdge && canonicalEdge
+          ? 'agreed'
+          : canonicalEdge
+            ? 'canonical_only'
+            : 'legacy_only'
+      const canonicalMatches = [...(canonicalEdge?.canonicalMatches ?? [])].sort((left, right) =>
+        left.id.localeCompare(right.id),
+      )
+      const conditionsByKey = new Map<string, MechanicCondition>()
+      for (const match of canonicalMatches) {
+        for (const condition of match.conditions) {
+          conditionsByKey.set(JSON.stringify(condition), condition)
+        }
+      }
+      const roleValues = (
+        values: readonly (MechanicFactOwnerRole | undefined)[],
+      ): MechanicShadowDiagnosticOwnerRole[] =>
+        sortedUniqueStrings(values.map((role) => role ?? 'unknown')) as
+          MechanicShadowDiagnosticOwnerRole[]
+
+      entries.push({
+        family,
+        state,
+        sourceAbilityName: edge.sourceAbilityName,
+        candidateAbilityName: edge.candidateAbilityName,
+        ...(edge.comparisonDetail ? { comparisonDetail: edge.comparisonDetail } : {}),
+        legacyMatchIds: legacyEdge ? [...legacyEdge.matchIds] : [],
+        canonicalMatchIds: canonicalEdge ? [...canonicalEdge.matchIds] : [],
+        canonicalEvidence: {
+          matcherKinds: sortedUniqueStrings(
+            canonicalMatches.map((match) => match.kind),
+          ) as MechanicInteractionKind[],
+          sourceFactIds: sortedUniqueStrings(canonicalMatches.map((match) => match.sourceFactId)),
+          candidateFactIds: sortedUniqueStrings(
+            canonicalMatches.map((match) => match.candidateFactId),
+          ),
+          sourceAbilityIds: sortedUniqueStrings(
+            canonicalMatches.map((match) => match.sourceAbilityName),
+          ),
+          candidateAbilityIds: sortedUniqueStrings(
+            canonicalMatches.map((match) => match.candidateAbilityName),
+          ),
+          sourceOwnerIds: sortedUniqueStrings(
+            canonicalMatches.flatMap((match) => (match.sourceOwnerId ? [match.sourceOwnerId] : [])),
+          ),
+          candidateOwnerIds: sortedUniqueStrings(
+            canonicalMatches.flatMap((match) =>
+              match.candidateOwnerId ? [match.candidateOwnerId] : [],
+            ),
+          ),
+          sourceOwnerRoles: roleValues(canonicalMatches.map((match) => match.sourceOwnerRole)),
+          candidateOwnerRoles: roleValues(
+            canonicalMatches.map((match) => match.candidateOwnerRole),
+          ),
+          conditions: [...conditionsByKey.entries()]
+            .sort(([left], [right]) => left.localeCompare(right))
+            .map(([, condition]) => condition),
+          evidenceUrls: sortedUniqueStrings(
+            canonicalMatches.flatMap((match) => match.evidenceUrls),
+          ),
+          ...(canonicalMatches.length > 0
+            ? { weakestConfidence: weakestDiagnosticConfidence(canonicalMatches) }
+            : {}),
+        },
+        legacyFieldAvailability: {
+          sourceFactIds: 'unavailable',
+          candidateFactIds: 'unavailable',
+          conditions: 'unavailable',
+          evidenceUrls: 'unavailable',
+          ownerIds: 'unavailable',
+          ownerRoles: legacyEdge ? 'membership_only' : 'not_emitted',
+        },
+      })
+    }
+  }
+
+  entries.sort(
+    (left, right) =>
+      left.family.localeCompare(right.family) ||
+      left.sourceAbilityName.localeCompare(right.sourceAbilityName) ||
+      left.candidateAbilityName.localeCompare(right.candidateAbilityName) ||
+      (left.comparisonDetail ?? '').localeCompare(right.comparisonDetail ?? '') ||
+      left.state.localeCompare(right.state),
+  )
+  const maxEntries =
+    maxEntriesInput === undefined || !Number.isFinite(maxEntriesInput)
+      ? 100
+      : Math.max(0, Math.floor(maxEntriesInput))
+  const summary: MechanicShadowComparableEdgeAuditSummary = {
+    edgeCount: entries.length,
+    agreedEdgeCount: entries.filter((entry) => entry.state === 'agreed').length,
+    canonicalOnlyEdgeCount: entries.filter((entry) => entry.state === 'canonical_only').length,
+    legacyOnlyEdgeCount: entries.filter((entry) => entry.state === 'legacy_only').length,
+    edgesTruncated: entries.length > maxEntries,
+  }
+  return { summary, entries: entries.slice(0, maxEntries) }
+}
+
 /**
  * Compare legacy one-hop draft-plan/pair suggestions with the canonical
  * composer while keeping unsupported legacy heuristics and incomplete fact
@@ -642,8 +931,14 @@ export function buildMechanicShadowComparison(
       unsupportedAttackCarryMatchCount += 1
       continue
     }
-    const family = LEGACY_PLAN_TO_CANONICAL[match.plan]
-    if (!family) continue
+    if (
+      match.plan !== 'controlledUnits' &&
+      match.plan !== 'statusFollowup' &&
+      match.plan !== 'statusCounter'
+    ) {
+      continue
+    }
+    const family = match.plan
 
     for (const sourceDisplayName of match.sourceNames) {
       const [sourceAbilityName] = resolveLegacySourceAbilityNames(
@@ -705,6 +1000,7 @@ export function buildMechanicShadowComparison(
         sourceAbilityName: match.sourceAbilityName,
         candidateAbilityName: match.candidateAbilityName,
         matchIds: [match.matchId],
+        comparisonDetail: event.damageMechanism,
       })
     }
   }
@@ -731,32 +1027,31 @@ export function buildMechanicShadowComparison(
       continue
     }
 
-    if (match.kind === 'event_reaction') {
+    const contract = MECHANIC_INTERACTION_PARITY_CONTRACT[match.kind]
+    const family = contract.legacyFamily
+    if (family === null) continue
+
+    if (family === 'ability_interaction') {
+      const detail = match.damageMechanism
+      if (!detail) continue
       const key = edgeKey(
-        'ability_interaction',
+        family,
         match.sourceAbilityName,
         match.candidateAbilityName,
-        match.damageMechanism!,
+        detail,
       )
       addEdge(canonicalPairEdges, key, {
-        family: 'ability_interaction',
+        family,
         sourceAbilityName: match.sourceAbilityName,
         candidateAbilityName: match.candidateAbilityName,
         matchIds: [match.id],
         confidence: match.confidence,
+        comparisonDetail: detail,
+        canonicalMatches: [match],
       })
       continue
     }
 
-    if (
-      match.kind !== 'unit_recipient' &&
-      match.kind !== 'status_follow_up' &&
-      match.kind !== 'dispel_counter'
-    ) {
-      continue
-    }
-
-    const family = CANONICAL_MATCH_TO_LEGACY[match.kind]
     const key = edgeKey(family, match.sourceAbilityName, match.candidateAbilityName)
     addEdge(canonicalPlanEdges, key, {
       family,
@@ -764,6 +1059,7 @@ export function buildMechanicShadowComparison(
       candidateAbilityName: match.candidateAbilityName,
       matchIds: [match.id],
       confidence: match.confidence,
+      canonicalMatches: [match],
     })
   }
 
@@ -809,10 +1105,22 @@ export function buildMechanicShadowComparison(
     }
   }
 
-  collectDiscrepancies('controlledUnits', legacyPlanEdges, canonicalPlanEdges)
-  collectDiscrepancies('statusFollowup', legacyPlanEdges, canonicalPlanEdges)
-  collectDiscrepancies('statusCounter', legacyPlanEdges, canonicalPlanEdges)
-  collectDiscrepancies('ability_interaction', legacyPairEdges, canonicalPairEdges)
+  for (const family of getComparableLegacyFamilies()) {
+    const isPairFamily = family === 'ability_interaction'
+    collectDiscrepancies(
+      family,
+      isPairFamily ? legacyPairEdges : legacyPlanEdges,
+      isPairFamily ? canonicalPairEdges : canonicalPlanEdges,
+    )
+  }
+
+  const comparableAudit = buildComparableEdgeAudit(
+    legacyPlanEdges,
+    canonicalPlanEdges,
+    legacyPairEdges,
+    canonicalPairEdges,
+    input.maxComparableEdgeAudit,
+  )
 
   const legacyDraftPlanEdgeCount = legacyPlanEdges.size
   const canonicalDraftPlanEdgeCount = canonicalPlanEdges.size
@@ -872,6 +1180,8 @@ export function buildMechanicShadowComparison(
     contextCompleteness: input.canonicalComposition.contextCompleteness,
     summary,
     matcherDiagnostics,
+    comparableEdgeAuditSummary: comparableAudit.summary,
+    comparableEdgeAudit: comparableAudit.entries,
     discrepancies: allDiscrepancies.slice(0, Math.max(0, maxDiscrepancies)),
   }
 }

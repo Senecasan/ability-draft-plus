@@ -1,11 +1,11 @@
 # Mechanic shadow comparison — 7.42a
 
-**Status:** Stage 3.25 implementation complete; diagnostic-only.  
+**Status:** Stage 3.26 implementation complete; diagnostic-only; GitHub Actions quality and build jobs passed.  
 **Last reviewed:** 2026-12-21  
-**Current implementation:** [PR #13 — Canonical Interaction Shadow Diagnostics](https://github.com/Senecasan/ability-draft-plus/pull/13)  
-**Validated code commit:** `f7f007bb1e79328cdec9d7cadd735efa930d58ef`  
+**Current implementation:** [PR #14 — Typed Parity Contracts & Evidence Trace](https://github.com/Senecasan/ability-draft-plus/pull/14), stacked on [PR #13 — Canonical Interaction Shadow Diagnostics](https://github.com/Senecasan/ability-draft-plus/pull/13)  
+**Stage 3.26 validated code commit:** `bff1fd13508fcceff3c44bb0c30aa1b2ae8b0f2f`  
 **Canonical schema:** `MECHANIC_FACT_SCHEMA_VERSION = 1`  
-**Shadow report schema:** `MECHANIC_SHADOW_COMPARISON_SCHEMA_VERSION = 4`
+**Shadow report schema:** `MECHANIC_SHADOW_COMPARISON_SCHEMA_VERSION = 5`
 
 ## Purpose and safety boundary
 
@@ -17,9 +17,9 @@ The comparator is returned only as an internal `ScanProcessorOutput.mechanicShad
 
 ## Canonical matcher inventory
 
-Stage 3.25 inventories all eight `MechanicInteractionKind` families, including kinds with zero observed matches. Each kind has a support marker and reports raw unique matcher-result count, deduplicated semantic ability-edge count, direction, source/candidate owner-role combinations, confidence, parity classification, and reasons outside parity.
+The Stage 3.25 inventory remains, with Stage 3.26 now deriving the inventory's matcher support marker and legacy-comparable families from one exhaustive typed `MECHANIC_INTERACTION_PARITY_CONTRACT`. All eight `MechanicInteractionKind` values are required contract keys, including kinds with zero observed matches. Diagnostics continue to report raw unique matcher-result count, deduplicated semantic ability-edge count, direction, source/candidate owner-role combinations, confidence, parity classification, and reasons outside parity.
 
-| Canonical matcher kind | Current legacy counterpart | Stage 3.25 treatment |
+| Canonical matcher kind | Current legacy counterpart | Stage 3.26 contract treatment |
 |---|---|---|
 | `unit_recipient` | `controlledUnits` | Comparable only for direct friendly drafted source → remaining friendly pool candidate with the expected ownership |
 | `status_follow_up` | `statusFollowup` | Comparable only for direct friendly drafted status source → remaining friendly pool follow-up |
@@ -30,7 +30,34 @@ Stage 3.25 inventories all eight `MechanicInteractionKind` families, including k
 | `cooldown_interaction` | None | Canonical-only when the exact reset relation is valid; explicit target-side exclusions veto a match |
 | `ability_dependency` | None | Explanatory-only dependencies are excluded from numeric parity; any other valid actor-local result has no legacy comparator and remains canonical-only |
 
-The legacy comparison is intentionally limited to the four families with a defensible existing counterpart. It is not a complete mechanical ground truth.
+The contract declares exactly four families with a defensible existing legacy counterpart. The other four matcher kinds do not gain a fabricated comparator; valid actor-local cases remain canonical-only and explanatory-only dependencies remain excluded. The legacy comparison is not a complete mechanical ground truth.
+
+## Typed parity contract
+
+`MECHANIC_INTERACTION_PARITY_CONTRACT` is the single exhaustive matrix for all eight matcher kinds. Each row declares matcher support, legacy family or `null`, accepted direction, required source/candidate owner roles, a known-current-patch requirement, required provenance, and explanatory-only treatment.
+
+The four legacy mappings are:
+
+| Matcher kind | Legacy family | Accepted source → candidate |
+|---|---|---|
+| `unit_recipient` | `controlledUnits` | `self` → `candidate` |
+| `status_follow_up` | `statusFollowup` | `self` → `candidate` |
+| `dispel_counter` | `statusCounter` | `opponent` → `candidate` |
+| `event_reaction` | `ability_interaction` | `self` → `candidate`, with an exact damage mechanism |
+
+`resource_interaction`, `ability_grant`, `cooldown_interaction`, and `ability_dependency` have no legacy family. The first three are actor-local canonical-only relationships; non-explanatory dependency matches are also canonical-only, while explanatory-only dependencies are excluded. Actor-local contracts require same-drafter identity rather than merely the same team side.
+
+The diagnostic inventory's matcher-support values and the comparator's family iteration are derived from this contract. A new `MechanicInteractionKind` therefore requires an explicit contract entry at compile time. The existing semantic edge keys and FP/FN counters remain unchanged.
+
+## Comparable-edge evidence audit
+
+Report schema v5 adds a separate bounded `comparableEdgeAudit` for the four supported legacy families. Each entry is `agreed`, `canonical_only`, or `legacy_only`. This is distinct from the matcher inventory classification and from the bounded discrepancy sample: in particular, agreed edges appear in the audit even though they remain absent from the discrepancy array.
+
+The audit retains canonical matcher kinds, raw match IDs, source/candidate fact IDs and ability IDs, owner IDs/roles, deduplicated typed conditions and evidence URLs, and the weakest confidence across the fact matches that make up the semantic edge. Pair edges retain their damage mechanism as comparison detail. Multiple fact-pair matches for the same semantic edge are deduplicated and emitted in deterministic order.
+
+The audit summary counts all comparable edges and their three states before applying the default 100-entry cap. `edgesTruncated` indicates whether entries were omitted; it does not change aggregate counts.
+
+Legacy records do not supply canonical source/candidate fact IDs, typed conditions, evidence URLs or owner IDs. The audit explicitly marks those legacy-side fields as unavailable. Where a legacy edge exists, owner roles are labelled `membership_only` because the comparator validates membership against drafted/enemy/pool sets; the legacy output does not emit canonical owner-role metadata. These gaps are not treated as parity failures and are not filled with inferred data.
 
 ## Diagnostic classifications
 
@@ -85,22 +112,19 @@ The comparator uses `potentialFalsePositive*` and `potentialFalseNegative*`, not
 
 Unknown is not false. Missing fact coverage is not evidence that an interaction does not exist. Synthetic positive reset fixtures validate matcher logic only; they do not establish an in-game positive Rearm reset fact.
 
-## Current limitations and next parity increment
+## Current limitations and validation boundary
 
-Stage 3.25 establishes a complete matcher-family inventory and isolates the edges that can safely be compared with the current legacy engine. The next parity increment should formalize a family-by-family contract and improve evidence traceability for comparable edges.
+Stage 3.26 now formalizes the existing comparator contract and exposes a bounded canonical evidence trace for comparable edges. It does not resolve the remaining source-data limitations:
 
-The current comparator's edge identity is still largely boolean: it checks whether the same family/source/candidate (and damage mechanism for event pairs) exists on both sides. `EdgeRecord` retains match IDs and a confidence value, while the returned discrepancy record does not yet expose the full canonical fact/evidence trace. In particular, agreed edges are omitted from the discrepancy array, so their conditions, source fact IDs, owner metadata and evidence URLs are not available as a parity audit record.
+- The curated fact registry is selective and can fall back to legacy adapters; missing facts remain unknown.
+- The authoritative current patch may remain unavailable, which keeps affected findings not-comparable.
+- The legacy output does not contain typed fact identity, conditions, evidence URLs or owner IDs. The audit marks these fields unavailable rather than comparing them as if they were emitted.
+- The four legacy families remain an operational compatibility reference, not a complete mechanical ground truth.
+- Synthetic fixtures validate report and comparator behavior; they do not prove gameplay facts or real-match correctness.
 
-A follow-up stage should, without inventing legacy behavior:
+The added tests cover exhaustive contract keys and the four existing counterpart mappings, agreed legacy/canonical evidence, canonical-only and legacy-only audit states, provenance aggregation across multiple fact pairs, weakest confidence, missing canonical provenance, and aggregate-before-truncation behavior. Existing FP/FN fixture counts remain the compatibility baseline.
 
-1. Define one exhaustive parity contract entry for each matcher kind, including legacy counterpart (or none), accepted direction, source/candidate owner roles, required provenance and the treatment of explanatory-only results.
-2. Keep the four existing legacy comparators and explicitly mark all other families canonical-only or not-comparable as appropriate.
-3. Preserve canonical fact IDs, matcher kinds, owner metadata, conditions, evidence URLs and confidence on each semantic edge.
-4. Emit a bounded comparable-edge audit (including agreed edges) separately from discrepancy samples.
-5. Keep raw match totals, semantic-edge totals, comparable-edge totals and FP/FN totals distinct.
-6. Add fixtures for each contract row, mixed fact-pair aggregation, agreed-edge evidence retention, and unsupported-family isolation.
-
-This remains diagnostic-only. It does not authorize a new legacy comparator without a real legacy equivalent, player-facing output, score/rank changes, or runtime cut-over.
+Stage 3.26 remains diagnostic-only. It does not add a legacy comparator without a real counterpart, player-facing output, score/rank changes, or runtime cut-over. PR #14 is open as Draft. GitHub Actions run [#50725016265](https://github.com/Senecasan/ability-draft-plus/actions/runs/50725016265) / run 1190 passed both quality and build jobs, including typecheck, lint, formatting, all data audits, unit tests, app build, E2E, Windows installer packaging, and artifact upload. The run uploaded `windows-installer` (artifact ID `17406647052`, 479,396,685 bytes) and `npm-security-audit`.
 
 ## Independent evaluation
 

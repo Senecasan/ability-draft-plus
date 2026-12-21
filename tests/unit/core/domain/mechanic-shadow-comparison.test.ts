@@ -6,9 +6,11 @@ import type {
   DraftContextCompleteness,
 } from '@core/domain/mechanic-draft-context'
 import type { MechanicFactMatch } from '@core/domain/mechanic-fact-matcher'
+import type { MechanicCondition } from '@core/domain/mechanic-fact-model'
 import type { MechanicPlan } from '@core/domain/mechanic-plan-composer'
 import {
   buildMechanicShadowComparison,
+  MECHANIC_INTERACTION_PARITY_CONTRACT,
   type BuildMechanicShadowComparisonInput,
 } from '@core/domain/mechanic-shadow-comparison'
 
@@ -143,7 +145,54 @@ function compare(overrides: Partial<BuildMechanicShadowComparisonInput> = {}) {
 }
 
 describe('buildMechanicShadowComparison', () => {
+  it('declares every matcher kind and exactly four defensible legacy counterparts', () => {
+    const contractEntries = Object.entries(MECHANIC_INTERACTION_PARITY_CONTRACT)
+    expect(contractEntries.map(([kind]) => kind).sort()).toEqual([
+      'ability_dependency',
+      'ability_grant',
+      'cooldown_interaction',
+      'dispel_counter',
+      'event_reaction',
+      'resource_interaction',
+      'status_follow_up',
+      'unit_recipient',
+    ])
+    expect(
+      contractEntries
+        .filter(([, contract]) => contract.legacyFamily !== null)
+        .map(([kind]) => kind)
+        .sort(),
+    ).toEqual(['dispel_counter', 'event_reaction', 'status_follow_up', 'unit_recipient'])
+    expect(
+      contractEntries
+        .filter(([, contract]) => contract.legacyFamily !== null)
+        .map(([, contract]) => contract.legacyFamily)
+        .sort(),
+    ).toEqual(['ability_interaction', 'controlledUnits', 'statusCounter', 'statusFollowup'])
+    expect(MECHANIC_INTERACTION_PARITY_CONTRACT.event_reaction).toMatchObject({
+      acceptedDirection: 'draft_to_pool',
+      requiredSourceOwnerRoles: ['self'],
+      requiredCandidateOwnerRoles: ['candidate'],
+      patchRequirement: 'known',
+      requiredProvenance: ['fact_ids', 'damage_mechanism'],
+    })
+    expect(MECHANIC_INTERACTION_PARITY_CONTRACT.resource_interaction).toMatchObject({
+      legacyFamily: null,
+      acceptedDirection: 'actor_local',
+      requiredProvenance: ['fact_ids', 'same_owner_identity'],
+      nonLegacyTreatment: 'canonical_only',
+    })
+    expect(MECHANIC_INTERACTION_PARITY_CONTRACT.ability_dependency.nonLegacyTreatment).toBe(
+      'canonical_only_or_explanatory',
+    )
+  })
+
   it('counts exact one-hop draft-plan and pair agreements once', () => {
+    const eventCondition: MechanicCondition = {
+      kind: 'ability',
+      abilityName: 'batrider_flamebreak',
+      state: 'required',
+    }
     const report = compare({
       legacyDraftPlanMatches: [
         legacyPlan({
@@ -172,6 +221,10 @@ describe('buildMechanicShadowComparison', () => {
             sourceAbilityName: 'batrider_flamebreak',
             candidateAbilityName: 'batrider_sticky_napalm',
             damageMechanism: 'magical',
+            sourceOwnerId: 'draft-owner',
+            candidateOwnerId: 'pool-owner',
+            conditions: [eventCondition],
+            evidenceUrls: ['https://example.test/event-evidence'],
           }),
         ]),
       ]),
@@ -199,6 +252,50 @@ describe('buildMechanicShadowComparison', () => {
         'ability_facts_are_a_curated_subset',
         'hero_model_facts_unavailable',
         'current_patch_unknown',
+      ]),
+    )
+    expect(report.comparableEdgeAuditSummary).toMatchObject({
+      edgeCount: 2,
+      agreedEdgeCount: 2,
+      canonicalOnlyEdgeCount: 0,
+      legacyOnlyEdgeCount: 0,
+      edgesTruncated: false,
+    })
+    expect(report.comparableEdgeAudit).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          family: 'ability_interaction',
+          state: 'agreed',
+          comparisonDetail: 'magical',
+          legacyMatchIds: ['legacy:batrider_flamebreak:batrider_sticky_napalm'],
+          canonicalMatchIds: ['canonical:event-reaction:1'],
+          canonicalEvidence: expect.objectContaining({
+            matcherKinds: ['event_reaction'],
+            sourceFactIds: ['source-fact'],
+            candidateFactIds: ['candidate-fact'],
+            sourceAbilityIds: ['batrider_flamebreak'],
+            candidateAbilityIds: ['batrider_sticky_napalm'],
+            sourceOwnerIds: ['draft-owner'],
+            candidateOwnerIds: ['pool-owner'],
+            sourceOwnerRoles: ['self'],
+            candidateOwnerRoles: ['candidate'],
+            conditions: [eventCondition],
+            evidenceUrls: ['https://example.test/event-evidence'],
+            weakestConfidence: 'verified',
+          }),
+          legacyFieldAvailability: {
+            sourceFactIds: 'unavailable',
+            candidateFactIds: 'unavailable',
+            conditions: 'unavailable',
+            evidenceUrls: 'unavailable',
+            ownerIds: 'unavailable',
+            ownerRoles: 'membership_only',
+          },
+        }),
+        expect.objectContaining({
+          family: 'controlledUnits',
+          state: 'agreed',
+        }),
       ]),
     )
   })
@@ -252,6 +349,141 @@ describe('buildMechanicShadowComparison', () => {
       ]),
     )
     expect(report.discrepancies).toHaveLength(2)
+    expect(report.comparableEdgeAuditSummary).toMatchObject({
+      edgeCount: 2,
+      agreedEdgeCount: 0,
+      canonicalOnlyEdgeCount: 1,
+      legacyOnlyEdgeCount: 1,
+      edgesTruncated: false,
+    })
+    expect(report.comparableEdgeAudit).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          family: 'controlledUnits',
+          state: 'legacy_only',
+          canonicalMatchIds: [],
+          legacyFieldAvailability: expect.objectContaining({
+            sourceFactIds: 'unavailable',
+            conditions: 'unavailable',
+            evidenceUrls: 'unavailable',
+            ownerRoles: 'membership_only',
+          }),
+        }),
+        expect.objectContaining({
+          family: 'statusFollowup',
+          state: 'canonical_only',
+          legacyMatchIds: [],
+          legacyFieldAvailability: expect.objectContaining({
+            ownerRoles: 'not_emitted',
+          }),
+        }),
+      ]),
+    )
+  })
+
+  it('merges multi-fact provenance deterministically and retains the weakest confidence', () => {
+    const conditionA: MechanicCondition = {
+      kind: 'ability',
+      abilityName: 'alpha_dependency',
+      state: 'required',
+    }
+    const conditionB: MechanicCondition = {
+      kind: 'ability',
+      abilityName: 'beta_dependency',
+      state: 'required',
+    }
+    const first = canonicalMatch({
+      id: 'z-match',
+      kind: 'unit_recipient',
+      sourceAbilityName: 'lycan_shapeshift',
+      candidateAbilityName: 'naga_siren_mirror_image',
+      sourceFactId: 'source-fact-z',
+      candidateFactId: 'candidate-fact-z',
+      confidence: 'verified',
+      conditions: [conditionB],
+      evidenceUrls: ['https://example.test/z', 'https://example.test/shared'],
+    })
+    const second = canonicalMatch({
+      id: 'a-match',
+      kind: 'unit_recipient',
+      sourceAbilityName: 'lycan_shapeshift',
+      candidateAbilityName: 'naga_siren_mirror_image',
+      sourceFactId: 'source-fact-a',
+      candidateFactId: 'candidate-fact-a',
+      confidence: 'possible',
+      conditions: [conditionA, conditionB],
+      evidenceUrls: ['https://example.test/a', 'https://example.test/shared'],
+    })
+    const report = compare({
+      legacyDraftPlanMatches: [
+        legacyPlan({
+          matchId: 'legacy:controlled:agreed',
+          abilityName: 'naga_siren_mirror_image',
+          plan: 'controlledUnits',
+          sourceNames: ['Shapeshift'],
+        }),
+      ],
+      sourceAbilityNamesByDisplayName: new Map([['Shapeshift', ['lycan_shapeshift']]]),
+      legacyDraftedAbilityNames: ['lycan_shapeshift'],
+      canonicalComposition: composition([canonicalPlan([first]), canonicalPlan([second])]),
+    })
+
+    expect(report.comparableEdgeAuditSummary).toMatchObject({
+      edgeCount: 1,
+      agreedEdgeCount: 1,
+      canonicalOnlyEdgeCount: 0,
+      legacyOnlyEdgeCount: 0,
+      edgesTruncated: false,
+    })
+    expect(report.comparableEdgeAudit[0]).toMatchObject({
+      family: 'controlledUnits',
+      state: 'agreed',
+      legacyMatchIds: ['legacy:controlled:agreed'],
+      canonicalMatchIds: ['a-match', 'z-match'],
+      canonicalEvidence: {
+        matcherKinds: ['unit_recipient'],
+        sourceFactIds: ['source-fact-a', 'source-fact-z'],
+        candidateFactIds: ['candidate-fact-a', 'candidate-fact-z'],
+        sourceAbilityIds: ['lycan_shapeshift'],
+        candidateAbilityIds: ['naga_siren_mirror_image'],
+        sourceOwnerRoles: ['self'],
+        candidateOwnerRoles: ['candidate'],
+        conditions: [conditionA, conditionB],
+        evidenceUrls: [
+          'https://example.test/a',
+          'https://example.test/shared',
+          'https://example.test/z',
+        ],
+        weakestConfidence: 'possible',
+      },
+    })
+  })
+
+  it('requires fact provenance for a legacy-comparable event edge', () => {
+    const missingProvenance = canonicalMatch({
+      id: 'event:missing-facts',
+      kind: 'event_reaction',
+      sourceAbilityName: 'batrider_flamebreak',
+      candidateAbilityName: 'batrider_sticky_napalm',
+      sourceFactId: '',
+      candidateFactId: '',
+      damageMechanism: 'magical',
+    })
+    const report = compare({
+      canonicalComposition: composition([canonicalPlan([missingProvenance])]),
+    })
+
+    expect(report.matcherDiagnostics.byKind.event_reaction.byClassification).toEqual({
+      legacy_comparable: 0,
+      canonical_only: 0,
+      not_comparable: 1,
+      excluded: 0,
+    })
+    expect(report.matcherDiagnostics.byKind.event_reaction.excludedFromParityByReason).toEqual({
+      fact_provenance_missing: 1,
+    })
+    expect(report.summary.potentialFalsePositivePairCount).toBe(0)
+    expect(report.summary.potentialFalseNegativePairCount).toBe(0)
   })
 
   it('skips reverse legacy pair orientations that the canonical matcher cannot emit', () => {
@@ -411,10 +643,19 @@ describe('buildMechanicShadowComparison', () => {
       sourceAbilityNamesByDisplayName: new Map([['Source', ['source_ability']]]),
       legacyDraftedAbilityNames: ['source_ability'],
       maxDiscrepancies: 1,
+      maxComparableEdgeAudit: 1,
     })
 
     expect(report.summary.discrepancyCount).toBe(3)
     expect(report.discrepancies).toHaveLength(1)
+    expect(report.comparableEdgeAuditSummary).toMatchObject({
+      edgeCount: 3,
+      agreedEdgeCount: 0,
+      canonicalOnlyEdgeCount: 0,
+      legacyOnlyEdgeCount: 3,
+      edgesTruncated: true,
+    })
+    expect(report.comparableEdgeAudit).toHaveLength(1)
   })
 
   it('inventories every matcher kind and keeps canonical-only families out of legacy parity', () => {

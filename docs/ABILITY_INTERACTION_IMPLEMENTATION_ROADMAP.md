@@ -233,8 +233,6 @@ Stage 3.26 formalizes the current parity boundary; later stage numbers remain su
 
 ### 7.2 Research and fact-coverage expansion
 
-### 7.2 Research and fact-coverage expansion
-
 Prioritize research using pool relevance, strategic impact, graph connectivity, missing family coverage, unresolved community leads and patch drift.
 
 For every new fact:

@@ -31,16 +31,19 @@ const exactMatchRule: InnateRule = {
 }
 
 describe('INNATE_HERO_CATALOG', () => {
-  it('covers every generated hero model exactly once', () => {
+  it('covers every generated hero model exactly once across verified and pending inventories', () => {
     const generatedHeroNames = Object.keys(heroMeta).sort()
-    const catalogHeroNames = INNATE_HERO_CATALOG.map((profile) => profile.heroName).sort()
+    const catalogHeroNames = INNATE_HERO_CATALOG.map((profile) => profile.heroName)
+    const pendingHeroNames = PENDING_INNATE_HERO_PROFILES.map((profile) => profile.heroName)
+    const inventoriedHeroNames = [...catalogHeroNames, ...pendingHeroNames].sort()
 
-    expect(catalogHeroNames).toEqual(generatedHeroNames)
-    expect(new Set(catalogHeroNames).size).toBe(generatedHeroNames.length)
+    expect(inventoriedHeroNames).toEqual(generatedHeroNames)
+    expect(new Set(inventoriedHeroNames).size).toBe(generatedHeroNames.length)
     expect(INNATE_HERO_CATALOG.every((profile) => profile.verifiedPatch === '7.42a')).toBe(true)
   })
 
-  it('keeps Bex explicitly pending instead of pretending generated hero data contains it', () => {
+  it('keeps Bex pending until the remaining database and recognition artifacts are ready', () => {
+    expect(heroMeta).toHaveProperty('bex')
     expect(INNATE_HERO_CATALOG.some((profile) => profile.heroName === 'bex')).toBe(false)
     expect(PENDING_INNATE_HERO_PROFILES).toEqual([
       expect.objectContaining({
@@ -53,7 +56,6 @@ describe('INNATE_HERO_CATALOG', () => {
           'bex_howling_mass',
         ],
         blockingArtifacts: [
-          'hero_metadata',
           'hero_database',
           'ability_classifier',
           'ability_tags',

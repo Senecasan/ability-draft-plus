@@ -13,7 +13,7 @@ export interface InnateHeroProfile {
   verifiedPatch: '7.42a'
   /** Provenance for the innate name and current patch review. */
   evidence: string
-  /** Ability Draft abilities confirmed for a pending hero model; informational until runtime data ships. */
+  /** Community-reported Ability Draft ability IDs for a pending model; not verified by in-client evidence. */
   draftableAbilityNames?: readonly string[]
   /** Generated/runtime assets that still prevent end-to-end support. */
   blockingArtifacts?: readonly (
@@ -794,9 +794,9 @@ export const INNATE_HERO_CATALOG: readonly InnateHeroProfile[] = [
 ]
 
 /**
- * Innates with known model identity but missing from the current generated hero
- * roster. Rules may be prepared for these models, but the app cannot promise
- * end-to-end recognition until the upstream roster/database/classifier ships.
+ * Innates whose model metadata or remaining downstream recognition artifacts
+ * are not ready for end-to-end support. A model may exist in runtime hero
+ * metadata while database, classifier, tags, or templates still block recognition.
  */
 export const PENDING_INNATE_HERO_PROFILES: readonly InnateHeroProfile[] = [
   {
@@ -810,13 +810,12 @@ export const PENDING_INNATE_HERO_PROFILES: readonly InnateHeroProfile[] = [
       'bex_howling_mass',
     ],
     blockingArtifacts: [
-      'hero_metadata',
       'hero_database',
       'ability_classifier',
       'ability_tags',
       'hero_model_templates',
     ],
     evidence:
-      'https://www.dota2.com/bex — Valve identifies Mouth of Madness as Bex & Bogg’s innate. https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability_draft_updates_in_last_patch/ — December 10 community report says Bex & Bogg and its draftable abilities entered Ability Draft. Generated hero metadata, ability database/tags, model assets and classifier still require refresh before end-to-end support.',
+      'https://www.dota2.com/bex — Valve identifies Mouth of Madness as Bex & Bogg’s innate. https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability_draft_updates_in_last_patch/ — December 10 community report says Bex & Bogg and its draftable abilities entered Ability Draft. Runtime hero metadata is now present. The hero database, ability classifier, ability tags and hero-model templates still require refresh before end-to-end recognition; Ability Draft eligibility has not been verified in-client.',
   },
 ]

@@ -79,6 +79,35 @@ Never hand-edit generated files under resources/data/current.
 - All 812 catalogue abilities have a profile row. This is profile-index coverage, not Ability Draft availability coverage. Migrated and unreviewed counts are separately written to the manifest.
 - Validation checks complete one-to-one profile coverage, stable catalog identity joins, closed tag vocabularies, role-position ranges, ability/model/tag references, conditional relationships and upgrade gates.
 
+## Bex & Bogg roster onboarding (Stage 3.27a)
+
+The pinned 7.42a catalogue already includes Bex (Valve hero ID 150). Stage 3.27a adds only the source-derived hero chassis metadata needed by the existing runtime model parser:
+
+- `resources/data/source/hero_meta.runtime_additions.json` is a separate runtime-only input to `npm run data:ability-tags`.
+- The runtime generator merges this input into `resources/data/hero_meta.json` after loading the historical `hero_meta.seed.json`.
+- Bex must not be copied into the migrated seed. The shadow game-data builder reads only the migrated seed when assigning profile provenance; keeping Bex separate preserves `hero_profiles.review.status: unreviewed`.
+- The Bex runtime model uses the pinned catalogue chassis values (`Ranged`, primary `int`, 20/18/26 base attributes, 2.4/2.2/3.6 attribute growth, 600 attack range, 1.7 attack rate, 900 projectile speed, 295 movement speed, -1 base armor, 200 base health, 75 base mana, and 21–25 base attack). Its runtime `tags` array is empty.
+- The runtime-only input is not an evidence review. It does not assign innate tags, role verdicts, mechanical facts, or a Dota patch review state.
+
+Valve's [Bex & Bogg hero page](https://www.dota2.com/bex) identifies the core kit and named additional abilities. The catalogue's eight Bex-owned ability identifiers are classified for inventory purposes as follows:
+
+| Slot / relationship | Catalogue ability ID | Display name | Stage 3.27a treatment |
+|---|---|---|---|
+| Q | `bex_cosmic_horrors` | Cosmic Horrors | Base ability; no functional tags |
+| W | `bex_eldritch_grasp` | Eldritch Grasp | Base ability; no functional tags |
+| E | `bex_shriek` | Shriek of Shuggoth | Base ability; no functional tags |
+| R | `bex_howling_mass` | The Howling Mass | Base ability; no functional tags |
+| Innate | `bex_madness` | Mouth of Madness | Model-bound ability; no hero tag is inferred |
+| R child ability | `bex_engorge` | Engorge | R-associated ability; not promoted as a separate base slot |
+| Scepter ability | `bex_tendril` | Tendril from Beyond | Upgrade-associated catalogue record; Ability Draft availability remains unknown |
+| Helper ability | `bex_shriek_stop` | Stop Shriek | Channel/helper ability, not a Q/W/E/R slot or draft pick |
+
+The helper classification for `Stop Shriek` is based on the [Bex & Bogg ability catalogue](https://liquipedia.net/dota2/Bex_%26_Bogg); the public catalogue entry is not treated as Ability Draft evidence. The Scepter association for Tendril from Beyond likewise does not establish that it can be drafted or granted in Ability Draft.
+
+All eight Bex ability profiles remain `abilityDraftAvailability: "unknown"`, `review.status: "unreviewed"`, and `profile.tags: []`. The Bex hero profile also remains `review.status: "unreviewed"` with `model.tags: []`. Neither hero-page inclusion nor ordinary-game availability establishes Ability Draft eligibility. Do not infer eligibility, functional tags, mechanical facts, role verdicts, or upgrade grants from ability names or catalogue presence.
+
+Stage 3.27a deliberately does not add Bex abilities to `resources/data/ability_tags.json` or `resources/model/class_names.json`. The runtime ability-tag catalogue therefore stays at 513 entries and the image classifier remains at 528 labels. This roster metadata change does not make Bex abilities recognizable by the ML model; image capture, Ability Draft eligibility review, and model training are deferred to a separate Stage 3.27b.
+
 ## Baseline and limitations
 
 The first successful build creates a baseline and cannot claim a before/after patch comparison. Subsequent builds compare against the previous catalog. Preserve patch_changes.json as the review checklist for every update. A source-record change is not automatically a semantic gameplay change, and a semantic change is not automatically a new interaction rule.

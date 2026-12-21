@@ -2,9 +2,10 @@
 
 **Status:** Active conceptual architecture specification  
 **Scope:** Ability Draft mechanics, cross-ability composition, hero-model effects, team context, and evidence-backed recommendations  
-**Last reviewed:** 2026-12-20  
+**Last reviewed:** 2026-12-21  
 **Current implementation guide:** [ABILITY_INTERACTION_IMPLEMENTATION_ROADMAP.md](ABILITY_INTERACTION_IMPLEMENTATION_ROADMAP.md)  
-**Current code baseline:** `work/stage-324-resource-cooldown-matching` at `85a48b70422740ec29c5acab2145c2fa826f1be5`
+**Current mechanic code baseline:** Stage 3.26 validated code commit `bff1fd13508fcceff3c44bb0c30aa1b2ae8b0f2f` on `work/stage-326-typed-parity-contracts-evidence-trace`  
+**Current roster metadata work:** [Stage 3.27a / PR #15](https://github.com/Senecasan/ability-draft-plus/pull/15), in progress; runtime metadata only
 
 ## 1. Executive summary
 
@@ -25,7 +26,7 @@ This document extends the existing mechanic model and contextual-plan foundation
 
 ## 2. Current implementation audit
 
-The original 2026-12-15 audit has been superseded by the implementation work through Stage 3.24. The current component map is:
+The original 2026-12-15 audit has been superseded by the implementation work through Stage 3.26. The current component map is:
 
 | Component | Implemented responsibility | Current limitation |
 |---|---|---|
@@ -37,13 +38,15 @@ The original 2026-12-15 audit has been superseded by the implementation work thr
 | `mechanic-draft-context.ts` / `mechanic-draft-context-provider.ts` | Normalized self, teammate, opponent and observed candidate-pool context with explicit completeness | Unknown/partial seats, OCR and model attribution remain blockers |
 | `mechanic-snapshot-contract.ts` / `mechanic-snapshot-builder.ts` | Typed accepted-scan snapshot, model/slot identity provenance and quarantine | Only positively identified evidence can enter a known state |
 | `scan-processor.ts` / Main scan-processing service | Injects the canonical lookup into the accepted scan path and returns internal mechanic diagnostics | Canonical facts do not affect legacy score, order, overlay, IPC or UI |
-| `mechanic-shadow-comparison.ts` | Compares the canonical graph with supported legacy plan/pair families | Resource, grant, cooldown and dependency outputs are not yet first-class comparison categories |
+| `mechanic-shadow-comparison.ts` | Compares supported legacy plan/pair families and emits a bounded comparable-edge evidence audit | Stage 3.26 formalizes all eight matcher contracts, but only four have legacy counterparts; canonical-only and explanatory-only paths remain outside legacy FP/FN parity |
 | `recommendation-shadow.ts` / replay tools | Separate recommendation evaluator, opt-in capture and offline audit | Replay metrics are descriptive; real-match parity is not established by synthetic fixtures |
+
+The game-data catalogue/profile pipeline is separate from the mechanic-fact registry. The pinned 7.42a catalogue contains Bex and eight Bex-owned ability identifiers; Stage 3.27a adds only Bex's source-derived runtime hero chassis metadata. The shadow Bex hero profile and all eight Bex ability profiles remain unreviewed, with Ability Draft availability unknown and no functional tags. This is roster metadata, not evidence for a mechanic fact or a Bex ability interaction. See [GAME_DATA_PIPELINE.md](GAME_DATA_PIPELINE.md) for the roster inventory and provenance boundary.
 
 ### Current limitations
 
 1. **Fact coverage is still the dominant limitation.** The canonical schema and matcher support more concepts than the curated data currently documents. An absent fact is unknown, not a negative fact.
-2. **The matcher is ahead of the shadow comparator.** Stage 3.24 added resource, exact grant and cooldown matching, but the comparator still has only the legacy-comparable families listed in the implementation roadmap.
+2. **Legacy parity covers only a subset of the canonical matcher.** Stage 3.25 added a full matcher-kind inventory, and Stage 3.26 made its eight typed contracts exhaustive while preserving exactly four legacy counterparts. Resource, grant, cooldown and dependency relationships without a legacy counterpart remain canonical-only or explanatory-only; the legacy comparator is not an oracle for those paths.
 3. **The legacy system is not a complete ground truth.** Its four plan families and pair rules are an operational comparison baseline, not an oracle for every canonical relationship.
 4. **Patch and context completeness are conditional.** The authoritative patch provider can remain unknown, and incomplete seats/model attribution reduce confidence or make a comparison provisional.
 5. **Real replay evidence remains a separate requirement.** Synthetic tests establish contracts, not actual match quality or parity.

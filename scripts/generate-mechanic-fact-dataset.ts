@@ -69,7 +69,7 @@ async function main(): Promise<void> {
     heroModelFactCount: HERO_MODEL_MECHANIC_FACTS.length,
     heroModelCount: new Set(HERO_MODEL_MECHANIC_FACTS.map((fact) => fact.source.heroName)).size,
     notes:
-      'This dataset combines adapted ability mechanics with separately reviewed hero-model innate/adaptation facts. A nonzero hero-model count is partial coverage, not a complete hero roster.',
+      'This dataset combines adapted ability mechanics with curated hero-model innate/adaptation facts; each fact carries its own evidence state. A nonzero hero-model count is partial coverage, not a complete hero roster.',
   }
 
   async function writeOrCheck(path: string, value: unknown): Promise<void> {

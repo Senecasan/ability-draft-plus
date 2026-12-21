@@ -9,9 +9,11 @@ import {
 // @DEV-GUIDE: Main-process adapter for the pure runtime DB additions manifest parser.
 // The same resources path is used in development and packaged builds so legacy user DBs
 // are upgraded idempotently on startup without replacing their existing database file.
-/** Load source-controlled DB additions from the same resources root used by packaged builds. */
+/** Load the runtime DB additions manifest from development or packaged resources. */
 export function loadRuntimeDatabaseAdditions(): RuntimeDatabaseAdditions | undefined {
-  const resourcesBase = app.isPackaged ? process.resourcesPath : join(app.getAppPath(), 'resources')
+  const resourcesBase = app.isPackaged
+    ? process.resourcesPath
+    : join(app.getAppPath(), 'resources')
   const sourcePath = join(
     resourcesBase,
     'data',

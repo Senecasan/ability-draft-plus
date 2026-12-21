@@ -62,7 +62,11 @@ function nonEmptyString(value: unknown, label: string): string {
 /** Parse the source-controlled runtime-only hero/ability DB additions manifest. */
 export function parseRuntimeDatabaseAdditions(value: unknown): RuntimeDatabaseAdditions {
   const root = record(value, 'runtime database additions')
-  onlyKeys(root, ['schemaVersion', 'heroes', 'abilities', 'evidence'], 'runtime database additions')
+  onlyKeys(
+    root,
+    ['schemaVersion', 'heroes', 'abilities', 'evidence'],
+    'runtime database additions',
+  )
   if (root.schemaVersion !== 1) {
     throw new Error('runtime database additions.schemaVersion must equal 1')
   }
@@ -130,7 +134,12 @@ export function parseRuntimeDatabaseAdditions(value: unknown): RuntimeDatabaseAd
   const evidence = record(root.evidence, 'runtime database additions.evidence')
   onlyKeys(
     evidence,
-    ['officialCatalogueUrl', 'abilityDraftReportUrl', 'abilityDraftReportedAt', 'abilityDraftStatus'],
+    [
+      'officialCatalogueUrl',
+      'abilityDraftReportUrl',
+      'abilityDraftReportedAt',
+      'abilityDraftStatus',
+    ],
     'runtime database additions.evidence',
   )
   const officialCatalogueUrl = nonEmptyString(
@@ -169,10 +178,13 @@ export function parseRuntimeDatabaseAdditions(value: unknown): RuntimeDatabaseAd
   if (
     bexSlots.length !== 4 ||
     (Object.entries(expectedBexSlots) as [RuntimeAbilityDraftSlot, string][]).some(
-      ([slot, name]) => !bexSlots.some((ability) => ability.slot === slot && ability.name === name),
+      ([slot, name]) =>
+        !bexSlots.some((ability) => ability.slot === slot && ability.name === name),
     )
   ) {
-    throw new Error('Bex runtime additions must contain exactly the four reported Q/W/E/R abilities')
+    throw new Error(
+      'Bex runtime additions must contain exactly the four reported Q/W/E/R abilities',
+    )
   }
 
   return {

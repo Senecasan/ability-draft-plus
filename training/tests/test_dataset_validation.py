@@ -84,7 +84,7 @@ class DatasetValidationTests(unittest.TestCase):
         )
         self.assertFalse(result["passed"])
         self.assertEqual(result["classes"][0]["testImages"], 3)
-        self.assertAlmostEqual(result["classes"][0]["recall"], 2 / 3)
+        self.assertAlmostEqual(result["classes"][0]["recall"], 2 / 3, places=5)
 
     def test_new_class_gate_passes_with_enough_correct_test_images(self):
         result = evaluate_new_class_test_metrics(

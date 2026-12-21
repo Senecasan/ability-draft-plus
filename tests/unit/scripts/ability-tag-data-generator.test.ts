@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   generateAbilityTagData,
@@ -68,6 +69,117 @@ describe('ability-tag data generator', () => {
     expect(heroMetaSeed.hero.tags).toEqual(['innate_team'])
   })
 
+  it('adds runtime-only hero metadata without mutating migrated seed provenance', () => {
+    const bex = {
+      attackType: 'Ranged',
+      primaryAttr: 'int',
+      baseStr: 20,
+      baseAgi: 18,
+      baseInt: 26,
+      tags: [],
+    }
+    const generated = generateAbilityTagData({
+      abilitySeed,
+      heroMetaSeed,
+      heroMetaRuntimeAdditions: { schemaVersion: 1, entries: { bex } },
+      abilityOverrides: emptyOverrides,
+      heroTagOverrides: emptyOverrides,
+      vocabularies,
+    })
+
+    expect(generated.heroMeta.bex).toEqual(bex)
+    expect(heroMetaSeed).not.toHaveProperty('bex')
+  })
+
+  it('rejects runtime hero additions that collide with migrated heroes or use an unsupported schema', () => {
+    expect(() => generateAbilityTagData({
+      abilitySeed,
+      heroMetaSeed,
+      heroMetaRuntimeAdditions: { schemaVersion: 1, entries: { hero: { tags: [] } } },
+      abilityOverrides: emptyOverrides,
+      heroTagOverrides: emptyOverrides,
+      vocabularies,
+    })).toThrow(/already exists/)
+
+    expect(() => generateAbilityTagData({
+      abilitySeed,
+      heroMetaSeed,
+      heroMetaRuntimeAdditions: { schemaVersion: 2, entries: {} },
+      abilityOverrides: emptyOverrides,
+      heroTagOverrides: emptyOverrides,
+      vocabularies,
+    })).toThrow(/schemaVersion must equal 1/)
+  })
+
+  it('keeps Bex shadow profiles unreviewed and out of the ability-recognition vocabulary', () => {
+    const runtimeAdditions = JSON.parse(
+      readFileSync('resources/data/source/hero_meta.runtime_additions.json', 'utf8'),
+    ) as { entries: Record<string, unknown> }
+    const runtimeHeroMeta = JSON.parse(
+      readFileSync('resources/data/hero_meta.json', 'utf8'),
+    ) as Record<string, unknown>
+    const migratedHeroSeed = JSON.parse(
+      readFileSync('resources/data/source/hero_meta.seed.json', 'utf8'),
+    ) as Record<string, unknown>
+    const heroProfiles = JSON.parse(
+      readFileSync('resources/data/current/hero_profiles.json', 'utf8'),
+    ) as {
+      profiles: Array<{
+        heroId: string
+        review: { status: string }
+        model: { tags: string[] }
+      }>
+    }
+    const abilityProfiles = JSON.parse(
+      readFileSync('resources/data/current/ability_profiles.json', 'utf8'),
+    ) as {
+      profiles: Array<{
+        abilityId: string
+        abilityDraftAvailability: string
+        review: { status: string }
+        profile: { tags: string[] }
+      }>
+    }
+    const abilityTags = JSON.parse(
+      readFileSync('resources/data/ability_tags.json', 'utf8'),
+    ) as { abilities: Record<string, unknown> }
+    const modelClasses = JSON.parse(
+      readFileSync('resources/model/class_names.json', 'utf8'),
+    ) as string[]
+
+    expect(runtimeHeroMeta.bex).toEqual(runtimeAdditions.entries.bex)
+    expect(migratedHeroSeed).not.toHaveProperty('bex')
+
+    const bexHeroProfile = heroProfiles.profiles.find((profile) => profile.heroId === 'bex')
+    expect(bexHeroProfile?.review.status).toBe('unreviewed')
+    expect(bexHeroProfile?.model.tags).toEqual([])
+
+    const bexAbilityIds = [
+      'bex_cosmic_horrors',
+      'bex_eldritch_grasp',
+      'bex_engorge',
+      'bex_howling_mass',
+      'bex_madness',
+      'bex_shriek',
+      'bex_shriek_stop',
+      'bex_tendril',
+    ]
+    const bexProfiles = abilityProfiles.profiles.filter((profile) =>
+      bexAbilityIds.includes(profile.abilityId),
+    )
+    expect(bexProfiles).toHaveLength(bexAbilityIds.length)
+    expect(bexProfiles.every((profile) =>
+      profile.abilityDraftAvailability === 'unknown' &&
+      profile.review.status === 'unreviewed' &&
+      profile.profile.tags.length === 0,
+    )).toBe(true)
+
+    for (const abilityId of bexAbilityIds) {
+      expect(abilityTags.abilities).not.toHaveProperty(abilityId)
+    }
+    expect(modelClasses.some((className) => className.startsWith('bex_'))).toBe(false)
+  })
+
   it('rejects override names that are not in the verified baseline catalog', () => {
     expect(() => generateAbilityTagData({
       abilitySeed,
@@ -125,6 +237,6 @@ describe('ability-tag data generator', () => {
       ['scripts/generate-ability-tag-data.mjs', '--check'],
       { cwd: process.cwd(), encoding: 'utf8' },
     )
-    expect(output).toContain('513 abilities, 127 heroes')
+    expect(output).toContain('513 abilities, 128 heroes')
   })
 })

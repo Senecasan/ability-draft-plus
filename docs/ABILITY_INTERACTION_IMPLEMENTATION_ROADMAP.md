@@ -33,8 +33,9 @@ As of 2026-12-21:
 | Item | Status |
 |---|---|
 | Latest mechanic stage | Stage 3.26 (implemented; latest documentation head also passed CI) |
-| Current roster stage | Stage 3.27a — Bex runtime metadata, in progress on [PR #15](https://github.com/Senecasan/ability-draft-plus/pull/15), stacked on Stage 3.26 |
+| Current roster stage | Stage 3.27a — Bex runtime metadata implemented; quality and Windows build CI passed on [PR #15](https://github.com/Senecasan/ability-draft-plus/pull/15), stacked on Stage 3.26 |
 | Stage 3.26 latest-head CI | Run [#50726584152](https://github.com/Senecasan/ability-draft-plus/actions/runs/50726584152) / run 1192: quality and Windows build jobs passed on the documentation-only follow-up head |
+| Stage 3.27a CI | Run [#50730769324](https://github.com/Senecasan/ability-draft-plus/actions/runs/50730769324) / run 1211: both quality and build jobs passed on PR #15 head `5a7fd1f`; Windows installer artifact uploaded |
 | Branch | work/stage-326-typed-parity-contracts-evidence-trace |
 | Stage 3.25 base | 3e4bca9018e5633e63725c9eed208ead34518637 |
 | Stage 3.26 validated code commit | bff1fd13508fcceff3c44bb0c30aa1b2ae8b0f2f |
@@ -238,7 +239,7 @@ Stage 3.26 formalizes the current parity boundary; later stage numbers remain su
 
 ### 7.2 Stage 3.27a — Bex runtime roster metadata
 
-**Status:** implementation is on [PR #15](https://github.com/Senecasan/ability-draft-plus/pull/15), open as Draft and stacked on Stage 3.26 / PR #14. CI is pending for the Stage 3.27a branch head. The Stage 3.26 documentation-only head passed both quality and build jobs in [run #50726584152](https://github.com/Senecasan/ability-draft-plus/actions/runs/50726584152) / run 1192.
+**Status:** implementation is complete on [PR #15](https://github.com/Senecasan/ability-draft-plus/pull/15), open as Draft and stacked on Stage 3.26 / PR #14. GitHub Actions [run #50730769324](https://github.com/Senecasan/ability-draft-plus/actions/runs/50730769324) / run 1211 passed both quality and build jobs on the PR head `5a7fd1f0a065f32f780b32fd8b95fb7db11181eb`.
 
 **Implemented scope:**
 

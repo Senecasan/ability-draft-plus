@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from 'vitest'
 import { createAbilityRepository, type AbilityRepository } from '@core/database/repositories/ability-repository'
+import { createHeroRepository } from '@core/database/repositories/hero-repository'
 import { createTestDb, seedTestData, type TestDb } from './test-helpers'
 
 describe('AbilityRepository', () => {
@@ -356,5 +357,101 @@ describe('AbilityRepository.applyAbilityShifts', () => {
     const rows = new Map(repo.getAllShifts().map((r) => [r.name, r]))
     expect(rows.get('pudge_rot')!.gpmShift).toBeNull()
     expect(rows.get('pudge_rot')!.healingShift).toBeNull()
+  })
+})
+
+
+describe('AbilityRepository.ensureRuntimeAbilities', () => {
+  let testDb: TestDb
+  let repo: AbilityRepository
+  let bexId: number
+
+  beforeEach(async () => {
+    testDb = await createTestDb()
+    seedTestData(testDb.db)
+    bexId = createHeroRepository(testDb.db)
+      .ensureRuntimeHeroes([{ name: 'bex', displayName: 'Bex' }])
+      .heroIds.get('bex')!
+    repo = createAbilityRepository(testDb.db)
+  })
+
+  afterEach(() => {
+    testDb.close()
+  })
+
+  it('adds four Bex slots without inventing empirical stats', () => {
+    const entries = [
+      { name: 'bex_cosmic_horrors', displayName: 'Cosmic Horrors', heroName: 'bex', slot: 'Q', abilityOrder: 1, isUltimate: false },
+      { name: 'bex_eldritch_grasp', displayName: 'Eldritch Grasp', heroName: 'bex', slot: 'W', abilityOrder: 2, isUltimate: false },
+      { name: 'bex_shriek', displayName: 'Shriek of Shuggoth', heroName: 'bex', slot: 'E', abilityOrder: 3, isUltimate: false },
+      { name: 'bex_howling_mass', displayName: 'The Howling Mass', heroName: 'bex', slot: 'R', abilityOrder: 0, isUltimate: true },
+    ] as const
+    const heroIds = new Map([['bex', bexId]])
+    expect(repo.ensureRuntimeAbilities(entries, heroIds)).toBe(4)
+
+    const result = repo.getByHeroId(bexId)
+    expect(result).toHaveLength(4)
+    for (const ability of result) {
+      expect(ability.heroId).toBe(bexId)
+      expect(ability.winrate).toBeNull()
+      expect(ability.highSkillWinrate).toBeNull()
+      expect(ability.pickRate).toBeNull()
+      expect(ability.hsPickRate).toBeNull()
+    }
+    expect(result.find((ability) => ability.name === 'bex_howling_mass')).toMatchObject({
+      abilityOrder: 0,
+      isUltimate: true,
+    })
+    expect(repo.ensureRuntimeAbilities(entries, heroIds)).toBe(0)
+  })
+
+  it('corrects curated slot/owner fields but preserves real scraped statistics', () => {
+    testDb.sqlite.exec(
+      `INSERT INTO Abilities (name, display_name, hero_id, winrate, high_skill_winrate, pick_rate, hs_pick_rate, is_ultimate, ability_order, windrun_id)
+       VALUES ('bex_cosmic_horrors', 'Old Name', 1, 0.61, 0.62, 12, 9, 0, 3, 1970)`,
+    )
+    const changed = repo.ensureRuntimeAbilities(
+      [
+        {
+          name: 'bex_cosmic_horrors',
+          displayName: 'Cosmic Horrors',
+          heroName: 'bex',
+          slot: 'Q',
+          abilityOrder: 1,
+          isUltimate: false,
+        },
+      ],
+      new Map([['bex', bexId]]),
+    )
+    expect(changed).toBe(1)
+    expect(repo.getDetails(['bex_cosmic_horrors']).get('bex_cosmic_horrors')).toMatchObject({
+      displayName: 'Cosmic Horrors',
+      heroId: bexId,
+      winrate: 0.61,
+      highSkillWinrate: 0.62,
+      pickRate: 12,
+      hsPickRate: 9,
+      abilityOrder: 1,
+      isUltimate: false,
+      windrunId: 1970,
+    })
+  })
+
+  it('rejects an ability when its runtime hero has not been ensured', () => {
+    expect(() =>
+      repo.ensureRuntimeAbilities(
+        [
+          {
+            name: 'bex_cosmic_horrors',
+            displayName: 'Cosmic Horrors',
+            heroName: 'bex',
+            slot: 'Q',
+            abilityOrder: 1,
+            isUltimate: false,
+          },
+        ],
+        new Map(),
+      ),
+    ).toThrow(/unseeded hero/)
   })
 })

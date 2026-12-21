@@ -42,7 +42,7 @@ describe('INNATE_HERO_CATALOG', () => {
     expect(INNATE_HERO_CATALOG.every((profile) => profile.verifiedPatch === '7.42a')).toBe(true)
   })
 
-  it('keeps Bex pending until the remaining database and recognition artifacts are ready', () => {
+  it('keeps Bex pending until the remaining recognition artifacts are ready', () => {
     expect(heroMeta).toHaveProperty('bex')
     expect(INNATE_HERO_CATALOG.some((profile) => profile.heroName === 'bex')).toBe(false)
     expect(PENDING_INNATE_HERO_PROFILES).toEqual([
@@ -56,7 +56,6 @@ describe('INNATE_HERO_CATALOG', () => {
           'bex_howling_mass',
         ],
         blockingArtifacts: [
-          'hero_database',
           'ability_classifier',
           'ability_tags',
           'hero_model_templates',

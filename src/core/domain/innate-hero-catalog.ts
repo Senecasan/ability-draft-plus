@@ -796,7 +796,7 @@ export const INNATE_HERO_CATALOG: readonly InnateHeroProfile[] = [
 /**
  * Innates whose model metadata or remaining downstream recognition artifacts
  * are not ready for end-to-end support. A model may exist in runtime hero
- * metadata while database, classifier, tags, or templates still block recognition.
+ * metadata and the database while classifier, tags, or templates still block recognition.
  */
 export const PENDING_INNATE_HERO_PROFILES: readonly InnateHeroProfile[] = [
   {
@@ -810,12 +810,11 @@ export const PENDING_INNATE_HERO_PROFILES: readonly InnateHeroProfile[] = [
       'bex_howling_mass',
     ],
     blockingArtifacts: [
-      'hero_database',
       'ability_classifier',
       'ability_tags',
       'hero_model_templates',
     ],
     evidence:
-      'https://www.dota2.com/bex — Valve identifies Mouth of Madness as Bex & Bogg’s innate. https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability_draft_updates_in_last_patch/ — December 10 community report says Bex & Bogg and its draftable abilities entered Ability Draft. Runtime hero metadata is now present. The hero database, ability classifier, ability tags and hero-model templates still require refresh before end-to-end recognition; Ability Draft eligibility has not been verified in-client.',
+      'https://www.dota2.com/bex — Valve identifies Mouth of Madness as Bex & Bogg’s innate. https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability_draft_updates_in_last_patch/ — December 10 community report says Bex & Bogg and its draftable abilities entered Ability Draft. Runtime hero metadata and the four Q/W/E/R database rows are now present. The ability classifier, ability tags and hero-model templates still require real captures and refresh before end-to-end recognition; Ability Draft eligibility remains community-reported, not in-client verified.',
   },
 ]

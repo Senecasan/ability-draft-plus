@@ -177,6 +177,8 @@ describe('ability-tag data generator', () => {
     for (const abilityId of bexAbilityIds) {
       expect(abilityTags.abilities).not.toHaveProperty(abilityId)
     }
+    expect(Object.keys(abilityTags.abilities)).toHaveLength(513)
+    expect(modelClasses).toHaveLength(528)
     expect(modelClasses.some((className) => className.startsWith('bex_'))).toBe(false)
   })
 

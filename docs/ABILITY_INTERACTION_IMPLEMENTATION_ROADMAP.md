@@ -1,10 +1,11 @@
 # Ability Interaction System — Implementation Roadmap
 
 **Document type:** Living implementation guide and development decision record  
-**Last verified:** 2026-12-20  
+**Last updated:** 2026-12-21  
 **Code baseline:** 85a48b70422740ec29c5acab2145c2fa826f1be5  
 **Baseline branch:** work/stage-324-resource-cooldown-matching  
-**Current implementation PR:** [#12 — Resource & Cooldown Interaction Matching](https://github.com/Senecasan/ability-draft-plus/pull/12)  
+**Current implementation PR:** [#13 — Canonical Interaction Shadow Diagnostics](https://github.com/Senecasan/ability-draft-plus/pull/13)  
+**Previous stage PR:** [#12 — Resource & Cooldown Interaction Matching](https://github.com/Senecasan/ability-draft-plus/pull/12)  
 **Conceptual specification:** [ABILITY_INTERACTION_SYSTEM_DESIGN.md](ABILITY_INTERACTION_SYSTEM_DESIGN.md)
 
 > This document records what is implemented, what is only partially covered by data, and the order in which the remaining system should be built. It supplements the conceptual design; it does not authorize runtime cut-over.
@@ -30,16 +31,18 @@ As of 2026-12-20:
 
 | Item | Status |
 |---|---|
-| Latest mechanic stage | Stage 3.24 |
-| Branch | work/stage-324-resource-cooldown-matching |
-| Head commit | 85a48b70422740ec29c5acab2145c2fa826f1be5 |
-| PR | [#12](https://github.com/Senecasan/ability-draft-plus/pull/12), open, Draft, mergeable |
-| CI | Run #50622406479 / run number 1155: quality and Windows build jobs passed |
+| Latest mechanic stage | Stage 3.25 (implementation PR in progress) |
+| Branch | work/stage-325-canonical-shadow-diagnostics |
+| Stage 3.24 baseline | bace757716e4241f887d768e0efd6bb7cc0938a9 |
+| Stage 3.25 latest code commit | f7f007bb1e79328cdec9d7cadd735efa930d58ef |
+| PR | [#13](https://github.com/Senecasan/ability-draft-plus/pull/13), open, Draft, mergeable; stacked on Stage 3.24 / PR #12 |
+| Stage 3.24 CI | Run #50622406479 and documentation follow-up #50632099553: quality and build jobs passed |
+| Stage 3.25 CI | Run [#50652910644](https://github.com/Senecasan/ability-draft-plus/actions/runs/50652910644) / run 1178: quality and build jobs passed, including typecheck, lint, format, all data audits, unit tests, app build, E2E and Windows installer packaging |
 | main | Unchanged; no merge or runtime promotion |
 
 Stages 3.14–3.24 have been developed as a stacked PR sequence. The active sequence includes PRs #1–#3 and #5–#12; PR #4 is a superseded/closed Stage 3.17 attempt. These PRs have not been merged into main. Always inspect the live GitHub state before making a merge or restack decision.
 
-The next stage described below is a proposed work item, not an already implemented change. Assigning a stage number or writing this plan does not imply approval to change code.
+Stage 3.25 implementation is on the branch shown above. The work remains diagnostic-only and does not authorize runtime cut-over.
 
 ## 3. Current architecture — verified implementation
 
@@ -133,7 +136,7 @@ mechanic-shadow-comparison.ts currently compares these families where the old en
 
 Other paths are deliberately excluded from false-positive/false-negative counts, including reverse/multi-step plans, unsupported attack-carry hints, unresolved display-name sources, and ownership-incompatible edges.
 
-**Gap:** Stage 3.24's resource_interaction, ability_grant, and cooldown_interaction matches are produced by the canonical matcher/composer but are not yet represented as first-class categories in the legacy shadow-comparison summary. Existing legacy plan engines have only four plan families and have not implemented equivalent resource/cooldown plan behavior. A canonical-only result in one of these families is therefore not a parity error.
+**Stage 3.25 addresses this gap:** all canonical matcher kinds are inventoried separately from the legacy comparator. Resource, ability-grant, and cooldown relationships without a legacy counterpart are classified as canonical-only; they do not enter legacy FP/FN counters. Ability dependencies marked explanatory-only remain explicitly excluded.
 
 ## 4. Development history and what it established
 
@@ -146,12 +149,13 @@ Other paths are deliberately excluded from false-positive/false-negative counts,
 | 3.22 | Offline recommendation replay audit CLI | Deterministic replay and descriptive aggregate reports; not correctness proof |
 | 3.23 | Replay schema v2 and real-match evidence metadata | Phase/side/pool/model/session context can be recorded without player identifiers; data still has to be collected locally |
 | 3.24 | Resource, ability-grant, cooldown interaction matcher | Generic canonical matcher families and resource-operation annotations; not full legacy parity |
+| 3.25 | Canonical interaction shadow diagnostics | Every matcher family is inventoried; raw results, semantic edges, direction, ownership, confidence and parity eligibility are reported locally; no runtime behavior change |
 
 Stages 3.20–3.23 create an evidence pipeline, but no real-match parity claim should be made until actual local captures are collected and audited. Synthetic fixtures remain a separate test population. Repeated scans from one draft session are not independent matches.
 
 ## 5. Current gaps and explicit unknowns
 
-1. **Matcher-to-comparator gap:** all matcher kinds need an explicit accounting category in shadow diagnostics, even if they cannot be compared to legacy.
+1. **Matcher-to-comparator gap:** Stage 3.25 adds an explicit accounting category and inventory for every matcher kind; independent evidence coverage remains incomplete.
 2. **Resource coverage:** Stage 3.24 contains a small reviewed set of resource operations. It does not cover every charge, stack, soul, mana, health, or transfer mechanic.
 3. **Cooldown coverage:** the exact Doom Devour/Rearm exclusion exists; a positive Rearm reset relation is not yet a reviewed fact.
 4. **Ability-grant coverage:** exact matching exists, but grant/variant coverage and legacy equivalence are limited.
@@ -162,54 +166,31 @@ Stages 3.20–3.23 create an evidence pipeline, but no real-match parity claim s
 9. **Real-match evaluation:** replay capture and audit infrastructure exists, but actual independent real-draft observations and a reviewed evaluation set are still required.
 10. **Product integration:** canonical mechanics do not yet drive live ranking or player-facing overlay explanations. That is intentional.
 
-## 6. Next implementation stage — Stage 3.25 (proposed)
+## 6. Stage 3.25 — Canonical Interaction Shadow Diagnostics
 
-### Canonical Interaction Shadow Diagnostics
+**Status:** implementation is complete on [PR #13](https://github.com/Senecasan/ability-draft-plus/pull/13), open as Draft and mergeable. On code commit `f7f007bb1e79328cdec9d7cadd735efa930d58ef`, CI run [#50652910644](https://github.com/Senecasan/ability-draft-plus/actions/runs/50652910644) / run 1178 passed both quality and build jobs, including typecheck, lint, format, data audits, unit tests, app build, E2E and Windows installer packaging.
 
-**Objective:** make every canonical matcher family visible and measurable in local diagnostics without falsely classifying unsupported families as legacy false positives or false negatives.
+### Scope implemented on the branch
 
-#### Scope
+1. The internal shadow report inventories all eight MechanicInteractionKind values, including zero-count kinds, and marks matcher support.
+2. The composer retains unique matcher results observed during graph traversal independently of the capped plan list. Diagnostics report raw unique matcher-result counts separately from deduplicated semantic ability-edge counts. Multiple fact pairs or repeated plan paths do not inflate semantic-edge totals. The report indicates when the graph-search safety cap prevented a complete matcher inventory; plan-list truncation alone does not imply matcher-result truncation.
+3. Per-kind diagnostics derive direction from typed source/candidate owner roles (including draft-to-pool, pool-to-draft, pool-to-pool and unknown), and report owner-role combinations, confidence, and classification:
+   - legacy_comparable — one-hop edge with a documented legacy mapping and the expected owner/orientation contract;
+   - canonical_only — valid canonical relationship without a legacy equivalent;
+   - not_comparable — incomplete owner or current-patch provenance, unknown direction, reverse orientation, or pool-to-pool/multi-step legacy-incomparable path;
+   - excluded — explicit explanatory-only or ownership mismatch.
+4. Every result outside legacy parity is grouped by an explicit reason. Resource, ability-grant, and cooldown matches without legacy counterparts are canonical-only. Ability dependencies marked explanatory-only remain excluded.
+5. The report includes bounded canonical-only examples with fact IDs, ability names, matcher kind, direction, owners, confidence, conditions and evidence URLs. Aggregate counts are computed before truncating examples.
+6. Main logs the expanded report locally, including canonical-only findings even when there are no legacy discrepancies.
+7. The comparator evaluates individual matcher edges by typed ownership and direction. Reverse and pool-to-pool edges remain outside one-hop legacy FP/FN; a direct draft-to-pool edge remains eligible on its own even when it also participates in a longer composed plan.
 
-1. Extend the internal mechanic-shadow report with counts for every canonical matcher kind:
-   - raw unique matcher-result count;
-   - deduplicated ability-edge count;
-   - count by direction and owner-role combination;
-   - count by confidence (verified, conditional, possible);
-   - count of results excluded from parity comparison, grouped by explicit reason.
-2. Add explicit result classification:
-   - legacy_comparable — a documented comparator mapping exists and its orientation/ownership contract is satisfied;
-   - canonical_only — the relationship is valid in the canonical model but no equivalent legacy behavior exists;
-   - not_comparable — required context or provenance is incomplete;
-   - excluded — an explicit safety or ownership rule prevents comparison.
-3. Include a bounded local sample of canonical-only findings with fact IDs, ability names, matcher kind, owners, confidence, conditions and evidence URLs. Keep aggregate counts independent of sample truncation.
-4. Keep false-positive/false-negative counters limited to the four genuinely comparable legacy families. Do not turn resource/grant/cooldown absence in legacy into a false negative.
-5. Add deterministic tests for:
-   - exact Stone Remnant producer/consumer and same-player requirement;
-   - exact ability-grant identity and wrong-owner rejection;
-   - explicit cooldown reset target and Doom Devour exclusion;
-   - unknown resource/target/owner remaining unmatchable or not-comparable;
-   - duplicate fact matches collapsing to one semantic edge;
-   - report truncation preserving full aggregate counts.
-6. Keep the report internal and local. No new overlay, IPC, DraftStore, renderer, stream, Twitch, network, or telemetry path.
+### Tests and acceptance
 
-#### Acceptance criteria
+Deterministic tests cover the eight-kind inventory, canonical-only isolation from parity counts, raw-result and semantic-edge deduplication, complete matcher inventory when the returned plan list is capped, direction accounting, owner mismatch and unknown ownership classification, unknown-patch classification, example truncation, reverse orientation, and multi-step exclusion. The search-safety truncation flag is distinct from plan-list and example truncation.
 
-- Every MechanicInteractionKind is represented in the diagnostic inventory or explicitly marked unsupported.
-- The report distinguishes matches from semantic edges; duplicate fact paths do not inflate candidate counts.
-- Uncomparable canonical-only findings have their own counters and never contaminate legacy parity FP/FN.
-- Details are bounded and deterministic; full aggregate counts are computed before truncation.
-- Existing legacy scoring, ordering, plan generation, and UI tests remain unchanged.
-- Quality CI passes on the stacked branch.
+The existing legacy comparator counters remain restricted to the four families with actual counterparts and direct one-hop paths. No gameplay facts are added or inferred. No score, candidate order, plan generation policy, overlay, IPC, DraftStore, renderer, stream/Twitch or telemetry behavior is changed.
 
-#### Non-goals
-
-- No new gameplay fact without evidence.
-- No positive Rearm reset fact inferred from the generic matcher fixture.
-- No new legacy matcher family solely to make the parity table look complete.
-- No mechanic score boost or candidate re-ranking.
-- No runtime cut-over.
-
-**Approval status:** proposed in the design only; implementation has not started.
+**Promotion status:** diagnostic-only. A later stage must separately address independent reviewed and real-match evaluation before any player-facing integration.
 
 ## 7. Subsequent development sequence
 
@@ -224,6 +205,36 @@ After diagnostics enumerate all canonical outputs:
 - Where no legacy counterpart exists, classify the family as canonical_only; do not manufacture a fake legacy implementation.
 - Compare candidate identity, conditions, confidence, source facts, exclusions and evidence, not merely a boolean pair match.
 - Keep reverse and multi-step graph paths as separate metrics until a comparable legacy output contract exists.
+
+#### Proposed next vertical slice — Stage 3.26: Typed Parity Contracts & Evidence Trace
+
+**Status:** proposal only; implementation has not started and requires explicit scope approval.
+
+**Why this is next:** Stage 3.25 now inventories all matcher families, but the comparator still has separate mapping/support constants and classification branches. Its `EdgeRecord` retains match IDs and confidence only. The discrepancy builder drops agreed edges entirely, so the report cannot audit the canonical fact IDs, conditions, owner metadata and evidence behind an agreement.
+
+**Objective:** make the existing four-family legacy comparison contract exhaustive and inspectable, while preserving the distinction between boolean legacy parity and richer canonical evidence.
+
+**Proposed scope:**
+
+1. Define one exhaustive contract entry for each of the eight `MechanicInteractionKind` values. Each entry records its legacy counterpart (or none), comparison family, accepted direction, required source/candidate owner roles, patch/provenance requirements, and treatment of explanatory-only results.
+2. Replace the duplicate mapping/support tables and scattered family-selection logic with that single typed contract. A new matcher kind must require an explicit contract entry before it can silently enter diagnostics.
+3. Preserve canonical edge provenance during semantic deduplication: matcher kinds, raw match IDs, source/candidate fact IDs, source/candidate ability IDs, owner IDs/roles, conditions, evidence URLs and weakest confidence.
+4. Add a bounded comparable-edge audit containing agreed, canonical-only and legacy-only edges for the four supported legacy families. Keep canonical-only matcher families in the existing separate inventory; they must never enter legacy FP/FN counters.
+5. Mark which fields are actually comparable on the legacy side. Legacy records do not currently provide typed conditions, source fact IDs or evidence URLs; those fields must be labelled unavailable on the legacy side, not treated as parity failures or fabricated.
+6. Keep the existing edge identity and FP/FN semantics stable. Richer evidence metadata is explanatory/audit detail until a separately approved evaluation policy says otherwise.
+
+**Tests and acceptance:**
+
+- Contract keys exactly cover all eight matcher kinds; exactly the current four defensible legacy counterparts are declared.
+- Every contract row has positive, wrong-owner, reverse/unknown and patch/provenance expectations where applicable.
+- Agreed legacy/canonical edges remain available in the bounded audit with canonical fact IDs, conditions, evidence and owner details.
+- Multiple fact pairs merged into one semantic edge retain deterministic, deduplicated provenance and the weakest confidence.
+- Canonical-only resource, grant, cooldown and dependency cases remain outside legacy FP/FN; explanatory-only dependencies remain excluded.
+- Existing legacy FP/FN counts remain unchanged for the existing comparison fixtures.
+- Aggregate edge counts are calculated before sample truncation; deterministic ordering and truncation metadata are tested.
+- No new gameplay facts, fake legacy comparator, runtime scoring/ranking, overlay, IPC, DraftStore, renderer, stream/Twitch or telemetry changes.
+
+**Implementation boundary:** if approved, create a separate stacked Draft PR based on the completed Stage 3.25 branch. Do not merge Stage 3.25 or Stage 3.26 into `main` without an explicit request.
 
 ### 7.2 Research and fact-coverage expansion
 

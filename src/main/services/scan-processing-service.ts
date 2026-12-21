@@ -178,14 +178,20 @@ export function createScanProcessingService(
         scaleFactor,
       })
 
-      // Local shadow diagnostics only: never sent to renderer, streamer, score or rank.
+      // Local shadow diagnostics inventory all canonical matcher kinds.
+      // Never sent to renderer, streamer, score or rank.
       const shadow = output.mechanicShadowComparison
-      if (shadow && shadow.summary.discrepancyCount > 0) {
+      if (
+        shadow &&
+        (shadow.summary.discrepancyCount > 0 ||
+          shadow.matcherDiagnostics.summary.rawUniqueMatchCount > 0)
+      ) {
         const fingerprint = JSON.stringify({
           state: shadow.state,
           coverageBlockers: shadow.coverageBlockers,
           summary: shadow.summary,
           discrepancies: shadow.discrepancies,
+          matcherDiagnostics: shadow.matcherDiagnostics,
         })
         if (fingerprint !== lastShadowComparisonFingerprint) {
           logger.info('Mechanic shadow comparison snapshot', {
@@ -193,8 +199,12 @@ export function createScanProcessingService(
             interpretation: shadow.interpretation,
             coverageBlockers: shadow.coverageBlockers,
             summary: shadow.summary,
+            matcherDiagnostics: shadow.matcherDiagnostics,
             discrepancies: shadow.discrepancies.slice(0, 20),
-            truncated: shadow.summary.discrepancyCount > shadow.discrepancies.length,
+            truncated:
+              shadow.summary.discrepancyCount > shadow.discrepancies.length ||
+              shadow.matcherDiagnostics.summary.canonicalOnlyExamplesTruncated ||
+              shadow.matcherDiagnostics.summary.matcherResultsTruncated,
           })
         }
         lastShadowComparisonFingerprint = fingerprint

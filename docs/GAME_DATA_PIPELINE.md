@@ -106,7 +106,7 @@ The helper classification for `Stop Shriek` is based on the [Bex & Bogg ability 
 
 All eight Bex ability profiles remain `abilityDraftAvailability: "unknown"`, `review.status: "unreviewed"`, and `profile.tags: []`. The Bex hero profile also remains `review.status: "unreviewed"` with `model.tags: []`. Neither hero-page inclusion nor ordinary-game availability establishes Ability Draft eligibility. Do not infer eligibility, functional tags, mechanical facts, role verdicts, or upgrade grants from ability names or catalogue presence.
 
-Stage 3.27a deliberately does not add Bex abilities to `resources/data/ability_tags.json` or `resources/model/class_names.json`. The runtime ability-tag catalogue therefore stays at 513 entries and the image classifier remains at 513 labels. This roster metadata change does not make Bex abilities recognizable by the ML model; image capture, Ability Draft eligibility review, and model training are deferred to a separate Stage 3.27b.
+Stage 3.27a deliberately does not add Bex abilities to `resources/data/ability_tags.json` or `resources/model/class_names.json`. The runtime ability-tag catalogue therefore stays at 513 entries and the image classifier remains at 528 labels. This roster metadata change does not make Bex abilities recognizable by the ML model; image capture, Ability Draft eligibility review, and model training are deferred to a separate Stage 3.27b.
 
 ## Baseline and limitations
 

@@ -401,6 +401,21 @@ describe('validateMechanicFactDataset', () => {
     expect(result.issues.some((issue) => issue.path === 'facts[0].effects[0].damage')).toBe(true)
   })
 
+  it('validates the provisional Bex Mouth of Madness fact without numeric stack claims', () => {
+    const fact = HERO_MODEL_MECHANIC_FACTS.find((entry) => entry.id === 'bex:mouth-of-madness:enemy-spell-damage')
+    if (!fact) throw new Error('Missing Bex Mouth of Madness fact')
+
+    const result = validateMechanicFactDataset({
+      schemaVersion: MECHANIC_FACT_SCHEMA_VERSION,
+      facts: [fact],
+    })
+    expect(result.valid).toBe(true)
+    expect(result.issues).toEqual([])
+    expect(fact.evidence.state).toBe('needs_reproduction')
+    expect(fact.evidence.confidence).toBe('medium')
+    expect(fact.effects.find((effect) => effect.kind === 'resource_change')?.magnitude).toBeUndefined()
+  })
+
   it('does not accept a community-only source as proof for a verified fact', () => {
     const dataset = validDataset()
     const invalid = {

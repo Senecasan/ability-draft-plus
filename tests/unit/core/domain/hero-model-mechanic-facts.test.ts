@@ -23,10 +23,70 @@ describe('hero-model mechanic facts', () => {
     for (const fact of HERO_MODEL_MECHANIC_FACTS) {
       expect(fact.source.kind).toBe('hero_innate')
       expect(fact.patch.verifiedFrom).toBeTruthy()
-      expect(fact.evidence.state).toBe('verified')
+      if (fact.id === 'bex:mouth-of-madness:enemy-spell-damage') {
+        expect(fact.evidence.state).toBe('needs_reproduction')
+        expect(fact.evidence.confidence).toBe('medium')
+      } else {
+        expect(fact.evidence.state).toBe('verified')
+      }
       expect(fact.evidence.sources.length).toBeGreaterThan(0)
-      expect(fact.evidence.sources.every((source) => source.url && source.reviewedAt)).toBe(true)
+      expect(
+        fact.evidence.sources
+          .filter((source) => source.sourceType !== 'internal_note')
+          .every((source) => source.url && source.reviewedAt),
+      ).toBe(true)
     }
+  })
+
+  it('records Mouth of Madness as a provisional model-owned resource reaction', () => {
+    const fact = requiredFact('bex:mouth-of-madness:enemy-spell-damage')
+
+    expect(fact.source).toEqual({
+      kind: 'hero_innate',
+      name: 'bex_madness',
+      heroName: 'bex',
+    })
+    expect(fact.abilityDraftAvailability).toBe('available')
+    expect(fact.trigger).toMatchObject({
+      event: 'damage_dealt',
+      sourceAttribution: 'ability_owner',
+      damageEventFilter: {
+        sourceAttribution: 'ability_owner',
+        damageMechanisms: ['direct', 'periodic'],
+        targetTeams: ['enemy'],
+      },
+    })
+    const resourceEffect = fact.effects.find((effect) => effect.kind === 'resource_change')
+    expect(resourceEffect).toMatchObject({
+      kind: 'resource_change',
+      resourceName: 'madness',
+      resourceOperation: 'generates',
+    })
+    expect(resourceEffect?.magnitude).toBeUndefined()
+    expect(fact.conditions).toContainEqual({
+      kind: 'hero_model',
+      heroName: 'bex',
+      state: 'required',
+    })
+    expect(fact.evidence).toMatchObject({
+      state: 'needs_reproduction',
+      confidence: 'medium',
+    })
+    expect(fact.evidence.sources).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          sourceType: 'official_game_data',
+          url: 'https://www.dota2.com/bex',
+        }),
+        expect.objectContaining({
+          sourceType: 'secondary_reference',
+          url: 'https://dotafury.gg/en/heroes/bex-bogg',
+        }),
+        expect.objectContaining({
+          sourceType: 'internal_note',
+        }),
+      ]),
+    )
   })
 
   it('records Witchcraft as an attack-landed hero-model effect without assuming draft availability', () => {

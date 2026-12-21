@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import mechanicFactData from '../../../../resources/data/mechanic_facts.json'
+import { HERO_MODEL_MECHANIC_FACTS } from '@core/domain/hero-model-mechanic-facts'
 import type { AbilityStatusFact } from '@core/domain/ability-effect-model'
 import type {
   MechanicDamageDescriptor,
+  MechanicFactDataset,
   MechanicalFact,
 } from '@core/domain/mechanic-fact-model'
 import {
@@ -57,6 +60,20 @@ const damage: MechanicDamageDescriptor = {
   mechanism: 'periodic',
   attribution: 'ability_owner',
   targetTeam: 'enemy',
+}
+
+const generatedFactDataset = mechanicFactData as unknown as MechanicFactDataset
+
+function requiredGeneratedFact(id: string): MechanicalFact {
+  const result = generatedFactDataset.facts.find((entry) => entry.id === id)
+  if (!result) throw new Error('Missing generated mechanic fact: ' + id)
+  return result
+}
+
+function requiredBexFact(): MechanicalFact {
+  const result = HERO_MODEL_MECHANIC_FACTS.find((entry) => entry.id === 'bex:mouth-of-madness:enemy-spell-damage')
+  if (!result) throw new Error('Missing Bex Mouth of Madness fact')
+  return result
 }
 
 describe('matchMechanicFactInteractions', () => {
@@ -518,6 +535,70 @@ describe('matchMechanicFactInteractions', () => {
       damageType: 'magical',
       damageMechanism: 'periodic',
     })
+  })
+
+  it('matches provisional Bex Madness against owner-attributed direct and periodic enemy spell damage', () => {
+    const torrent = requiredGeneratedFact('kunkka_torrent:0:damage')
+    const sandStorm = requiredGeneratedFact('sandking_sand_storm:0:damage')
+    const directDamage: MechanicDamageDescriptor = { ...damage, mechanism: 'direct' }
+    const directSource = fact('synthetic-direct-damage', 'synthetic_direct_damage', {
+      trigger: { event: 'damage_dealt', sourceAttribution: 'ability_owner' },
+      effects: [{ kind: 'damage', damage: directDamage, target: { team: 'enemy' } }],
+    })
+
+    const matches = matchMechanicFactInteractions({
+      sourceFacts: [binding(torrent), binding(sandStorm), binding(directSource)],
+      candidateFacts: [binding(requiredBexFact())],
+      patch: '7.42a',
+    })
+
+    expect(matches).toHaveLength(3)
+    expect(matches.map((match) => match.sourceAbilityName)).toEqual([
+      'kunkka_torrent',
+      'sandking_sand_storm',
+      'synthetic_direct_damage',
+    ])
+    expect(matches.every((match) => match.candidateFactId === 'bex:mouth-of-madness:enemy-spell-damage')).toBe(true)
+    expect(matches.every((match) => match.kind === 'event_reaction')).toBe(true)
+    expect(matches.every((match) => match.confidence === 'possible')).toBe(true)
+  })
+
+  it('rejects Bex Madness matches for non-damage, friendly-target, wrong-attribution and unsupported damage events', () => {
+    const bexFact = requiredBexFact()
+    const nonDamageSpell = fact('non-damage-spell', 'non_damage_spell', {
+      effects: [{ kind: 'status', status: rootStatus }],
+    })
+    const friendlyTargetDamage: MechanicDamageDescriptor = { ...damage, targetTeam: 'ally' }
+    const friendlyTargetSource = fact('friendly-target-damage', 'friendly_target_damage', {
+      trigger: { event: 'damage_dealt', sourceAttribution: 'ability_owner' },
+      effects: [{ kind: 'damage', damage: friendlyTargetDamage }],
+    })
+    const controlledDamage: MechanicDamageDescriptor = {
+      ...damage,
+      attribution: 'controlled_unit',
+    }
+    const wrongAttributionSource = fact('controlled-unit-damage', 'controlled_unit_damage', {
+      trigger: { event: 'damage_dealt', sourceAttribution: 'controlled_unit' },
+      effects: [{ kind: 'damage', damage: controlledDamage }],
+    })
+    const unsupportedDamage: MechanicDamageDescriptor = { ...damage, mechanism: 'summon' }
+    const unsupportedSource = fact('unsupported-damage', 'unsupported_damage', {
+      trigger: { event: 'damage_dealt', sourceAttribution: 'ability_owner' },
+      effects: [{ kind: 'damage', damage: unsupportedDamage }],
+    })
+
+    expect(
+      matchMechanicFactInteractions({
+        sourceFacts: [
+          binding(nonDamageSpell),
+          binding(friendlyTargetSource),
+          binding(wrongAttributionSource),
+          binding(unsupportedSource),
+        ],
+        candidateFacts: [binding(bexFact)],
+        patch: '7.42a',
+      }),
+    ).toEqual([])
   })
 
   it('does not infer an event source when damage attribution is unknown', () => {

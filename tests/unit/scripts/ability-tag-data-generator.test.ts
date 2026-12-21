@@ -121,6 +121,16 @@ describe('ability-tag data generator', () => {
     const migratedHeroSeed = JSON.parse(
       readFileSync('resources/data/source/hero_meta.seed.json', 'utf8'),
     ) as Record<string, unknown>
+    const gameCatalog = JSON.parse(
+      readFileSync('resources/data/current/catalog.json', 'utf8'),
+    ) as {
+      heroes: Array<{
+        id: string
+        primaryAttr: string
+        attackType: string
+        stats: Record<string, number>
+      }>
+    }
     const heroProfiles = JSON.parse(
       readFileSync('resources/data/current/hero_profiles.json', 'utf8'),
     ) as {
@@ -148,6 +158,14 @@ describe('ability-tag data generator', () => {
     ) as string[]
 
     expect(runtimeHeroMeta.bex).toEqual(runtimeAdditions.entries.bex)
+    const bexCatalogue = gameCatalog.heroes.find((hero) => hero.id === 'bex')
+    expect(bexCatalogue).toBeDefined()
+    if (!bexCatalogue) throw new Error('Pinned game-data catalogue is missing Bex')
+    expect(runtimeHeroMeta.bex as Record<string, unknown>).toMatchObject({
+      primaryAttr: bexCatalogue.primaryAttr,
+      attackType: bexCatalogue.attackType,
+      ...bexCatalogue.stats,
+    })
     expect(migratedHeroSeed).not.toHaveProperty('bex')
 
     const bexHeroProfile = heroProfiles.profiles.find((profile) => profile.heroId === 'bex')

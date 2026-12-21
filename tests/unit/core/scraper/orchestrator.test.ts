@@ -93,6 +93,7 @@ function createMockDeps(apiClient?: WindrunApiClient): ScraperDeps {
     apiClient: apiClient ?? createMockApiClient(),
     heroes: {
       upsertHeroes: vi.fn().mockReturnValue(new Map([['ursa', 1]])),
+      ensureRuntimeHeroes: vi.fn().mockReturnValue({ heroIds: new Map([['bex', 2]]), changed: 1 }),
       applyHeroShifts: vi.fn().mockReturnValue(1),
       getAll: vi.fn().mockReturnValue([]),
       getById: vi.fn(),
@@ -100,6 +101,7 @@ function createMockDeps(apiClient?: WindrunApiClient): ScraperDeps {
     } as unknown as ScraperDeps['heroes'],
     abilities: {
       upsertAbilities: vi.fn(),
+      ensureRuntimeAbilities: vi.fn().mockReturnValue(4),
       deleteAbilitiesNotIn: vi.fn().mockReturnValue([]),
       getNameToIdMap: vi.fn().mockReturnValue(new Map([['ursa_fury_swipes', 100], ['doom_bringer_firestorm', 200]])),
       getAllNames: vi.fn().mockReturnValue(['ursa_fury_swipes']),
@@ -475,5 +477,41 @@ describe('performLiquipediaEnrichment', () => {
 
     const heroNames = enrichFn.mock.calls[0][0] as string[]
     expect(heroNames).toEqual(['Drow_Ranger', 'Anti-Mage'])
+  })
+})
+
+
+describe('performFullScrape runtime database additions', () => {
+  it('keeps the Bex Q/W/E/R rows through the Windrun prune step', async () => {
+    const deps = createMockDeps()
+    const runtimeAdditions = {
+      schemaVersion: 1 as const,
+      heroes: [{ name: 'bex', displayName: 'Bex' }],
+      abilities: [
+        { name: 'bex_cosmic_horrors', displayName: 'Cosmic Horrors', heroName: 'bex', slot: 'Q' as const, abilityOrder: 1 as const, isUltimate: false },
+        { name: 'bex_eldritch_grasp', displayName: 'Eldritch Grasp', heroName: 'bex', slot: 'W' as const, abilityOrder: 2 as const, isUltimate: false },
+        { name: 'bex_shriek', displayName: 'Shriek of Shuggoth', heroName: 'bex', slot: 'E' as const, abilityOrder: 3 as const, isUltimate: false },
+        { name: 'bex_howling_mass', displayName: 'The Howling Mass', heroName: 'bex', slot: 'R' as const, abilityOrder: 0 as const, isUltimate: true },
+      ],
+      evidence: {
+        officialCatalogueUrl: 'https://www.dota2.com/bex',
+        abilityDraftReportUrl: 'https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability_draft_updates_in_last_patch/',
+        abilityDraftReportedAt: '2026-12-10',
+        abilityDraftStatus: 'community_reported' as const,
+      },
+    }
+    const result = await performFullScrape({ ...deps, runtimeAdditions }, () => undefined)
+
+    expect(result.success).toBe(true)
+    expect(deps.heroes.ensureRuntimeHeroes).toHaveBeenCalledWith(runtimeAdditions.heroes)
+    expect(deps.abilities.ensureRuntimeAbilities).toHaveBeenCalledWith(
+      runtimeAdditions.abilities,
+      expect.any(Map),
+    )
+    const heroIds = vi.mocked(deps.abilities.ensureRuntimeAbilities).mock.calls[0][1]
+    expect(heroIds.get('bex')).toBe(2)
+    expect(deps.abilities.deleteAbilitiesNotIn).toHaveBeenCalledWith(
+      expect.arrayContaining(runtimeAdditions.abilities.map((ability) => ability.name)),
+    )
   })
 })

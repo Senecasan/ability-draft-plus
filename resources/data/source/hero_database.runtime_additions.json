@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "heroes": [
+    { "name": "bex", "displayName": "Bex" }
+  ],
+  "abilities": [
+    { "name": "bex_cosmic_horrors", "displayName": "Cosmic Horrors", "heroName": "bex", "slot": "Q", "abilityOrder": 1, "isUltimate": false },
+    { "name": "bex_eldritch_grasp", "displayName": "Eldritch Grasp", "heroName": "bex", "slot": "W", "abilityOrder": 2, "isUltimate": false },
+    { "name": "bex_shriek", "displayName": "Shriek of Shuggoth", "heroName": "bex", "slot": "E", "abilityOrder": 3, "isUltimate": false },
+    { "name": "bex_howling_mass", "displayName": "The Howling Mass", "heroName": "bex", "slot": "R", "abilityOrder": 0, "isUltimate": true }
+  ],
+  "evidence": {
+    "officialCatalogueUrl": "https://www.dota2.com/bex",
+    "abilityDraftReportUrl": "https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability_draft_updates_in_last_patch/",
+    "abilityDraftReportedAt": "2026-12-10",
+    "abilityDraftStatus": "community_reported"
+  }
+}

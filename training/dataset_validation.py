@@ -2,7 +2,7 @@
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 IMAGE_SUFFIXES = frozenset({".bmp", ".gif", ".jpeg", ".jpg", ".png"})
 SPLITS = ("train", "validation", "test")
@@ -85,3 +85,52 @@ def validate_dataset_layout(
                 f"Dataset split '{split}' does not match train ({'; '.join(details)})."
             )
     return train_classes, counts_by_split
+
+
+def evaluate_new_class_test_metrics(
+    class_names: list[str],
+    labels: Sequence[int],
+    predictions: Sequence[int],
+    new_classes: list[str],
+    min_test_images: int = 5,
+    min_recall: float = 0.90,
+) -> dict[str, Any]:
+    """Gate every newly introduced classifier class on held-out per-class evidence."""
+    if len(labels) != len(predictions):
+        raise ValueError("Test labels and predictions must have equal lengths.")
+    if min_test_images < 1:
+        raise ValueError("min_test_images must be positive.")
+    if not 0.0 <= min_recall <= 1.0:
+        raise ValueError("min_recall must be between 0 and 1.")
+    if len(set(new_classes)) != len(new_classes):
+        raise ValueError("new_classes must not contain duplicates.")
+
+    unknown = [name for name in new_classes if name not in class_names]
+    if unknown:
+        raise ValueError("New classes are missing from class_names: " + ", ".join(unknown))
+
+    class_indexes = {name: index for index, name in enumerate(class_names)}
+    results: list[dict[str, Any]] = []
+    for name in new_classes:
+        class_index = class_indexes[name]
+        indexes = [index for index, label in enumerate(labels) if int(label) == class_index]
+        count = len(indexes)
+        correct = sum(1 for index in indexes if int(predictions[index]) == class_index)
+        recall = correct / count if count > 0 else None
+        passed = count >= min_test_images and recall is not None and recall >= min_recall
+        results.append(
+            {
+                "class": name,
+                "testImages": count,
+                "correct": correct,
+                "recall": round(recall, 5) if recall is not None else None,
+                "passed": passed,
+            }
+        )
+
+    return {
+        "minTestImages": min_test_images,
+        "minRecall": min_recall,
+        "passed": all(item["passed"] for item in results),
+        "classes": results,
+    }

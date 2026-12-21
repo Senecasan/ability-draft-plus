@@ -8,7 +8,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from dataset_validation import load_dataset_manifest, validate_dataset_layout
+from dataset_validation import (
+    evaluate_new_class_test_metrics,
+    load_dataset_manifest,
+    validate_dataset_layout,
+)
 
 
 class DatasetValidationTests(unittest.TestCase):
@@ -68,6 +72,38 @@ class DatasetValidationTests(unittest.TestCase):
             (Path(temp_dir) / "manifest.json").write_text("[]", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "JSON object"):
                 load_dataset_manifest(temp_dir)
+
+    def test_new_class_gate_requires_held_out_sample_count_and_recall(self):
+        result = evaluate_new_class_test_metrics(
+            ["legacy", "bex_cosmic_horrors"],
+            [0, 1, 1, 1, 0],
+            [0, 1, 0, 1, 0],
+            ["bex_cosmic_horrors"],
+            min_test_images=3,
+            min_recall=0.9,
+        )
+        self.assertFalse(result["passed"])
+        self.assertEqual(result["classes"][0]["testImages"], 3)
+        self.assertAlmostEqual(result["classes"][0]["recall"], 2 / 3, places=5)
+
+    def test_new_class_gate_passes_with_enough_correct_test_images(self):
+        result = evaluate_new_class_test_metrics(
+            ["legacy", "bex_cosmic_horrors"],
+            [0, 1, 1, 1, 1, 1],
+            [0, 1, 1, 1, 1, 1],
+            ["bex_cosmic_horrors"],
+            min_test_images=5,
+            min_recall=0.9,
+        )
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["classes"][0]["testImages"], 5)
+        self.assertEqual(result["classes"][0]["recall"], 1.0)
+
+    def test_new_class_gate_rejects_unknown_classes_and_mismatched_predictions(self):
+        with self.assertRaisesRegex(ValueError, "missing from class_names"):
+            evaluate_new_class_test_metrics(["legacy"], [0], [0], ["missing"])
+        with self.assertRaisesRegex(ValueError, "equal lengths"):
+            evaluate_new_class_test_metrics(["legacy"], [0], [], [])
 
     def test_invalid_manifest_version_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp_dir:

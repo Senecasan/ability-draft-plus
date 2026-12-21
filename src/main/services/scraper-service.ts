@@ -13,14 +13,16 @@ import { buildRoleShiftCoverage } from '@core/domain/role-shift-coverage'
 import type { DatabaseService } from './database-service'
 import type { AppStore } from '../store/app-store'
 import { loadClientTag } from './api-config'
+import { loadRuntimeDatabaseAdditions } from './runtime-database-additions'
 
 // @DEV-GUIDE: Orchestrates data scraping from Windrun.io (ability/hero stats, synergy pairs,
 // triplets) and Liquipedia (ability_order, is_ultimate enrichment).
 //
 // Windrun scrape: Uses the JSON API at api.windrun.io/api/v2/ (not HTML scraping).
 // The pure scraping logic lives in src/core/scraper/ -- this service is the Electron adapter
-// that wires it to the DB repositories, AppStore progress/status, and class_names.json for
-// ML model staleness detection (finds abilities in DB that the model can't recognize).
+// that wires it to the DB repositories, AppStore progress/status, the source-controlled
+// runtime roster additions manifest, and class_names.json for ML model staleness detection
+// (finds abilities in DB that the model can't recognize).
 //
 // Liquipedia enrichment: Dev-mode only (gated by app.isPackaged). Scrapes hero pages from
 // liquipedia.net to fill in ability_order and is_ultimate fields that Windrun doesn't provide.
@@ -111,6 +113,7 @@ export function createScraperService(
 
       const apiClient = createWindrunApiClient(undefined, loadClientTag())
       const classNames = loadClassNames()
+      const runtimeAdditions = loadRuntimeDatabaseAdditions()
 
       const deps: ScraperDeps = {
         apiClient,
@@ -120,6 +123,7 @@ export function createScraperService(
         triplets: dbService.triplets,
         metadata: dbService.metadata,
         persist: () => dbService.persist(),
+        runtimeAdditions,
         classNames,
       }
 

@@ -12,8 +12,9 @@ import log from 'electron-log/main'
 //
 // Lifecycle: initialize() loads the .db file from %APPDATA% into memory (or copies bundled seed
 // on first run), creates Drizzle instance, runs CREATE TABLE IF NOT EXISTS for all tables,
-// then creates six repositories (hero, ability, synergy, triplet, metadata, playerStats).
-//
+// creates repositories, then idempotently applies the source-controlled runtime roster additions
+// to both existing and new databases before persisting any new rows.
+////
 // Key gotcha: sql.js's run() returns the Database instance, NOT { changes: N }.
 // Drizzle propagates this, so result.changes is always undefined. Use SELECT-before-UPDATE.
 //
@@ -48,6 +49,7 @@ import {
   type PlayerStatsRepository,
 } from '@core/database/repositories/player-stats-repository'
 import { DB_FILE_NAME } from '@shared/constants/database'
+import { loadRuntimeDatabaseAdditions } from './runtime-database-additions'
 
 const logger = log.scope('database')
 
@@ -149,15 +151,34 @@ export function createDatabaseService(): DatabaseService {
     // 5. Create Drizzle instance
     drizzleDb = drizzle(sqliteDb)
 
-    // 6. Create repositories and deduplicate any seed/Windrun naming mismatches
+    // 6. Create repositories and apply idempotent runtime-only hero/ability rows.
     initRepositories()
+    let runtimeAdditionsChanged = 0
+    const runtimeAdditions = loadRuntimeDatabaseAdditions()
+    if (runtimeAdditions) {
+      const ensuredHeroes = heroRepo.ensureRuntimeHeroes(runtimeAdditions.heroes)
+      const ensuredAbilities = abilityRepo.ensureRuntimeAbilities(
+        runtimeAdditions.abilities,
+        ensuredHeroes.heroIds,
+      )
+      runtimeAdditionsChanged = ensuredHeroes.changed + ensuredAbilities
+      if (runtimeAdditionsChanged > 0) {
+        logger.info('Applied runtime database additions', {
+          heroesChanged: ensuredHeroes.changed,
+          abilitiesChanged: ensuredAbilities,
+          abilityDraftStatus: runtimeAdditions.evidence.abilityDraftStatus,
+        })
+      }
+    } else {
+      logger.warn('Runtime database additions manifest is unavailable')
+    }
     const deduped = heroRepo.deduplicateByDisplayName()
     if (deduped > 0) {
       logger.info(`Removed ${deduped} duplicate hero entries`)
     }
 
     // 7. Only write back to disk on first run, schema migration, or deduplication
-    if (firstRun || migrationsApplied > 0 || deduped > 0) {
+    if (firstRun || migrationsApplied > 0 || deduped > 0 || runtimeAdditionsChanged > 0) {
       persist()
     }
 

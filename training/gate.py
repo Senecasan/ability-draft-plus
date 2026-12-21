@@ -24,7 +24,11 @@ from collections import Counter
 import numpy as np
 import onnxruntime as ort
 
+from dataset_validation import evaluate_new_class_test_metrics
+
 BATCH = 64
+NEW_CLASS_MIN_TEST_IMAGES = 5
+NEW_CLASS_MIN_RECALL = 0.90
 
 
 def parse_args():
@@ -86,7 +90,22 @@ def main():
         if t != p:
             confusions[(class_names[t], class_names[p])] += 1
 
-    gate_passed = model_acc >= args.min_accuracy and conversion_drop <= args.max_conversion_drop
+    added = summary.get("classesAdded", [])
+    new_class_gate = evaluate_new_class_test_metrics(
+        class_names,
+        y_true.tolist(),
+        y_pred.tolist(),
+        added,
+        min_test_images=NEW_CLASS_MIN_TEST_IMAGES,
+        min_recall=NEW_CLASS_MIN_RECALL,
+    )
+    fine_tuned = summary.get("fineTuned") is True
+    gate_passed = (
+        model_acc >= args.min_accuracy
+        and conversion_drop <= args.max_conversion_drop
+        and new_class_gate["passed"]
+        and fine_tuned
+    )
     worst_classes = sorted(per_class_recall.items(), key=lambda kv: kv[1])[:15]
     top_confusions = confusions.most_common(10)
 
@@ -137,6 +156,8 @@ def main():
         "gate": {
             "minAccuracy": args.min_accuracy,
             "maxConversionDrop": args.max_conversion_drop,
+            "fineTuned": fine_tuned,
+            "newClassGate": new_class_gate,
             "passed": gate_passed,
         },
         "worstClassRecall": {name: round(r, 4) for name, r in worst_classes},
@@ -150,7 +171,6 @@ def main():
     with open(os.path.join(out, "metrics.json"), "w", encoding="utf-8") as f:
         json.dump(metrics, f, indent=2)
 
-    added = summary.get("classesAdded", [])
     removed = summary.get("classesRemoved", [])
     lines = [
         "## Model retrain report",
@@ -161,12 +181,27 @@ def main():
         f"- FP16 ONNX test accuracy: **{model_acc:.2%}** (conversion delta {conversion_drop:+.2%})",
         f"- Gate (≥{args.min_accuracy:.0%}, conversion delta ≤{args.max_conversion_drop:.0%}): "
         + ("**PASSED** ✅" if gate_passed else "**FAILED** ❌"),
-        f"- Fine-tuned top block: {'yes' if summary.get('fineTuned') else 'no'}",
+        f"- Fine-tuned top block required: {'yes' if fine_tuned else 'no'}",
+        f"- New-class gate (≥{NEW_CLASS_MIN_RECALL:.0%} recall, ≥{NEW_CLASS_MIN_TEST_IMAGES} test images/class): "
+        + ("**PASSED** ✅" if new_class_gate["passed"] else "**FAILED** ❌"),
         f"- FP16 size: {summary.get('modelSizeMb', '?')} MB",
     ]
     if added:
         lines += ["", f"### New classes ({len(added)})", ""]
         lines += [f"- `{name}`" for name in added]
+        lines += [
+            "",
+            f"Minimum held-out evidence: {NEW_CLASS_MIN_TEST_IMAGES} images and {NEW_CLASS_MIN_RECALL:.0%} recall per new class.",
+            "",
+        ]
+        for item in new_class_gate["classes"]:
+            if item["recall"] is None:
+                lines.append(f"- `{item['class']}`: no held-out test images")
+            else:
+                lines.append(
+                    f"- `{item['class']}`: {item['correct']}/{item['testImages']} correct "
+                    f"({item['recall']:.0%} recall)"
+                )
     if removed:
         lines += ["", f"### Removed classes ({len(removed)})", ""]
         lines += [f"- `{name}`" for name in removed]

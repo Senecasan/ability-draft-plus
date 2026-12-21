@@ -257,7 +257,27 @@ Stage 3.26 formalizes the current parity boundary; later stage numbers remain su
 - No score/rank/candidate selection, mechanic fact, overlay/UI, IPC, DraftStore, renderer, model weight, training corpus, network, or telemetry changes.
 - Stage 3.27b remains separate and must independently establish Ability Draft eligibility, capture sessions, and model-recognition evidence before new ability classes are added.
 
-### 7.3 Research and fact-coverage expansion
+### 7.3 Stage 3.27b — Bex Ability Draft DB and recognition readiness
+
+**Status:** implementation is in progress on [PR #16](https://github.com/Senecasan/ability-draft-plus/pull/16), stacked on Stage 3.27a / PR #15. The source-controlled SQLite additions contain Bex plus the four reported Q/W/E/R abilities only. The new data remains separate from the migrated hero seed, functional-tag seed, and ML model class list.
+
+**Implemented in this slice:**
+
+1. Add a validated runtime DB additions manifest with explicit Valve catalogue evidence and a separately labelled `community_reported` Ability Draft source.
+2. Apply Bex/QWER rows idempotently to both bundled and existing user databases. New empirical statistics remain null; real Windrun statistics are preserved on existing rows.
+3. Re-apply runtime rows during Windrun scraping and include the four ability IDs in the prune keep-set so missing statistics do not remove the roster.
+4. Keep ability slot metadata exact: Q/W/E = 1/2/3 and R = 0 with `isUltimate: true`. Innate, R-child, Scepter and helper entries are not inserted as normal picks.
+5. Strengthen the FP16 regression gate: every class added to the model needs at least five held-out test crops and 90% per-class recall, and the top MobileNetV2 block must be fine-tuned, in addition to the existing overall and conversion gates.
+
+**Evidence and remaining capture gates:**
+
+- Valve's [Bex & Bogg page](https://www.dota2.com/bex) confirms the QWER identities. The [December 10 Ability Draft community report](https://www.reddit.com/r/Abilitydraft/comments/1yhie2f/ability_draft_updates_in_last_patch/) reports that Bex & Bogg and its abilities entered Ability Draft. This is recorded as `community_reported`, not as an in-client or Valve-confirmed eligibility state.
+- Run the app's normal Windrun scrape, export model gaps, and collect authentic ability crops with operator-confirmed pool order across at least three distinct games. Capture at least five unique crops per QWER target in every game session (`--samples-per-target 5`) so the held-out session split has at least five test crops per new class. Do not reuse normalized image hashes across sessions. `class_names.json` and the ONNX weights remain unchanged until real captures, dataset validation, fine-tuning and the strengthened model gate all pass.
+- Collect 24 unique Bex hero-model tiles separately with models mode, filtering to `bex` and exporting into the app's existing `userData/model-tiles` directory. Bex must be among the 12 visible pool model tiles; capture across real sessions/positions. The collector writes the `bex/` directory and capture manifest directly. No synthetic tiles are permitted.
+
+**Scope boundary:** no ability tags, innate/mechanic facts, role verdicts, scores, rank/order, candidate selection, UI/overlay, IPC or live recommendation behavior changes. Ability Draft availability remains community-reported until direct client verification. Model recognition is not claimed before the capture and training gates complete.
+
+### 7.4 Research and fact-coverage expansion
 
 Prioritize research using pool relevance, strategic impact, graph connectivity, missing family coverage, unresolved community leads and patch drift.
 
@@ -273,7 +293,7 @@ For every new fact:
 
 Keep research leads separate from the shipped runtime dataset. Community and statistics sources can prioritize investigation but cannot promote mechanics to verified automatically.
 
-### 7.4 Plan graph and team-context expansion
+### 7.5 Plan graph and team-context expansion
 
 Expand reusable plan templates only when the underlying fact families are represented:
 
@@ -290,7 +310,7 @@ Expand reusable plan templates only when the underlying fact families are repres
 
 Acceptance requires positive, negative, conditional and unknown-context scenarios, both plan orientations where meaningful, clear owner attribution, bounded graph work, and no duplicate semantic plans.
 
-### 7.5 Independent evaluation and performance
+### 7.6 Independent evaluation and performance
 
 Use three separate validation layers:
 
@@ -308,7 +328,7 @@ Measure at minimum:
 
 Do not declare promotion thresholds until the corpus and sample size justify them. Shadow agreement is not a correctness oracle.
 
-### 7.6 Player-facing explanations and any runtime promotion
+### 7.7 Player-facing explanations and any runtime promotion
 
 Only after a separate approval stage:
 

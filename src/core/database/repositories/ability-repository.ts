@@ -2,11 +2,14 @@ import { and, eq, inArray, notInArray, sql } from 'drizzle-orm'
 import type { SQLJsDatabase } from 'drizzle-orm/sql-js'
 import { abilities, heroes } from '../schema'
 import type { AbilityDetail } from '@shared/types'
+import type { RuntimeAbilityAddition } from '@core/database/runtime-additions'
 
 // @DEV-GUIDE: Ability CRUD repository. Key methods:
 // - getDetails(names[]): Batch lookup by internal name, returns Map<name, AbilityDetail>.
 //   This is the hot path during scan processing (Phase 3).
 // - upsertAbilities: Batch insert from scraper with ON CONFLICT UPDATE.
+// - ensureRuntimeAbilities: Idempotently keeps source-controlled Ability Draft owner/slot
+//   metadata while preserving statistics already collected by Windrun.
 // - deleteAbilitiesNotIn: Post-scrape prune of abilities that dropped out of Windrun data
 //   (removed/renamed in a patch). Without it, stale rows accumulate and pollute ML
 //   staleness detection. FK cascades clean up dependent synergy/triplet rows.
@@ -73,6 +76,10 @@ export interface AbilityRepository {
   getDetails(names: string[]): Map<string, AbilityDetail>
   getByHeroId(heroId: number): AbilityDetail[]
   upsertAbilities(batch: AbilityUpsertData[], heroNameToIdMap: Map<string, number>): void
+  ensureRuntimeAbilities(
+    entries: readonly RuntimeAbilityAddition[],
+    heroIds: ReadonlyMap<string, number>,
+  ): number
   /**
    * Delete abilities whose name is NOT in keepNames (i.e. no longer served by Windrun).
    * No-op when keepNames is empty (a failed/empty scrape must never wipe the table).
@@ -179,6 +186,67 @@ export function createAbilityRepository(db: SQLJsDatabase): AbilityRepository {
           })
           .run()
       }
+    },
+
+    ensureRuntimeAbilities(
+      entries: readonly RuntimeAbilityAddition[],
+      heroIds: ReadonlyMap<string, number>,
+    ): number {
+      let changed = 0
+      for (const entry of entries) {
+        const heroId = heroIds.get(entry.heroName)
+        if (heroId === undefined) {
+          throw new Error(
+            'Runtime ability ' + entry.name + ' references an unseeded hero: ' + entry.heroName,
+          )
+        }
+        const existing = db
+          .select({
+            displayName: abilities.displayName,
+            heroId: abilities.heroId,
+            isUltimate: abilities.isUltimate,
+            abilityOrder: abilities.abilityOrder,
+          })
+          .from(abilities)
+          .where(eq(abilities.name, entry.name))
+          .get()
+        if (!existing) {
+          db.insert(abilities)
+            .values({
+              name: entry.name,
+              displayName: entry.displayName,
+              heroId,
+              winrate: null,
+              highSkillWinrate: null,
+              pickRate: null,
+              hsPickRate: null,
+              isUltimate: entry.isUltimate,
+              abilityOrder: entry.abilityOrder,
+              windrunId: null,
+            })
+            .run()
+          changed++
+          continue
+        }
+        if (
+          existing.displayName !== entry.displayName ||
+          existing.heroId !== heroId ||
+          existing.isUltimate !== entry.isUltimate ||
+          existing.abilityOrder !== entry.abilityOrder
+        ) {
+          db.update(abilities)
+            .set({
+              displayName: entry.displayName,
+              heroId,
+              isUltimate: entry.isUltimate,
+              abilityOrder: entry.abilityOrder,
+            })
+            .where(eq(abilities.name, entry.name))
+            .run()
+          changed++
+        }
+      }
+      return changed
     },
 
     deleteAbilitiesNotIn(keepNames: string[]): string[] {

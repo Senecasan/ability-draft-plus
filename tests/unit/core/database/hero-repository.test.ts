@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from 'vitest'
 import { createHeroRepository, type HeroRepository } from '@core/database/repositories/hero-repository'
 import { createTestDb, seedTestData, type TestDb } from './test-helpers'
 
@@ -77,5 +77,42 @@ describe('HeroRepository', () => {
       const hero = repo.getByAbilityName('')
       expect(hero).toBeNull()
     })
+  })
+})
+
+
+describe('HeroRepository.ensureRuntimeHeroes', () => {
+  let testDb: TestDb
+  let repo: HeroRepository
+
+  beforeEach(async () => {
+    testDb = await createTestDb()
+    seedTestData(testDb.db)
+    repo = createHeroRepository(testDb.db)
+  })
+
+  afterEach(() => {
+    testDb.close()
+  })
+
+  it('inserts a runtime-only hero with empty empirical stats and is idempotent', () => {
+    const first = repo.ensureRuntimeHeroes([{ name: 'bex', displayName: 'Bex' }])
+    expect(first.changed).toBe(1)
+    expect(first.heroIds.get('bex')).toBeDefined()
+
+    const bex = repo.getById(first.heroIds.get('bex')!)
+    expect(bex).toMatchObject({
+      name: 'bex',
+      displayName: 'Bex',
+      winrate: null,
+      highSkillWinrate: null,
+      pickRate: null,
+      hsPickRate: null,
+      windrunId: null,
+    })
+
+    const second = repo.ensureRuntimeHeroes([{ name: 'bex', displayName: 'Bex' }])
+    expect(second.changed).toBe(0)
+    expect(second.heroIds.get('bex')).toBe(first.heroIds.get('bex'))
   })
 })

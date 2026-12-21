@@ -206,6 +206,36 @@ After diagnostics enumerate all canonical outputs:
 - Compare candidate identity, conditions, confidence, source facts, exclusions and evidence, not merely a boolean pair match.
 - Keep reverse and multi-step graph paths as separate metrics until a comparable legacy output contract exists.
 
+#### Proposed next vertical slice — Stage 3.26: Typed Parity Contracts & Evidence Trace
+
+**Status:** proposal only; implementation has not started and requires explicit scope approval.
+
+**Why this is next:** Stage 3.25 now inventories all matcher families, but the comparator still has separate mapping/support constants and classification branches. Its `EdgeRecord` retains match IDs and confidence only. The discrepancy builder drops agreed edges entirely, so the report cannot audit the canonical fact IDs, conditions, owner metadata and evidence behind an agreement.
+
+**Objective:** make the existing four-family legacy comparison contract exhaustive and inspectable, while preserving the distinction between boolean legacy parity and richer canonical evidence.
+
+**Proposed scope:**
+
+1. Define one exhaustive contract entry for each of the eight `MechanicInteractionKind` values. Each entry records its legacy counterpart (or none), comparison family, accepted direction, required source/candidate owner roles, patch/provenance requirements, and treatment of explanatory-only results.
+2. Replace the duplicate mapping/support tables and scattered family-selection logic with that single typed contract. A new matcher kind must require an explicit contract entry before it can silently enter diagnostics.
+3. Preserve canonical edge provenance during semantic deduplication: matcher kinds, raw match IDs, source/candidate fact IDs, source/candidate ability IDs, owner IDs/roles, conditions, evidence URLs and weakest confidence.
+4. Add a bounded comparable-edge audit containing agreed, canonical-only and legacy-only edges for the four supported legacy families. Keep canonical-only matcher families in the existing separate inventory; they must never enter legacy FP/FN counters.
+5. Mark which fields are actually comparable on the legacy side. Legacy records do not currently provide typed conditions, source fact IDs or evidence URLs; those fields must be labelled unavailable on the legacy side, not treated as parity failures or fabricated.
+6. Keep the existing edge identity and FP/FN semantics stable. Richer evidence metadata is explanatory/audit detail until a separately approved evaluation policy says otherwise.
+
+**Tests and acceptance:**
+
+- Contract keys exactly cover all eight matcher kinds; exactly the current four defensible legacy counterparts are declared.
+- Every contract row has positive, wrong-owner, reverse/unknown and patch/provenance expectations where applicable.
+- Agreed legacy/canonical edges remain available in the bounded audit with canonical fact IDs, conditions, evidence and owner details.
+- Multiple fact pairs merged into one semantic edge retain deterministic, deduplicated provenance and the weakest confidence.
+- Canonical-only resource, grant, cooldown and dependency cases remain outside legacy FP/FN; explanatory-only dependencies remain excluded.
+- Existing legacy FP/FN counts remain unchanged for the existing comparison fixtures.
+- Aggregate edge counts are calculated before sample truncation; deterministic ordering and truncation metadata are tested.
+- No new gameplay facts, fake legacy comparator, runtime scoring/ranking, overlay, IPC, DraftStore, renderer, stream/Twitch or telemetry changes.
+
+**Implementation boundary:** if approved, create a separate stacked Draft PR based on the completed Stage 3.25 branch. Do not merge Stage 3.25 or Stage 3.26 into `main` without an explicit request.
+
 ### 7.2 Research and fact-coverage expansion
 
 Prioritize research using pool relevance, strategic impact, graph connectivity, missing family coverage, unresolved community leads and patch drift.

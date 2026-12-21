@@ -31,15 +31,15 @@ As of 2026-12-21:
 
 | Item | Status |
 |---|---|
-| Latest mechanic stage | Stage 3.26 (implementation PR in progress; CI pending) |
+| Latest mechanic stage | Stage 3.26 (implemented; CI quality and build jobs passed) |
 | Branch | work/stage-326-typed-parity-contracts-evidence-trace |
 | Stage 3.25 base | 3e4bca9018e5633e63725c9eed208ead34518637 |
-| Stage 3.26 code commit | 2ea599e065743926faed23e0a84a60b00349c931 |
+| Stage 3.26 validated code commit | bff1fd13508fcceff3c44bb0c30aa1b2ae8b0f2f |
 | PR | [#14](https://github.com/Senecasan/ability-draft-plus/pull/14), open, Draft; stacked on Stage 3.25 / PR #13 |
 | Stage 3.25 PR | [#13](https://github.com/Senecasan/ability-draft-plus/pull/13), open, Draft, mergeable |
 | Stage 3.24 PR | [#12](https://github.com/Senecasan/ability-draft-plus/pull/12), open, Draft, mergeable |
 | Stage 3.25 CI | Run [#50652910644](https://github.com/Senecasan/ability-draft-plus/actions/runs/50652910644) / run 1178: quality and build jobs passed, including typecheck, lint, format, all data audits, unit tests, app build, E2E and Windows installer packaging |
-| Stage 3.26 CI | Pending for the current branch head |
+| Stage 3.26 CI | [Run #50725016265](https://github.com/Senecasan/ability-draft-plus/actions/runs/50725016265) / run 1190: both quality and build jobs passed, including typecheck, lint, Prettier, audits, unit tests, app build, E2E, Windows installer packaging and artifact upload |
 | main | Unchanged; no merge or runtime promotion |
 
 Stages 3.14–3.26 have been developed as a stacked PR sequence. The active sequence includes PRs #1–#3 and #5–#14; PR #4 is a superseded/closed Stage 3.17 attempt. These PRs have not been merged into main. Always inspect the live GitHub state before making a merge or restack decision.
@@ -201,7 +201,7 @@ Stage 3.26 formalizes the current parity boundary; later stage numbers remain su
 
 ### 7.1 Stage 3.26 — Typed Parity Contracts & Evidence Trace
 
-**Status:** implementation is on [PR #14](https://github.com/Senecasan/ability-draft-plus/pull/14), open as Draft and stacked on Stage 3.25 / PR #13. CI validation is pending for the branch head. The change remains diagnostic-only.
+**Status:** implementation is on [PR #14](https://github.com/Senecasan/ability-draft-plus/pull/14), open as Draft and stacked on Stage 3.25 / PR #13. GitHub Actions run [#50725016265](https://github.com/Senecasan/ability-draft-plus/actions/runs/50725016265) / run 1190 passed both quality and build jobs, including Windows installer packaging and artifact upload. The change remains diagnostic-only.
 
 **Implemented contract:**
 
@@ -228,6 +228,8 @@ Stage 3.26 formalizes the current parity boundary; later stage numbers remain su
 - Canonical-only resource, grant, cooldown and dependency relationships stay outside legacy FP/FN.
 - Existing FP/FN fixtures preserve their prior counts.
 - No gameplay facts, scoring/ranking, plan policy, overlay/UI, IPC, DraftStore, renderer, stream/Twitch, network or telemetry changes.
+
+**Validation artifact:** run 1190 uploaded `windows-installer` (artifact ID `17406647052`, 479,396,685 bytes) and `npm-security-audit`. Both artifacts are available from the Actions run page while retained by GitHub.
 
 **Implementation boundary:** Stage 3.26 remains a separate stacked Draft PR. Do not merge Stage 3.25 or Stage 3.26 into `main` without an explicit request.
 

@@ -48,6 +48,7 @@ import {
   type PlayerStatsRepository,
 } from '@core/database/repositories/player-stats-repository'
 import { DB_FILE_NAME } from '@shared/constants/database'
+import { loadRuntimeDatabaseAdditions } from './runtime-database-additions'
 
 const logger = log.scope('database')
 
@@ -149,15 +150,34 @@ export function createDatabaseService(): DatabaseService {
     // 5. Create Drizzle instance
     drizzleDb = drizzle(sqliteDb)
 
-    // 6. Create repositories and deduplicate any seed/Windrun naming mismatches
+    // 6. Create repositories and apply idempotent runtime-only hero/ability rows.
     initRepositories()
+    let runtimeAdditionsChanged = 0
+    const runtimeAdditions = loadRuntimeDatabaseAdditions()
+    if (runtimeAdditions) {
+      const ensuredHeroes = heroRepo.ensureRuntimeHeroes(runtimeAdditions.heroes)
+      const ensuredAbilities = abilityRepo.ensureRuntimeAbilities(
+        runtimeAdditions.abilities,
+        ensuredHeroes.heroIds,
+      )
+      runtimeAdditionsChanged = ensuredHeroes.changed + ensuredAbilities
+      if (runtimeAdditionsChanged > 0) {
+        logger.info('Applied runtime database additions', {
+          heroesChanged: ensuredHeroes.changed,
+          abilitiesChanged: ensuredAbilities,
+          abilityDraftStatus: runtimeAdditions.evidence.abilityDraftStatus,
+        })
+      }
+    } else {
+      logger.warn('Runtime database additions manifest is unavailable')
+    }
     const deduped = heroRepo.deduplicateByDisplayName()
     if (deduped > 0) {
       logger.info(`Removed ${deduped} duplicate hero entries`)
     }
 
     // 7. Only write back to disk on first run, schema migration, or deduplication
-    if (firstRun || migrationsApplied > 0 || deduped > 0) {
+    if (firstRun || migrationsApplied > 0 || deduped > 0 || runtimeAdditionsChanged > 0) {
       persist()
     }
 

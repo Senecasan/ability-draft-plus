@@ -12,6 +12,7 @@ import { SLOT_METADATA_OVERRIDES } from './slot-metadata-overrides'
 import type { LiquipediaAbilityUpdate } from './liquipedia-scraper'
 import type { HeroRepository } from '@core/database/repositories/hero-repository'
 import type { AbilityRepository } from '@core/database/repositories/ability-repository'
+import type { RuntimeDatabaseAdditions } from '@core/database/runtime-additions'
 import type { SynergyRepository } from '@core/database/repositories/synergy-repository'
 import type { TripletRepository } from '@core/database/repositories/triplet-repository'
 import type { MetadataRepository } from '@core/database/repositories/metadata-repository'
@@ -44,6 +45,8 @@ export interface ScraperDeps {
   triplets: TripletRepository
   metadata: MetadataRepository
   persist: () => void
+  /** Source-controlled roster rows that must survive ordinary statistics refreshes. */
+  runtimeAdditions?: RuntimeDatabaseAdditions
   /** ML model class names for staleness detection. If provided, gap detection runs post-scrape. */
   classNames?: string[]
 }
@@ -105,6 +108,12 @@ export async function performFullScrape(
     })
 
     const heroNameToIdMap = deps.heroes.upsertHeroes(heroData)
+    if (deps.runtimeAdditions) {
+      const ensuredHeroes = deps.heroes.ensureRuntimeHeroes(deps.runtimeAdditions.heroes)
+      for (const [name, heroId] of ensuredHeroes.heroIds) {
+        heroNameToIdMap.set(name, heroId)
+      }
+    }
     deps.abilities.upsertAbilities(
       abilityData.map((a) => ({
         name: a.name,
@@ -120,11 +129,28 @@ export async function performFullScrape(
       heroNameToIdMap,
     )
 
+    if (deps.runtimeAdditions) {
+      const added = deps.abilities.ensureRuntimeAbilities(
+        deps.runtimeAdditions.abilities,
+        heroNameToIdMap,
+      )
+      if (added > 0) {
+        onProgress({
+          phase: 'phase1',
+          message: `Ensured ${deps.runtimeAdditions.abilities.length} runtime Ability Draft abilities`,
+        })
+      }
+    }
+
     // Prune abilities that dropped out of the Windrun data (removed/renamed in a patch).
     // Must happen before phase 2 (getNameToIdMap) and before staleness detection
     // (getAllNames), so neither sees stale rows. FK cascades remove dependent
     // synergy/triplet rows; phase 2 rebuilds them from fresh data anyway.
-    const prunedNames = deps.abilities.deleteAbilitiesNotIn(abilityData.map((a) => a.name))
+    const keepNames = [
+      ...abilityData.map((ability) => ability.name),
+      ...(deps.runtimeAdditions?.abilities.map((ability) => ability.name) ?? []),
+    ]
+    const prunedNames = deps.abilities.deleteAbilitiesNotIn([...new Set(keepNames)])
     if (prunedNames.length > 0) {
       onProgress({
         phase: 'phase1',

@@ -3,6 +3,7 @@ import type { SQLJsDatabase } from 'drizzle-orm/sql-js'
 import { heroes, abilities } from '../schema'
 import type { Hero } from '@shared/types'
 import type { AbilityShiftUpdate, AbilityShiftRow } from './ability-repository'
+import type { RuntimeHeroAddition } from '@core/database/runtime-additions'
 
 // @DEV-GUIDE: Hero CRUD repository. Provides getAll, getById, getByName, getByAbilityName (joins
 // Abilities table to find which hero owns a given ability), upsertHeroes (batch insert
@@ -28,6 +29,10 @@ export interface HeroRepository {
     abilityName: string,
   ): { heroId: number; heroName: string; heroDisplayName: string | null } | null
   upsertHeroes(batch: HeroUpsertData[]): Map<string, number>
+  ensureRuntimeHeroes(entries: readonly RuntimeHeroAddition[]): {
+    heroIds: Map<string, number>
+    changed: number
+  }
   deduplicateByDisplayName(): number
   /**
    * Apply hero-MODEL /ability-shifts entries (negative-id rows, keyed here by
@@ -151,6 +156,45 @@ export function createHeroRepository(db: SQLJsDatabase): HeroRepository {
         nameToIdMap.set(row.name, row.heroId)
       }
       return nameToIdMap
+    },
+
+    ensureRuntimeHeroes(entries: readonly RuntimeHeroAddition[]) {
+      const heroIds = new Map<string, number>()
+      let changed = 0
+      for (const entry of entries) {
+        const existing = db
+          .select({ heroId: heroes.heroId, displayName: heroes.displayName })
+          .from(heroes)
+          .where(eq(heroes.name, entry.name))
+          .get()
+        if (!existing) {
+          db.insert(heroes)
+            .values({
+              name: entry.name,
+              displayName: entry.displayName,
+              winrate: null,
+              highSkillWinrate: null,
+              pickRate: null,
+              hsPickRate: null,
+              windrunId: null,
+            })
+            .run()
+          changed++
+        } else if (existing.displayName !== entry.displayName) {
+          db.update(heroes)
+            .set({ displayName: entry.displayName })
+            .where(eq(heroes.heroId, existing.heroId))
+            .run()
+          changed++
+        }
+        const row = db
+          .select({ heroId: heroes.heroId })
+          .from(heroes)
+          .where(eq(heroes.name, entry.name))
+          .get()
+        if (row) heroIds.set(entry.name, row.heroId)
+      }
+      return { heroIds, changed }
     },
 
     applyHeroShifts(shifts: AbilityShiftUpdate[]): number {

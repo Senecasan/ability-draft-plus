@@ -13,6 +13,7 @@ import { buildRoleShiftCoverage } from '@core/domain/role-shift-coverage'
 import type { DatabaseService } from './database-service'
 import type { AppStore } from '../store/app-store'
 import { loadClientTag } from './api-config'
+import { loadRuntimeDatabaseAdditions } from './runtime-database-additions'
 
 // @DEV-GUIDE: Orchestrates data scraping from Windrun.io (ability/hero stats, synergy pairs,
 // triplets) and Liquipedia (ability_order, is_ultimate enrichment).
@@ -111,6 +112,7 @@ export function createScraperService(
 
       const apiClient = createWindrunApiClient(undefined, loadClientTag())
       const classNames = loadClassNames()
+      const runtimeAdditions = loadRuntimeDatabaseAdditions()
 
       const deps: ScraperDeps = {
         apiClient,
@@ -120,6 +122,7 @@ export function createScraperService(
         triplets: dbService.triplets,
         metadata: dbService.metadata,
         persist: () => dbService.persist(),
+        runtimeAdditions,
         classNames,
       }
 

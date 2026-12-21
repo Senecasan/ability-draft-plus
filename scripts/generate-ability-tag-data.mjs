@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// @DEV-GUIDE: Generates ability_tags.json and hero_meta.json from migration
-// snapshots plus explicit, reviewable deltas. This first recovery phase keeps
-// the existing data equivalent; it does not pretend to recreate the unavailable
-// dotaconstants/heuristics/Liquipedia/LLM source pipeline.
+// @DEV-GUIDE: Generates ability_tags.json from the migrated ability seed and
+// hero_meta.json from the migrated hero seed plus explicitly separate
+// runtime-only hero additions and reviewable deltas. Runtime additions must not
+// change the historical seed provenance used by the shadow game-data profiles.
 import { readFile, writeFile } from 'node:fs/promises'
 import { isDeepStrictEqual } from 'node:util'
 import { dirname, resolve } from 'node:path'
@@ -18,6 +18,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const sourceDir = resolve(root, 'resources/data/source')
 const abilitySeedPath = resolve(sourceDir, 'ability_tags.seed.json')
 const heroSeedPath = resolve(sourceDir, 'hero_meta.seed.json')
+const heroMetaRuntimeAdditionsPath = resolve(sourceDir, 'hero_meta.runtime_additions.json')
 const abilityOverridesPath = resolve(sourceDir, 'tag_overrides.json')
 const heroOverridesPath = resolve(sourceDir, 'hero_tag_overrides.json')
 const vocabSourcePath = resolve(root, 'src/core/domain/ability-tags.ts')
@@ -27,9 +28,10 @@ const heroOutputPath = resolve(root, 'resources/data/hero_meta.json')
 async function readJson(path) {
   return JSON.parse(await readFile(path, 'utf8'))
 }
-const [abilitySeed, heroMetaSeed, abilityOverrides, heroTagOverrides, vocabSource] = await Promise.all([
+const [abilitySeed, heroMetaSeed, heroMetaRuntimeAdditions, abilityOverrides, heroTagOverrides, vocabSource] = await Promise.all([
   readJson(abilitySeedPath),
   readJson(heroSeedPath),
+  readJson(heroMetaRuntimeAdditionsPath),
   readJson(abilityOverridesPath),
   readJson(heroOverridesPath),
   readFile(vocabSourcePath, 'utf8'),
@@ -38,6 +40,7 @@ const vocabularies = readClosedVocabularies(vocabSource)
 const generated = generateAbilityTagData({
   abilitySeed,
   heroMetaSeed,
+  heroMetaRuntimeAdditions,
   abilityOverrides,
   heroTagOverrides,
   vocabularies,

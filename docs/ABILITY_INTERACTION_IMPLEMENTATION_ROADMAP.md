@@ -5,6 +5,7 @@
 **Stage 3.24 baseline:** bace757716e4241f887d768e0efd6bb7cc0938a9  
 **Stage 3.25 base:** 3e4bca9018e5633e63725c9eed208ead34518637  
 **Current implementation PR:** [#14 — Typed Parity Contracts & Evidence Trace](https://github.com/Senecasan/ability-draft-plus/pull/14)  
+**Current roster onboarding PR:** [#15 — Bex Runtime Roster Metadata](https://github.com/Senecasan/ability-draft-plus/pull/15)  
 **Previous stage PR:** [#13 — Canonical Interaction Shadow Diagnostics](https://github.com/Senecasan/ability-draft-plus/pull/13)  
 **Conceptual specification:** [ABILITY_INTERACTION_SYSTEM_DESIGN.md](ABILITY_INTERACTION_SYSTEM_DESIGN.md)
 
@@ -31,7 +32,9 @@ As of 2026-12-21:
 
 | Item | Status |
 |---|---|
-| Latest mechanic stage | Stage 3.26 (implemented; CI quality and build jobs passed) |
+| Latest mechanic stage | Stage 3.26 (implemented; latest documentation head also passed CI) |
+| Current roster stage | Stage 3.27a — Bex runtime metadata, in progress on [PR #15](https://github.com/Senecasan/ability-draft-plus/pull/15), stacked on Stage 3.26 |
+| Stage 3.26 latest-head CI | Run [#50726584152](https://github.com/Senecasan/ability-draft-plus/actions/runs/50726584152) / run 1192: quality and Windows build jobs passed on the documentation-only follow-up head |
 | Branch | work/stage-326-typed-parity-contracts-evidence-trace |
 | Stage 3.25 base | 3e4bca9018e5633e63725c9eed208ead34518637 |
 | Stage 3.26 validated code commit | bff1fd13508fcceff3c44bb0c30aa1b2ae8b0f2f |
@@ -44,7 +47,7 @@ As of 2026-12-21:
 
 Stages 3.14–3.26 have been developed as a stacked PR sequence. The active sequence includes PRs #1–#3 and #5–#14; PR #4 is a superseded/closed Stage 3.17 attempt. These PRs have not been merged into main. Always inspect the live GitHub state before making a merge or restack decision.
 
-Stage 3.26 remains diagnostic-only and does not authorize runtime cut-over.
+Stage 3.26 remains diagnostic-only and does not authorize runtime cut-over. Stage 3.27a is a separate roster-metadata slice; it does not promote the shadow mechanic or recommendation profiles.
 
 ## 3. Current architecture — verified implementation
 
@@ -233,7 +236,27 @@ Stage 3.26 formalizes the current parity boundary; later stage numbers remain su
 
 **Implementation boundary:** Stage 3.26 remains a separate stacked Draft PR. Do not merge Stage 3.25 or Stage 3.26 into `main` without an explicit request.
 
-### 7.2 Research and fact-coverage expansion
+### 7.2 Stage 3.27a — Bex runtime roster metadata
+
+**Status:** implementation is on [PR #15](https://github.com/Senecasan/ability-draft-plus/pull/15), open as Draft and stacked on Stage 3.26 / PR #14. CI is pending for the Stage 3.27a branch head. The Stage 3.26 documentation-only head passed both quality and build jobs in [run #50726584152](https://github.com/Senecasan/ability-draft-plus/actions/runs/50726584152) / run 1192.
+
+**Implemented scope:**
+
+1. Add `resources/data/source/hero_meta.runtime_additions.json` as a distinct runtime-only input to the ability-tag data generator. The generator validates the schema and rejects IDs already present in the migrated hero seed.
+2. Keep Bex out of `hero_meta.seed.json`. The runtime output includes the Bex chassis record, while the shadow game-data builder continues to classify the Bex hero profile as `unreviewed`.
+3. Generate runtime `resources/data/hero_meta.json` with 128 hero models. Bex values come from the already-pinned 7.42a catalogue; no upstream refresh or gameplay-patch lock change is made.
+4. Preserve all eight Bex-owned catalogue ability profiles as `abilityDraftAvailability: unknown`, `review.status: unreviewed`, and empty functional tags.
+5. Inventory Q/W/E/R, the innate, Engorge, Tendril from Beyond, and the Stop Shriek helper separately. Engorge remains an R-associated sub-ability; Stop Shriek is not a normal Q/W/E/R pick; Tendril's Scepter association does not establish Ability Draft availability.
+6. Keep `resources/data/ability_tags.json` at 513 ability records and `resources/model/class_names.json` at 513 classifier labels. No Bex ML recognition claim is made.
+
+**Tests and acceptance:**
+
+- Generator tests cover a valid runtime addition, non-mutation of the migrated seed, duplicate hero-ID rejection, and unsupported schema rejection.
+- Checked-in data tests assert the runtime Bex model matches its addition manifest, shadow hero/ability profiles remain unreviewed and unknown, and Bex identifiers are absent from ability tags and the classifier class list.
+- No score/rank/candidate selection, mechanic fact, overlay/UI, IPC, DraftStore, renderer, model weight, training corpus, network, or telemetry changes.
+- Stage 3.27b remains separate and must independently establish Ability Draft eligibility, capture sessions, and model-recognition evidence before new ability classes are added.
+
+### 7.3 Research and fact-coverage expansion
 
 Prioritize research using pool relevance, strategic impact, graph connectivity, missing family coverage, unresolved community leads and patch drift.
 
@@ -249,7 +272,7 @@ For every new fact:
 
 Keep research leads separate from the shipped runtime dataset. Community and statistics sources can prioritize investigation but cannot promote mechanics to verified automatically.
 
-### 7.3 Plan graph and team-context expansion
+### 7.4 Plan graph and team-context expansion
 
 Expand reusable plan templates only when the underlying fact families are represented:
 
@@ -266,7 +289,7 @@ Expand reusable plan templates only when the underlying fact families are repres
 
 Acceptance requires positive, negative, conditional and unknown-context scenarios, both plan orientations where meaningful, clear owner attribution, bounded graph work, and no duplicate semantic plans.
 
-### 7.4 Independent evaluation and performance
+### 7.5 Independent evaluation and performance
 
 Use three separate validation layers:
 
@@ -284,7 +307,7 @@ Measure at minimum:
 
 Do not declare promotion thresholds until the corpus and sample size justify them. Shadow agreement is not a correctness oracle.
 
-### 7.5 Player-facing explanations and any runtime promotion
+### 7.6 Player-facing explanations and any runtime promotion
 
 Only after a separate approval stage:
 

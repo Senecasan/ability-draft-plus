@@ -122,6 +122,10 @@ describe('transformAbilitiesAndHeroes', () => {
     expect(fury.highSkillWinrate).toBe(0.60)
     expect(fury.pickRate).toBe(2.6)
     expect(fury.hsPickRate).toBe(2.2)
+    expect(fury.wins).toBe(440)
+    expect(fury.numPicks).toBe(800)
+    expect(fury.highSkillWins).toBe(90)
+    expect(fury.highSkillNumPicks).toBe(150)
   })
 
   it('sets null for high-skill stats when missing', () => {
@@ -131,6 +135,8 @@ describe('transformAbilitiesAndHeroes', () => {
     const shrapnel = abilityData.find((a) => a.name === 'sniper_shrapnel')!
     expect(shrapnel.highSkillWinrate).toBeNull()
     expect(shrapnel.hsPickRate).toBeNull()
+    expect(shrapnel.highSkillWins).toBeNull()
+    expect(shrapnel.highSkillNumPicks).toBeNull()
   })
 
   it('skips entries not found in static data', () => {

@@ -108,13 +108,24 @@ Here, \`p0\` is the arithmetic baseline. The report's \`productionEmpiricalBayes
 
 Comparisons include lift distributions, sign disagreements, Spearman rank correlation and top-decile overlap. They are descriptive comparisons, not evidence that either baseline estimates causal synergy. Pairs share abilities and are therefore not statistically independent; the component-rate baseline is also an approximation.
 
-## Storage boundary and known limitation
+### Triplet calculation boundary
 
-Windrun's individual ability-stat endpoint includes \`wins\` and \`numPicks\`. The current application database stores per-ability win rate and average pick position, but does not persist those individual sample counts. Pair and triplet tables do persist their \`numPicks\`.
+The pair Empirical-Bayes calibration above applies only to pair tables. The scraper currently calculates triplet lift separately as the triplet win rate minus the arithmetic mean of its three component win rates. Triplet lifts are not Empirical-Bayes-shrunk. The two formulas are recorded separately in the combination provenance so that the pair formula is not incorrectly attributed to triplet rows.
 
-This audit reports individual sample counts directly from the source API, but it does not change the SQLite schema or application repositories. Persisting individual marginal sample counts, snapshot history and data provenance belongs to a separately approved follow-up stage.
+## Storage and provenance boundary
 
-The report does not write source payloads or modify the bundled/user database. The only optional file write is the report path explicitly supplied by the operator.
+Stage 7.4b-2 persists the Windrun individual ability `wins` and `numPicks` values, plus the corresponding high-skill values, in nullable `Abilities` columns. Missing source rows remain `NULL`; runtime-only abilities do not receive fabricated zero counts. Existing user databases gain these nullable columns through the idempotent schema-diff migration.
+
+The scraper stores two versioned provenance records in `Metadata`:
+
+- `windrun_individual_stats_provenance_v1` describes `/abilities` and `/ability-high-skill`, fetch time, requested/observed patch scope, and row counts.
+- `windrun_combination_stats_provenance_v1` describes `/ability-pairs` and `/ability-triplets`, their patch metadata and record counts, the marginal-statistics source actually used by the scraper, and separate production formula versions for pair Empirical-Bayes calibration and unshrunk triplet arithmetic lift.
+
+These records are updated independently with their corresponding scrape phases. If Phase 2 fails, the latest saved Phase 1 record can advance while combination provenance continues to describe the previously saved pair/triplet data. This is intentional and prevents false provenance claims.
+
+The records describe the latest saved data, not a historical snapshot sequence. Windrun does not provide a verified common snapshot ID for these endpoints, so the app stores local fetch time and source patch metadata and does not claim endpoint atomicity. Raw API payloads, individual match records and player identities are not stored.
+
+The audit itself remains read-only. Its only optional file write is the report path explicitly supplied by the operator.
 
 ## Interpretation boundaries
 

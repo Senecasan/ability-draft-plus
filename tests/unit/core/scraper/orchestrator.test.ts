@@ -181,6 +181,28 @@ describe('performFullScrape', () => {
     expect(deps.abilities.upsertAbilities).toHaveBeenCalledOnce()
   })
 
+  it('passes individual ability sample counts through the phase-one upsert', async () => {
+    await performFullScrape(deps, onProgress)
+
+    const batch = (deps.abilities.upsertAbilities as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Array<{
+      name: string
+      wins: number
+      numPicks: number
+      highSkillWins: number | null
+      highSkillNumPicks: number | null
+    }>
+    expect(batch).toContainEqual(
+      expect.objectContaining({
+        name: 'ursa_fury_swipes',
+        wins: 440,
+        numPicks: 800,
+        highSkillWins: 90,
+        highSkillNumPicks: 150,
+      }),
+    )
+  })
+
   it('prunes abilities absent from the fresh scrape after upserting', async () => {
     await performFullScrape(deps, onProgress)
 
@@ -260,6 +282,161 @@ describe('performFullScrape', () => {
     expect(deps.synergies.clearAndInsertHeroAbilitySynergies).toHaveBeenCalledOnce()
     expect(deps.triplets.clearAndInsertAbilityTriplets).toHaveBeenCalledOnce()
     expect(deps.triplets.clearAndInsertHeroAbilityTriplets).toHaveBeenCalledOnce()
+  })
+
+  it('stores versioned provenance independently for individual and combination statistics', async () => {
+    const client = createMockApiClient()
+    ;(client.fetchAbilityPairs as ReturnType<typeof vi.fn>).mockResolvedValue({
+      data: {
+        patches: { overall: ['7.40c'] },
+        abilityPairs: [
+          { abilityIdOne: 5359, abilityIdTwo: 5100, numPicks: 12, winrate: 0.6 },
+        ],
+        abilityStats: [
+          {
+            abilityId: 5359,
+            numPicks: 700,
+            avgPickPosition: 2.5,
+            wins: 385,
+            ownerHero: 70,
+            winrate: 0.55,
+            pickRate: 0.8,
+          },
+        ],
+      },
+    })
+    ;(client.fetchAbilityTriplets as ReturnType<typeof vi.fn>).mockResolvedValue({
+      data: {
+        patches: { overall: ['7.40c'] },
+        abilityTriplets: [],
+      },
+    })
+    deps = createMockDeps(client)
+
+    const result = await performFullScrape(deps, onProgress, { patch: '7.40c' })
+
+    expect(result.success).toBe(true)
+    const writes = (deps.metadata.set as ReturnType<typeof vi.fn>).mock.calls as Array<
+      [string, string]
+    >
+    const individual = JSON.parse(
+      writes.find(([key]) => key === 'windrun_individual_stats_provenance_v1')![1],
+    ) as Record<string, unknown>
+    const combinations = JSON.parse(
+      writes.find(([key]) => key === 'windrun_combination_stats_provenance_v1')![1],
+    ) as Record<string, unknown>
+
+    expect(individual).toMatchObject({
+      schemaVersion: 1,
+      source: 'Windrun API v2',
+      statisticalScope: 'patch',
+      requestedPatch: '7.40c',
+      endpoints: { overall: '/abilities', highSkill: '/ability-high-skill' },
+      patchLists: {
+        overall: ['7.40c'],
+        highSkillAll: ['7.40c'],
+        highSkill: ['7.40c'],
+      },
+      recordCounts: {
+        overall: 2,
+        overallAbilities: 1,
+        overallHeroModels: 1,
+        highSkill: 1,
+        highSkillAbilities: 1,
+        transformedAbilities: 1,
+        persistedAbilities: 1,
+      },
+      sampleCountFields: ['wins', 'num_picks', 'high_skill_wins', 'high_skill_num_picks'],
+    })
+    expect(individual.fetchedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+
+    expect(combinations).toMatchObject({
+      schemaVersion: 1,
+      source: 'Windrun API v2',
+      statisticalScope: 'patch',
+      requestedPatch: '7.40c',
+      endpoints: {
+        pairs: '/ability-pairs',
+        triplets: '/ability-triplets',
+        marginalStats: 'ability-pairs.data.abilityStats',
+      },
+      patchLists: {
+        pairs: ['7.40c'],
+        triplets: ['7.40c'],
+        marginalStats: ['7.40c'],
+      },
+      marginalStats: {
+        source: 'ability-pairs.data.abilityStats',
+        recordCount: 1,
+      },
+      recordCounts: {
+        rawPairs: 1,
+        rawTriplets: 0,
+        transformedAbilityPairs: 1,
+        persistedAbilityPairs: 0,
+      },
+      calibration: {
+        pair: {
+          formulaVersion: 'arithmetic-pair-empirical-bayes-mom-v1',
+        },
+        triplet: {
+          formulaVersion: 'arithmetic-three-component-baseline-v1',
+          adjustment: 'none; raw arithmetic lift is stored without Empirical-Bayes shrinkage',
+        },
+      },
+    })
+    expect(combinations.fetchedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+  })
+
+  it('records /abilities as the marginal source when pair-specific stats are absent', async () => {
+    deps = createMockDeps()
+    const result = await performFullScrape(deps, onProgress)
+
+    expect(result.success).toBe(true)
+    const writes = (deps.metadata.set as ReturnType<typeof vi.fn>).mock.calls as Array<
+      [string, string]
+    >
+    const combinations = JSON.parse(
+      writes.find(([key]) => key === 'windrun_combination_stats_provenance_v1')![1],
+    ) as Record<string, unknown>
+
+    expect(combinations).toMatchObject({
+      endpoints: {
+        pairs: '/ability-pairs',
+        triplets: '/ability-triplets',
+        marginalStats: '/abilities',
+      },
+      patchLists: {
+        marginalStats: ['7.40c'],
+      },
+      marginalStats: {
+        source: '/abilities',
+        recordCount: 2,
+      },
+    })
+  })
+
+  it('keeps phase-one provenance when phase-two source fetching fails', async () => {
+    const client = createMockApiClient()
+    ;(client.fetchAbilityPairs as ReturnType<typeof vi.fn>).mockRejectedValue(
+      new Error('pairs endpoint unavailable'),
+    )
+    deps = createMockDeps(client)
+
+    const result = await performFullScrape(deps, onProgress)
+
+    expect(result.success).toBe(false)
+    const writes = (deps.metadata.set as ReturnType<typeof vi.fn>).mock.calls as Array<
+      [string, string]
+    >
+    expect(writes.map(([key]) => key)).toEqual(['windrun_individual_stats_provenance_v1'])
+    const individual = JSON.parse(writes[0][1]) as Record<string, unknown>
+    expect(individual).toMatchObject({
+      schemaVersion: 1,
+      statisticalScope: 'aggregate',
+      requestedPatch: null,
+      endpoints: { overall: '/abilities', highSkill: '/ability-high-skill' },
+    })
   })
 
   it('sets last scrape date on success', async () => {

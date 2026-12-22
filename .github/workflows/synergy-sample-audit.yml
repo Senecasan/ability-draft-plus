@@ -4,11 +4,24 @@ on:
   push:
     branches:
       - work/stage-74b-1-windrun-readonly-audit
+      - work/stage-74b-2-individual-samples-provenance
     paths:
       - '.github/workflows/synergy-sample-audit.yml'
       - 'scripts/audit-windrun-pair-samples.mjs'
       - 'scripts/lib/windrun-data-audit.mjs'
+      - 'docs/ABILITY_INTERACTION_IMPLEMENTATION_ROADMAP.md'
+      - 'docs/SYNERGY_SAMPLE_CALIBRATION.md'
       - 'docs/WINDRUN_DATA_AUDIT.md'
+      - 'src/core/database/repositories/ability-repository.ts'
+      - 'src/core/database/schema.ts'
+      - 'src/core/scraper/data-transformer.ts'
+      - 'src/core/scraper/orchestrator.ts'
+      - 'src/core/scraper/types.ts'
+      - 'src/shared/types/index.ts'
+      - 'tests/unit/core/database/ability-repository.test.ts'
+      - 'tests/unit/core/scraper/data-transformer.test.ts'
+      - 'tests/unit/core/scraper/orchestrator.test.ts'
+      - 'tests/unit/main/services/database-migration.test.ts'
   workflow_dispatch:
 
 permissions:

@@ -6,6 +6,7 @@ import { sqliteTable, text, integer, real, index, unique } from 'drizzle-orm/sql
 //
 // 9 tables: Heroes, Abilities, AbilitySynergies, HeroAbilitySynergies,
 // AbilityTriplets, HeroAbilityTriplets, PlayerAbilityStats, PlayerHeroStats, Metadata.
+// Abilities retains nullable Windrun overall/high-skill wins and sample sizes alongside rates.
 // All foreign keys cascade on delete. Strategic indices on lookup columns.
 // PlayerAbilityStats/PlayerHeroStats hold the linked Windrun profile's personal
 // stats, keyed by WINDRUN ids (deliberately no FK to Abilities/Heroes — the
@@ -50,6 +51,10 @@ export const abilities = sqliteTable(
     highSkillWinrate: real('high_skill_winrate'),
     pickRate: real('pick_rate'),
     hsPickRate: real('hs_pick_rate'),
+    wins: integer('wins'),
+    numPicks: integer('num_picks'),
+    highSkillWins: integer('high_skill_wins'),
+    highSkillNumPicks: integer('high_skill_num_picks'),
     isUltimate: integer('is_ultimate', { mode: 'boolean' }),
     abilityOrder: integer('ability_order'),
     // Windrun/Valve ability id (WindrunAbilityStat.abilityId) — join key for
@@ -228,6 +233,10 @@ export const SCHEMA_SQL = `
     high_skill_winrate REAL,
     pick_rate REAL,
     hs_pick_rate REAL,
+    wins INTEGER,
+    num_picks INTEGER,
+    high_skill_wins INTEGER,
+    high_skill_num_picks INTEGER,
     is_ultimate INTEGER,
     ability_order INTEGER,
     windrun_id INTEGER,

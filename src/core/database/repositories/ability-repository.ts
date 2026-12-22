@@ -7,7 +7,8 @@ import type { RuntimeAbilityAddition } from '@core/database/runtime-additions'
 // @DEV-GUIDE: Ability CRUD repository. Key methods:
 // - getDetails(names[]): Batch lookup by internal name, returns Map<name, AbilityDetail>.
 //   This is the hot path during scan processing (Phase 3).
-// - upsertAbilities: Batch insert from scraper with ON CONFLICT UPDATE.
+// - upsertAbilities: Batch insert from scraper with ON CONFLICT UPDATE, including nullable
+//   overall/high-skill Windrun wins and sample counts (unknown observations stay NULL).
 // - ensureRuntimeAbilities: Idempotently keeps source-controlled Ability Draft owner/slot
 //   metadata while preserving statistics already collected by Windrun.
 // - deleteAbilitiesNotIn: Post-scrape prune of abilities that dropped out of Windrun data
@@ -27,6 +28,10 @@ export interface AbilityUpsertData {
   highSkillWinrate: number | null
   pickRate: number
   hsPickRate: number | null
+  wins?: number | null
+  numPicks?: number | null
+  highSkillWins?: number | null
+  highSkillNumPicks?: number | null
   isUltimate?: boolean
   /** Windrun/Valve ability id — join key for PlayerAbilityStats. */
   windrunId?: number
@@ -118,6 +123,10 @@ function mapRow(row: typeof abilities.$inferSelect): AbilityDetail {
     highSkillWinrate: row.highSkillWinrate,
     pickRate: row.pickRate,
     hsPickRate: row.hsPickRate,
+    wins: row.wins,
+    numPicks: row.numPicks,
+    highSkillWins: row.highSkillWins,
+    highSkillNumPicks: row.highSkillNumPicks,
     isUltimate: row.isUltimate ?? false,
     abilityOrder: row.abilityOrder ?? 0,
   }
@@ -168,6 +177,10 @@ export function createAbilityRepository(db: SQLJsDatabase): AbilityRepository {
             highSkillWinrate: ability.highSkillWinrate,
             pickRate: ability.pickRate,
             hsPickRate: ability.hsPickRate,
+            wins: ability.wins ?? null,
+            numPicks: ability.numPicks ?? null,
+            highSkillWins: ability.highSkillWins ?? null,
+            highSkillNumPicks: ability.highSkillNumPicks ?? null,
             isUltimate: ability.isUltimate ?? false,
             windrunId: ability.windrunId ?? null,
           })
@@ -180,6 +193,10 @@ export function createAbilityRepository(db: SQLJsDatabase): AbilityRepository {
               highSkillWinrate: sql`excluded.high_skill_winrate`,
               pickRate: sql`excluded.pick_rate`,
               hsPickRate: sql`excluded.hs_pick_rate`,
+              wins: sql`excluded.wins`,
+              numPicks: sql`excluded.num_picks`,
+              highSkillWins: sql`excluded.high_skill_wins`,
+              highSkillNumPicks: sql`excluded.high_skill_num_picks`,
               isUltimate: sql`excluded.is_ultimate`,
               windrunId: sql`excluded.windrun_id`,
             },

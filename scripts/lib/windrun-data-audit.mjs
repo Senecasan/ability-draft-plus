@@ -112,7 +112,7 @@ function summarizeSampleSizes(rows) {
       range: bin.label,
       rows: values.filter((value) => value >= bin.min && value <= bin.max).length,
     })),
-    rowsWithExplicitWins: rows.filter((row) => finiteNumber(row.wins)).length,
+    rowsWithExplicitWins: rows.filter((row) => finiteNumber(row?.wins)).length,
   }
 }
 
@@ -965,7 +965,7 @@ function buildWindrunDataAuditReport(options = {}) {
       pairMarginalStats: pairMarginalQuality,
       heroStats: {
         heroModels: isRecord(heroPayload?.heroStats) ? Object.keys(heroPayload.heroStats).length : 0,
-        abilityStatHeroRows: statValidation.negativeHeroRows,
+        abilityStatHeroRows: heroRows.length,
       },
       pairs: {
         abilityAbility: {

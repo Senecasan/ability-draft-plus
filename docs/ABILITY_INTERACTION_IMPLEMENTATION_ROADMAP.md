@@ -337,22 +337,28 @@ Keep research leads separate from the shipped runtime dataset. Community and sta
 **Out of scope:** SQLite migrations, historical snapshot storage, Dotabuff/OpenDota ingestion, replay downloads, player identity data, recommendation recalibration, scorer/threshold changes, live UI and runtime cut-over.
 
 
+#### Stage 7.4b-2 — Individual sample counts and statistical provenance
+
+**Status:** implementation is on [PR #19](https://github.com/Senecasan/ability-draft-plus/pull/19), stacked on Stage 7.4b-1 / PR #18 and intentionally Draft.
+
+**Included:**
+
+1. Persist Windrun overall and high-skill `wins` and `numPicks` for individual ability rows in four nullable `Abilities` columns: `wins`, `num_picks`, `high_skill_wins`, and `high_skill_num_picks`. A missing high-skill row or missing source value remains `NULL`, never zero.
+2. Carry those values through the typed API response, data transformer, scraper upsert contract and ability repository. Expose the stored counts on the internal `AbilityDetail` model without changing any renderer or recommendation consumer.
+3. Add two independently updated, schema-versioned provenance records in `Metadata`: one for individual ability statistics, and one for pair/triplet statistics. Each records Windrun API v2 endpoint names, local fetch time, aggregate/patch scope, requested patch, source patch lists and raw/transformed/persisted row counts.
+4. Record which marginal win-rate source the production scraper actually selected for pair/triplet calculation: `/ability-pairs.data.abilityStats` when non-empty, otherwise `/abilities`. Record the pair arithmetic-baseline Empirical-Bayes formula version separately from the three-component arithmetic triplet formula, which currently has no Empirical-Bayes shrinkage.
+5. Update each provenance record only after its corresponding database phase has completed. Phase 1 provenance is persisted with the individual ability statistics; Phase 2 provenance is written only after all pair and triplet tables have been rebuilt. A Phase 2 fetch/write failure therefore does not mislabel stale combinations as part of the newer Phase 1 data.
+6. Extend schema-as-code and raw SQL together; existing user databases receive nullable columns through the idempotent schema-diff migration. Existing rows migrate with unknown counts as `NULL`.
+7. Add deterministic transformer, repository, migration and orchestrator tests, including the independent Phase 1/Phase 2 provenance boundary.
+
+**Validation boundary:**
+
+- The existing pair/triplet sample-count columns and every synergy calculation, threshold and ordering rule remain unchanged. Provenance records the existing pair arithmetic-baseline Empirical-Bayes adjustment and the separate unshrunk triplet arithmetic baseline; it does not introduce a new formula.
+- Provenance is a *latest-saved phase record*, not a historical snapshot ledger. Windrun does not provide a verified atomic snapshot ID in these responses, so the record stores local fetch time and source patch metadata rather than claiming that independent endpoints formed one atomic snapshot.
+- This stage stores aggregate ability counts only. It does not import raw API payloads, individual matches or player identities, and does not add a history table.
+- No scorer, threshold, candidate order, mechanics, replay, IPC, overlay, UI or runtime recommendation behavior is changed.
+
 ### 7.5 Plan graph and team-context expansion
-
-Expand reusable plan templates only when the underlying fact families are represented:
-
-- controlled-unit army;
-- attack carry and on-hit engine;
-- exact control → follow-up;
-- damage amplification with matching damage type and target;
-- protection/counter;
-- sustain;
-- resource engine;
-- cooldown engine;
-- area control and positioning;
-- team utility and anti-synergy.
-
-Acceptance requires positive, negative, conditional and unknown-context scenarios, both plan orientations where meaningful, clear owner attribution, bounded graph work, and no duplicate semantic plans.
 
 ### 7.6 Independent evaluation and performance
 

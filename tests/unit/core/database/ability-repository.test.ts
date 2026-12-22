@@ -98,6 +98,75 @@ describe('AbilityRepository', () => {
 
 })
 
+describe('AbilityRepository.upsertAbilities sample counts', () => {
+  let testDb: TestDb
+  let repo: AbilityRepository
+
+  beforeEach(async () => {
+    testDb = await createTestDb()
+    seedTestData(testDb.db)
+    repo = createAbilityRepository(testDb.db)
+  })
+
+  afterEach(() => {
+    testDb.close()
+  })
+
+  it('persists overall and high-skill wins and sample sizes', () => {
+    repo.upsertAbilities(
+      [
+        {
+          name: 'antimage_mana_break',
+          displayName: 'Mana Break',
+          heroName: 'antimage',
+          winrate: 0.55,
+          highSkillWinrate: 0.57,
+          pickRate: 100,
+          hsPickRate: 90,
+          wins: 550,
+          numPicks: 1000,
+          highSkillWins: 285,
+          highSkillNumPicks: 500,
+          isUltimate: false,
+          windrunId: 101,
+        },
+      ],
+      new Map([['antimage', 1]]),
+    )
+
+    expect(repo.getDetails(['antimage_mana_break']).get('antimage_mana_break')).toMatchObject({
+      wins: 550,
+      numPicks: 1000,
+      highSkillWins: 285,
+      highSkillNumPicks: 500,
+    })
+  })
+
+  it('stores unknown sample counts as null rather than zero', () => {
+    repo.upsertAbilities(
+      [
+        {
+          name: 'antimage_mana_break',
+          displayName: 'Mana Break',
+          heroName: 'antimage',
+          winrate: 0.55,
+          highSkillWinrate: null,
+          pickRate: 100,
+          hsPickRate: null,
+        },
+      ],
+      new Map([['antimage', 1]]),
+    )
+
+    expect(repo.getDetails(['antimage_mana_break']).get('antimage_mana_break')).toMatchObject({
+      wins: null,
+      numPicks: null,
+      highSkillWins: null,
+      highSkillNumPicks: null,
+    })
+  })
+})
+
 // Separate DB instance: these tests mutate ability_order/is_ultimate
 describe('AbilityRepository.applyLiquipediaMeta', () => {
   let testDb: TestDb
@@ -397,6 +466,10 @@ describe('AbilityRepository.ensureRuntimeAbilities', () => {
       expect(ability.highSkillWinrate).toBeNull()
       expect(ability.pickRate).toBeNull()
       expect(ability.hsPickRate).toBeNull()
+      expect(ability.wins).toBeNull()
+      expect(ability.numPicks).toBeNull()
+      expect(ability.highSkillWins).toBeNull()
+      expect(ability.highSkillNumPicks).toBeNull()
     }
     expect(result.find((ability) => ability.name === 'bex_howling_mass')).toMatchObject({
       abilityOrder: 0,

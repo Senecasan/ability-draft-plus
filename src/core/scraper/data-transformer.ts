@@ -28,6 +28,7 @@ import type {
 //
 // Three transform functions match the three data categories:
 // - transformAbilitiesAndHeroes: Splits stats into hero vs ability entries (negative ID = hero)
+//   and carries overall/high-skill wins and sample counts onto matched ability rows.
 // - transformPairs: Splits pairs into ability-ability and hero-ability, calculates synergy_increase
 // - transformTriplets: Same split for 3-way combinations (hero+2 abilities or 3 abilities)
 // synergy_increase = empirical-Bayes calibrated lift over the average individual winrate;
@@ -129,6 +130,10 @@ export function transformAbilitiesAndHeroes(
         highSkillWinrate: hs?.winrate ?? null,
         pickRate: stat.avgPickPosition,
         hsPickRate: hs?.avgPickPosition ?? null,
+        wins: stat.wins,
+        numPicks: stat.numPicks,
+        highSkillWins: hs?.wins ?? null,
+        highSkillNumPicks: hs?.numPicks ?? null,
         isUltimate: staticAbility.isUltimate ?? false,
         windrunId: stat.abilityId,
       })

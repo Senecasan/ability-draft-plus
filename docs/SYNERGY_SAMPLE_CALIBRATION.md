@@ -51,11 +51,17 @@ npm run data:windrun-audit -- --patch 7.42a
 
 The full report includes endpoint coverage, patch-list consistency, sample-count distributions, wins/win-rate checks, high-skill overlap, catalogue joins, runtime Bex ability coverage, and optional source freshness/shift coverage. See WINDRUN_DATA_AUDIT.md for report fields and interpretation rules.
 
-## Individual ability sample-count limitation
+## Individual ability sample counts and provenance
 
-Windrun's individual ability-stat endpoint includes raw \`wins\` and \`numPicks\`, but the application's current Abilities table persists win rate and average pick position without those individual marginal counts. Pair/triplet sample sizes are stored separately.
+The scraper persists the overall Windrun `wins` and `numPicks` values for each matched ability, together with the corresponding high-skill counts, in `Abilities.wins`, `Abilities.num_picks`, `Abilities.high_skill_wins`, and `Abilities.high_skill_num_picks`. Existing databases migrate these nullable columns with `NULL` for historical rows whose sample counts were never stored. Missing high-skill observations and runtime-only abilities remain unknown, not zero.
 
-The audit reads individual counts directly from Windrun and reports their distribution, but it does not change the app database or scorer. Persisting marginal counts and historical snapshots is reserved for a separately approved follow-up stage.
+The latest individual and combination datasets have separate versioned provenance records in `Metadata`. The individual record identifies `/abilities` and `/ability-high-skill`; the combination record identifies the pair/triplet endpoints and the exact marginal win-rate endpoint selected for production calibration. Both record fetch time, requested/observed patch scope and record counts. The combination record also records the current arithmetic-baseline Empirical-Bayes formula version.
+
+The provenance records are independently updated by scrape phase. They do not form a historical snapshot ledger, and local fetch timestamps must not be interpreted as a provider-guaranteed atomic cross-endpoint snapshot. Historical snapshots remain out of scope for this stage.
+
+## Triplet lift is a separate calculation
+
+The current scraper computes a triplet's raw lift as its observed triplet win rate minus the arithmetic mean of the three individual component win rates. This calculation is not Empirical-Bayes-shrunk. The pair formula above applies to pair rows only. Combination provenance records separate formula identifiers for the pair and triplet paths.
 
 ## Fallbacks and limitations
 

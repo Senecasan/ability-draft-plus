@@ -204,6 +204,10 @@ export interface TransformedAbility {
   highSkillWinrate: number | null
   pickRate: number
   hsPickRate: number | null
+  wins: number
+  numPicks: number
+  highSkillWins: number | null
+  highSkillNumPicks: number | null
   isUltimate: boolean
   /** Windrun/Valve ability id (stat.abilityId) — stored for PlayerAbilityStats joins. */
   windrunId: number

@@ -245,6 +245,28 @@ describe('runColumnMigrations', () => {
     db.close()
   })
 
+  it('adds individual sample-count columns to existing Abilities rows as null', () => {
+    const db = new SQL.Database()
+    db.run(V1_SCHEMA_SQL)
+    db.run(`INSERT INTO Heroes (name, winrate) VALUES ('antimage', 0.52)`)
+    db.run(
+      `INSERT INTO Abilities (name, hero_id, winrate) VALUES ('antimage_mana_break', 1, 0.55)`,
+    )
+
+    runColumnMigrations(db)
+
+    const columns = getColumns(db, 'Abilities')
+    for (const column of ['wins', 'num_picks', 'high_skill_wins', 'high_skill_num_picks']) {
+      expect(columns).toContain(column)
+    }
+    const row = db.exec(
+      `SELECT wins, num_picks, high_skill_wins, high_skill_num_picks
+       FROM Abilities WHERE name = 'antimage_mana_break'`,
+    )[0].values[0]
+    expect(row).toEqual([null, null, null, null])
+    db.close()
+  })
+
   it('adds every missing nullable column to a 1.0.0-era database (issue #77)', () => {
     const db = new SQL.Database()
     db.run(V1_0_SCHEMA_SQL)

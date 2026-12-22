@@ -19,6 +19,8 @@ import type { MetadataRepository } from '@core/database/repositories/metadata-re
 
 // @DEV-GUIDE: 3-phase scrape flow controller.
 // Phase 1: Fetch static data + ability/hero stats from Windrun, transform, and upsert into DB.
+// Persist the individual-stat provenance beside this phase; Phase 2 provenance advances only
+// after all pair and triplet tables have been rebuilt successfully.
 // Reapply validated runtime roster additions before pruning, and include those IDs in the
 // prune keep-set so roster rows without Windrun statistics survive ordinary refreshes.
 // Then apply hand-curated slot metadata overrides (slot-metadata-overrides.ts) — those
@@ -88,6 +90,7 @@ export async function performFullScrape(
 
     const overallStats = abilitiesRes.data.abilityStats
     const hsStats = hsRes.data.highSkillData.abilityStats
+    const individualStatsFetchedAt = new Date().toISOString()
 
     const positiveIds = overallStats.filter((s) => s.abilityId > 0).length
     const negativeIds = overallStats.filter((s) => s.abilityId < 0).length
@@ -124,6 +127,10 @@ export async function performFullScrape(
         highSkillWinrate: a.highSkillWinrate,
         pickRate: a.pickRate,
         hsPickRate: a.hsPickRate,
+        wins: a.wins,
+        numPicks: a.numPicks,
+        highSkillWins: a.highSkillWins,
+        highSkillNumPicks: a.highSkillNumPicks,
         isUltimate: a.isUltimate,
         windrunId: a.windrunId,
       })),
@@ -195,6 +202,34 @@ export async function performFullScrape(
       })
     }
 
+    deps.metadata.set(
+      'windrun_individual_stats_provenance_v1',
+      JSON.stringify({
+        schemaVersion: 1,
+        source: 'Windrun API v2',
+        fetchedAt: individualStatsFetchedAt,
+        statisticalScope: options.patch ? 'patch' : 'aggregate',
+        requestedPatch: options.patch ?? null,
+        endpoints: {
+          overall: '/abilities',
+          highSkill: '/ability-high-skill',
+        },
+        patchLists: {
+          overall: abilitiesRes.data.patches?.overall ?? null,
+          highSkillAll: hsRes.data.allData.patches?.overall ?? null,
+          highSkill: hsRes.data.highSkillData.patches?.overall ?? null,
+        },
+        recordCounts: {
+          overall: overallStats.length,
+          overallAbilities: positiveIds,
+          overallHeroModels: negativeIds,
+          highSkill: hsStats.length,
+          highSkillAbilities: hsStats.filter((stat) => stat.abilityId > 0).length,
+          transformedAbilities: abilityData.length,
+        },
+        sampleCountFields: ['wins', 'num_picks', 'high_skill_wins', 'high_skill_num_picks'],
+      }),
+    )
     deps.persist()
 
     // ── Phase 2: Pairs & Triplets ──────────────────────────────────────────
@@ -208,21 +243,25 @@ export async function performFullScrape(
     // Use the abilityStats from the pairs response for synergy_increase calculation
     // API may omit these fields — default to empty arrays
     const pairsAbilityStats = pairsRes.data.abilityStats ?? []
-    const abilityWinrates = buildWinrateMap(
-      pairsAbilityStats.length > 0 ? pairsAbilityStats : overallStats,
-    )
+    const rawPairRows = pairsRes.data.abilityPairs ?? []
+    const rawTripletRows = tripletsRes.data.abilityTriplets ?? []
+    const marginalStatsSource =
+      pairsAbilityStats.length > 0 ? 'ability-pairs.data.abilityStats' : '/abilities'
+    const marginalStats = pairsAbilityStats.length > 0 ? pairsAbilityStats : overallStats
+    const combinationsFetchedAt = new Date().toISOString()
+    const abilityWinrates = buildWinrateMap(marginalStats)
 
     onProgress({ phase: 'phase2', message: 'Transforming pairs...' })
 
     const { abilityPairs, heroPairs } = transformPairs(
-      pairsRes.data.abilityPairs ?? [],
+      rawPairRows,
       abilityWinrates,
       abilityLookup,
       staticHeroes,
     )
 
     const { abilityTriplets, heroTriplets } = transformTriplets(
-      tripletsRes.data.abilityTriplets ?? [],
+      rawTripletRows,
       abilityWinrates,
       abilityLookup,
       staticHeroes,
@@ -235,7 +274,7 @@ export async function performFullScrape(
       message: `Inserting ${abilityPairs.length} ability pairs, ${heroPairs.length} hero pairs, ${abilityTriplets.length} ability triplets, ${heroTriplets.length} hero triplets...`,
     })
 
-    deps.synergies.clearAndInsertAbilitySynergies(
+    const persistedAbilityPairs = deps.synergies.clearAndInsertAbilitySynergies(
       abilityPairs.map((p) => ({
         ability1Name: p.ability1Name,
         ability2Name: p.ability2Name,
@@ -247,7 +286,7 @@ export async function performFullScrape(
       abilityNameToIdMap,
     )
 
-    deps.synergies.clearAndInsertHeroAbilitySynergies(
+    const persistedHeroAbilityPairs = deps.synergies.clearAndInsertHeroAbilitySynergies(
       heroPairs.map((p) => ({
         heroName: p.heroName,
         abilityName: p.abilityName,
@@ -260,14 +299,71 @@ export async function performFullScrape(
       heroNameToIdMap,
     )
 
-    deps.triplets.clearAndInsertAbilityTriplets(abilityTriplets, abilityNameToIdMap)
+    const persistedAbilityTriplets = deps.triplets.clearAndInsertAbilityTriplets(
+      abilityTriplets,
+      abilityNameToIdMap,
+    )
 
-    deps.triplets.clearAndInsertHeroAbilityTriplets(
+    const persistedHeroAbilityTriplets = deps.triplets.clearAndInsertHeroAbilityTriplets(
       heroTriplets,
       abilityNameToIdMap,
       heroNameToIdMap,
     )
 
+    deps.metadata.set(
+      'windrun_combination_stats_provenance_v1',
+      JSON.stringify({
+        schemaVersion: 1,
+        source: 'Windrun API v2',
+        fetchedAt: combinationsFetchedAt,
+        statisticalScope: options.patch ? 'patch' : 'aggregate',
+        requestedPatch: options.patch ?? null,
+        endpoints: {
+          pairs: '/ability-pairs',
+          triplets: '/ability-triplets',
+          marginalStats: marginalStatsSource,
+        },
+        patchLists: {
+          pairs: pairsRes.data.patches?.overall ?? null,
+          triplets: tripletsRes.data.patches?.overall ?? null,
+          marginalStats:
+            pairsAbilityStats.length > 0
+              ? pairsRes.data.patches?.overall ?? null
+              : abilitiesRes.data.patches?.overall ?? null,
+        },
+        marginalStats: {
+          source: marginalStatsSource,
+          recordCount: marginalStats.length,
+        },
+        recordCounts: {
+          rawPairs: rawPairRows.length,
+          rawTriplets: rawTripletRows.length,
+          transformedAbilityPairs: abilityPairs.length,
+          transformedHeroAbilityPairs: heroPairs.length,
+          transformedAbilityTriplets: abilityTriplets.length,
+          transformedHeroAbilityTriplets: heroTriplets.length,
+          persistedAbilityPairs,
+          persistedHeroAbilityPairs,
+          persistedAbilityTriplets,
+          persistedHeroAbilityTriplets,
+        },
+        calibration: {
+          pair: {
+            formulaVersion: 'arithmetic-pair-empirical-bayes-mom-v1',
+            baseline: 'arithmetic mean of the two component win rates',
+            priorVariance:
+              'max(0, mean(observedLift^2) - mean(p0 * (1 - p0) / numPicks))',
+            posteriorLift:
+              'observedLift * tauSquared / (tauSquared + p0 * (1 - p0) / numPicks)',
+          },
+          triplet: {
+            formulaVersion: 'arithmetic-three-component-baseline-v1',
+            baseline: 'arithmetic mean of the three component win rates',
+            adjustment: 'none; raw arithmetic lift is stored without Empirical-Bayes shrinkage',
+          },
+        },
+      }),
+    )
     deps.persist()
 
     // ── Success ────────────────────────────────────────────────────────────

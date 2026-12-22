@@ -20,6 +20,10 @@ export interface AbilityDetail {
   highSkillWinrate: number | null
   pickRate: number | null
   hsPickRate: number | null
+  wins?: number | null
+  numPicks?: number | null
+  highSkillWins?: number | null
+  highSkillNumPicks?: number | null
   isUltimate: boolean
   abilityOrder: number
 }

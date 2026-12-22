@@ -56,7 +56,7 @@ When \`--patch\` is omitted, the report labels its statistical scope \`aggregate
 The JSON report includes:
 
 - HTTP/request state, duration and row count for each endpoint;
-- patch lists returned by patch-aware endpoints and any inconsistency between them;
+- patch lists returned by patch-aware endpoints and any inconsistency between them, including the nested `allData` and `highSkillData` patch lists in the high-skill response;
 - source freshness from \`/status\`, when available;
 - duplicate and malformed ability IDs, invalid sample sizes, win counts, win rates, average pick positions and pick-rate values;
 - observed wins divided by \`numPicks\` versus the reported win rate, with tolerance for percentage rounding;

@@ -108,6 +108,8 @@ describe('Windrun aggregate data audit', () => {
     expect(report.source.apiBase).toBe('https://api.windrun.io/api/v2')
     expect(report.patchCoverage.requestedPatchListed).toBe(true)
     expect(report.patchCoverage.inconsistentEndpointPatchSets).toBe(false)
+    expect(report.patchCoverage.endpointsWithPatchMetadata).toContain('abilityHighSkill')
+    expect(report.patchCoverage.highSkillAllVsSelectedPatchListsDiffer).toBe(false)
     expect(report.endpoints.abilityPairs).toMatchObject({ state: 'ok', rows: 5 })
     expect(report.freshness).toEqual({ status: 'OK', secondsBehind: 60 })
     expect(report.dataQuality.highSkillCoverage).toMatchObject({
@@ -242,6 +244,20 @@ describe('Windrun aggregate data audit', () => {
     expect(comparison.windrunFrontendGeometricLift.mean).toBeCloseTo(7.8388632813, 5)
     expect(comparison.productionVsWindrunFrontend.spearman).toBeDefined()
     expect(report.dataQuality.pairMarginalStats.winrateMismatchCount).toBeGreaterThan(0)
+  })
+
+
+  it('checks both patch lists nested inside the high-skill endpoint', () => {
+    const responses = createResponses()
+    responses.abilityHighSkill = response({
+      allData: { patches: { overall: ['7.41d'] }, abilityStats },
+      highSkillData: { patches: { overall: ['7.42a'] }, abilityStats },
+    })
+    const report = createReport({ responses })
+
+    expect(report.patchCoverage.highSkillAllVsSelectedPatchListsDiffer).toBe(true)
+    expect(report.patchCoverage.inconsistentEndpointPatchSets).toBe(true)
+    expect(report.warnings.map((warning) => warning.code)).toContain('patch_metadata_mismatch')
   })
 
   it('reports an empty high-skill slice without inventing coverage', () => {

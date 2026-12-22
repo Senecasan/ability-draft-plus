@@ -184,7 +184,10 @@ function endpointShapeValid(key, payload) {
 
 function endpointPatchList(key, payload) {
   if (!PATCH_ENDPOINTS.includes(key)) return null
-  const patches = payload?.data?.patches?.overall
+  const data = payload?.data
+  const patches = key === 'abilityHighSkill'
+    ? data?.highSkillData?.patches?.overall ?? data?.allData?.patches?.overall
+    : data?.patches?.overall
   return Array.isArray(patches) ? patches.filter((value) => typeof value === 'string') : null
 }
 
@@ -717,6 +720,18 @@ function buildPatchCoverage(responses, requestedPatch) {
 
   const setValues = Object.values(patchSets)
   const distinctSets = new Set(setValues.map((value) => JSON.stringify(value)))
+  const highSkillAllPatches = responses.abilityHighSkill?.ok
+    ? responses.abilityHighSkill.payload?.data?.allData?.patches?.overall
+    : null
+  const highSkillSelectedPatches = responses.abilityHighSkill?.ok
+    ? responses.abilityHighSkill.payload?.data?.highSkillData?.patches?.overall
+    : null
+  const highSkillPatchListsDiffer = (
+    Array.isArray(highSkillAllPatches) &&
+    Array.isArray(highSkillSelectedPatches) &&
+    JSON.stringify([...new Set(highSkillAllPatches)].sort()) !==
+      JSON.stringify([...new Set(highSkillSelectedPatches)].sort())
+  )
   const availablePatches = responses.staticPatches?.ok && Array.isArray(responses.staticPatches.payload?.data)
     ? responses.staticPatches.payload.data.filter((value) => typeof value === 'string')
     : []
@@ -727,7 +742,8 @@ function buildPatchCoverage(responses, requestedPatch) {
     requestedPatchListed: requestedPatch === undefined ? null : availablePatches.includes(requestedPatch),
     endpointPatchLists: patchSets,
     endpointsWithPatchMetadata: Object.keys(patchSets),
-    inconsistentEndpointPatchSets: distinctSets.size > 1,
+    highSkillAllVsSelectedPatchListsDiffer: highSkillPatchListsDiffer,
+    inconsistentEndpointPatchSets: distinctSets.size > 1 || highSkillPatchListsDiffer,
   }
 }
 

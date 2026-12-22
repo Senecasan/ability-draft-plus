@@ -1,7 +1,7 @@
 # Ability Interaction System — Implementation Roadmap
 
 **Document type:** Living implementation guide and development decision record  
-**Last updated:** 2026-12-21  
+**Last updated:** 2026-12-22  
 **Stage 3.24 baseline:** bace757716e4241f887d768e0efd6bb7cc0938a9  
 **Stage 3.25 base:** 3e4bca9018e5633e63725c9eed208ead34518637  
 **Current implementation PR:** [#14 — Typed Parity Contracts & Evidence Trace](https://github.com/Senecasan/ability-draft-plus/pull/14)  
@@ -312,6 +312,30 @@ Keep research leads separate from the shipped runtime dataset. Community and sta
 
 **Out of scope:** ability tags, classifier data/weights, model templates, QWER database metadata, score/rank/candidate selection, player-facing presentation, legacy INNATE_RULES behavior and runtime promotion.
 
+#### Stage 7.4b-1 — Windrun aggregate-data quality and synergy-formula audit
+
+**Status:** implementation is on [PR #18](https://github.com/Senecasan/ability-draft-plus/pull/18), stacked on Stage 7.4a / PR #17 and intentionally Draft.
+
+**Included:**
+
+1. Expand the existing Windrun pair-sample audit into a standalone read-only aggregate-data audit CLI; keep \`data:synergy-sample-audit\` as a compatibility alias and add \`data:windrun-audit\`.
+2. Read Windrun static ability/hero/patch catalogues, overall ability statistics, high-skill statistics, hero statistics, pairs, triplets, ability shifts and pipeline status. Do not query player profiles or match-detail endpoints.
+3. Validate endpoint shape, patch-list consistency, duplicate/invalid IDs, counts, wins, win rates, average pick positions, pair/triplet sample sizes, high-skill coverage, static catalogue joins and optional shift coverage.
+4. Compare Windrun frontend geometric-mean pair lift, the app's arithmetic-mean pair lift, and the production arithmetic Empirical-Bayes posterior lift using the same unique pair rows and marginal win-rate snapshot. Report Spearman rank correlation, top-decile overlap and sign disagreements.
+5. Check whether source-controlled runtime-only Q/W/E/R abilities (including Bex) appear in Windrun's static catalogue and aggregate stats. Missing source coverage remains a warning/unknown, never a zero-valued stat or eligibility conclusion.
+6. Generate JSON or Markdown reports from one API snapshot; report failures and partial endpoint coverage explicitly. Use bounded request timeouts and never emit the client tag.
+7. Add pure unit tests with fixed source fixtures. The helper is independent of Electron, SQLite, network and filesystem side effects.
+
+**Validation boundary:**
+
+- The audit is read-only. It does not import raw match/player data, persist payloads, change the SQLite schema, alter scraper writes, or modify scoring, thresholds, candidate order, mechanics, replay capture, IPC, overlay or UI.
+- Windrun remains the aggregate performance source; the audit does not use statistical associations as mechanical evidence.
+- Individual /abilities rows expose wins and numPicks, but the current Abilities table does not persist these marginal sample counts. The audit reports them from the API; persistence/history is a later separately approved stage.
+- A report with missing required endpoints or invalid source records exits non-zero. Partial optional endpoint coverage is surfaced explicitly.
+- No live data is checked into the repository; the CLI fetches current source data when an operator runs it.
+
+**Out of scope:** SQLite migrations, historical snapshot storage, Dotabuff/OpenDota ingestion, replay downloads, player identity data, recommendation recalibration, scorer/threshold changes, live UI and runtime cut-over.
+
 
 ### 7.5 Plan graph and team-context expansion
 
@@ -448,5 +472,6 @@ A stage is complete only when all applicable items are satisfied:
 | Legacy/canonical comparison semantics | MECHANIC_SHADOW_COMPARISON_7.42a.md |
 | Rule-by-rule migration plan | CANONICAL_MECHANICS_MIGRATION_STRATEGY_7.42a.md |
 | Evidence and research status | ABILITY_MECHANIC_COVERAGE_7.42a.md, ABILITY_MECHANICS_RESEARCH.md |
+| Windrun aggregate statistics and formula audit | WINDRUN_DATA_AUDIT.md, SYNERGY_SAMPLE_CALIBRATION.md |
 | Replay capture/audit behavior | recommendation-replay.ts, recommendation-replay-audit.ts, and AGENTS.md |
 | Engineering invariants | AGENTS.md |

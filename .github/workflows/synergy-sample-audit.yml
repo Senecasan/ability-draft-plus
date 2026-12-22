@@ -1,12 +1,14 @@
-name: Windrun synergy sample audit
+name: Windrun aggregate data audit
 
 on:
   push:
     branches:
-      - feature/innate-hero-synergy
+      - work/stage-74b-1-windrun-readonly-audit
     paths:
       - '.github/workflows/synergy-sample-audit.yml'
       - 'scripts/audit-windrun-pair-samples.mjs'
+      - 'scripts/lib/windrun-data-audit.mjs'
+      - 'docs/WINDRUN_DATA_AUDIT.md'
   workflow_dispatch:
 
 permissions:
@@ -14,7 +16,7 @@ permissions:
 
 jobs:
   audit:
-    name: Audit live pair sample sizes
+    name: Audit live Windrun aggregate data
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -30,8 +32,16 @@ jobs:
 
       - name: Skip when Windrun client tag is not configured
         if: env.WINDRUN_CLIENT_TAG == ''
-        run: echo '::notice::Set the CLIENT_TAG repository secret to enable the live Windrun sample audit.'
+        run: echo '::notice::Set the CLIENT_TAG repository secret to enable the live Windrun data audit.'
 
-      - name: Fetch and summarize Windrun pair data
+      - name: Fetch and report Windrun aggregate data
         if: env.WINDRUN_CLIENT_TAG != ''
-        run: npm run data:synergy-sample-audit
+        run: npm run data:windrun-audit -- --output windrun-data-audit.json
+
+      - name: Upload read-only audit report
+        if: always() && hashFiles('windrun-data-audit.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: windrun-data-audit
+          path: windrun-data-audit.json
+          retention-days: 7

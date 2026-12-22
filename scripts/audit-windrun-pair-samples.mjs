@@ -1,188 +1,228 @@
 #!/usr/bin/env node
+// @DEV-GUIDE: Standalone read-only Windrun aggregate-data audit.
+// It fetches source snapshots once, validates coverage and response consistency,
+// compares pair-lift formulas, and writes a report without touching the application DB.
 
-const API_BASE = process.env.WINDRUN_API_BASE_URL ?? 'https://api.windrun.io/api/v2'
-const CLIENT_TAG = process.env.WINDRUN_CLIENT_TAG
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import {
+  buildWindrunDataAuditReport,
+  formatWindrunDataAuditMarkdown,
+} from './lib/windrun-data-audit.mjs'
+
+const DEFAULT_API_BASE = 'https://api.windrun.io/api/v2'
 const REQUEST_TIMEOUT_MS = 30_000
+const RUNTIME_ADDITIONS_PATH = 'resources/data/source/hero_database.runtime_additions.json'
 
-async function fetchJson(endpoint) {
-  const url = new URL(endpoint, API_BASE.endsWith('/') ? API_BASE : API_BASE + '/')
-  if (CLIENT_TAG) url.searchParams.set('idf', CLIENT_TAG)
+const ENDPOINTS = [
+  { key: 'staticAbilities', path: 'static/abilities', required: true, patchAware: false },
+  { key: 'staticHeroes', path: 'static/heroes', required: true, patchAware: false },
+  { key: 'staticPatches', path: 'static/patches', required: true, patchAware: false },
+  { key: 'abilities', path: 'abilities', required: true, patchAware: true },
+  { key: 'abilityHighSkill', path: 'ability-high-skill', required: true, patchAware: true },
+  { key: 'heroes', path: 'heroes', required: false, patchAware: true },
+  { key: 'abilityPairs', path: 'ability-pairs', required: true, patchAware: true },
+  { key: 'abilityTriplets', path: 'ability-triplets', required: true, patchAware: true },
+  { key: 'abilityShifts', path: 'ability-shifts', required: false, patchAware: true },
+  { key: 'status', path: 'status', required: false, patchAware: false },
+]
 
-  const response = await fetch(url, {
-    headers: {
-      Accept: 'application/json',
-      'User-Agent': 'ability-draft-plus-synergy-sample-audit',
-    },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  })
+function parseArgs(args) {
+  let patch
+  let output
+  let format = 'json'
+  let apiBase = process.env.WINDRUN_API_BASE_URL ?? DEFAULT_API_BASE
 
-  if (!response.ok) {
-    throw new Error(`Windrun API returned ${response.status} for ${endpoint}`)
+  for (let index = 0; index < args.length; index += 1) {
+    const argument = args[index]
+    if (argument === '--help' || argument === '-h') return null
+    if (argument === '--patch' || argument === '-p') {
+      patch = args[index + 1]
+      index += 1
+      if (!patch || patch.startsWith('-')) throw new Error('--patch requires a patch identifier')
+      continue
+    }
+    if (argument === '--output' || argument === '-o') {
+      output = args[index + 1]
+      index += 1
+      if (!output || output.startsWith('-')) throw new Error('--output requires a file path')
+      continue
+    }
+    if (argument === '--format') {
+      const value = args[index + 1]
+      if (value !== 'json' && value !== 'markdown') {
+        throw new Error('--format must be either json or markdown')
+      }
+      format = value
+      index += 1
+      continue
+    }
+    if (argument === '--api-base') {
+      apiBase = args[index + 1]
+      index += 1
+      if (!apiBase || apiBase.startsWith('-')) throw new Error('--api-base requires a URL')
+      continue
+    }
+    throw new Error('Unknown argument: ' + argument)
   }
 
-  return response.json()
-}
-
-function quantile(sorted, probability) {
-  if (sorted.length === 0) return null
-  const position = (sorted.length - 1) * probability
-  const lower = Math.floor(position)
-  const upper = Math.ceil(position)
-  if (lower === upper) return sorted[lower]
-  return sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower)
-}
-
-function summarizeSamples(rows) {
-  const values = rows
-    .map((row) => row.numPicks)
-    .filter((value) => Number.isFinite(value) && value > 0)
-    .sort((a, b) => a - b)
-
-  const bins = [
-    { label: '1–49', min: 1, max: 49 },
-    { label: '50–99', min: 50, max: 99 },
-    { label: '100–249', min: 100, max: 249 },
-    { label: '250–499', min: 250, max: 499 },
-    { label: '500–999', min: 500, max: 999 },
-    { label: '1,000–4,999', min: 1000, max: 4999 },
-    { label: '5,000+', min: 5000, max: Infinity },
-  ]
+  const parsedBase = new URL(apiBase)
+  if (parsedBase.protocol !== 'https:' && parsedBase.hostname !== 'localhost' && parsedBase.hostname !== '127.0.0.1') {
+    throw new Error('--api-base must use HTTPS except for localhost development endpoints')
+  }
 
   return {
-    pairs: rows.length,
-    validSampleSizes: values.length,
-    missingOrInvalidSampleSizes: rows.length - values.length,
-    min: values[0] ?? null,
-    max: values.at(-1) ?? null,
-    mean: values.length > 0 ? values.reduce((sum, value) => sum + value, 0) / values.length : null,
-    quantiles: {
-      p05: quantile(values, 0.05),
-      p10: quantile(values, 0.10),
-      p25: quantile(values, 0.25),
-      p50: quantile(values, 0.50),
-      p75: quantile(values, 0.75),
-      p90: quantile(values, 0.90),
-      p95: quantile(values, 0.95),
-      p99: quantile(values, 0.99),
-    },
-    bins: bins.map((bin) => ({
-      range: bin.label,
-      pairs: values.filter((value) => value >= bin.min && value <= bin.max).length,
-    })),
-    rowsWithExplicitWins: rows.filter((row) => Number.isFinite(row.wins)).length,
+    ...(patch ? { patch } : {}),
+    ...(output ? { output: resolve(output) } : {}),
+    format,
+    apiBase: parsedBase.origin + parsedBase.pathname.replace(/\/$/, ''),
   }
 }
 
-function summarizeLift(rows, winrateById) {
-  const valid = rows
-    .map((row) => {
-      const first = winrateById.get(row.abilityIdOne)
-      const second = winrateById.get(row.abilityIdTwo)
-      const sampleSize = row.numPicks
-      if (
-        !Number.isFinite(first) ||
-        !Number.isFinite(second) ||
-        !Number.isFinite(sampleSize) ||
-        sampleSize <= 0 ||
-        !Number.isFinite(row.winrate)
-      ) {
-        return null
-      }
+function usage() {
+  return [
+    'Usage:',
+    '  npm run data:windrun-audit -- [options]',
+    '',
+    'Options:',
+    '  -p, --patch <patch>       Restrict statistical endpoints to one Dota patch.',
+    '  -o, --output <path>       Write the report to a file instead of stdout.',
+    '  --format <json|markdown>  Report format (default: json).',
+    '  --api-base <url>          Override the API base URL.',
+    '  -h, --help                Show this help.',
+    '',
+    'Environment:',
+    '  WINDRUN_CLIENT_TAG        Optional provider client tag (sent as idf; never included in the report).',
+    '  WINDRUN_API_BASE_URL      Optional API base URL override.',
+    '',
+    'The command only reads Windrun API v2 and the source-controlled runtime ability manifest.',
+    'It never opens the app database, modifies files other than the requested report,',
+    'or changes application scoring, candidate order, or overlay state.',
+  ].join('\n')
+}
 
-      const priorMean = (first + second) / 2
-      const observedLift = row.winrate - priorMean
-      return {
-        priorMean,
-        observedLift,
-        sampleSize,
-        samplingVariance: (priorMean * (1 - priorMean)) / sampleSize,
-      }
+async function loadRuntimeAbilityNames() {
+  const manifestPath = resolve(RUNTIME_ADDITIONS_PATH)
+  const raw = await readFile(manifestPath, 'utf8')
+  const manifest = JSON.parse(raw)
+  if (
+    !manifest ||
+    manifest.schemaVersion !== 1 ||
+    !Array.isArray(manifest.abilities) ||
+    !manifest.abilities.every((entry) => typeof entry?.name === 'string')
+  ) {
+    throw new Error('Runtime ability additions manifest has an unsupported shape')
+  }
+  return manifest.abilities.map((entry) => entry.name)
+}
+
+async function fetchEndpoint(endpoint, options) {
+  const url = new URL(
+    endpoint.path,
+    options.apiBase.endsWith('/') ? options.apiBase : options.apiBase + '/',
+  )
+  if (endpoint.patchAware && options.patch) url.searchParams.set('patch', options.patch)
+  if (options.clientTag) url.searchParams.set('idf', options.clientTag)
+
+  const startedAt = Date.now()
+  try {
+    const response = await fetch(url, {
+      headers: {
+        Accept: 'application/json',
+        'User-Agent': 'ability-draft-plus-windrun-data-audit',
+      },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
-    .filter(Boolean)
-
-  if (valid.length < 2) {
+    if (!response.ok) {
+      return {
+        ok: false,
+        durationMs: Date.now() - startedAt,
+        error: 'HTTP ' + response.status + ' ' + response.statusText,
+      }
+    }
     return {
-      pairsWithBaselineAndSampleSize: valid.length,
-      note: 'Not enough rows to estimate between-pair variation.',
+      ok: true,
+      durationMs: Date.now() - startedAt,
+      payload: await response.json(),
+    }
+  } catch (error) {
+    return {
+      ok: false,
+      durationMs: Date.now() - startedAt,
+      error: error instanceof Error && error.name === 'TimeoutError'
+        ? 'Request timed out'
+        : 'Network request failed',
     }
   }
-
-  const meanLift = valid.reduce((sum, row) => sum + row.observedLift, 0) / valid.length
-  const observedSecondMoment =
-    valid.reduce((sum, row) => sum + row.observedLift ** 2, 0) / valid.length
-  const meanSamplingVariance =
-    valid.reduce((sum, row) => sum + row.samplingVariance, 0) / valid.length
-  const priorVariance = Math.max(0, observedSecondMoment - meanSamplingVariance)
-
-  return {
-    pairsWithBaselineAndSampleSize: valid.length,
-    meanObservedLift: meanLift,
-    medianObservedLift: quantile(
-      valid.map((row) => row.observedLift).sort((a, b) => a - b),
-      0.5,
-    ),
-    observedLiftRootMeanSquare: Math.sqrt(observedSecondMoment),
-    meanBinomialSamplingStandardDeviation: Math.sqrt(meanSamplingVariance),
-    estimatedBetweenPairStandardDeviation: Math.sqrt(priorVariance),
-    empiricalBayesLiftPriorVariance: priorVariance,
-    interpretation:
-      'Approximate zero-centred Gaussian random-effects prior. The production scraper applies posterior reliability tau^2 / (tau^2 + p0(1-p0)/n); pair dependence and marginal baseline error remain limitations.',
-  }
 }
 
-function classifyPair(row) {
-  const firstIsHero = row.abilityIdOne < 0
-  const secondIsHero = row.abilityIdTwo < 0
-  if (firstIsHero !== secondIsHero) return 'heroAbility'
-  if (!firstIsHero && !secondIsHero) return 'abilityAbility'
-  return 'other'
+async function fetchAllEndpoints(options) {
+  const results = await Promise.all(
+    ENDPOINTS.map(async (endpoint) => [
+      endpoint.key,
+      await fetchEndpoint(endpoint, options),
+    ]),
+  )
+  return Object.fromEntries(results)
+}
+
+async function writeReport(path, text) {
+  await mkdir(dirname(path), { recursive: true })
+  await writeFile(path, text, 'utf8')
 }
 
 async function main() {
-  const pairResponse = await fetchJson('ability-pairs')
-  const pairs = pairResponse.data?.abilityPairs ?? []
-  if (!Array.isArray(pairs) || pairs.length === 0) {
-    throw new Error('Windrun returned no ability-pair records; no sample distribution can be audited.')
+  const options = parseArgs(process.argv.slice(2))
+  if (options === null) {
+    process.stdout.write(usage() + '\n')
+    return
   }
 
-  let abilityStats = pairResponse.data?.abilityStats ?? []
-  if (abilityStats.length === 0) {
-    const abilityResponse = await fetchJson('abilities')
-    abilityStats = abilityResponse.data?.abilityStats ?? []
+  const runtimeAbilityNames = await loadRuntimeAbilityNames()
+  const clientTag = process.env.WINDRUN_CLIENT_TAG ?? process.env.CLIENT_TAG
+  const responses = await fetchAllEndpoints({
+    apiBase: options.apiBase,
+    patch: options.patch,
+    ...(clientTag ? { clientTag } : {}),
+  })
+  const report = buildWindrunDataAuditReport({
+    responses,
+    apiBase: options.apiBase,
+    patch: options.patch,
+    runtimeAbilityNames,
+    clientTagConfigured: Boolean(clientTag),
+  })
+  const output = options.format === 'markdown'
+    ? formatWindrunDataAuditMarkdown(report)
+    : JSON.stringify(report, null, 2) + '\n'
+
+  if (options.output) {
+    await writeReport(options.output, output)
+    process.stderr.write('Windrun audit report written: ' + options.output + '\n')
+  } else {
+    process.stdout.write(output)
   }
 
-  const winrateById = new Map(
-    abilityStats
-      .filter((stat) => Number.isFinite(stat.abilityId) && Number.isFinite(stat.winrate))
-      .map((stat) => [stat.abilityId, stat.winrate]),
+  process.stderr.write(
+    'Windrun audit status: ' + report.status +
+    '; invalid checks: ' + report.dataQuality.summary.invalidRecordChecks +
+    '; warnings: ' + report.dataQuality.summary.warningCount +
+    '; patch scope: ' + (options.patch ?? 'aggregate') + '\n',
   )
 
-  const groups = {
-    abilityAbility: pairs.filter((row) => classifyPair(row) === 'abilityAbility'),
-    heroAbility: pairs.filter((row) => classifyPair(row) === 'heroAbility'),
-    other: pairs.filter((row) => classifyPair(row) === 'other'),
+  if (report.status !== 'complete' || report.dataQuality.summary.invalidRecordChecks > 0) {
+    process.exitCode = 1
   }
-
-  const report = {
-    source: 'Windrun API v2 /ability-pairs',
-    apiBase: API_BASE,
-    patches: pairResponse.data?.patches?.overall ?? null,
-    auditedAt: new Date().toISOString(),
-    totalPairs: pairs.length,
-    abilityStatsRows: abilityStats.length,
-    pairTypes: Object.fromEntries(
-      Object.entries(groups).map(([name, rows]) => [name, summarizeSamples(rows)]),
-    ),
-    estimatedLiftVariation: {
-      abilityAbility: summarizeLift(groups.abilityAbility, winrateById),
-      heroAbility: summarizeLift(groups.heroAbility, winrateById),
-    },
-  }
-
-  process.stdout.write(JSON.stringify(report, null, 2) + '\n')
 }
 
-main().catch((error) => {
-  process.stderr.write(`Synergy sample audit failed: ${error instanceof Error ? error.message : String(error)}\n`)
-  process.exitCode = 1
-})
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch((error) => {
+    process.stderr.write(
+      'Windrun data audit failed: ' +
+      (error instanceof Error ? error.message : String(error)) +
+      '\n',
+    )
+    process.exitCode = 1
+  })
+}

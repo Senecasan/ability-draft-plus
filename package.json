@@ -23,6 +23,7 @@
     "build:stream-assets": "node scripts/build-stream-fonts.mjs && node scripts/build-stream-ui-assets.mjs",
     "data:damage-profiles": "node scripts/generate-ability-damage-profiles.mjs",
     "data:damage-profiles:check": "node scripts/generate-ability-damage-profiles.mjs --check",
+    "data:windrun-audit": "node scripts/audit-windrun-pair-samples.mjs",
     "data:synergy-sample-audit": "node scripts/audit-windrun-pair-samples.mjs",
     "data:mechanic-facts": "tsx scripts/generate-mechanic-fact-dataset.ts",
     "data:mechanic-facts:dependencies": "tsx scripts/audit-mechanic-fact-dependencies.ts",

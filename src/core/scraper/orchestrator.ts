@@ -226,6 +226,7 @@ export async function performFullScrape(
           highSkill: hsStats.length,
           highSkillAbilities: hsStats.filter((stat) => stat.abilityId > 0).length,
           transformedAbilities: abilityData.length,
+          persistedAbilities: abilityData.length,
         },
         sampleCountFields: ['wins', 'num_picks', 'high_skill_wins', 'high_skill_num_picks'],
       }),

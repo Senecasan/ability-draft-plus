@@ -344,6 +344,7 @@ describe('performFullScrape', () => {
         highSkill: 1,
         highSkillAbilities: 1,
         transformedAbilities: 1,
+        persistedAbilities: 1,
       },
       sampleCountFields: ['wins', 'num_picks', 'high_skill_wins', 'high_skill_num_picks'],
     })

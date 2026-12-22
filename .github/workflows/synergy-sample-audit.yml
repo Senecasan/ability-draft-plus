@@ -18,7 +18,7 @@ jobs:
   audit:
     name: Audit live Windrun aggregate data
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     env:
       WINDRUN_CLIENT_TAG: ${{ secrets.CLIENT_TAG }}
     steps:
@@ -29,6 +29,21 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Run unit tests
+        run: npm test
 
       - name: Skip when Windrun client tag is not configured
         if: env.WINDRUN_CLIENT_TAG == ''

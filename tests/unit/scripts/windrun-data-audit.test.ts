@@ -118,6 +118,13 @@ describe('Windrun aggregate data audit', () => {
       matchedIds: 3,
       coverageRate: 0.75,
     })
+    expect(report.dataQuality.catalogueCoverage).toMatchObject({
+      shiftRecordCount: 2,
+      abilityShiftRecordCount: 1,
+      heroShiftRecordCount: 1,
+      abilityStatsWithShift: 1,
+      heroStatsWithShift: 1,
+    })
     expect(report.dataQuality.catalogueCoverage.runtimeAbilityCoverage).toEqual([
       {
         name: 'bex_cosmic_horrors',

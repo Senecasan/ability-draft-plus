@@ -64,7 +64,7 @@ The JSON report includes:
 - high-skill overlap with overall ability IDs;
 - static-catalogue to aggregate-stat coverage, including IDs that cannot be joined;
 - coverage of runtime-only Ability Draft ability records such as Bex's four Q/W/E/R entries;
-- ability-shift completeness and missing optional endpoint information.
+- ability and hero-model shift coverage separately, plus missing optional endpoint information.
 
 The audit reports missing or malformed data rather than fabricating fallback values. An absent Windrun stat for a runtime database row is a source-coverage gap, not evidence that the ability is unavailable or has a zero win rate.
 

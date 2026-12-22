@@ -806,6 +806,9 @@ function buildCatalogCoverage(responses, abilityStats, shiftRows, runtimeAbility
   const shiftIds = new Set(
     shiftRows.filter((row) => integer(row?.abilityId) && row.abilityId > 0).map((row) => row.abilityId),
   )
+  const heroShiftIds = new Set(
+    shiftRows.filter((row) => integer(row?.abilityId) && row.abilityId < 0).map((row) => Math.abs(row.abilityId)),
+  )
   const abilityNameById = new Map(
     Array.isArray(staticAbilities)
       ? staticAbilities.filter((row) => integer(row?.valveId) && typeof row.shortName === 'string')
@@ -832,8 +835,11 @@ function buildCatalogCoverage(responses, abilityStats, shiftRows, runtimeAbility
     heroStatsCount: statHeroIds.size,
     staticHeroesWithoutAggregateStats: [...staticHeroIdSet].filter((id) => !statHeroIds.has(id)),
     aggregateHeroStatsWithoutStaticRecord: [...statHeroIds].filter((id) => !staticHeroIdSet.has(id)),
-    shiftRecordCount: shiftIds.size,
+    shiftRecordCount: shiftIds.size + heroShiftIds.size,
+    abilityShiftRecordCount: shiftIds.size,
+    heroShiftRecordCount: heroShiftIds.size,
     abilityStatsWithShift: [...statAbilityIds].filter((id) => shiftIds.has(id)).length,
+    heroStatsWithShift: [...statHeroIds].filter((id) => heroShiftIds.has(id)).length,
     runtimeAbilityCoverage: runtimeAbilities,
   }
 }

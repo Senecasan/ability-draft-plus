@@ -965,7 +965,7 @@ function buildWindrunDataAuditReport(options = {}) {
       pairMarginalStats: pairMarginalQuality,
       heroStats: {
         heroModels: isRecord(heroPayload?.heroStats) ? Object.keys(heroPayload.heroStats).length : 0,
-        abilityStatHeroRows: heroRows.length,
+        abilityStatHeroRows: statValidation.negativeHeroRows,
       },
       pairs: {
         abilityAbility: {

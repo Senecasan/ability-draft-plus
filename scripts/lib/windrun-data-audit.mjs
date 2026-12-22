@@ -605,6 +605,108 @@ function comparePairGroup(rows, winrateById) {
   }
 }
 
+function compareWindrunFrontend(rows, productionWinrateById, frontendWinrateById) {
+  const { rows: uniqueRows } = deduplicatePairs(rows)
+  const productionRows = []
+  let invalidPairRows = 0
+  let missingProductionMarginalStats = 0
+  let missingFrontendMarginalStats = 0
+
+  for (const pair of uniqueRows) {
+    if (
+      !finiteNumber(pair.winrate) ||
+      pair.winrate < 0 ||
+      pair.winrate > 1 ||
+      !integer(pair.numPicks) ||
+      pair.numPicks <= 0
+    ) {
+      invalidPairRows++
+      continue
+    }
+
+    const productionFirst = productionWinrateById.get(pair.abilityIdOne)
+    const productionSecond = productionWinrateById.get(pair.abilityIdTwo)
+    if (
+      !finiteNumber(productionFirst) ||
+      productionFirst < 0 ||
+      productionFirst > 1 ||
+      !finiteNumber(productionSecond) ||
+      productionSecond < 0 ||
+      productionSecond > 1
+    ) {
+      missingProductionMarginalStats++
+      continue
+    }
+
+    const frontendFirst = frontendWinrateById.get(pair.abilityIdOne)
+    const frontendSecond = frontendWinrateById.get(pair.abilityIdTwo)
+    const frontendValid = (
+      finiteNumber(frontendFirst) &&
+      frontendFirst >= 0 &&
+      frontendFirst <= 1 &&
+      finiteNumber(frontendSecond) &&
+      frontendSecond >= 0 &&
+      frontendSecond <= 1
+    )
+    if (!frontendValid) missingFrontendMarginalStats++
+
+    const arithmeticBaseline = (productionFirst + productionSecond) / 2
+    productionRows.push({
+      rawArithmeticLift: pair.winrate - arithmeticBaseline,
+      samplingVariance: (arithmeticBaseline * (1 - arithmeticBaseline)) / pair.numPicks,
+      frontendGeometricLift: frontendValid
+        ? pair.winrate - Math.sqrt(frontendFirst * frontendSecond)
+        : null,
+    })
+  }
+
+  const meanSquaredLift = productionRows.length > 0
+    ? productionRows.reduce((sum, row) => sum + row.rawArithmeticLift ** 2, 0) / productionRows.length
+    : null
+  const meanSamplingVariance = productionRows.length > 0
+    ? productionRows.reduce((sum, row) => sum + row.samplingVariance, 0) / productionRows.length
+    : null
+  const priorVariance = productionRows.length >= 2
+    ? Math.max(0, meanSquaredLift - meanSamplingVariance)
+    : null
+  const posteriorRows = productionRows.map((row) => {
+    if (priorVariance === null) return row.rawArithmeticLift
+    const denominator = priorVariance + row.samplingVariance
+    const reliability = denominator > 0 ? priorVariance / denominator : 1
+    return row.rawArithmeticLift * reliability
+  })
+  const comparableRows = productionRows.flatMap((row, index) => (
+    row.frontendGeometricLift === null
+      ? []
+      : [{ productionPosterior: posteriorRows[index], frontendGeometric: row.frontendGeometricLift }]
+  ))
+  const productionComparable = comparableRows.map((row) => row.productionPosterior)
+  const frontendComparable = comparableRows.map((row) => row.frontendGeometric)
+  const signDisagreementCount = productionComparable.filter((value, index) => (
+    Math.sign(value) !== Math.sign(frontendComparable[index])
+  )).length
+
+  return {
+    productionMarginalPairs: productionRows.length,
+    comparablePairs: comparableRows.length,
+    invalidPairRowsExcluded: invalidPairRows,
+    missingProductionMarginalStats,
+    missingFrontendMarginalStats,
+    productionArithmeticEmpiricalBayesLift: summarizeValues(productionComparable),
+    windrunFrontendGeometricLift: summarizeValues(frontendComparable),
+    productionVsWindrunFrontend: {
+      spearman: spearmanCorrelation(productionComparable, frontendComparable),
+      topDecileOverlap: topDecileOverlap(productionComparable, frontendComparable),
+      signDisagreementCount,
+      signDisagreementRate: comparableRows.length > 0
+        ? signDisagreementCount / comparableRows.length
+        : null,
+    },
+    interpretation:
+      'Production Empirical-Bayes uses the full set of valid production marginal rows selected by the scraper. Windrun frontend geometric lift uses /abilities marginal win rates. Direct ranking comparisons use only pairs present in both marginal snapshots.',
+  }
+}
+
 function buildPatchCoverage(responses, requestedPatch) {
   const patchSets = {}
   for (const key of PATCH_ENDPOINTS) {
@@ -826,6 +928,11 @@ function buildWindrunDataAuditReport(options = {}) {
       .filter((row) => integer(row?.abilityId) && finiteNumber(row?.winrate))
       .map((row) => [row.abilityId, row.winrate]),
   )
+  const frontendWinrateById = new Map(
+    abilityRows
+      .filter((row) => integer(row?.abilityId) && finiteNumber(row?.winrate))
+      .map((row) => [row.abilityId, row.winrate]),
+  )
   const groups = {
     abilityAbility: pairRows.filter((row) => classifyPair(row) === 'abilityAbility'),
     heroAbility: pairRows.filter((row) => classifyPair(row) === 'heroAbility'),
@@ -965,16 +1072,26 @@ function buildWindrunDataAuditReport(options = {}) {
       pairMarginalStats: pairMarginalQuality,
       heroStats: {
         heroModels: isRecord(heroPayload?.heroStats) ? Object.keys(heroPayload.heroStats).length : 0,
-        abilityStatHeroRows: heroRows.length,
+        abilityStatHeroRows: statValidation.negativeHeroRows,
       },
       pairs: {
         abilityAbility: {
           ...summarizePairQuality(groups.abilityAbility),
           formulaComparison: comparePairGroup(groups.abilityAbility, winrateById),
+          windrunFrontendComparison: compareWindrunFrontend(
+            groups.abilityAbility,
+            winrateById,
+            frontendWinrateById,
+          ),
         },
         heroAbility: {
           ...summarizePairQuality(groups.heroAbility),
           formulaComparison: comparePairGroup(groups.heroAbility, winrateById),
+          windrunFrontendComparison: compareWindrunFrontend(
+            groups.heroAbility,
+            winrateById,
+            frontendWinrateById,
+          ),
         },
         other: otherPairValidation,
       },
@@ -993,7 +1110,7 @@ function buildWindrunDataAuditReport(options = {}) {
       geometric: 'pairWinrate - sqrt(componentWinrateA * componentWinrateB)',
       productionEmpiricalBayes:
         'arithmeticLift * tauSquared / (tauSquared + p0 * (1 - p0) / numPicks), where tauSquared is estimated by max(0, mean(liftSquared) - mean(binomialSamplingVariance)) per pair group',
-      note: 'All formula comparisons use the same unique pair rows and the same marginal win-rate snapshot. Lifts in summaries are percentage points. The geometric Empirical-Bayes value is diagnostic only; production currently uses arithmetic-baseline Empirical-Bayes.',
+      note: 'Formula sensitivity comparisons use one marginal snapshot per pair group. The direct Windrun frontend comparison separately uses /abilities marginal win rates for the frontend geometric lift and the scraper-selected marginal snapshot for production arithmetic Empirical-Bayes. Lifts in summaries are percentage points. The geometric Empirical-Bayes value is diagnostic only; production currently uses arithmetic-baseline Empirical-Bayes.',
     },
     warnings,
   }
@@ -1047,7 +1164,10 @@ function formatWindrunDataAuditMarkdown(report) {
       '- Arithmetic mean lift: ' + (comparison.arithmeticLift.mean ?? 'n/a') + ' pp',
       '- Geometric mean lift: ' + (comparison.geometricLift.mean ?? 'n/a') + ' pp',
       '- Production Empirical-Bayes arithmetic lift: ' + (comparison.productionEmpiricalBayesArithmetic.adjustedLift.mean ?? 'n/a') + ' pp',
-      '- Arithmetic/geometric Spearman: ' + (comparison.comparison.arithmeticVsGeometricSpearman ?? 'n/a'),
+      '- Arithmetic/geometric Spearman on production marginal snapshot: ' + (comparison.comparison.arithmeticVsGeometricSpearman ?? 'n/a'),
+      '- Direct Windrun frontend comparison pairs: ' + value.windrunFrontendComparison.comparablePairs,
+      '- Windrun frontend geometric lift: ' + (value.windrunFrontendComparison.windrunFrontendGeometricLift.mean ?? 'n/a') + ' pp',
+      '- Production vs frontend Spearman: ' + (value.windrunFrontendComparison.productionVsWindrunFrontend.spearman ?? 'n/a'),
       '- Sign disagreements: ' + comparison.comparison.signDisagreementCount,
       '',
     )

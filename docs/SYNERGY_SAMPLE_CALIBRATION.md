@@ -27,7 +27,7 @@ This is an empirical-Bayes reliability adjustment, not a causal estimate. Pair o
 
 ## Difference from Windrun's frontend display
 
-The Windrun frontend's ability-pair detail page calculates a geometric-mean baseline:
+The Windrun frontend's ability-pair detail page fetches individual ability win rates from `/abilities` and calculates a geometric-mean baseline:
 
 \`\`\`
 windrunGeometricLift = pairWinrate - sqrt(componentWinrateA * componentWinrateB)

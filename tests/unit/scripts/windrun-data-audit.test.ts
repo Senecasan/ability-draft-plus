@@ -222,6 +222,28 @@ describe('Windrun aggregate data audit', () => {
     expect(report.warnings.map((warning) => warning.code)).toContain('pair_marginal_stats_mismatch')
   })
 
+
+  it('uses the /abilities snapshot for the direct Windrun frontend comparison', () => {
+    const responses = createResponses()
+    responses.abilityPairs = response({
+      patches: { overall: ['7.42a'] },
+      abilityPairs,
+      abilityStats: [
+        { abilityId: 11, numPicks: 900, avgPickPosition: 2, wins: 558, winrate: 0.62, pickRate: 0.9 },
+        { abilityId: 12, numPicks: 700, avgPickPosition: 3, wins: 336, winrate: 0.48, pickRate: 0.8 },
+        { abilityId: 13, numPicks: 650, avgPickPosition: 4, wins: 273, winrate: 0.42, pickRate: 0.7 },
+      ],
+    })
+    const report = createReport({ responses })
+    const comparison = report.dataQuality.pairs.abilityAbility.windrunFrontendComparison
+
+    expect(comparison.comparablePairs).toBe(3)
+    expect(comparison.missingFrontendMarginalStats).toBe(0)
+    expect(comparison.windrunFrontendGeometricLift.mean).toBeCloseTo(7.8388632813, 5)
+    expect(comparison.productionVsWindrunFrontend.spearman).toBeDefined()
+    expect(report.dataQuality.pairMarginalStats.winrateMismatchCount).toBeGreaterThan(0)
+  })
+
   it('reports an empty high-skill slice without inventing coverage', () => {
     const responses = createResponses()
     responses.abilityHighSkill = response({

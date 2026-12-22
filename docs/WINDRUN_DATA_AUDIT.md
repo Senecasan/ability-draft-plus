@@ -72,7 +72,7 @@ The CLI exits non-zero when required endpoint data is unavailable or malformed, 
 
 ## Pair synergy formulas
 
-The report compares the same unique pair rows and the same marginal win-rate snapshot in separate ability–ability and hero–ability groups.
+The report separates two views. Formula sensitivity (arithmetic vs geometric baseline) compares the same unique pair rows using the same marginal snapshot chosen by the production scraper. A second, direct frontend comparison uses the `/abilities` marginal win-rate snapshot for Windrun's geometric formula and the scraper-selected marginal snapshot for production Empirical-Bayes. If the two sources differ, the report shows the discrepancy instead of silently treating them as interchangeable.
 
 ### Windrun frontend geometric baseline
 
@@ -85,7 +85,7 @@ geometricLift = pairWinrate - geometricBaseline
 
 ### Ability Draft Plus arithmetic baseline
 
-The current production scraper calculates the uncalibrated lift as:
+The current production scraper prefers `/ability-pairs.data.abilityStats` when that array is populated; otherwise it falls back to `/abilities`. It calculates the uncalibrated lift as:
 
 \`\`\`
 arithmeticBaseline = (winrateA + winrateB) / 2
